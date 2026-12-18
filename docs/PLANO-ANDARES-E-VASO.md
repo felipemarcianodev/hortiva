@@ -1,5 +1,7 @@
 # Plano: vaso separado do canteiro e andares de bancada no canteiro
 
+> **EXECUTADO** em 18/12/2026 (fases 1 a 6). Pendências no fim da Fase 6.
+
 > Pedido do Felipe em 18/12/2026. Funcionalidade nova, que **não existe no protótipo**: cada diferença em relação ao `docs/referencia/simulador.html` está registrada aqui como decisão do dono.
 > Execução fase a fase com a skill `executar-plano-faseado`. Portões em cada fase: build do backend (quando mudar), `npm run build`, `ng test` com o piso de 90% em `src/dominio`, gabaritos sem divergência e `tsc` dos E2E limpo.
 
@@ -143,9 +145,11 @@
 - **Pronto quando:** cada aviso novo tem teste com o caso que dispara e o que não dispara, e o 3D mostra o furo, as pingadeiras e o travamento.
 
 ### Fase 6 — Testes de ponta a ponta e fechamento
-- [ ] Specs Playwright: vaso (adicionar, apoiar, transformar), canteiro com andares (aquário no andar, aviso de capacidade, luz embaixo do andar) e a aba Material com a madeira por seção.
-- [ ] Conferência no Chrome, no computador e no celular (janela própria do tamanho do celular, sem iframe).
-- [ ] README atualizado com o vaso e os andares.
+- [x] Specs Playwright: vaso (adicionar, apoiar, transformar), canteiro com andares (aquário no andar, aviso de capacidade, luz embaixo do andar) e a aba Material com a madeira por seção. Verdes no CI.
+- [x] README atualizado com o vaso e os andares.
+- [x] Conferência na stack isolada: os avisos, a lista de compras e os planos de corte por seção batem com o esperado. Ela mostrou que o título da aba Material somava as barras das estacas com os caibros; agora as "barras de outras seções" aparecem à parte.
+- [ ] Conferência visual do 3D (estacas, tampos, furo, travamento, arco por fora e luzes) no computador e no celular: o Chrome estava sem aceleração de GPU ("Não foi possível carregar o 3D") e a janela não encolheu para o tamanho do celular. Fazer com o Chrome reiniciado; o Felipe confere no próprio celular.
+- [ ] Texto do fio extensor na lista de compras ("do teto ou da parede até a tomada") não cita a luz presa no canteiro.
 - **Pronto quando:** o CI passa com os E2E novos e o plano está marcado como executado.
 
 ## Pendências
