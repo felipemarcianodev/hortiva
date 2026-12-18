@@ -1,13 +1,27 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 import {
   acaoDoEditor, adicionarPeloBotao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, aplicarPatch, calcular, carregarProjeto,
   elegiveisDaEscolha, escolherPonta, escolherModoDaCotacao, example, executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes,
   kitDeAquaponia, mudaOComodo, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
 } from '../../dominio';
+import { ErroDaApi, ProjetosApiService, type DadosDoProjeto, type ProjetoDoServidor, type ProjetoResumo, type VersaoResumo } from '../core/projetos-api.service';
 import type { EventoCena, ModoEscolha, OpcoesDaCena } from '../cena/eventos';
 
-/** Chave do localStorage (a persistência no servidor só chega na Fase 5). */
+/** Chave do localStorage com a cópia local do projeto (a Fase 7 usa essa cópia no modo sem internet). */
 export const CHAVE_DO_PROJETO = 'hortiva-projeto';
+/** Chave do localStorage com o vínculo com o servidor: id, versão, nome e se há mudança ainda não enviada. */
+export const CHAVE_DO_SERVIDOR = 'hortiva-projeto-servidor';
+/** Espera depois da última mudança antes de salvar no servidor. */
+export const ESPERA_PARA_SALVAR_MS = 2000;
+/** Intervalo entre as novas tentativas quando o servidor não responde. */
+export const ESPERA_NOVA_TENTATIVA_MS = 10000;
+const NOME_PADRAO = 'Meu projeto';
+const NOME_MAXIMO = 200;
+
+export type EstadoDeSalvamento = 'salvo' | 'salvando' | 'sem-conexao' | 'conflito';
+
+interface Vinculo { id: string; versao: number }
 const LIMITE_DE_PASSOS = 150;
 const JANELA_DE_AGRUPAMENTO_MS = 500;
 
@@ -49,6 +63,16 @@ export class ProjetoStore {
   readonly confirmacao = signal<Confirmacao | null>(null);
   readonly mensagemDoProjeto = signal('');
 
+  // ---- servidor
+  /** Situação do salvamento automático, mostrada perto do palco. */
+  readonly estadoDeSalvamento = signal<EstadoDeSalvamento>('salvo');
+  /** Preenchido no estado `conflito`: a versão que o servidor tem agora. */
+  readonly conflito = signal<{ versaoAtual: number } | null>(null);
+  readonly nomeDoProjeto = signal(NOME_PADRAO);
+  readonly projetoDoServidorId = signal<string | null>(null);
+  readonly projetosDoServidor = signal<ProjetoResumo[]>([]);
+  readonly versoesDoProjeto = signal<VersaoResumo[]>([]);
+
   readonly passosParaDesfazer = signal(0);
   readonly passosParaRefazer = signal(0);
   readonly podeDesfazer = computed(() => this.passosParaDesfazer() > 0);
@@ -68,7 +92,21 @@ export class ProjetoStore {
   private ultimoInstante = 0;
   private abertoEm = 0;
 
+  private readonly api = inject(ProjetosApiService);
+  private vinculo: Vinculo | null = null;
+  /** Há mudança local que o servidor ainda não tem. */
+  private sujo = false;
+  private emVoo = false;
+  private ativo = false;
+  private aberto = false;
+  private listasVisiveis = false;
+  /** Sobe a cada troca de projeto: respostas de uma geração antiga são ignoradas. */
+  private geracao = 0;
+  private temporizadorDeSalvar: ReturnType<typeof setTimeout> | null = null;
+  private temporizadorDeNovaTentativa: ReturnType<typeof setTimeout> | null = null;
+
   constructor() {
+    this.lerVinculo();
     const p = this.projeto();
     const salvo = (p as { sel?: string }).sel;
     this.selecionadaId.set(salvo && p.objs.some(o => o.id === salvo) ? salvo : p.objs[0]?.id ?? null);
@@ -127,6 +165,7 @@ export class ProjetoStore {
     this.projeto.set(novo);
     this.ajustarSelecao(novo.sel);
     this.salvar();
+    if (antes !== depois) this.marcarSujo();
   }
 
   private ajustarSelecao(preferida?: string): void {
@@ -144,6 +183,7 @@ export class ProjetoStore {
     this.ultimaChave = null;
     this.atualizarContadores();
     this.salvar();
+    this.marcarSujo();
   }
 
   desfazer(): void {
@@ -316,6 +356,7 @@ export class ProjetoStore {
       this.selecionadaId.set(p.objs[0]?.id ?? null);
       this.enquadrar.update(n => n + 1);
       this.mensagemDoProjeto.set('Projeto carregado.');
+      if (this.ativo) this.importarNoServidor(d);
       return true;
     } catch {
       this.mensagemDoProjeto.set('Esse texto não parece um projeto deste simulador.');
@@ -340,6 +381,293 @@ export class ProjetoStore {
       this.mensagemDoProjeto.set('Selecionei o texto, copie com o teclado.');
       return false;
     }
+  }
+
+  // ---------------------------------------------------------------- servidor
+
+  /** Liga a sincronização: abre o projeto do servidor (ou cria um a partir do local) e passa a salvar sozinho. */
+  iniciarSincronizacao(): void {
+    if (this.ativo) return;
+    this.ativo = true;
+    globalThis.addEventListener?.('online', () => { if (this.estadoDeSalvamento() === 'sem-conexao') this.tentarAgora(); });
+    this.abrir();
+  }
+
+  private lerVinculo(): void {
+    try {
+      const texto = globalThis.localStorage?.getItem(CHAVE_DO_SERVIDOR);
+      const v = texto ? JSON.parse(texto) : null;
+      if (v && typeof v.id === 'string' && Number.isFinite(+v.versao)) {
+        this.vinculo = { id: v.id, versao: +v.versao };
+        this.sujo = !!v.pendente;
+        if (typeof v.nome === 'string' && v.nome) this.nomeDoProjeto.set(v.nome);
+        this.projetoDoServidorId.set(v.id);
+      }
+    } catch { /* vínculo ilegível: o projeto local será criado de novo no servidor */ }
+  }
+
+  private persistirVinculo(): void {
+    this.projetoDoServidorId.set(this.vinculo?.id ?? null);
+    try {
+      if (!this.vinculo) { globalThis.localStorage?.removeItem(CHAVE_DO_SERVIDOR); return; }
+      globalThis.localStorage?.setItem(CHAVE_DO_SERVIDOR, JSON.stringify({ ...this.vinculo, nome: this.nomeDoProjeto(), pendente: this.sujo }));
+    } catch { /* sem espaço ou sem permissão: o vínculo vale só nesta sessão */ }
+  }
+
+  private dadosParaOServidor(): DadosDoProjeto {
+    return { ...this.projeto(), sel: this.selecionadaId() ?? undefined } as unknown as DadosDoProjeto;
+  }
+
+  private cancelarTemporizadores(): void {
+    if (this.temporizadorDeSalvar) clearTimeout(this.temporizadorDeSalvar);
+    if (this.temporizadorDeNovaTentativa) clearTimeout(this.temporizadorDeNovaTentativa);
+    this.temporizadorDeSalvar = this.temporizadorDeNovaTentativa = null;
+  }
+
+  private agendarSalvar(): void {
+    if (this.temporizadorDeSalvar) clearTimeout(this.temporizadorDeSalvar);
+    this.temporizadorDeSalvar = setTimeout(() => { this.temporizadorDeSalvar = null; this.salvarAgora(); }, ESPERA_PARA_SALVAR_MS);
+  }
+
+  private agendarNovaTentativa(): void {
+    if (this.temporizadorDeNovaTentativa) clearTimeout(this.temporizadorDeNovaTentativa);
+    this.temporizadorDeNovaTentativa = setTimeout(() => { this.temporizadorDeNovaTentativa = null; this.tentarAgora(); }, ESPERA_NOVA_TENTATIVA_MS);
+  }
+
+  /** Tenta de novo o que falhou: a abertura, se ela ainda não terminou, ou o salvamento. */
+  private tentarAgora(): void {
+    if (!this.ativo) return;
+    if (!this.aberto) this.abrir(); else this.salvarAgora();
+  }
+
+  /** Chamado a cada mudança do projeto: guarda a pendência e agenda o salvamento (debounce de 2 s). */
+  private marcarSujo(): void {
+    this.sujo = true;
+    this.persistirVinculo();
+    if (!this.ativo || !this.aberto || this.estadoDeSalvamento() === 'conflito') return;
+    if (this.estadoDeSalvamento() !== 'sem-conexao') this.estadoDeSalvamento.set('salvando');
+    this.agendarSalvar();
+  }
+
+  /** Envia o projeto agora. Nunca há dois envios ao mesmo tempo: se um está em curso, o fim dele reagenda. */
+  private salvarAgora(): void {
+    if (this.temporizadorDeSalvar) { clearTimeout(this.temporizadorDeSalvar); this.temporizadorDeSalvar = null; }
+    if (!this.ativo || !this.aberto || this.emVoo || !this.sujo || this.estadoDeSalvamento() === 'conflito') return;
+    const v = this.vinculo, dados = this.dadosParaOServidor(), nome = this.nomeDoProjeto();
+    this.despachar(v ? this.api.atualizar(v.id, nome, dados, v.versao) : this.api.criar(nome, dados));
+  }
+
+  private importarNoServidor(dados: unknown): void {
+    this.cancelarTemporizadores();
+    this.geracao++;
+    this.emVoo = false;
+    this.vinculo = null;
+    this.aberto = true;
+    this.conflito.set(null);
+    this.despachar(this.api.importar(dados as DadosDoProjeto));
+  }
+
+  /** Executa um envio (POST, PUT ou importar) e trata o resultado. A pendência só se desfaz se der certo. */
+  private despachar(req: Observable<ProjetoDoServidor>): void {
+    const g = this.geracao;
+    this.emVoo = true;
+    this.sujo = false;
+    this.estadoDeSalvamento.set('salvando');
+    req.subscribe({
+      next: r => {
+        if (g !== this.geracao) return;
+        this.emVoo = false;
+        this.vinculo = { id: r.id, versao: r.versao };
+        this.nomeDoProjeto.set(r.nome);
+        this.persistirVinculo();
+        if (this.sujo) { this.agendarSalvar(); } else this.estadoDeSalvamento.set('salvo');
+        this.atualizarListas();
+      },
+      error: (e: unknown) => {
+        if (g !== this.geracao) return;
+        this.emVoo = false;
+        this.sujo = true;
+        this.aoFalharEnvio(e instanceof ErroDaApi ? e : new ErroDaApi('sem-conexao', 'Sem conexão com o servidor.'));
+      },
+    });
+  }
+
+  private aoFalharEnvio(e: ErroDaApi): void {
+    if (e.codigo === 'conflito-de-versao') {
+      this.persistirVinculo();
+      this.conflito.set({ versaoAtual: e.versaoAtual ?? this.vinculo?.versao ?? 0 });
+      this.estadoDeSalvamento.set('conflito');
+    } else if (e.codigo === 'nao-encontrado' && this.vinculo) {
+      this.vinculo = null;
+      this.persistirVinculo();
+      this.salvarAgora();
+    } else if (e.transitorio) {
+      this.persistirVinculo();
+      this.estadoDeSalvamento.set('sem-conexao');
+      this.agendarNovaTentativa();
+    } else {
+      // O servidor recusou o projeto: tentar de novo não adianta, a próxima mudança tenta.
+      this.persistirVinculo();
+      this.estadoDeSalvamento.set('sem-conexao');
+      this.mensagemDoProjeto.set(e.mensagem);
+    }
+  }
+
+  private abrir(): void {
+    const v = this.vinculo;
+    if (!v) { this.aberto = true; this.sujo = true; this.salvarAgora(); return; }
+    this.estadoDeSalvamento.set(this.sujo ? 'salvando' : this.estadoDeSalvamento());
+    const g = this.geracao;
+    this.api.obter(v.id).subscribe({
+      next: r => {
+        if (g !== this.geracao) return;
+        this.aberto = true;
+        if (!this.sujo) { this.aplicarDoServidor(r); return; }
+        if (r.versao === v.versao) { this.salvarAgora(); return; }
+        this.conflito.set({ versaoAtual: r.versao });
+        this.estadoDeSalvamento.set('conflito');
+      },
+      error: (e: unknown) => {
+        if (g !== this.geracao) return;
+        const erro = e instanceof ErroDaApi ? e : new ErroDaApi('sem-conexao', 'Sem conexão com o servidor.');
+        if (erro.transitorio) {
+          this.estadoDeSalvamento.set('sem-conexao');
+          this.agendarNovaTentativa();
+          return;
+        }
+        // Projeto que o servidor não conhece mais: recria a partir da cópia local.
+        this.vinculo = null;
+        this.persistirVinculo();
+        this.aberto = true;
+        this.sujo = true;
+        this.salvarAgora();
+      },
+    });
+  }
+
+  /** Troca o projeto local pelo do servidor (abrir, criar, restaurar, conflito) e zera o histórico. */
+  private aplicarDoServidor(r: ProjetoDoServidor): void {
+    this.cancelarTemporizadores();
+    this.emVoo = false;
+    this.passados = [];
+    this.futuros = [];
+    this.ultimaChave = null;
+    const p = carregarProjeto(r.dados);
+    this.projeto.set(p);
+    const sel = (r.dados as { sel?: string }).sel;
+    this.selecionadaId.set(sel && p.objs.some(o => o.id === sel) ? sel : p.objs[0]?.id ?? null);
+    this.atualizarContadores();
+    this.enquadrar.update(n => n + 1);
+    this.salvar();
+    this.vinculo = { id: r.id, versao: r.versao };
+    this.nomeDoProjeto.set(r.nome);
+    this.sujo = false;
+    this.aberto = true;
+    this.conflito.set(null);
+    this.estadoDeSalvamento.set('salvo');
+    this.persistirVinculo();
+    this.atualizarListas();
+  }
+
+  /** Conflito, saída 1: descarta a versão local e carrega a do servidor. */
+  carregarVersaoDoServidor(): void {
+    if (!this.vinculo) return;
+    this.api.obter(this.vinculo.id).subscribe({
+      next: r => { this.geracao++; this.aplicarDoServidor(r); this.mensagemDoProjeto.set('Versão do servidor carregada.'); },
+      error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
+    });
+  }
+
+  /** Conflito, saída 2: mantém a versão local e refaz o envio com a versão atual do servidor. */
+  manterMinhaVersao(): void {
+    const c = this.conflito();
+    if (!c || !this.vinculo) return;
+    this.vinculo = { ...this.vinculo, versao: c.versaoAtual };
+    this.conflito.set(null);
+    this.sujo = true;
+    this.estadoDeSalvamento.set('salvando');
+    this.persistirVinculo();
+    this.salvarAgora();
+  }
+
+  renomear(nome: string): void {
+    const n = nome.trim().slice(0, NOME_MAXIMO);
+    if (!n || n === this.nomeDoProjeto()) return;
+    this.nomeDoProjeto.set(n);
+    this.marcarSujo();
+  }
+
+  /** O painel avisa quando a lista de projetos e de versões está à vista, para mantê-la em dia. */
+  observarListas(visiveis: boolean): void {
+    this.listasVisiveis = visiveis;
+    if (visiveis) this.atualizarListas();
+  }
+
+  private atualizarListas(): void {
+    if (!this.listasVisiveis || !this.ativo) return;
+    this.carregarProjetos();
+    this.carregarVersoes();
+  }
+
+  carregarProjetos(): void {
+    this.api.listar().subscribe({
+      next: l => this.projetosDoServidor.set(l),
+      error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
+    });
+  }
+
+  carregarVersoes(): void {
+    const v = this.vinculo;
+    if (!v) { this.versoesDoProjeto.set([]); return; }
+    this.api.listarVersoes(v.id).subscribe({
+      next: l => { if (this.vinculo?.id === v.id) this.versoesDoProjeto.set(l); },
+      error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
+    });
+  }
+
+  /** Antes de trocar de projeto, pergunta se há mudança que ainda não chegou ao servidor. */
+  private trocarComCuidado(acao: () => void): void {
+    if (!(this.sujo || this.emVoo)) { acao(); return; }
+    this.pedirConfirmacao({
+      titulo: 'Mudanças ainda não salvas',
+      texto: 'As últimas mudanças deste projeto ainda não chegaram ao servidor e serão perdidas se você trocar agora. Trocar assim mesmo?',
+      rotuloConfirmar: 'Trocar assim mesmo',
+      aoConfirmar: acao,
+    });
+  }
+
+  abrirProjeto(id: string): void {
+    if (id === this.vinculo?.id) return;
+    this.trocarComCuidado(() => this.api.obter(id).subscribe({
+      next: r => { this.geracao++; this.aplicarDoServidor(r); this.mensagemDoProjeto.set(`Projeto "${r.nome}" aberto.`); },
+      error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
+    }));
+  }
+
+  criarNovoProjeto(): void {
+    this.trocarComCuidado(() => {
+      const vazio = carregarProjeto({ cfg: {}, objs: [], seq: 1 }) as unknown as DadosDoProjeto;
+      this.api.criar('Novo projeto', vazio).subscribe({
+        next: r => { this.geracao++; this.aplicarDoServidor(r); this.mensagemDoProjeto.set('Projeto novo criado.'); },
+        error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
+      });
+    });
+  }
+
+  /** Restaura uma versão antiga: o servidor grava uma versão nova com aqueles dados. */
+  restaurarVersao(versaoId: string): void {
+    const v = this.vinculo;
+    if (!v) return;
+    if (this.sujo || this.emVoo) { this.mensagemDoProjeto.set('Espere o salvamento terminar antes de restaurar uma versão.'); return; }
+    this.api.restaurarVersao(v.id, versaoId, v.versao).subscribe({
+      next: r => { this.geracao++; this.aplicarDoServidor(r); this.mensagemDoProjeto.set('Versão restaurada.'); },
+      error: (e: ErroDaApi) => {
+        if (e.codigo === 'conflito-de-versao') {
+          this.sujo = true;
+          this.aoFalharEnvio(e);
+        } else this.mensagemDoProjeto.set(e.mensagem);
+      },
+    });
   }
 
   // ---------------------------------------------------------------- teclado

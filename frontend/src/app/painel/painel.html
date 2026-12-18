@@ -58,9 +58,13 @@
     }
   </div>
 
-  <details class="proj">
+  <app-aviso-conflito />
+
+  <details class="proj" (toggle)="aoAlternarProjeto($event)">
     <summary>Guardar ou carregar o projeto</summary>
-    <p class="hint">O projeto fica salvo neste navegador. Para levar a outro aparelho, copie o texto abaixo e cole lá.</p>
+    <p class="hint">O projeto é salvo sozinho no servidor e fica guardado também neste navegador. Para levar a outro aparelho sem o servidor, copie o texto abaixo e cole lá.</p>
+    <app-projetos-servidor />
+    <app-versoes-projeto />
     <textarea id="json" aria-label="Projeto em texto" [value]="textoDoProjeto()" (input)="aoEditarProjeto($event)"></textarea>
     <div class="act">
       <button type="button" id="copy" (click)="copiar()">Copiar</button>

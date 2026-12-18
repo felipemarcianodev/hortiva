@@ -1,0 +1,35 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ProjetoStore } from '../estado/projeto.store';
+
+/** Projeto atual (com o nome editável) e a lista de projetos guardados no servidor. */
+@Component({
+  selector: 'app-projetos-servidor',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <label class="nome-projeto">Nome do projeto
+      <input type="text" maxlength="200" data-testid="nome-projeto" [value]="store.nomeDoProjeto()" (change)="renomear($event)">
+    </label>
+    <div class="act">
+      <button type="button" data-testid="novo-projeto" (click)="store.criarNovoProjeto()">Criar projeto novo</button>
+    </div>
+    <p class="hint">Projetos no servidor</p>
+    <div class="objs" data-testid="lista-de-projetos">
+      @for (p of store.projetosDoServidor(); track p.id) {
+        <button type="button" [attr.data-id]="p.id" [attr.aria-pressed]="p.id === store.projetoDoServidorId()" (click)="store.abrirProjeto(p.id)">
+          {{ p.nome }} <small class="via">versão {{ p.versao }}</small>
+        </button>
+      } @empty {
+        <p class="hint">Nenhum projeto no servidor ainda.</p>
+      }
+    </div>`,
+  styles: `.nome-projeto { display: block; margin-bottom: 8px; } .nome-projeto input { width: 100%; }`,
+})
+export class ProjetosServidorComponent {
+  protected readonly store = inject(ProjetoStore);
+
+  protected renomear(ev: Event): void {
+    const campo = ev.target as HTMLInputElement;
+    this.store.renomear(campo.value);
+    campo.value = this.store.nomeDoProjeto();
+  }
+}

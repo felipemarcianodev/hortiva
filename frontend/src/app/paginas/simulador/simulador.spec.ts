@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Resultado } from '../../../dominio';
@@ -19,7 +21,7 @@ class CenaFalsa {
 describe('Simulador (página)', () => {
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ imports: [Simulador] });
+    TestBed.configureTestingModule({ imports: [Simulador], providers: [provideHttpClient(), provideHttpClientTesting()] });
     TestBed.overrideComponent(Simulador, { remove: { imports: [CenaComponent] }, add: { imports: [CenaFalsa] } });
   });
 

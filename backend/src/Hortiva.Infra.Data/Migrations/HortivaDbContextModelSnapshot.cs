@@ -65,6 +65,50 @@ namespace Hortiva.Infra.Data.Migrations
 
                     b.ToTable("projetos", (string)null);
                 });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.ProjetoVersao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<string>("Dados")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("dados");
+
+                    b.Property<Guid>("ProjetoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("projeto_id");
+
+                    b.Property<int>("Versao")
+                        .HasColumnType("integer")
+                        .HasColumnName("versao");
+
+                    b.HasKey("Id")
+                        .HasName("pk_projeto_versoes");
+
+                    b.HasIndex("ProjetoId", "Versao")
+                        .IsUnique()
+                        .HasDatabaseName("ix_projeto_versoes_projeto_id_versao");
+
+                    b.ToTable("projeto_versoes", (string)null);
+                });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.ProjetoVersao", b =>
+                {
+                    b.HasOne("Hortiva.Domain.Entities.Projeto", null)
+                        .WithMany()
+                        .HasForeignKey("ProjetoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_projeto_versoes_projetos_projeto_id");
+                });
 #pragma warning restore 612, 618
         }
     }

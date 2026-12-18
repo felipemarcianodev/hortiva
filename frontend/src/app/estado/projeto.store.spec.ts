@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { CHAVE_DO_PROJETO, ProjetoStore } from './projeto.store';
 
@@ -5,7 +7,7 @@ const tecla = (key: string, extra: Record<string, boolean> = {}) => ({ key, ctrl
 
 describe('ProjetoStore', () => {
   let store: ProjetoStore;
-  const criar = (): ProjetoStore => { TestBed.resetTestingModule(); return TestBed.inject(ProjetoStore); };
+  const criar = (): ProjetoStore => { TestBed.resetTestingModule(); TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] }); return TestBed.inject(ProjetoStore); };
 
   beforeEach(() => { localStorage.clear(); store = criar(); });
 

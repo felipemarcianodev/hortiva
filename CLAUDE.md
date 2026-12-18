@@ -76,6 +76,8 @@ Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bo
 | `Hortiva.Infra.Ioc` | Registra a Application e a Infra.Data no contêiner de DI | `Application`, `Infra.Data` |
 
 - A `API` **nunca** referencia a `Infra.Data` direto, e o controller não usa `DbContext`.
+- **Registro de DI:** cada camada registra os próprios tipos (`AddApplication` na Application, `AddInfraData` na Infra.Data); o `Infra.Ioc` só compõe os dois no `AddHortiva`, sem usar tipos do Domain. A API chama apenas o `AddHortiva`.
+- **Erros da API:** corpo `{ codigo, mensagem, versaoAtual? }`, com os códigos `validacao` (400), `nao-encontrado` (404), `conflito-de-versao` (409), `corpo-muito-grande` (413) e `contrato-invalido` (422). A Application devolve `Resultado<T>` e não conhece HTTP; o controller converte.
 - O teste de arquitetura em `Hortiva.Tests` cobra essas dependências: dependência nova que quebre a tabela não passa.
 - Regra de negócio fica no `Domain` (entidade ou serviço de domínio), não no controller nem no repositório.
 - **Migrations** ficam na `Hortiva.Infra.Data` (não na API, como no Planuz: lá a API dependeria do `DbContext`). Para gerar: `dotnet ef migrations add <Nome> --project backend/src/Hortiva.Infra.Data --startup-project backend/src/Hortiva.API -o Migrations`. O `dotnet-ef` é ferramenta local (`dotnet-tools.json`): `dotnet tool restore` uma vez por clone.

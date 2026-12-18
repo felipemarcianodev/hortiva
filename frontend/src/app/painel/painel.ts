@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { STATUS, type Aviso } from '../../dominio';
 import { type AbaDoPainel, ProjetoStore } from '../estado/projeto.store';
+import { AvisoConflitoComponent } from './aviso-conflito';
 import { ConfigComodoComponent } from './config-comodo';
 import { EditorPecaComponent } from './editor-peca';
+import { ProjetosServidorComponent } from './projetos-servidor';
 import { ResultadosComponent } from './resultados';
+import { VersoesProjetoComponent } from './versoes-projeto';
 
 interface BotaoDeTipo { t: string; rotulo: string }
 interface GrupoDeBotoes { titulo: string; botoes: BotaoDeTipo[]; kit?: boolean; iso?: boolean }
@@ -11,7 +14,7 @@ interface GrupoDeBotoes { titulo: string; botoes: BotaoDeTipo[]; kit?: boolean; 
 /** Painel lateral: abas Peças, Cômodo e Material, desfazer e refazer, lista de peças, avisos e projeto em texto. */
 @Component({
   selector: 'app-painel',
-  imports: [ConfigComodoComponent, EditorPecaComponent, ResultadosComponent],
+  imports: [AvisoConflitoComponent, ConfigComodoComponent, EditorPecaComponent, ProjetosServidorComponent, ResultadosComponent, VersoesProjetoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './painel.html',
 })
@@ -83,6 +86,9 @@ export class PainelComponent {
     this.editado.set(false);
     this.store.restaurarExemplo();
   }
+
+  /** Só busca as listas no servidor quando a seção está aberta. */
+  protected aoAlternarProjeto(ev: Event): void { this.store.observarListas((ev.target as HTMLDetailsElement).open); }
 
   protected copiar(): void { void this.store.copiar(); }
 }

@@ -3,13 +3,14 @@ import { CenaComponent } from '../../cena/cena';
 import { ProjetoStore } from '../../estado/projeto.store';
 import { BarraEscolhaComponent } from '../../painel/barra-escolha';
 import { DialogoConfirmacaoComponent } from '../../painel/dialogo-confirmacao';
+import { IndicadorSalvamentoComponent } from '../../painel/indicador-salvamento';
 import { MenuContextoComponent } from '../../painel/menu-contexto';
 import { PainelComponent } from '../../painel/painel';
 
 /** Tela do simulador: painel lateral e 3D (no celular, o 3D em cima e o painel embaixo). */
 @Component({
   selector: 'app-simulador',
-  imports: [CenaComponent, PainelComponent, MenuContextoComponent, BarraEscolhaComponent, DialogoConfirmacaoComponent],
+  imports: [CenaComponent, PainelComponent, MenuContextoComponent, BarraEscolhaComponent, DialogoConfirmacaoComponent, IndicadorSalvamentoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './simulador.html',
 })
@@ -22,6 +23,8 @@ export class Simulador {
   ];
 
   protected vista(v: 'iso' | 'top' | 'front' | 'sel'): void { this.cena()?.definirVista(v); }
+
+  constructor() { this.store.iniciarSincronizacao(); }
 
   @HostListener('document:keydown', ['$event'])
   protected aoTeclar(e: KeyboardEvent): void {

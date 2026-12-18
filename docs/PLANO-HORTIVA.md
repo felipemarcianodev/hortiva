@@ -183,6 +183,13 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 
 ### Fase 5: API e persistência
 
+> **[x] Feita em 18/12/2026.** `ProjetoVersao`, serviços de domínio de versionamento e de importação, `ProjetoAppService`, unidade de trabalho com concorrência otimista (inclusive corrida: 6 PUTs simultâneos dão 1 sucesso e 5 conflitos), migration `Versoes` e `ProjetosController` com as 7 rotas. No front, `ProjetosApiService`, salvamento automático 2 s depois da última mudança, indicador de estado, lista de projetos e de versões com restaurar e aviso de conflito. Backend 94 testes, front 254.
+>
+> Validado de ponta a ponta com a API real no Docker: duas abas abrem o mesmo conteúdo, a segunda salva, a primeira recebe o conflito e carrega a versão do servidor; a versão 1 restaurada volta com os dados idênticos; importar o JSON do protótipo, 404 e 422 no formato combinado.
+>
+> - [x] Acrescentado ao contrato: 413 `corpo-muito-grande` acima de 5 MB.
+> - [ ] Não há rota para apagar projeto; os projetos de teste ficam no banco local (`docker compose down -v` zera tudo).
+
 - Entidades `ProjetoVersao`, com a migration da fase.
 - **Domain:** serviços de domínio de versionamento e de importação.
 - **Application:** `ProjetoAppService` com listar, criar, abrir, salvar (com controle de concorrência pela versão), importar o JSON do protótipo, listar versões e restaurar uma versão, mais DTOs e validadores.

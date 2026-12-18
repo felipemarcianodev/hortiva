@@ -1,0 +1,156 @@
+using System.Text.Json;
+using Hortiva.Application.Common;
+using Hortiva.Application.Dtos;
+using Hortiva.Domain.Entities;
+using Hortiva.Domain.Exceptions;
+using Hortiva.Domain.Interfaces;
+using Hortiva.Domain.Services;
+
+namespace Hortiva.Application.Services;
+
+/// <summary>Orquestra os casos de uso de projeto: valida a entrada, chama o domínio e os repositórios e monta o DTO.</summary>
+public class ProjetoAppService(
+    IProjetoRepositorio projetos,
+    IProjetoVersaoRepositorio versoes,
+    IUnidadeDeTrabalho unidadeDeTrabalho,
+    ProjetoVersionamentoService versionamento,
+    ProjetoImportacaoService importacao,
+    TimeProvider relogio) : IProjetoAppService
+{
+    public async Task<Resultado<IReadOnlyList<ProjetoResumoDto>>> ListarAsync(CancellationToken cancellationToken = default)
+    {
+        var lista = await projetos.ListarAsync(cancellationToken);
+        IReadOnlyList<ProjetoResumoDto> dtos = lista.Select(p => new ProjetoResumoDto(p.Id, p.Nome, p.Versao, p.AtualizadoEm)).ToList();
+        return Resultado<IReadOnlyList<ProjetoResumoDto>>.Ok(dtos);
+    }
+
+    public async Task<Resultado<ProjetoDto>> CriarAsync(CriarProjetoRequest? requisicao, CancellationToken cancellationToken = default)
+    {
+        var erro = ValidarNomeEDados(requisicao?.Nome, requisicao?.Dados ?? default);
+        if (erro is not null) return erro;
+
+        var agora = Agora();
+        var projeto = Projeto.Criar(requisicao!.Nome!, requisicao.Dados.GetRawText(), agora);
+        projetos.Adicionar(projeto);
+        versoes.Adicionar(versionamento.GerarInstantaneo(projeto, agora));
+        return await GravarAsync(projeto, cancellationToken);
+    }
+
+    public async Task<Resultado<ProjetoDto>> AbrirAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var projeto = await projetos.ObterAsync(id, cancellationToken);
+        return projeto is null ? NaoEncontrado<ProjetoDto>() : Resultado<ProjetoDto>.Ok(Mapear(projeto));
+    }
+
+    public async Task<Resultado<ProjetoDto>> SalvarAsync(Guid id, SalvarProjetoRequest? requisicao, CancellationToken cancellationToken = default)
+    {
+        var erro = ValidarNomeEDados(requisicao?.Nome, requisicao?.Dados ?? default);
+        if (erro is not null) return erro;
+        if (requisicao!.Versao is not { } versaoEsperada)
+            return Resultado<ProjetoDto>.Falha(CodigosDeErro.Validacao, "A versão do projeto é obrigatória.");
+
+        var projeto = await projetos.ObterAsync(id, cancellationToken);
+        if (projeto is null) return NaoEncontrado<ProjetoDto>();
+
+        return await ExecutarAsync(projeto, agora => projeto.Salvar(requisicao.Nome!, requisicao.Dados.GetRawText(), versaoEsperada, agora), cancellationToken);
+    }
+
+    public async Task<Resultado<ProjetoDto>> ImportarAsync(ImportarProjetoRequest? requisicao, CancellationToken cancellationToken = default)
+    {
+        if (requisicao is null || requisicao.Dados.ValueKind == JsonValueKind.Undefined)
+            return Resultado<ProjetoDto>.Falha(CodigosDeErro.Validacao, "Os dados do projeto são obrigatórios.");
+        if (requisicao.Nome is { } nome && nome.Trim().Length > Projeto.TamanhoMaximoDoNome)
+            return Resultado<ProjetoDto>.Falha(CodigosDeErro.Validacao, $"O nome do projeto deve ter até {Projeto.TamanhoMaximoDoNome} caracteres.");
+
+        try
+        {
+            var agora = Agora();
+            var projeto = importacao.Importar(requisicao.Nome, requisicao.Dados.GetRawText(), agora);
+            projetos.Adicionar(projeto);
+            versoes.Adicionar(versionamento.GerarInstantaneo(projeto, agora));
+            return await GravarAsync(projeto, cancellationToken);
+        }
+        catch (DominioException ex)
+        {
+            return Traduzir<ProjetoDto>(ex);
+        }
+    }
+
+    public async Task<Resultado<IReadOnlyList<VersaoResumoDto>>> ListarVersoesAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        if (await projetos.ObterAsync(id, cancellationToken) is null)
+            return NaoEncontrado<IReadOnlyList<VersaoResumoDto>>();
+
+        var lista = await versoes.ListarPorProjetoAsync(id, cancellationToken);
+        IReadOnlyList<VersaoResumoDto> dtos = lista.Select(v => new VersaoResumoDto(v.Id, v.Versao, v.CriadoEm)).ToList();
+        return Resultado<IReadOnlyList<VersaoResumoDto>>.Ok(dtos);
+    }
+
+    public async Task<Resultado<ProjetoDto>> RestaurarAsync(Guid id, Guid versaoId, RestaurarVersaoRequest? requisicao, CancellationToken cancellationToken = default)
+    {
+        if (requisicao?.Versao is not { } versaoEsperada)
+            return Resultado<ProjetoDto>.Falha(CodigosDeErro.Validacao, "A versão atual do projeto é obrigatória.");
+
+        var projeto = await projetos.ObterAsync(id, cancellationToken);
+        if (projeto is null) return NaoEncontrado<ProjetoDto>();
+        var alvo = await versoes.ObterAsync(id, versaoId, cancellationToken);
+        if (alvo is null) return Resultado<ProjetoDto>.Falha(CodigosDeErro.NaoEncontrado, "Versão não encontrada.");
+
+        return await ExecutarAsync(projeto, agora => projeto.Restaurar(alvo, versaoEsperada, agora), cancellationToken);
+    }
+
+    // Aplica a mudança no domínio, grava o instantâneo da nova versão e persiste tudo junto.
+    private async Task<Resultado<ProjetoDto>> ExecutarAsync(Projeto projeto, Action<DateTime> mudanca, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var agora = Agora();
+            mudanca(agora);
+            versoes.Adicionar(versionamento.GerarInstantaneo(projeto, agora));
+            return await GravarAsync(projeto, cancellationToken);
+        }
+        catch (DominioException ex)
+        {
+            return Traduzir<ProjetoDto>(ex);
+        }
+    }
+
+    private async Task<Resultado<ProjetoDto>> GravarAsync(Projeto projeto, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await unidadeDeTrabalho.SalvarAsync(cancellationToken);
+            return Resultado<ProjetoDto>.Ok(Mapear(projeto));
+        }
+        catch (DominioException ex)
+        {
+            return Traduzir<ProjetoDto>(ex);
+        }
+    }
+
+    private static Resultado<ProjetoDto>? ValidarNomeEDados(string? nome, JsonElement dados)
+    {
+        if (string.IsNullOrWhiteSpace(nome))
+            return Resultado<ProjetoDto>.Falha(CodigosDeErro.Validacao, "O nome do projeto é obrigatório.");
+        if (nome.Trim().Length > Projeto.TamanhoMaximoDoNome)
+            return Resultado<ProjetoDto>.Falha(CodigosDeErro.Validacao, $"O nome do projeto deve ter até {Projeto.TamanhoMaximoDoNome} caracteres.");
+        if (dados.ValueKind != JsonValueKind.Object)
+            return Resultado<ProjetoDto>.Falha(CodigosDeErro.Validacao, "Os dados do projeto devem ser um objeto JSON.");
+        return null;
+    }
+
+    private static Resultado<T> Traduzir<T>(DominioException ex) => ex switch
+    {
+        ConflitoDeVersaoException c => Resultado<T>.Falha(CodigosDeErro.ConflitoDeVersao, c.Message, c.VersaoAtual),
+        RecursoNaoEncontradoException => Resultado<T>.Falha(CodigosDeErro.NaoEncontrado, ex.Message),
+        ContratoInvalidoException => Resultado<T>.Falha(CodigosDeErro.ContratoInvalido, ex.Message),
+        _ => Resultado<T>.Falha(CodigosDeErro.Validacao, ex.Message),
+    };
+
+    private static Resultado<T> NaoEncontrado<T>() => Resultado<T>.Falha(CodigosDeErro.NaoEncontrado, "Projeto não encontrado.");
+
+    private DateTime Agora() => relogio.GetUtcNow().UtcDateTime;
+
+    private static ProjetoDto Mapear(Projeto p) =>
+        new(p.Id, p.Nome, p.Versao, JsonSerializer.Deserialize<JsonElement>(p.Dados), p.CriadoEm, p.AtualizadoEm);
+}

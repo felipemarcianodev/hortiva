@@ -1,10 +1,27 @@
+using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Hortiva.API.Dtos;
+using Hortiva.API.Filters;
 using Hortiva.Infra.Ioc;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.WebHost.ConfigureKestrel(opcoes => opcoes.Limits.MaxRequestBodySize = LimiteDeCorpoAttribute.TamanhoMaximoEmBytes);
+
+builder.Services.AddControllers()
+    .AddJsonOptions(opcoes =>
+    {
+        opcoes.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        opcoes.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+    })
+    .ConfigureApiBehaviorOptions(opcoes =>
+    {
+        // Corpo malformado ou de tipo errado também responde no formato de erro do contrato.
+        opcoes.InvalidModelStateResponseFactory = _ => new BadRequestObjectResult(
+            new ErroDto("validacao", "A requisição é inválida: confira o formato do JSON enviado."));
+    });
 builder.Services.AddOpenApi();
 builder.Services.AddHortiva(builder.Configuration);
 

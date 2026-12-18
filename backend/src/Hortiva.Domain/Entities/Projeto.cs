@@ -1,3 +1,5 @@
+using Hortiva.Domain.Exceptions;
+
 namespace Hortiva.Domain.Entities;
 
 /// <summary>
@@ -6,6 +8,8 @@ namespace Hortiva.Domain.Entities;
 /// </summary>
 public class Projeto
 {
+    public const int TamanhoMaximoDoNome = 200;
+
     public Guid Id { get; private set; }
     public string Nome { get; private set; } = string.Empty;
     public string Dados { get; private set; } = "{}";
@@ -18,18 +22,73 @@ public class Projeto
 
     public static Projeto Criar(string nome, string dados, DateTime agoraUtc, Guid? donoId = null)
     {
-        if (string.IsNullOrWhiteSpace(nome)) throw new ArgumentException("O nome do projeto é obrigatório.", nameof(nome));
-        if (string.IsNullOrWhiteSpace(dados)) throw new ArgumentException("Os dados do projeto são obrigatórios.", nameof(dados));
+        var nomeValido = ValidarNome(nome);
+        ValidarDados(dados);
 
         return new Projeto
         {
             Id = Guid.NewGuid(),
-            Nome = nome.Trim(),
+            Nome = nomeValido,
             Dados = dados,
             Versao = 1,
             DonoId = donoId,
             CriadoEm = agoraUtc,
             AtualizadoEm = agoraUtc,
         };
+    }
+
+    /// <summary>Renomeia sem gerar nova versão.</summary>
+    public void Renomear(string nome, DateTime agoraUtc)
+    {
+        Nome = ValidarNome(nome);
+        AtualizadoEm = agoraUtc;
+    }
+
+    /// <summary>Salva nome e dados e avança a versão. Falha se o cliente não tem a versão atual.</summary>
+    public void Salvar(string nome, string dados, int versaoEsperada, DateTime agoraUtc)
+    {
+        var nomeValido = ValidarNome(nome);
+        ValidarDados(dados);
+        ExigirVersao(versaoEsperada);
+
+        Nome = nomeValido;
+        Dados = dados;
+        Avancar(agoraUtc);
+    }
+
+    /// <summary>Restaura os dados de uma versão anterior como uma nova versão (o histórico não é reescrito).</summary>
+    public void Restaurar(ProjetoVersao versao, int versaoEsperada, DateTime agoraUtc)
+    {
+        if (versao.ProjetoId != Id)
+            throw new RecursoNaoEncontradoException("A versão informada não pertence a este projeto.");
+        ExigirVersao(versaoEsperada);
+
+        Dados = versao.Dados;
+        Avancar(agoraUtc);
+    }
+
+    private void ExigirVersao(int versaoEsperada)
+    {
+        if (versaoEsperada != Versao) throw new ConflitoDeVersaoException(Versao);
+    }
+
+    private void Avancar(DateTime agoraUtc)
+    {
+        Versao++;
+        AtualizadoEm = agoraUtc;
+    }
+
+    private static string ValidarNome(string nome)
+    {
+        if (string.IsNullOrWhiteSpace(nome)) throw new ArgumentException("O nome do projeto é obrigatório.", nameof(nome));
+        var limpo = nome.Trim();
+        if (limpo.Length > TamanhoMaximoDoNome)
+            throw new ArgumentException($"O nome do projeto deve ter até {TamanhoMaximoDoNome} caracteres.", nameof(nome));
+        return limpo;
+    }
+
+    private static void ValidarDados(string dados)
+    {
+        if (string.IsNullOrWhiteSpace(dados)) throw new ArgumentException("Os dados do projeto são obrigatórios.", nameof(dados));
     }
 }

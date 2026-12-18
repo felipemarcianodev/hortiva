@@ -1,3 +1,5 @@
+using Hortiva.Application;
+using Hortiva.Infra.Data;
 using Hortiva.Infra.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,9 +17,8 @@ public static class DependencyInjection
         var conexao = configuration.GetConnectionString(NomeDaConexao)
             ?? throw new InvalidOperationException($"Falta a connection string '{NomeDaConexao}'.");
 
-        services.AddDbContext<HortivaDbContext>(options => options
-            .UseNpgsql(conexao, npgsql => npgsql.MigrationsAssembly(typeof(HortivaDbContext).Assembly.GetName().Name))
-            .UseSnakeCaseNamingConvention());
+        services.AddApplication();
+        services.AddInfraData(conexao);
 
         services.AddHealthChecks().AddDbContextCheck<HortivaDbContext>("banco");
 
