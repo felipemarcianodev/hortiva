@@ -26,3 +26,7 @@ Thumbs.db
 frontend/e2e/results/
 playwright-report/
 test-results/
+
+# Projetos reais do Felipe: só para desenvolver nesta máquina, nunca no repositório público
+docs/referencia/projeto-*.json
+frontend/src/dominio/testes/local/

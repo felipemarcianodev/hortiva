@@ -2,7 +2,7 @@
 // Para cada frontend/src/dominio/testes/fixtures/<nome>.json grava o Resumo em ../gabaritos/<nome>.json
 // (e, para a fixture "migracao", também <nome>.carregado.json com o estado logo depois de migrate()).
 // Como rodar: cd frontend && node ferramentas/gabarito/gerar.mjs
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { abrir, resumo, arred, RAIZ } from './harness.mjs';
 
@@ -21,6 +21,18 @@ for (const f of readdirSync(dirFix).filter(f => f.endsWith('.json')).sort()) {
   n++;
   if (nome === 'migracao') { grava(path.join(dirGab, 'migracao.carregado.json'), carregado); n++; }
   console.log(`${nome}: ${r.objs.length} peças, ${r.avisos.length} avisos`);
+}
+
+// Projetos reais (testes/local/, fora do Git): mesmo gabarito, só nesta máquina.
+const dirLocal = path.join(base, 'local');
+if (existsSync(path.join(dirLocal, 'fixtures'))) {
+  mkdirSync(path.join(dirLocal, 'gabaritos'), { recursive: true });
+  for (const f of readdirSync(path.join(dirLocal, 'fixtures')).filter(f => f.endsWith('.json')).sort()) {
+    const { sim, carregado } = await abrir(JSON.parse(readFileSync(path.join(dirLocal, 'fixtures', f), 'utf8')));
+    const r = resumo(sim, carregado);
+    grava(path.join(dirLocal, 'gabaritos', f), r);
+    console.log(`local/${f.replace(/\.json$/, '')}: ${r.objs.length} peças, ${r.avisos.length} avisos`);
+  }
 }
 
 // Operações sobre o projeto, comparadas à parte: isoTile (cobrirComIsopor), isoCut (cortarIsoporEmVolta),

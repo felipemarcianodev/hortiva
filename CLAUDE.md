@@ -109,6 +109,7 @@ Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bo
 - `frontend/src/dominio` **não importa** Angular, three.js nem nada do navegador. Cada cálculo e cada regra de aviso tem teste no Vitest.
 - O 3D é uma projeção do estado, nunca a fonte dele: o componente Angular entrega o estado à camada `cena/` e recebe eventos (peça clicada, arrastada, solta).
 - O backend não recalcula as regras do simulador: valida o contrato do JSON, guarda, versiona e cuida de catálogo, lojas e preços.
+- **Projetos reais do Felipe** (os JSON que ele passa para desenvolver) **nunca vão para o repositório**, que é público: ficam em `frontend/src/dominio/testes/local/` e `docs/referencia/projeto-*.json`, ambos no `.gitignore`. Antes de publicar qualquer arquivo que veio dele, perguntar.
 - **Gabarito:** `frontend/ferramentas/gabarito/` roda o próprio protótipo no jsdom e grava as saídas esperadas em `frontend/src/dominio/testes/gabaritos/`, comparadas pelo `gabarito.spec.ts`. Mudou regra do domínio: o gabarito diz se ainda bate com o protótipo. **Nunca editar um gabarito à mão**; regerar com `node ferramentas/gabarito/gerar.mjs` (as fixtures com `criar-fixtures.mjs`). Divergência intencional do protótipo exige decisão do dono e nota no plano.
 - Cobertura: `npm run test:cobertura` mede só `src/dominio`, com piso de 90% nas quatro métricas (`angular.json`).
 
