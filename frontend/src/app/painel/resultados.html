@@ -1,0 +1,51 @@
+<h2 class="res-titulo" data-testid="chamada">{{ chamada() }}</h2>
+<p class="hint">{{ subtitulo() }}</p>
+<div class="kpis" data-testid="kpis">
+  @for (k of kpis(); track $index) {
+    <div class="kpi" [class.main]="k.cl === 'main'"><b>{{ k.b }}</b><span>{{ k.s }}</span></div>
+  }
+</div>
+
+<h3 class="res-sub">Plano de corte</h3>
+<p class="hint">Cada barra é uma peça do material. As tábuas têm a mesma cor no 3D, e a área listrada é sobra.</p>
+<div data-testid="planos">
+  @for (g of planos(); track g.titulo) {
+    <h4 class="res-grupo">{{ g.titulo }}</h4>
+    @for (b of g.barras; track b.titulo) {
+      <div class="board">
+        <div class="t"><span>{{ b.titulo }}</span><span>{{ b.sobra }}</span></div>
+        <div class="bar">
+          @for (f of b.faixas; track $index) {
+            <div class="seg" [style.width.%]="f.largura" [style.background]="f.cor" [title]="f.rotulo">{{ f.texto }}</div>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<h3 class="res-sub">Lista de compras</h3>
+<div class="tabela-rolavel">
+  <table data-testid="compras">
+    <thead><tr><th>Item</th><th>Qtd</th><th>Detalhe</th></tr></thead>
+    <tbody>
+      @for (i of compras(); track $index) {
+        <tr><td>{{ i.nome }}</td><td class="n">{{ i.qtd }}</td><td>{{ i.detalhe }}</td></tr>
+      } @empty {
+        <tr><td colspan="3">Nada ainda.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<h3 class="res-sub">Lista de cortes</h3>
+<div class="tabela-rolavel">
+  <table data-testid="cortes">
+    <thead><tr><th>Peça</th><th>De onde</th><th>Qtd</th><th>Medida</th><th>Observação</th></tr></thead>
+    <tbody>
+      @for (c of cortes(); track $index) {
+        <tr><td>{{ c.peca }}</td><td>{{ c.de }}</td><td class="n">{{ c.qtd }}</td><td class="n">{{ c.medida }}</td><td>{{ c.obs }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

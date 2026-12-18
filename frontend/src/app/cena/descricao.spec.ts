@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { calcular } from '../../dominio';
+import { peca, projetoCom } from '../../dominio/auxiliar';
+import {
+  agruparPartes, descreverCano, descreverMarcador, descreverPeca, descreverRotulo, esmaecer, TONES, textoDoRotulo,
+  transformacaoDoGrupo,
+} from './descricao';
+import { descreverGuias, paredeDaPeca } from './guias';
+import { calcularVista, superficieNoRaio } from './superficie';
+
+const opc = { selId: null, soEmCotacao: false };
+
+describe('descrição das malhas', () => {
+  it('converte as partes de um canteiro em caixas com tons de madeira e terra', () => {
+    const r = calcular(projetoCom(peca('o1', 'caixa')));
+    const d = descreverPeca(r.projeto, r.projeto.objs[0], agruparPartes(r).get('o1')!, opc);
+    expect(d.malhas.length).toBe(r.all.length);
+    const tabua = d.malhas.find(m => TONES.includes(m.mat.cor as string));
+    expect(tabua?.geo.t).toBe('caixa');
+    expect(tabua?.bordas).toBeDefined();
+    expect(d.malhas.some(m => m.mat.cor === '#5b3a22')).toBe(true);
+    expect(d.malhas.every(m => m.id === 'o1')).toBe(true);
+  });
+
+  it('tambor com bomba dentro fica translúcido e sem escrita de profundidade', () => {
+    const r = calcular(projetoCom(peca('t1', 'tambor'), peca('b1', 'bomba', { em: 't1' })));
+    const t = r.projeto.objs[0];
+    const d = descreverPeca(r.projeto, t, agruparPartes(r).get('t1')!, opc);
+    expect(d.malhas[0].geo.t).toBe('cilindro');
+    expect(d.malhas[0].mat).toMatchObject({ op: 0.5, semEscritaProf: true });
+    const d2 = descreverPeca(r.projeto, t, agruparPartes(r).get('t1')!, { selId: 'b1', soEmCotacao: false });
+    expect(d2.malhas[0].mat.op).toBe(0.28);
+  });
+
+  it('luz ganha cone fantasma e cabo; esmaecer troca por casca cinza sem toque', () => {
+    const r = calcular(projetoCom(peca('l1', 'luz', { fix: 'teto', y: 100 })));
+    const d = descreverPeca(r.projeto, r.projeto.objs[0], agruparPartes(r).get('l1')!, opc);
+    expect(d.malhas.some(m => m.geo.t === 'cone' && m.fantasma)).toBe(true);
+    const e = esmaecer(d);
+    expect(e.malhas.every(m => m.fantasma && m.mat.op === 0.12)).toBe(true);
+    expect(e.linhas).toEqual([]);
+  });
+
+  it('cano selecionado ganha três bolinhas arrastáveis e cor de destaque', () => {
+    const r = calcular(projetoCom(peca('t1', 'tambor', { x: 10, z: 10 }), peca('t2', 'tambor', { x: 200, z: 10 }), peca('p1', 'cano', { de: 't1', para: 't2' })));
+    const cano = r.projeto.objs[2];
+    const rt = r.pipes[0].r;
+    const d = descreverCano(r.projeto, cano, rt, { selId: 'p1', soEmCotacao: false });
+    expect(d.malhas.filter(m => m.alca).map(m => m.alca)).toEqual(['a', 'w', 'b']);
+    expect(d.malhas.filter(m => !m.alca).every(m => m.mat.cor === '#ffd23f')).toBe(true);
+    const sem = descreverCano(r.projeto, cano, rt, opc);
+    expect(sem.malhas.some(m => m.alca)).toBe(false);
+  });
+
+  it('cano sem chegada selecionado mostra o aviso vermelho', () => {
+    const r = calcular(projetoCom(peca('t1', 'tambor'), peca('p1', 'cano', { de: 't1', para: '' })));
+    const d = descreverCano(r.projeto, r.projeto.objs[1], null, { selId: 'p1', soEmCotacao: false });
+    expect(d.sprites[0].texto).toBe('cano sem chegada');
+  });
+
+  it('rótulo do tambor não repete a função quando o nome já a contém', () => {
+    const r = calcular(projetoCom(peca('t1', 'tambor', { name: 'Decantador 1', func: 'decant' })));
+    expect(textoDoRotulo(r.projeto.objs[0])).toBe('Decantador 1');
+    const t2 = { ...r.projeto.objs[0], name: 'Tambor A', func: 'filtro' };
+    expect(textoDoRotulo(t2)).toBe('Tambor A\nFiltro biológico');
+    const rot = descreverRotulo(r.projeto, r.projeto.objs[0], opc, 20);
+    expect(rot.pos[1]).toBeGreaterThan(20);
+  });
+
+  it('marcador de queda fica 0,6 cm acima do ponto de apoio', () => {
+    const d = descreverMarcador({ id: 'a', lift: 20, landY: 90, target: 'b', w: 40, d: 30, cx: 5, cz: 6 });
+    expect(d.malhas[0].pos).toEqual([5, 90.6, 6]);
+    expect(d.linhas[0].pts).toEqual([[5, 90, 6], [5, 110, 6]]);
+  });
+
+  it('posição do grupo usa o centro da pegada e gira com a rotação', () => {
+    const r = calcular(projetoCom(peca('o1', 'caixa', { x: 10, z: 20, rot: 90, L: 100, W: 40 })));
+    const t = transformacaoDoGrupo(r.projeto, r.projeto.objs[0])!;
+    expect(t.pos).toEqual([30, 0, 70]);
+    expect(t.rotY).toBeCloseTo(Math.PI / 2);
+    const arco = calcular(projetoCom(peca('a1', 'arco', { host: 'xx' })));
+    expect(transformacaoDoGrupo(arco.projeto, arco.projeto.objs[0])).toBeNull();
+  });
+});
+
+describe('guias, superfície e vista', () => {
+  it('réguas do cômodo e cotas da peça selecionada no piso', () => {
+    const r = calcular(projetoCom(peca('o1', 'caixa', { x: 20, z: 10 })));
+    const g = descreverGuias(r.projeto, r.projeto.objs[0]);
+    expect(g.sprites.some(s => s.texto === 'pé-direito 260 cm')).toBe(true);
+    expect(g.sprites.some(s => s.texto === '20 cm da parede esquerda')).toBe(true);
+    expect(g.sprites.some(s => s.texto.startsWith('altura '))).toBe(true);
+    expect(descreverGuias(r.projeto, undefined).sprites.every(s => s.bg !== '#f0c419')).toBe(true);
+  });
+
+  it('janela é peça de parede; canteiro não', () => {
+    const r = calcular(projetoCom(peca('j1', 'janela', { parede: 'esq' }), peca('o1', 'caixa')));
+    expect(paredeDaPeca(r.projeto.objs[0])).toBe('esq');
+    expect(paredeDaPeca(r.projeto.objs[1])).toBeNull();
+  });
+
+  it('surfAt acha o piso, a parede do fundo e ignora o que está fora do cômodo', () => {
+    const cfg = { rw: 300, rd: 200, rh: 260 };
+    expect(superficieNoRaio(cfg, [100, 100, 100], [0, -1, 0])).toEqual({ kind: 'piso', p: [100, 0, 100] });
+    const fundo = superficieNoRaio(cfg, [100, 100, 100], [0, 0, -1]);
+    expect(fundo).toMatchObject({ kind: 'parede', wall: 'fundo' });
+    expect(superficieNoRaio(cfg, [100, 100, 100], [0, 1, 0.0001])).toBeNull();
+    expect(superficieNoRaio(cfg, [100, 100, 100], [1, 0, 0])).toMatchObject({ wall: 'dir', p: [300, 100, 100] });
+  });
+
+  it('vista isométrica centra no cômodo; em tela larga fica mais baixa e mais perto', () => {
+    const cfg = { rw: 300, rd: 200, rh: 260 };
+    expect(calcularVista('iso', cfg, 1, null).alvo).toEqual([150, 60, 100]);
+    const larga = calcularVista('iso', cfg, 2, null);
+    expect(larga.alvo[1]).toBe(90);
+    expect(larga.posicao[0]).toBeCloseTo(150 + 300 * 0.84 * 0.9);
+    const sel = calcularVista('sel', cfg, 2, { x0: 0, z0: 0, w: 50, d: 50, cx: 25, cz: 25, y0: 0, y1: 100 });
+    expect(sel.alvo).toEqual([25, 50, 25]);
+  });
+});

@@ -1,0 +1,223 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ALLOW, FIELDS, ONDE, PLACE, PREDEFINIDOS, PUMPS, RODS, ROT, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, minFlow, peso, pumpOf, rodInfo,
+  route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
+} from '../../dominio';
+import { ProjetoStore } from '../estado/projeto.store';
+
+export interface OpcaoDoCampo { v: string; l: string; desab?: boolean }
+
+export interface CampoDoEditor {
+  k: string;
+  l: string;
+  /** num, numo, chk, sel (lista fixa) ou lista (peças do projeto, apoio e bomba). */
+  t: 'num' | 'numo' | 'chk' | 'sel' | 'lista' | 'pump';
+  valor: string;
+  marcado: boolean;
+  opcoes: OpcaoDoCampo[];
+  placeholder: string;
+  dica?: string;
+}
+
+export interface BotaoDoEditor { m: string; rotulo: string; aria?: string; perigo?: boolean }
+export interface DicaDoEditor { texto: string; erro?: boolean }
+
+/** Texto do timer (timerInfo do protótipo). */
+function infoDoTimer(S: Projeto, o: any): string {
+  const pp: any = S.objs.find(x => x.id === o.cano), rt = pp && route(S, pp);
+  if (!rt) return 'Escolha o cano que o timer vai controlar.';
+  const cada = Math.max(1, +o.cada || 60), dura = Math.max(0, +o.dura || 0), n = Math.floor(1440 / cada), tot = n * dura;
+  const base = `Liga ${n} ${n === 1 ? 'vez' : 'vezes'} por dia, ${fmt(tot, 0)} minutos no total.`;
+  if (rt.needPump && rt.pump) {
+    const v = pumpOf(rt.pump.vz)[0], l = v * dura / 60;
+    return `${base} O timer liga a bomba de ${v} L/h, que manda uns ${fmt(l, 0)} litros em cada ciclo${rt.sh ? ' pelo chuveiro' : ''}.`;
+  }
+  if (rt.needPump) return `${base} Esse cano precisa de bomba, então coloque uma dentro de ${S.objs.find(x => x.id === pp.de)?.name || 'a peça de saída'} para o timer ligar.`;
+  return `${base} Como nesse cano a água desce sozinha, o timer abre uma válvula solenoide no cano, que já entra na lista de compras.`;
+}
+
+/** Editor da peça selecionada: os campos de FIELDS, o status e os botões (renderEditor do protótipo). */
+@Component({
+  selector: 'app-editor-peca',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './editor-peca.html',
+})
+export class EditorPecaComponent {
+  protected readonly store = inject(ProjetoStore);
+  protected readonly status = STATUS;
+  /** Texto que a pessoa está digitando, para o campo não ser reescrito no meio da digitação. */
+  private digitado = new Map<string, string>();
+  private digitadoDe = '';
+
+  protected readonly peca = computed<Peca | null>(() => {
+    const id = this.store.selecionadaId();
+    return this.store.normalizado().objs.find(o => o.id === id) ?? null;
+  });
+
+  protected readonly titulo = computed(() => { const o = this.peca(); return o ? TYPES[o.type].label : 'Peça'; });
+
+  protected readonly tamanho = computed(() => {
+    const o: any = this.peca(), pr: Predefinido | undefined = o ? PREDEFINIDOS[o.type as TipoPeca] : undefined;
+    if (!pr) return null;
+    return { opcoes: pr.lista.map((r: number[], i: number) => ({ v: String(i), l: pr.rotulo(r), marcado: +o.vol === r[0] })) };
+  });
+
+  protected readonly campos = computed<CampoDoEditor[]>(() => {
+    const o: any = this.peca();
+    if (!o) return [];
+    const S = this.store.normalizado();
+    const objs = S.objs as any[];
+    const lst = (filtro: (x: any) => boolean, vazio: string): OpcaoDoCampo[] =>
+      [{ v: '', l: vazio }, ...objs.filter(filtro).map(x => ({ v: x.id as string, l: x.name as string }))];
+    return (FIELDS[o.type as TipoPeca] || [])
+      .filter(f => f[0] !== 'nrod' || (RODS[o.rod] && !RODS[o.rod].base))
+      .filter(f => o.dob || !['hq', 'hl', 'hb'].includes(f[0]))
+      .filter(f => o.type !== 'jardim' || ((f[0] !== 'col' || o.tipo === 'ripasc') && (f[0] !== 'n' || o.tipo !== 'ripas')
+        && (jw(o) ? !['apoio', 'x', 'z', 'rot', 'rod', 'nrod'].includes(f[0]) : !['parede', 'pos'].includes(f[0]))))
+      .filter(f => o.type !== 'chuveiro' || (o.forma === 'furado' ? f[0] !== 'diam' : !['comp', 'esp', 'furo'].includes(f[0])))
+      .map(([k, l, t, opts]): CampoDoEditor => {
+        const v = o[k];
+        const c: CampoDoEditor = { k, l, t: 'num', valor: v === undefined || v === null ? '' : String(v), marcado: !!v, opcoes: [], placeholder: '' };
+        if (t === 'numo') {
+          const rt = o.type === 'cano' && route(S, o);
+          c.t = 'numo';
+          c.placeholder = rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
+        } else if (t === 'chk') c.t = 'chk';
+        else if (t === 'sel') { c.t = 'sel'; c.opcoes = (opts as any[][]).map(([a, b]) => ({ v: String(a), l: String(b) })); c.valor = String(v); }
+        else if (t === 'obj') { c.t = 'lista'; c.opcoes = lst(x => PLACE.includes(x.type), 'Escolha'); }
+        else if (t === 'cont') { c.t = 'lista'; c.opcoes = lst(x => ['aquario', 'caixad', 'tambor'].includes(x.type), 'Escolha'); }
+        else if (t === 'host') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'caixa' || x.type === 'bancada', 'Escolha'); }
+        else if (t === 'pipe') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'cano', 'Escolha'); }
+        else if (t === 'sobre') { c.t = 'lista'; c.opcoes = lst(x => PLACE.includes(x.type), 'Nenhuma, posição livre'); }
+        else if (t === 'apoio') {
+          c.t = 'lista';
+          const sup = o.apoio && objs.find(x => x.id === o.apoio);
+          c.valor = o.apoio ? `${o.apoio}:${sup ? lvIdx(S, o, sup) : 0}` : '';
+          c.opcoes = [{ v: '', l: 'Chão' }];
+          objs.filter(x => PLACE.includes(x.type) && x !== o && x.apoio !== o.id).forEach(x => {
+            const L = levels(S, x);
+            L.forEach((lv, i) => c.opcoes.push({ v: `${x.id}:${i}`, l: x.name + (L.length > 1 ? ' (' + lv.lab + ')' : '') }));
+          });
+        } else if (t === 'pump') {
+          const h = objs.find(x => x.id === o.em), mf = h ? minFlow(h) : 0;
+          c.t = 'pump';
+          c.valor = String(+v);
+          c.opcoes = PUMPS.map(p => ({ v: String(p[0]), l: `${p[0]} L/h, sobe ${fmt(p[1])} m, ${p[2]} W${p[0] < mf ? ' (fraca)' : ''}`, desab: p[0] < mf }));
+          if (h) c.dica = `${h.name} tem uns ${fmt(vol(h), 0)} L, então a vazão mínima é ${fmt(mf, 0)} L/h.`;
+        }
+        return c;
+      });
+  });
+
+  protected readonly dicas = computed<DicaDoEditor[]>(() => {
+    const o: any = this.peca();
+    if (!o) return [];
+    const S = this.store.normalizado(), objs = S.objs as any[], out: DicaDoEditor[] = [];
+    const porId = (id: string): any => objs.find(x => x.id === id);
+    if (o.type === 'timer') out.push({ texto: infoDoTimer(S, o) });
+    if (o.type === 'chuveiro' && o.forma === 'furado') {
+      const f = furInfo(S, o), n = Math.max(1, Math.floor(f.L / Math.max(2, +o.esp || 10)));
+      out.push({ texto: `Cano de ${f.dm} mm com ${fmt(f.L, 0)} cm, fechado nas duas pontas, com ${n} furos de ${+o.furo || 3} mm, um a cada ${+o.esp || 10} cm. A água chega pelo meio, num tê.` });
+    }
+    if (o.type === 'cano' && !route(S, o)) {
+      out.push({
+        erro: true,
+        texto: !porId(o.de) && !porId(o.para) ? 'Este cano não aparece no desenho porque não tem saída nem chegada. Escolha as duas acima ou exclua o cano.'
+          : !porId(o.para) ? 'Este cano não aparece no desenho porque falta a chegada. Escolha em "Chega por cima de" ou exclua o cano, se ele sobrou.'
+            : !porId(o.de) ? 'Este cano não aparece no desenho porque falta a saída. Escolha em "Sai de" ou exclua o cano.'
+              : 'A saída e a chegada são a mesma peça. Escolha peças diferentes.',
+      });
+    }
+    if (ROT.includes(o.type)) {
+      const kg = peso(S, o), ri = rodInfo(S, o);
+      out.push({
+        texto: `Peso cheio estimado: ${fmt(kg, 0)} kg${objs.some(x => x.apoio === o.id) ? ', contando o que está em cima' : ''}.`
+          + (ri ? (ri.r.base ? ` O carrinho aguenta ${ri.r.kg} kg${ri.ok ? ', então está bom.' : ', então não aguenta.'}`
+            : ` Cada rodízio carrega uns ${fmt(ri.per, 0)} kg e o escolhido aguenta ${ri.r.kg} kg${ri.ok ? ', então está bom.' : ', então não aguenta.'}`)
+            + (o.type === 'aquario' ? ' Mova o aquário só vazio, porque o vidro pode trincar com a torção da base.' : '') : ''),
+      });
+    }
+    const al = ALLOW[o.type as TipoPeca];
+    if (al) {
+      out.push({
+        texto: `Pode ficar ${lista(al.fica.map(k => ONDE[k]))}.`
+          + (al.recebe.length ? ' Recebe: ' + lista(al.recebe.map(t => ((TYPES as any)[t]?.label || 'cano com furos').toLowerCase())) + '.' : ''),
+      });
+    }
+    return out;
+  });
+
+  protected readonly botoes = computed<{ acoes: BotaoDoEditor[] }>(() => {
+    const o: any = this.peca();
+    if (!o) return { acoes: [] };
+    const S = this.store.normalizado(), b: BotaoDoEditor[] = [];
+    if (o.type === 'cano') b.push({ m: 'pick-de', rotulo: 'Tocar na saída no 3D' }, { m: 'pick-para', rotulo: 'Tocar na chegada no 3D' });
+    else if (PLACE.includes(o.type)) b.push({ m: 'pipe', rotulo: 'Ligar um cano daqui' });
+    const sup: any = o.apoio && S.objs.find(x => x.id === o.apoio);
+    if (sup && levels(S, sup).length > 1) b.push({ m: 'lv+', rotulo: 'Nível acima' }, { m: 'lv-', rotulo: 'Nível abaixo' });
+    if (o.type === 'isopor') {
+      b.push({ m: '-x', rotulo: '←', aria: 'Mover para trás ao longo' }, { m: '+x', rotulo: '→', aria: 'Mover para a frente ao longo' },
+        { m: '+y', rotulo: 'Subir' }, { m: '-y', rotulo: 'Descer' }, { m: 'full', rotulo: 'Cobrir tudo' });
+      if (!flat(o)) b.push({ m: 'isocut', rotulo: 'Recortar em volta das peças' });
+    } else if (PLACE.includes(o.type) || (o.type === 'luz' && !o.sobre && o.fix !== 'parede')) {
+      b.push({ m: '-x', rotulo: '←', aria: 'Mover para a esquerda' }, { m: '+x', rotulo: '→', aria: 'Mover para a direita' },
+        { m: '-z', rotulo: '↑', aria: 'Mover para o fundo' }, { m: '+z', rotulo: '↓', aria: 'Mover para a frente' },
+        { m: '+y', rotulo: 'Subir' }, { m: '-y', rotulo: 'Descer' });
+      if (o.type !== 'luz') b.push({ m: 'rot', rotulo: 'Girar' });
+    }
+    b.push({ m: 'dup', rotulo: 'Duplicar' }, { m: 'del', rotulo: 'Excluir', perigo: true });
+    return { acoes: b };
+  });
+
+  /** Valor mostrado: enquanto a pessoa digita, mantém o texto dela (o protótipo não redesenha o campo). */
+  protected valorDe(c: CampoDoEditor): string {
+    const id = this.store.selecionadaId() ?? '';
+    if (id !== this.digitadoDe) { this.digitado.clear(); this.digitadoDe = id; }
+    return this.digitado.get(c.k) ?? c.valor;
+  }
+
+  protected aoDigitar(c: CampoDoEditor, ev: Event): void {
+    const el = ev.target as HTMLInputElement;
+    const id = this.store.selecionadaId();
+    if (!id) return;
+    this.digitado.set(c.k, el.value);
+    this.store.alterarCampo(id, c.k, el.value, el.type === 'number' ? 'number' : 'texto');
+  }
+
+  protected aoDigitarNome(ev: Event): void {
+    const id = this.store.selecionadaId();
+    if (id) this.store.alterarCampo(id, 'name', (ev.target as HTMLInputElement).value, 'texto');
+  }
+
+  protected aoEscolher(c: CampoDoEditor, ev: Event): void {
+    const el = ev.target as HTMLSelectElement;
+    const id = this.store.selecionadaId();
+    if (!id) return;
+    this.digitado.delete(c.k);
+    this.store.alterarCampo(id, c.k, el.value, 'texto');
+  }
+
+  protected aoMarcar(c: CampoDoEditor, ev: Event): void {
+    const id = this.store.selecionadaId();
+    if (id) this.store.alterarCampo(id, c.k, (ev.target as HTMLInputElement).checked, 'checkbox');
+  }
+
+  protected aoSairDoCampo(c: CampoDoEditor): void {
+    this.digitado.delete(c.k);
+  }
+
+  protected aoEscolherTamanho(ev: Event): void {
+    const id = this.store.selecionadaId();
+    if (id) this.store.alterarTamanho(id, (ev.target as HTMLSelectElement).value);
+  }
+
+  protected aoMudarStatus(ev: Event): void {
+    const id = this.store.selecionadaId();
+    if (id) this.store.alterarStatus(id, (ev.target as HTMLSelectElement).value);
+  }
+
+  protected acao(m: string): void {
+    const id = this.store.selecionadaId();
+    if (id) this.store.acaoDoEditor(id, m);
+  }
+}

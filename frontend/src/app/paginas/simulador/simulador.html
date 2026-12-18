@@ -1,0 +1,29 @@
+<header class="topo">
+  <div class="wrap">
+    <h1>Simulador do espaço de cultivo</h1>
+    <nav class="tabs" aria-label="Abas">
+      <a href="/" aria-current="page" (click)="$event.preventDefault()">Montagem 3D</a>
+      <a aria-disabled="true" class="desabilitada" title="Disponível na Fase 6">Cotações e status</a>
+    </nav>
+  </div>
+</header>
+<main class="work">
+  <app-painel />
+  <div id="stage" class="palco" aria-label="Modelo 3D do espaço">
+    <app-cena [resultado]="store.resultado()" [selecionadaId]="store.selecionadaId()" [opcoes]="store.opcoes()"
+      [enquadrar]="store.enquadrar()" [modoEscolha]="store.modoEscolha()" (evento)="store.aplicarEvento($event)" />
+    @if (store.exemploVisivel()) { <div class="tag" id="extag">Exemplo inicial para você editar ou apagar</div> }
+    <app-menu-contexto />
+    <app-barra-escolha />
+    <div class="over">
+      <div class="views">
+        <label class="chip"><input id="guides" type="checkbox" [checked]="store.opcoes().guias" (change)="store.alternarOpcao('guias')" style="width:20px;height:20px"> <span>Réguas</span></label>
+        <label class="chip"><input id="onlyq" type="checkbox" [checked]="store.opcoes().soEmCotacao" (change)="store.alternarOpcao('soEmCotacao')" style="width:20px;height:20px"> <span>Só<span class="lg"> em</span> cotação</span></label>
+      </div>
+      <div class="views">
+        @for (v of vistas; track v.v) { <button type="button" [attr.data-v]="v.v" (click)="vista(v.v)">{{ v.rotulo }}</button> }
+      </div>
+    </div>
+  </div>
+</main>
+<app-dialogo-confirmacao />

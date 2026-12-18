@@ -158,6 +158,14 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 
 ### Fase 4: front com o 3D
 
+> **[x] Feita em 18/12/2026, falta a validação visual do 3D.** Cena three.js em `frontend/src/app/cena` (projeção do `Resultado`, eventos `selecionar`, `alterar`, `menuPeca`, `menuSuperficie` e `escolhida`), store com signals e desfazer por instantâneos, painel com as abas Peças, Cômodo e Material, menu de contexto, modo de escolha, avisos, kit de aquaponia, isopor nas 3 paredes, importar e exportar. Operações de edição puras em `frontend/src/dominio/edicao.ts`. 223 testes no front, cobertura do domínio de 98% em instruções e 91% em ramificações; o simulador carrega por rota lazy (three.js num chunk de 668 kB).
+>
+> - [ ] **Validar o 3D num navegador com WebGL** (o Chrome desta máquina está com WebGL desligado): projeto do protótipo aparecendo igual, arrastar e empilhar nos andares, peças de parede, bolinhas dos canos, menus por botão direito e toque longo, réguas e etiquetas.
+> - [x] Sem WebGL, a tela mostra o aviso do protótipo ("Não foi possível carregar o 3D. As listas continuam funcionando.") e o painel segue funcionando; antes, a exceção derrubava a página inteira.
+> - [x] Container do front com o usuário da máquina e imagem Debian, sem volume de root para o `node_modules`.
+>
+> **Notas (protótipo vale):** "Separar peças" e "Empilhar ao arrastar" ficaram de fora (empilhar sempre ligado, como o padrão do protótipo); o arraste do cano grava `ap`, `bp`, `wx` e `wz`, não `ry`; o layout lado a lado começa em 960 px, como no CSS do protótipo.
+
 - Store com signals: o projeto, a peça selecionada, `avisos = computed(() => validar(projeto()))`, desfazer e refazer por instantâneos.
 - Layout igual ao do protótipo: painel lateral com as abas Peças, Cômodo e Material, e o 3D ocupando o resto da tela. No celular, o 3D em cima e o painel embaixo.
 - Camada de cena three.js: desenha a partir do estado, faz o raycast e devolve eventos. Reproduzir os comportamentos do protótipo:

@@ -1,0 +1,31 @@
+import { ChangeDetectionStrategy, Component, HostListener, inject, viewChild } from '@angular/core';
+import { CenaComponent } from '../../cena/cena';
+import { ProjetoStore } from '../../estado/projeto.store';
+import { BarraEscolhaComponent } from '../../painel/barra-escolha';
+import { DialogoConfirmacaoComponent } from '../../painel/dialogo-confirmacao';
+import { MenuContextoComponent } from '../../painel/menu-contexto';
+import { PainelComponent } from '../../painel/painel';
+
+/** Tela do simulador: painel lateral e 3D (no celular, o 3D em cima e o painel embaixo). */
+@Component({
+  selector: 'app-simulador',
+  imports: [CenaComponent, PainelComponent, MenuContextoComponent, BarraEscolhaComponent, DialogoConfirmacaoComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './simulador.html',
+})
+export class Simulador {
+  protected readonly store = inject(ProjetoStore);
+  private readonly cena = viewChild(CenaComponent);
+
+  protected readonly vistas: Array<{ v: 'iso' | 'top' | 'front' | 'sel'; rotulo: string }> = [
+    { v: 'iso', rotulo: '3D' }, { v: 'top', rotulo: 'De cima' }, { v: 'front', rotulo: 'De frente' }, { v: 'sel', rotulo: 'Peça' },
+  ];
+
+  protected vista(v: 'iso' | 'top' | 'front' | 'sel'): void { this.cena()?.definirVista(v); }
+
+  @HostListener('document:keydown', ['$event'])
+  protected aoTeclar(e: KeyboardEvent): void {
+    const alvo = (e.target as HTMLElement | null)?.tagName ?? '';
+    this.store.aoTeclar(e, /INPUT|TEXTAREA|SELECT/.test(alvo));
+  }
+}

@@ -1,0 +1,52 @@
+import { Component, input, output } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import type { Resultado } from '../../../dominio';
+import { CenaComponent } from '../../cena/cena';
+import type { EventoCena, ModoEscolha, OpcoesDaCena } from '../../cena/eventos';
+import { ProjetoStore } from '../../estado/projeto.store';
+import { Simulador } from './simulador';
+
+@Component({ selector: 'app-cena', template: '<div data-testid="cena"></div>' })
+class CenaFalsa {
+  readonly resultado = input.required<Resultado>();
+  readonly selecionadaId = input<string | null>(null);
+  readonly opcoes = input<OpcoesDaCena>({ guias: true, soEmCotacao: false });
+  readonly enquadrar = input<number>(0);
+  readonly modoEscolha = input<ModoEscolha | null>(null);
+  readonly evento = output<EventoCena>();
+}
+
+describe('Simulador (página)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ imports: [Simulador] });
+    TestBed.overrideComponent(Simulador, { remove: { imports: [CenaComponent] }, add: { imports: [CenaFalsa] } });
+  });
+
+  it('monta o painel e o 3D, e leva os eventos da cena ao estado', async () => {
+    const fx = TestBed.createComponent(Simulador);
+    await fx.whenStable();
+    fx.detectChanges();
+    const el = fx.nativeElement as HTMLElement;
+    expect(el.querySelector('app-painel')).not.toBeNull();
+    expect(el.querySelector('[data-testid=cena]')).not.toBeNull();
+    expect(el.querySelector('#extag')).not.toBeNull();
+    expect(el.querySelector('.tabs a[aria-disabled=true]')?.textContent).toContain('Cotações e status');
+    const cena = fx.debugElement.query((d) => d.componentInstance instanceof CenaFalsa).componentInstance as CenaFalsa;
+    cena.evento.emit({ tipo: 'selecionar', pecaId: 'o3' });
+    expect(TestBed.inject(ProjetoStore).selecionadaId()).toBe('o3');
+    expect(el.querySelectorAll('[data-v]')).toHaveLength(4);
+  });
+
+  it('Ctrl+Z desfaz pelo teclado e a barra de escolha aparece', async () => {
+    const fx = TestBed.createComponent(Simulador);
+    const store = TestBed.inject(ProjetoStore);
+    store.adicionar('caixa');
+    fx.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
+    expect(store.projeto().objs).toHaveLength(8);
+    store.iniciarEscolha('o5', 'de');
+    fx.detectChanges();
+    expect((fx.nativeElement as HTMLElement).querySelector('.pickbar')).not.toBeNull();
+  });
+});

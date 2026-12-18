@@ -1,0 +1,88 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { STATUS, type Aviso } from '../../dominio';
+import { type AbaDoPainel, ProjetoStore } from '../estado/projeto.store';
+import { ConfigComodoComponent } from './config-comodo';
+import { EditorPecaComponent } from './editor-peca';
+import { ResultadosComponent } from './resultados';
+
+interface BotaoDeTipo { t: string; rotulo: string }
+interface GrupoDeBotoes { titulo: string; botoes: BotaoDeTipo[]; kit?: boolean; iso?: boolean }
+
+/** Painel lateral: abas Peças, Cômodo e Material, desfazer e refazer, lista de peças, avisos e projeto em texto. */
+@Component({
+  selector: 'app-painel',
+  imports: [ConfigComodoComponent, EditorPecaComponent, ResultadosComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './painel.html',
+})
+export class PainelComponent {
+  protected readonly store = inject(ProjetoStore);
+  protected readonly texto = signal('');
+
+  protected readonly abas: Array<{ id: AbaDoPainel; rotulo: string }> = [
+    { id: 'pecas', rotulo: 'Peças' }, { id: 'comodo', rotulo: 'Cômodo' }, { id: 'mat', rotulo: 'Material' },
+  ];
+
+  protected readonly grupos: GrupoDeBotoes[] = [
+    { titulo: 'Madeira', botoes: [
+      { t: 'caixa', rotulo: 'Canteiro ou vaso' }, { t: 'bancada', rotulo: 'Bancada' }, { t: 'estante', rotulo: 'Estante de andares' },
+      { t: 'arco', rotulo: 'Arco para trepadeira' }, { t: 'jardim', rotulo: 'Jardim vertical' } ] },
+    { titulo: 'Água', kit: true, botoes: [
+      { t: 'aquario', rotulo: 'Aquário' }, { t: 'caixad', rotulo: 'Caixa d\'água' }, { t: 'tambor', rotulo: 'Tambor' },
+      { t: 'bomba', rotulo: 'Bomba submersível' }, { t: 'cano', rotulo: 'Cano' }, { t: 'chuveiro', rotulo: 'Chuveiro' },
+      { t: 'furado', rotulo: 'Cano com furos' }, { t: 'timer', rotulo: 'Timer' } ] },
+    { titulo: 'Luz, janela e isolamento', iso: true, botoes: [
+      { t: 'luz', rotulo: 'Luz' }, { t: 'isopor', rotulo: 'Placa de isopor' }, { t: 'suspenso', rotulo: 'Vaso suspenso' }, { t: 'janela', rotulo: 'Janela' } ] },
+  ];
+
+  /** Lista de peças com a ponta de cada cano (renderObjs do protótipo). */
+  protected readonly pecas = computed(() => {
+    const objs = this.store.normalizado().objs as any[], sel = this.store.selecionadaId();
+    const nome = (id: string): string | undefined => objs.find(x => x.id === id)?.name;
+    return objs.map(o => {
+      let via = '', ruim = false;
+      if (o.type === 'cano') {
+        const a = nome(o.de), b = nome(o.para);
+        ruim = !a || !b;
+        via = a && b ? `${a} → ${b}` : '⚠ ' + (!a && !b ? 'sem saída e chegada' : !a ? 'sem saída' : 'sem chegada');
+      }
+      return { id: o.id as string, nome: o.name as string, cor: STATUS[(+o.st || 1) - 1][1], via, ruim, ativa: o.id === sel };
+    });
+  });
+
+  /** Avisos sem repetição de texto e peça (como o `seen` do protótipo). */
+  protected readonly avisos = computed<Aviso[]>(() => {
+    const vistos = new Set<string>(), ids = new Set(this.store.projeto().objs.map(o => o.id));
+    return this.store.avisos().filter(w => { const k = w.texto + (w.pecaId || ''); if (vistos.has(k)) return false; vistos.add(k); return true; })
+      .map(w => ({ ...w, pecaId: w.pecaId && ids.has(w.pecaId) ? w.pecaId : null }));
+  });
+
+  protected abrirAba(a: AbaDoPainel): void { this.store.aba.set(a); }
+
+  protected mostrar(id: string): void {
+    this.store.aba.set('pecas');
+    this.store.selecionar(id);
+  }
+
+  protected adicionar(t: string): void { this.store.adicionar(t); }
+
+  /** Texto do projeto: o digitado, ou o JSON atual enquanto a pessoa não mexeu. */
+  protected readonly textoDoProjeto = computed(() => this.editado() ? this.texto() : this.store.json());
+  private readonly editado = signal(false);
+
+  protected aoEditarProjeto(ev: Event): void {
+    this.editado.set(true);
+    this.texto.set((ev.target as HTMLTextAreaElement).value);
+  }
+
+  protected carregarTexto(): void {
+    if (this.store.importar(this.textoDoProjeto())) this.editado.set(false);
+  }
+
+  protected restaurar(): void {
+    this.editado.set(false);
+    this.store.restaurarExemplo();
+  }
+
+  protected copiar(): void { void this.store.copiar(); }
+}

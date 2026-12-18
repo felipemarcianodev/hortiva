@@ -1,0 +1,72 @@
+<aside class="side" aria-label="Painel de montagem">
+  <div class="stabs" role="tablist">
+    @for (a of abas; track a.id) {
+      <button type="button" role="tab" [attr.data-st]="a.id" [attr.aria-selected]="store.aba() === a.id" (click)="abrirAba(a.id)">{{ a.rotulo }}</button>
+    }
+  </div>
+
+  @switch (store.aba()) {
+    @case ('pecas') {
+      <div class="spane">
+        <div class="hist">
+          <button type="button" id="undo" [disabled]="!store.podeDesfazer()" (click)="store.desfazer()">← Desfazer</button>
+          <button type="button" id="redo" [disabled]="!store.podeRefazer()" (click)="store.refazer()">Refazer →</button>
+        </div>
+        @for (g of grupos; track g.titulo) {
+          <div class="add">
+            <b>{{ g.titulo }}</b>
+            @for (b of g.botoes; track b.t) {
+              <button type="button" [attr.data-t]="b.t" (click)="adicionar(b.t)">{{ b.rotulo }}</button>
+            }
+            @if (g.kit) { <button type="button" id="kit" (click)="store.kit()">Sistema de recirculação (Embrapa)</button> }
+            @if (g.iso) { <button type="button" id="isoAll" (click)="store.isoporEmTudo()">Isopor nas 3 paredes</button> }
+          </div>
+        }
+        <div class="objs" id="objs" data-testid="lista-de-pecas">
+          @for (p of pecas(); track p.id) {
+            <button type="button" [attr.data-id]="p.id" [attr.aria-pressed]="p.ativa" [class.bad]="p.ruim" (click)="store.selecionar(p.id)">
+              <span class="dot" [style.background]="p.cor"></span>{{ p.nome }}@if (p.via) { <small class="via"> {{ p.via }}</small> }
+            </button>
+          }
+        </div>
+        <div class="box" id="editor"><app-editor-peca /></div>
+      </div>
+    }
+    @case ('comodo') {
+      <div class="spane">
+        <p class="hint">Medidas internas do cômodo onde você vai montar tudo.</p>
+        <app-config-comodo grupo="comodo" />
+      </div>
+    }
+    @case ('mat') {
+      <div class="spane">
+        <p class="hint">Tamanhos do material que você compra. O plano de corte e a lista de compras usam essas medidas.</p>
+        <app-config-comodo grupo="material" />
+        <div class="resultados"><app-resultados /></div>
+      </div>
+    }
+  }
+
+  <div class="warn" id="warn" role="status" data-testid="avisos">
+    @if (store.mensagem()) { <p class="msg">{{ store.mensagem() }}</p> }
+    @if (avisos().length) {
+      <ul class="wl">
+        @for (w of avisos(); track $index) {
+          <li>{{ w.texto }}@if (w.pecaId) { <button type="button" data-wsel [attr.data-id]="w.pecaId" (click)="mostrar(w.pecaId)">Mostrar</button> }</li>
+        }
+      </ul>
+    }
+  </div>
+
+  <details class="proj">
+    <summary>Guardar ou carregar o projeto</summary>
+    <p class="hint">O projeto fica salvo neste navegador. Para levar a outro aparelho, copie o texto abaixo e cole lá.</p>
+    <textarea id="json" aria-label="Projeto em texto" [value]="textoDoProjeto()" (input)="aoEditarProjeto($event)"></textarea>
+    <div class="act">
+      <button type="button" id="copy" (click)="copiar()">Copiar</button>
+      <button type="button" id="loadj" (click)="carregarTexto()">Carregar o texto colado</button>
+      <button type="button" id="reset" (click)="restaurar()">Voltar ao exemplo</button>
+    </div>
+    <p class="hint" id="jmsg">{{ store.mensagemDoProjeto() }}</p>
+  </details>
+</aside>

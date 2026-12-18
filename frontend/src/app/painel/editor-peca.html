@@ -1,0 +1,60 @@
+@if (peca(); as o) {
+  <h3><span>{{ titulo() }}</span></h3>
+  <div class="f" data-testid="campos">
+    @if (tamanho(); as t) {
+      <label class="full">Tamanho
+        <select data-pre="1" (change)="aoEscolherTamanho($event)">
+          <option value="" [selected]="!o['vol']">Personalizado</option>
+          @for (op of t.opcoes; track op.v) { <option [value]="op.v" [selected]="op.marcado">{{ op.l }}</option> }
+        </select>
+      </label>
+    }
+    <label class="full">Status
+      <select data-k="st" (change)="aoMudarStatus($event)">
+        @for (s of status; track $index) { <option [value]="$index + 1" [selected]="+o.st === $index + 1">{{ $index + 1 }}. {{ s[0] }}</option> }
+      </select>
+    </label>
+    <label class="full">Nome
+      <input type="text" data-k="name" [value]="o.name" (input)="aoDigitarNome($event)">
+    </label>
+    @for (c of campos(); track c.k) {
+      @switch (c.t) {
+        @case ('chk') {
+          <label class="ck"><input type="checkbox" [attr.data-k]="c.k" [checked]="c.marcado" (change)="aoMarcar(c, $event)"> {{ c.l }}</label>
+        }
+        @case ('num') {
+          <label>{{ c.l }}<input type="number" step="any" inputmode="decimal" [attr.data-k]="c.k" [value]="valorDe(c)" (input)="aoDigitar(c, $event)" (blur)="aoSairDoCampo(c)"></label>
+        }
+        @case ('numo') {
+          <label>{{ c.l }}<input type="number" inputmode="decimal" [attr.data-k]="c.k" [value]="valorDe(c)" [placeholder]="c.placeholder" (input)="aoDigitar(c, $event)" (blur)="aoSairDoCampo(c)"></label>
+        }
+        @case ('sel') {
+          <label>{{ c.l }}
+            <select [attr.data-k]="c.k" (change)="aoEscolher(c, $event)">
+              @for (op of c.opcoes; track op.v) { <option [value]="op.v" [selected]="op.v === c.valor">{{ op.l }}</option> }
+            </select>
+          </label>
+        }
+        @default {
+          <label>{{ c.l }}
+            <select [attr.data-k]="c.k" (change)="aoEscolher(c, $event)">
+              @for (op of c.opcoes; track op.v) { <option [value]="op.v" [selected]="op.v === c.valor" [disabled]="op.desab">{{ op.l }}</option> }
+            </select>
+          </label>
+          @if (c.dica) { <p class="hint full">{{ c.dica }}</p> }
+        }
+      }
+    }
+    @for (d of dicas(); track $index) {
+      <p class="hint full" [class.erro]="d.erro">{{ d.texto }}</p>
+    }
+  </div>
+  <div class="act">
+    @for (b of botoes().acoes; track b.m) {
+      <button type="button" [attr.data-m]="b.m" [attr.aria-label]="b.aria" [class.del]="b.perigo" (click)="acao(b.m)">{{ b.rotulo }}</button>
+    }
+  </div>
+} @else {
+  <h3>Peça</h3>
+  <p class="hint">Adicione uma peça ou toque numa delas no 3D para editar.</p>
+}

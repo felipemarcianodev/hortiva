@@ -43,22 +43,24 @@ services:
       retries: 12
 
   web:
-    image: node:22-alpine
+    # Debian (glibc, como a máquina): o node_modules da pasta frontend serve aos dois lados.
+    image: node:22-bookworm-slim
     container_name: hortiva-web
+    # Mesmo usuário da máquina: o cache .angular e o node_modules não ficam com dono root na pasta montada.
+    user: "${UID:-1000}:${GID:-1000}"
     working_dir: /app
-    command: sh -c "npm ci && npx ng serve --host 0.0.0.0 --port 4210 --poll 2000"
+    command: sh -c "[ -d node_modules ] || npm ci; npx ng serve --host 0.0.0.0 --port 4210 --poll 2000"
     environment:
       API_URL: http://api:8080
       NG_CLI_ANALYTICS: "false"
+      npm_config_cache: /tmp/.npm
     ports:
       - "127.0.0.1:4210:4210"
     volumes:
       - ./frontend:/app
-      - hortiva-web-node-modules:/app/node_modules
     depends_on:
       api:
         condition: service_healthy
 
 volumes:
   hortiva-postgres:
-  hortiva-web-node-modules:

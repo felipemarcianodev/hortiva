@@ -1,0 +1,81 @@
+/** Transforma as descrições puras (`descricao.ts`, `guias.ts`) em objetos do three.js. */
+import {
+  BoxGeometry, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, EdgesGeometry, Group, Line,
+  LineSegments, Mesh, Object3D, PlaneGeometry, SphereGeometry, TubeGeometry, Vector3,
+} from 'three';
+import type { DescCena, GeoDesc, LinhaDesc, MalhaDesc, Vet } from './descricao';
+import type { Guias } from './guias';
+import type { Materiais } from './materiais';
+
+const v3 = (a: number[]): Vector3 => new Vector3(a[0], a[1], a[2]);
+
+export function criarGeometria(g: GeoDesc): BufferGeometry {
+  switch (g.t) {
+    case 'caixa': return new BoxGeometry(...g.s);
+    case 'cilindro': return new CylinderGeometry(g.rs, g.ri, g.h, g.seg, 1, !!g.aberto);
+    case 'esfera': return new SphereGeometry(g.r, g.ws, g.hs);
+    case 'cone': return new ConeGeometry(g.r, g.h, g.seg, 1, !!g.aberto);
+    case 'plano': return new PlaneGeometry(g.w, g.h);
+    case 'tubo': return new TubeGeometry(new CatmullRomCurve3(g.pts.map(v3)), 48, g.raio, 8, false);
+  }
+}
+
+/** Cria a malha (e as bordas, quando houver) e as adiciona ao grupo. */
+export function adicionarMalha(grupo: Object3D, d: MalhaDesc, mats: Materiais): Mesh {
+  const geo = criarGeometria(d.geo);
+  const m = new Mesh(geo, mats.mat(d.mat));
+  m.position.set(...d.pos);
+  if (d.rot) m.rotation.set(...d.rot);
+  if (d.esc) m.scale.set(...d.esc);
+  if (d.id) m.userData['id'] = d.id;
+  if (d.fantasma) m.userData['ghost'] = 1;
+  if (d.alca) m.userData['h'] = d.alca;
+  if (d.invisivel) m.visible = false;
+  if (d.ordem !== undefined) m.renderOrder = d.ordem;
+  grupo.add(m);
+  if (d.bordas) {
+    const l = new LineSegments(new EdgesGeometry(geo), mats.linha(d.bordas.cor, d.bordas.op));
+    l.position.copy(m.position);
+    grupo.add(l);
+  }
+  return m;
+}
+
+export function adicionarLinha(grupo: Object3D, d: LinhaDesc, mats: Materiais): void {
+  const geo = new BufferGeometry().setFromPoints(d.pts.map(v3));
+  grupo.add(new Line(geo, mats.linha(d.cor, d.op)));
+}
+
+/** Linha pontilhada de uma régua ou cota. */
+export function linhaTracejada(grupo: Object3D, a: Vet, b: Vet, cor: number, op: number, ds: number, mats: Materiais): void {
+  const l = new Line(new BufferGeometry().setFromPoints([v3(a), v3(b)]), mats.tracejado(cor, op, ds));
+  l.computeLineDistances();
+  grupo.add(l);
+}
+
+export function adicionarGuias(grupo: Object3D, g: Guias, mats: Materiais): void {
+  g.linhas.forEach(l => linhaTracejada(grupo, l.a, l.b, l.cor, l.op, l.ds, mats));
+  g.sprites.forEach(s => { const sp = mats.sprite(s.texto, s.H, s.fg, s.bg); sp.position.set(...s.pos); grupo.add(sp); });
+}
+
+/** Adiciona tudo de uma descrição ao grupo (malhas, linhas, textos e etiquetas). */
+export function adicionarDescricao(grupo: Object3D, d: DescCena, mats: Materiais): void {
+  d.malhas.forEach(m => adicionarMalha(grupo, m, mats));
+  d.linhas.forEach(l => adicionarLinha(grupo, l, mats));
+  d.sprites.forEach(s => { const sp = mats.sprite(s.texto, s.H, s.fg, s.bg); sp.position.set(...s.pos); grupo.add(sp); });
+  d.rotulos.forEach(r => { const m = mats.rotulo(r.texto, r.dim, r.maxW, r.maxH); m.position.set(...r.pos); grupo.add(m); });
+}
+
+/** Libera as geometrias de um grupo e esvazia (os materiais ficam no cache). */
+export function limpar(g: Object3D): void {
+  while (g.children.length) {
+    const m = g.children.pop()!;
+    m.traverse(x => {
+      (x as Mesh).geometry?.dispose();
+      // Ajudantes do three (grade, caixa de seleção) criam o próprio material: só eles são liberados aqui.
+      if (x.userData['proprio']) ((x as Mesh).material as { dispose(): void }).dispose();
+    });
+  }
+}
+
+export const novoGrupo = (): Group => new Group();

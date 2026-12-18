@@ -13,3 +13,4 @@ export * from './carga';
 export * from './cotacao';
 export { cortarIsoporEmVolta, cobrirComIsopor } from './isopor';
 export * from './resumo';
+export * from './edicao';

@@ -22,7 +22,7 @@ proxy do front nem pelo compose. Esta skill cobre esse vão.
 
 | Peça | Container | Porta no host | Observação |
 |---|---|---|---|
-| Front | `hortiva-web` | `4210` | `ng serve` (Node 22) com proxy `/api` para a API (`proxy.conf.js`, variável `API_URL`) |
+| Front | `hortiva-web` | `4210` | `ng serve` (Node 22, Debian, com o usuário da máquina) com proxy `/api` para a API (`proxy.conf.js`, variável `API_URL`); usa o `node_modules` da pasta `frontend` |
 | API | `hortiva-api` | `5140` | `/api/health` confere a conexão com o banco; aplica as migrations ao iniciar |
 | Postgres | `hortiva-postgres` | `5433` | volume `hortiva-postgres`; projetos como JSONB |
 
@@ -49,6 +49,8 @@ As portas só escutam em `127.0.0.1` e não colidem com as do Planuz. Fora do Do
 4. **Ao terminar**, se o usuário não for continuar testando, ofereça `docker compose stop` (na raiz) para liberar a máquina.
 
 ## Lembretes
+
+- O container do front roda com o usuário da máquina (`user` no compose) para não deixar `.angular` nem `node_modules` com dono root. Se aparecer `EACCES` no `ng serve` local, procure arquivos de root em `frontend/` (`find frontend -user root`) e apague-os com `docker run --rm -v "$PWD/frontend:/app" alpine rm -rf /app/.angular`.
 
 - Limpeza de containers de teste (Testcontainers) **só pelo label** `org.testcontainers=true`, nunca
   pela imagem: o filtro por imagem também pega o Postgres do compose.
