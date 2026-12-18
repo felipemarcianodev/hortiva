@@ -65,7 +65,12 @@ test.describe('canos', () => {
     await page.getByTestId('lista-de-pecas').locator('[data-id="k1"]').click();
     await esperarQuadros(page, 4);
 
-    const chegada = await pontoDaAlca(page, 'k1', 'b');
+    // Vista de cima, a curva (w) fica a poucos pixels da chegada (b) e é mais alta, então o raio no centro de b acerta w primeiro
+    // (no protótipo também: vale a primeira bolinha acertada). Pega b pelo lado oposto à curva, ainda dentro da bolinha.
+    const b = await pontoDaAlca(page, 'k1', 'b');
+    const w = await pontoDaAlca(page, 'k1', 'w');
+    const dist = Math.hypot(b.x - w.x, b.y - w.y) || 1;
+    const chegada = { x: b.x + (b.x - w.x) / dist * 4, y: b.y + (b.y - w.y) / dist * 4 };
     const alvo = await pontoDaPeca(page, 't2');
     await arrastar(page, chegada, { x: alvo.x + 18, y: alvo.y + 12 });
 

@@ -1,7 +1,7 @@
 import { test, expect } from '../apoio/base';
 import {
   abrirComProjeto, abrirMenuComMouse, abrirMenuComToque, escolherNoMenu, estado, itemDoMenu, menu, pecaDe, peca, pontoDaPeca,
-  pontoNoComodo, projeto, segurarComToque, esperarQuadros,
+  pontoNoComodo, projeto, tocarComToque, esperarQuadros,
 } from '../apoio/cena';
 
 const umCanteiro = () => projeto(peca('c1', 'caixa', { name: 'Canteiro', x: 40, z: 60, L: 80, W: 40 }));
@@ -110,7 +110,7 @@ test.describe('menus de contexto com toque', () => {
       peca('c2', 'caixa', { name: 'Outro canteiro', x: 160, z: 60, L: 80, W: 40 }),
     ), 'De cima');
 
-    await segurarComToque(page, await pontoDaPeca(page, 'c2'), 120);
+    await tocarComToque(page, await pontoDaPeca(page, 'c2'));
     await page.waitForTimeout(800);
 
     await expect(menu(page)).toBeHidden();

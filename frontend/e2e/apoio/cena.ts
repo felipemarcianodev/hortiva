@@ -151,6 +151,21 @@ export async function segurarComToque(page: Page, p: Ponto, ms = 750): Promise<v
   }
 }
 
+/**
+ * Toque curto: touchStart e touchEnd em seguida, sem pausa nem outra chamada no meio. O app abre o menu se o dedo ficar
+ * 550 ms embaixo (e o Chromium dispara o `contextmenu` do toque longo por volta de 500 ms); com um `waitForTimeout` entre os
+ * dois eventos, uma máquina carregada podia estourar esse prazo e o toque "curto" virava longo.
+ */
+export async function tocarComToque(page: Page, p: Ponto): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } finally {
+    await cdp.detach();
+  }
+}
+
 export async function abrirMenuComToque(page: Page, p: Ponto): Promise<void> {
   await segurarComToque(page, p);
   await esperarMenu(page);
