@@ -1,0 +1,44 @@
+# Atualizações propostas por PR, uma vez por semana. Versão maior (Angular, .NET, three.js, TypeScript) fica
+# de fora: muda o produto e entra por decisão do dono, não por PR automático.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /backend
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    # Os pacotes do .NET (ASP.NET Core, EF Core, Extensions) saem juntos a cada patch e dependem uns
+    # dos outros: subir um sozinho dá NU1605 (downgrade detectado). O Npgsql acompanha o EF Core.
+    groups:
+      dotnet:
+        patterns:
+          - "Microsoft.AspNetCore.*"
+          - "Microsoft.EntityFrameworkCore*"
+          - "Microsoft.Extensions.*"
+          - "Npgsql*"
+          - "EFCore.NamingConventions"
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # O three.js troca de API a cada versão menor (r180, r181...): sobe por decisão do dono, com o 3D conferido na tela.
+      - dependency-name: "three"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "@types/three"
+        update-types: ["version-update:semver-minor"]
+    groups:
+      angular:
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

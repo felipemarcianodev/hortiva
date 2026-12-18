@@ -1,8 +1,22 @@
 # Hortiva
 
+[![CI](https://github.com/felipemarcianodev/hortiva/actions/workflows/ci.yml/badge.svg)](https://github.com/felipemarcianodev/hortiva/actions/workflows/ci.yml)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+
 Simulador 3D de espaço de cultivo. Monte o cômodo, coloque canteiros, bancadas, estantes e um sistema de aquaponia com tambores, bombas e canos, e veja na hora o plano de corte da madeira, os canos e conexões, a bomba necessária, o peso nos rodízios, a lista de compras e a cotação em três lojas.
 
 O projeto nasce de um protótipo em HTML e three.js, que continua sendo a especificação viva: `docs/referencia/simulador.html`.
+
+## O que ele faz
+
+- **Montagem em 3D:** cômodo com as medidas que você der, peças arrastadas e empilhadas com o dedo ou o mouse, vistas 3D, de cima, de frente e da peça escolhida, réguas e menus de contexto em cada peça.
+- **Peças:** canteiros e vasos, bancadas com rodízios, estantes, arcos, aquário, caixa d'água, tambores, bombas, canos com chuveiro e timer, luzes, jardim vertical e isopor na parede.
+- **Aquaponia:** o cano é traçado sozinho entre os recipientes, com alças para mudar a saída, a curva e a chegada; o Hortiva conta joelhos, luvas e flanges e calcula a bomba pela altura e pela vazão.
+- **Material:** plano de corte da madeira com a perda da serra, lista de compras, peso de cada peça e carga em cada rodízio, com avisos ligados à peça que tem o problema.
+- **Cotações e status:** preço de cada item em até três lojas, com o menor destacado e o total por loja, e o status de cada peça, de "em cotação" a "em uso". O catálogo de preços vale para todos os projetos. No celular, cada item vira um cartão com as três lojas lado a lado.
+- **Projetos no servidor:** salvamento automático com histórico de versões, restauração de uma versão antiga, aviso quando duas abas mexem no mesmo projeto e exclusão com confirmação.
+- **Sem internet:** instala como app (PWA), abre sem rede e envia as mudanças quando a conexão volta.
+- **JSON do protótipo:** importa e exporta o mesmo formato do protótipo, sem perder nada.
 
 ## Stack
 
@@ -31,6 +45,10 @@ Testes: `dotnet test backend/hortiva.slnx` (precisa do Docker, por causa do Test
 - Decisões de arquitetura: `docs/adr/`
 - Regras para quem contribui com IA: `CLAUDE.md`
 
+## Segurança
+
+O Hortiva foi feito para rodar na sua máquina: as portas do Docker escutam só em `127.0.0.1` e a API não tem login. O que ele protege e como relatar uma falha estão em [SECURITY.md](SECURITY.md).
+
 ## Contribuir
 
 Commits em português do Brasil, no formato `tipo(escopo): descrição`. Depois de clonar, ligue a checagem de commit:
@@ -38,3 +56,7 @@ Commits em português do Brasil, no formato `tipo(escopo): descrição`. Depois 
 ```bash
 git config core.hooksPath .githooks
 ```
+
+## Licença
+
+[MIT](LICENSE).

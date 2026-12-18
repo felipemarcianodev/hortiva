@@ -1,0 +1,26 @@
+# Segurança
+
+## Como relatar uma falha
+
+Não abra issue pública para falha de segurança. Use o relato privado do GitHub: aba **Security**, botão **Report a vulnerability** neste repositório.
+
+Inclua o commit ou a versão (arquivo `VERSION`), o passo a passo para reproduzir e o impacto que você enxerga. A resposta inicial vem em até 7 dias.
+
+## Para que o Hortiva foi feito
+
+O Hortiva roda na sua máquina, pelo Docker Compose, e **não foi feito para ficar exposto na internet**: a API não tem login nem controle de acesso. Quem alcança a API pode ler, alterar e excluir todos os projetos e o catálogo de preços.
+
+## O que o Hortiva promete
+
+- **Só na sua máquina:** o `docker-compose.yml` publica o banco (5433), a API (5140) e o front (4210) apenas em `127.0.0.1`; outro aparelho da rede não alcança essas portas. A pilha dos testes de ponta a ponta (`docker/docker-compose.e2e.yml`) segue a mesma regra.
+- **Senha do banco:** o padrão `hortiva` serve só para a máquina local. Para trocar, defina `POSTGRES_PASSWORD` antes de subir o compose; ela vale para o banco e para a string de conexão da API.
+- **Tamanho do pedido:** a API recusa corpo acima de 5 MiB, com o erro `corpo-muito-grande` (413), tanto pelo limite do Kestrel quanto pelo filtro das rotas de projeto e de preços.
+- **Projeto importado:** o JSON do projeto é conferido antes de ser gravado: precisa ser um objeto, com `objs` como lista e `cfg` como objeto; fora disso, o erro é `contrato-invalido` (422). O backend guarda o JSON como dado (JSONB) e não executa nada do que vem nele. Os cálculos do simulador rodam no navegador, em TypeScript, e só leem o projeto.
+- **Catálogo de preços:** a consulta aceita até 5.000 chaves; chave, nome do item, unidade e nome de loja têm tamanho máximo; o preço precisa ser um número maior que zero. Fora disso, o erro é `validacao` (400).
+- **Concorrência:** salvar um projeto exige a versão que a tela tem; se outra aba ou aparelho salvou antes, a API responde `conflito-de-versao` (409) e nada é sobrescrito sem você escolher.
+- **Erros:** os erros previstos (validação, não encontrado, conflito, contrato e tamanho) respondem no formato `{ codigo, mensagem }`, sem detalhe do banco. O compose sobe a API em modo de desenvolvimento, então um erro inesperado mostra o detalhe técnico, o que só é aceitável porque a API fica nesta máquina.
+- **Sem internet (PWA):** o service worker guarda só os arquivos do app; as respostas de `/api` nunca entram no cache dele. O projeto aberto e os preços digitados sem rede ficam no IndexedDB do próprio navegador (`hortiva-local`) e só vão para a API desta máquina.
+- **Recursos de fora:** o único recurso que o app busca na internet é a fonte Archivo, no Google Fonts. Nenhum dado do projeto vai junto.
+- **Repositório:** é público. Os projetos reais usados no desenvolvimento ficam fora dele (pastas no `.gitignore`). O GitHub confere chaves e senhas em cada push e bloqueia o push que traz uma delas. As actions do pipeline ficam fixadas por SHA, o checkout não guarda o token no disco, o pipeline só tem permissão de leitura e o Dependabot propõe as atualizações uma vez por semana.
+
+Uma falha em qualquer um desses pontos é um relato bem-vindo.
