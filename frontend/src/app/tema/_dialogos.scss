@@ -1,0 +1,6 @@
+// Diálogo de confirmação.
+/* diálogo de confirmação */
+.fundo-dialogo { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #0008; padding: 16px; }
+.dialogo { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 18px; max-width: 420px; box-shadow: 0 10px 30px #0006;
+  h3 { font-size: 20px; margin-bottom: 8px; } p { margin: 0 0 6px; }
+  .act button { padding: 0 16px; font-weight: 600; } }

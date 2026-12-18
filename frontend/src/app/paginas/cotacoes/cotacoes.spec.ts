@@ -2,8 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CatalogoStore, ESPERA_PARA_GRAVAR_MS } from '../../estado/catalogo.store';
-import { ProjetoStore } from '../../estado/projeto.store';
+import { CatalogoStore, ESPERA_PARA_GRAVAR_MS } from '../../nucleo/servicos/catalogo.store';
+import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
 import { Cotacoes } from './cotacoes';
 
 const LOJAS = [{ id: 'l1', nome: 'Loja 1', ordem: 1 }, { id: 'l2', nome: 'Loja 2', ordem: 2 }, { id: 'l3', nome: 'Loja 3', ordem: 3 }];

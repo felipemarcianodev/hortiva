@@ -4,9 +4,9 @@ import { Component, input, output } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import type { Resultado } from '../../../dominio';
-import { CenaComponent } from '../../cena/cena';
-import type { EventoCena, ModoEscolha, OpcoesDaCena } from '../../cena/eventos';
-import { ProjetoStore } from '../../estado/projeto.store';
+import { CenaComponent } from './cena/cena';
+import type { EventoCena, ModoEscolha, OpcoesDaCena } from './cena/eventos';
+import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
 import { Simulador } from './simulador';
 
 @Component({ selector: 'app-cena', template: '<div data-testid="cena"></div>' })

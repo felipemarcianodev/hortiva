@@ -12,7 +12,7 @@ No protótipo, o estado do projeto e os objetos do three.js convivem no mesmo ar
 
 ## Decisão
 
-O 3D é uma **projeção do estado, nunca a fonte dele**. A camada `frontend/src/app/cena/` recebe o projeto, desenha e devolve eventos (peça clicada, arrastada, solta, menu pedido). Quem muda o estado é a store com signals; a cena redesenha a partir dele.
+O 3D é uma **projeção do estado, nunca a fonte dele**. A camada `frontend/src/app/paginas/simulador/cena/` recebe o projeto, desenha e devolve eventos (peça clicada, arrastada, solta, menu pedido). Quem muda o estado é a store com signals; a cena redesenha a partir dele.
 
 ## Consequências
 

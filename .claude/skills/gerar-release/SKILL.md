@@ -24,7 +24,7 @@ ponto: commit `chore(release): vX.Y.Z` + tag `vX.Y.Z` + branch `release/release-
 | Arquivo | Quem lê |
 |---|---|
 | `VERSION` (raiz) | API: `backend/Directory.Build.props` no build local e no CI; no Docker vai como build arg `APP_VERSION` |
-| `frontend/src/app/core/version.ts` | App: onde a versão aparece na tela |
+| `frontend/src/app/nucleo/version.ts` | App: onde a versão aparece na tela |
 | `frontend/package.json` (`version`) | Informativo |
 
 ## Passos (nesta ordem; cada etapa só começa se a anterior terminou verde)

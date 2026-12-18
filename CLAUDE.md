@@ -51,8 +51,19 @@ hortiva/
 ├── frontend/
 │   └── src/
 │       ├── dominio/                   # TypeScript puro: tipos, regras e cálculos do simulador
-│       └── app/
-│           └── cena/                  # camada three.js
+│       ├── styles.scss                # só os @use dos parciais de app/tema/
+│       └── app/                       # molde de pastas do Planuz, com nomes em português
+│           ├── nucleo/
+│           │   ├── servicos/          # serviços HTTP da API e stores com signals (projeto, catálogo)
+│           │   └── modelos/           # tipos da API e ErroDaApi
+│           ├── layout/                # moldura da tela (cabeçalho com as abas)
+│           ├── paginas/               # uma pasta por tela, com os subcomponentes em subpastas
+│           │   ├── simulador/         # cena/ (three.js) e painel/
+│           │   ├── cotacoes/
+│           │   └── saude/
+│           ├── compartilhado/
+│           │   └── componentes/       # componentes usados por mais de uma tela
+│           └── tema/                  # parciais SCSS globais
 ├── docker/
 ├── docs/
 │   ├── PLANO-HORTIVA.md
@@ -62,6 +73,10 @@ hortiva/
 ├── VERSION
 └── CLAUDE.md
 ```
+
+## Pastas do frontend — BLOQUEANTE
+
+O `frontend/src/app` segue o molde do Planuz e do gestao-comercio-exterior (`core`, `layout`, `pages`, `shared`, `theme`), com os nomes em português: `nucleo/servicos`, `nucleo/modelos`, `layout`, `paginas/<tela>`, `compartilhado/componentes` e `tema`. Tela nova ganha a própria pasta em `paginas/`; subcomponente de uma tela só fica numa subpasta dela; componente usado por mais de uma tela vai para `compartilhado/componentes/<nome>/`. Nenhuma pasta nova na raiz de `app` sem decisão do dono. O `src/dominio` fica fora de `app` de propósito (ADR-003).
 
 ## Arquitetura do backend — BLOQUEANTE
 

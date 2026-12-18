@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, HostListener, inject, viewChild } from '@angular/core';
-import { CenaComponent } from '../../cena/cena';
-import { ProjetoStore } from '../../estado/projeto.store';
-import { BarraEscolhaComponent } from '../../painel/barra-escolha';
-import { DialogoConfirmacaoComponent } from '../../painel/dialogo-confirmacao';
-import { IndicadorSalvamentoComponent } from '../../painel/indicador-salvamento';
-import { MenuContextoComponent } from '../../painel/menu-contexto';
-import { PainelComponent } from '../../painel/painel';
-import { CabecalhoAbasComponent } from '../cabecalho-abas';
+import { CenaComponent } from './cena/cena';
+import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
+import { BarraEscolhaComponent } from './painel/barra-escolha';
+import { DialogoConfirmacaoComponent } from '../../compartilhado/componentes/dialogo-confirmacao/dialogo-confirmacao';
+import { IndicadorSalvamentoComponent } from './painel/indicador-salvamento';
+import { MenuContextoComponent } from './painel/menu-contexto';
+import { PainelComponent } from './painel/painel';
+import { CabecalhoAbasComponent } from '../../layout/cabecalho-abas/cabecalho-abas';
 
 /** Tela do simulador: painel lateral e 3D (no celular, o 3D em cima e o painel embaixo). */
 @Component({

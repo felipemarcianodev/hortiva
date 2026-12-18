@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import { STATUS, TYPES, fmt, pecasDaCotacao, resumoDaCotacao, type ItemDeCompra, type TipoPeca } from '../../../dominio';
-import { CatalogoStore } from '../../estado/catalogo.store';
-import { ProjetoStore } from '../../estado/projeto.store';
-import { CabecalhoAbasComponent } from '../cabecalho-abas';
+import { CatalogoStore } from '../../nucleo/servicos/catalogo.store';
+import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
+import { CabecalhoAbasComponent } from '../../layout/cabecalho-abas/cabecalho-abas';
 
 /** Aba "Cotações e status" (renderQuotes do protótipo): peças em cotação, preços em três lojas e status de cada peça. */
 @Component({

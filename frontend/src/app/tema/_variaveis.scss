@@ -1,0 +1,25 @@
+// Variáveis de cor e tipografia, tema claro e escuro e base da página.
+/* Tema, tipografia e telas do simulador, reproduzidos do protótipo (docs/referencia/simulador.html). */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6f1, #0f1612);
+  --ink: light-dark(#18221b, #e6ece6);
+  --mut: light-dark(#57655b, #9fb0a3);
+  --deep: light-dark(#1f3b2d, #16291f);
+  --pine: #e3b84a;
+  --acc: light-dark(#b4441c, #f08a5d);
+  --card: light-dark(#ffffff, #18231c);
+  --line: light-dark(#d9dfd6, #2b3a30);
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Archivo, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3 { line-height: 1.05; margin: 0; }
+h4 { margin: 0; }
+input, select, button, textarea { font: inherit; font-size: 16px; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }

@@ -1,0 +1,26 @@
+// Cabeçalho e layout da tela (painel e palco lado a lado a partir de 960 px).
+/* cabeçalho */
+.topo { background: var(--deep); color: #eef3ee; padding: 14px 0 0;
+  h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; margin-bottom: 8px; } }
+.tabs { display: flex; gap: 4px;
+  a { color: #c7d6cb; text-decoration: none; padding: 10px 16px; border-radius: 12px 12px 0 0; font-weight: 700; min-height: 44px; }
+  a[aria-current=page] { background: var(--bg); color: var(--ink); }
+  a.desabilitada { opacity: .5; cursor: not-allowed; } }
+
+/* layout */
+.work { display: grid; gap: 16px; padding: 16px; }
+.side { order: 2; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-width: 0; }
+.palco { order: 1; position: relative; height: min(60vh, 600px); min-height: 340px; background: linear-gradient(#2a4a3e, #1a3228); border-radius: 14px; overflow: hidden;
+  app-cena { position: absolute; inset: 0; } }
+@media (min-width: 960px) {
+  .work { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; }
+  .side { order: 0; position: sticky; top: 8px; max-height: calc(100vh - 130px); overflow: auto; }
+  .palco { order: 0; position: sticky; top: 8px; height: calc(100vh - 130px); min-height: 480px; }
+}
+.tag { position: absolute; top: 10px; left: 12px; color: #c7d6cb; font-size: 13px; pointer-events: none; }
+.over { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; pointer-events: none; z-index: 1; }
+.over > * { pointer-events: auto; }
+.views { display: flex; gap: 6px; flex-wrap: wrap; }
+.views button, .chip { background: rgba(10, 20, 14, .75); color: #eef3ee; border: 1px solid rgba(255, 255, 255, .2); border-radius: 10px; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.chip input { accent-color: var(--pine); }
+@media (max-width: 560px) { .chip .lg { display: none; } .chip { padding: 0 9px !important; gap: 6px !important; } }

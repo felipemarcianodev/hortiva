@@ -1,0 +1,251 @@
+/**
+ * Lógica pura do arraste (o `pointermove` e o `drop()` do protótipo), sem three.js.
+ * A cena traduz o ponteiro em um `Raio` (interseções com planos e peças) e chama `moverPeca`/`moverCano`,
+ * que mutam a cópia de trabalho da peça (o rascunho) e dizem o que flutua e onde cai.
+ * No fim do arraste, `patchDoArraste`/`patchDoCano` devolvem os campos que o `drop()` gravaria.
+ */
+import { AX, box, fp, height, jw, levels, PLACE, placeOn, porId, route } from '../../../../dominio';
+import type { Contexto, Peca } from '../../../../dominio';
+import type { VisualArraste, Vet } from './descricao';
+
+/** O que o ponteiro enxerga neste instante. A cena implementa com o raycaster. */
+export interface Raio {
+  /** Interseção do raio com o plano `eixo = valor` (x, y ou z); null se paralelo ou atrás da câmera. */
+  plano(eixo: 'x' | 'y' | 'z', valor: number): Vet | null;
+  /** Todas as peças acertadas, da mais próxima para a mais distante (sem as bolinhas). */
+  acertos(): Array<{ id?: string; fantasma: boolean; ponto: Vet }>;
+  /** Primeiro ponto e normal (em coordenadas do mundo) em que o raio toca a peça `id`. */
+  faceDe(id: string): { ponto: Vet; normal: Vet } | null;
+  /** Coordenada Y na tela (em pixels do cliente) de um ponto do mundo. */
+  telaY(ponto: Vet): number;
+  /** Y do ponteiro na tela. */
+  clienteY: number;
+}
+
+export interface EstadoArraste {
+  /** Alça do cano: 'a' saída, 'w' curva, 'b' chegada. */
+  cano?: 'a' | 'w' | 'b';
+  hy?: number;
+  py: number;
+  wasOn: boolean;
+  gy: number;
+  dx: number;
+  dz: number;
+  /** Deslocamento do ponteiro em relação à peça de parede (definido no primeiro movimento). */
+  jo?: [number, number];
+  moved: boolean;
+}
+
+export const snap5 = (v: number): number => Math.round(v / 5) * 5;
+export const limitar = (v: number, mn: number, mx: number): number => Math.min(Math.max(mn, v), mx);
+
+/** Peças que o usuário pode arrastar pelo 3D. */
+export const ehMovivel = (o: Peca): boolean => (PLACE as string[]).includes(o.type) || ['isopor', 'luz', 'suspenso', 'janela'].includes(o.type);
+
+/** Estado inicial do arraste de uma peça, a partir do ponto tocado. */
+export function iniciarArrastePeca(ctx: Contexto, o: Peca, ponto: Vet): EstadoArraste {
+  const B0 = box(ctx, o);
+  return { py: o.y, wasOn: !!o.apoio, gy: Math.max(0, ponto[1] - o.y), dx: B0.cx - ponto[0], dz: B0.cz - ponto[2], moved: false };
+}
+
+/** Estado inicial do arraste de uma bolinha do cano; `corpo` é verdadeiro quando se toca o cano em vez da bolinha. */
+export function iniciarArrasteCano(ctx: Contexto, o: Peca, alca: 'a' | 'w' | 'b', ponto: Vet, raio: Raio | null): EstadoArraste | null {
+  const rt = route(ctx, o);
+  if (!rt) return null;
+  const hy = alca === 'w' ? rt.ry : rt.ends[alca][1];
+  const q = raio?.plano('y', hy) ?? ponto;
+  return { cano: alca, hy, py: 0, wasOn: false, gy: 0, dx: rt.ends[alca][0] - q[0], dz: rt.ends[alca][2] - q[2], moved: false };
+}
+
+const posNaParede = (cfg: Contexto['cfg'], parede: string, desvio: number, raio: Raio): Vet | null =>
+  parede === 'esq' ? raio.plano('x', desvio) : parede === 'dir' ? raio.plano('x', cfg.rw - desvio) : raio.plano('z', desvio);
+
+/** Resultado de um passo do arraste: se a peça mexeu e o que desenhar flutuando. */
+export interface PassoArraste {
+  moveu: boolean;
+  viz: VisualArraste | null;
+}
+
+/** Move a cópia de trabalho `o` (que está dentro de `ctx`) segundo o ponteiro. Port de `pointermove` do protótipo. */
+export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio, empilhar = true): PassoArraste {
+  const c = ctx.cfg;
+  const nada: PassoArraste = { moveu: false, viz: null };
+  const feito: PassoArraste = { moveu: true, viz: null };
+
+  if (jw(o)) {
+    const q = posNaParede(c, o.parede, 10, raio);
+    if (!q) return nada;
+    const al0 = o.parede === 'fundo' ? q[0] : q[2];
+    if (!st.jo) st.jo = [(+o.pos || 0) - al0, o.y - q[1]];
+    const len = o.parede === 'fundo' ? c.rw : c.rd;
+    o.pos = Math.min(Math.max(0, snap5(al0 + st.jo[0])), Math.max(0, len - o.L));
+    o.y = Math.min(Math.max(0, snap5(q[1] + st.jo[1])), Math.max(0, c.rh - o.H));
+    return feito;
+  }
+  if (o.type === 'janela') {
+    const L = +o.L || 120, H = +o.H || 100;
+    const q = posNaParede(c, o.parede, 3, raio);
+    if (!q) return nada;
+    const fundo = o.parede === 'fundo';
+    if (!st.jo) st.jo = [(fundo ? o.x : o.z) - (fundo ? q[0] : q[2]), o.y - q[1]];
+    const al = (fundo ? q[0] : q[2]) + st.jo[0], len = fundo ? c.rw : c.rd;
+    o.pos = Math.min(Math.max(0, snap5(al)), Math.max(0, len - L));
+    o.y = Math.min(Math.max(0, snap5(q[1] + st.jo[1])), c.rh - H);
+    return feito;
+  }
+  if (o.type === 'suspenso') {
+    const D = +o.D || 25, H = height(ctx, o);
+    if (o.fix === 'parede') {
+      const q = posNaParede(c, o.parede, 3, raio);
+      if (!q) return nada;
+      const al = o.parede === 'fundo' ? q[0] : q[2], len = o.parede === 'fundo' ? c.rw : c.rd;
+      o.pos = Math.min(Math.max(0, snap5(al - D / 2)), len - D);
+      o.y = Math.min(Math.max(0, snap5(q[1] - H / 2)), c.rh - H);
+    } else {
+      const q = raio.plano('y', o.y);
+      if (!q) return nada;
+      o.x = Math.min(Math.max(0, snap5(q[0] - D / 2)), c.rw - D);
+      o.z = Math.min(Math.max(0, snap5(q[2] - D / 2)), c.rd - D);
+    }
+    return feito;
+  }
+
+  const [w, d] = fp(ctx, o);
+  const encaixar = (cx: number, cz: number): [number, number] => [
+    Math.min(Math.max(0, snap5(cx - w / 2)), Math.max(0, c.rw - w)),
+    Math.min(Math.max(0, snap5(cz - d / 2)), Math.max(0, c.rd - d)),
+  ];
+
+  if ((PLACE as string[]).includes(o.type)) {
+    let alvo: Peca | null = null, bi = -1, hx = 0, hz = 0, landY: number;
+    if (empilhar) {
+      const up = new Set<string>([o.id]);
+      for (let i = 0; i < 4; i++) ctx.objs.forEach(x => { if (up.has(x.apoio)) up.add(x.id); });
+      for (const h of raio.acertos()) {
+        if (!h.id || h.fantasma || up.has(h.id)) continue;
+        const t = porId(ctx, h.id);
+        if (t && jw(t)) continue;
+        if (t && (PLACE as string[]).includes(t.type)) {
+          const B = box(ctx, t);
+          if (B.w * B.d < w * d) continue;
+          const L = levels(ctx, t);
+          let li = -1, bd = t.y < 1 ? Math.abs(raio.telaY([h.ponto[0], 0, h.ponto[2]]) - raio.clienteY) : 1e9;
+          L.forEach((lv, i) => {
+            const dd = Math.abs(raio.telaY([h.ponto[0], t.y + lv.y, h.ponto[2]]) - raio.clienteY);
+            if (dd < bd) { bd = dd; li = i; }
+          });
+          if (li >= 0) { alvo = t; bi = li; hx = h.ponto[0]; hz = h.ponto[2]; }
+          break;
+        }
+      }
+    }
+    let cx: number, cz: number;
+    if (alvo) {
+      const L = levels(ctx, alvo), B = box(ctx, alvo);
+      const cl = (v: number, a: number, len: number, sz: number) => sz >= len ? a + len / 2 : Math.min(Math.max(v, a + sz / 2), a + len - sz / 2);
+      landY = alvo.y + L[bi].y;
+      cx = cl(hx, B.x0, B.w, w);
+      cz = cl(hz, B.z0, B.d, d);
+      o.apoio = alvo.id;
+      o.apoioN = bi;
+    } else {
+      landY = st.wasOn ? 0 : st.py;
+      if (!empilhar && st.wasOn && o.apoio) {
+        const sp = porId(ctx, o.apoio), q0 = raio.plano('y', o.y);
+        if (sp && q0) {
+          const B = box(ctx, sp);
+          if (q0[0] >= B.x0 && q0[0] <= B.x0 + B.w && q0[2] >= B.z0 && q0[2] <= B.z0 + B.d) { landY = o.y; alvo = sp; }
+        }
+      }
+      if (!alvo) o.apoio = '';
+      const q = raio.plano('y', landY);
+      if (!q) return nada;
+      cx = q[0]; cz = q[2];
+    }
+    const [nx, nz] = encaixar(cx, cz);
+    o.x = nx; o.z = nz;
+    if (o.apoio) placeOn(ctx, o); else o.y = landY;
+    return { moveu: true, viz: { id: o.id, lift: 20, landY: o.y, target: alvo ? alvo.id : '', w, d, cx: nx + w / 2, cz: nz + d / 2 } };
+  }
+
+  if (o.type === 'luz') {
+    if (o.fix === 'parede') {
+      const q = raio.plano('y', o.y);
+      if (!q) return nada;
+      o.pos = Math.max(0, snap5(o.parede === 'fundo' ? Math.min(q[0] - 10, c.rw - 20) : Math.min(q[2] - 7.5, c.rd - 15)));
+    } else {
+      let t: Peca | null = null;
+      for (const h of raio.acertos()) {
+        if (!h.id || h.fantasma || h.id === o.id) continue;
+        const x = porId(ctx, h.id);
+        if (x && (PLACE as string[]).includes(x.type)) { t = x; break; }
+      }
+      if (t) o.sobre = t.id;
+      else {
+        const y0 = +o.y || 0;
+        o.sobre = '';
+        const q = raio.plano('y', y0);
+        if (!q) return nada;
+        const [nx, nz] = encaixar(q[0], q[2]);
+        o.x = nx; o.z = nz; o.y = y0;
+      }
+    }
+    return feito;
+  }
+
+  if (o.type === 'isopor' && !(o.parede === 'teto' || o.parede === 'chao')) {
+    const q = posNaParede(c, o.parede, 1, raio);
+    if (!q) return nada;
+    const al = o.parede === 'fundo' ? q[0] : q[2];
+    if (!st.jo) st.jo = [(+o.pos || 0) - al, (+o.y || 0) - q[1]];
+    const len = o.parede === 'fundo' ? c.rw : c.rd;
+    o.pos = Math.min(Math.max(0, snap5(al + st.jo[0])), Math.max(0, len - o.L));
+    o.y = Math.min(Math.max(0, snap5(q[1] + st.jo[1])), Math.max(0, c.rh - o.H));
+    return feito;
+  }
+
+  const p = raio.plano('y', (+o.y || 0) + st.gy);
+  if (!p) return nada;
+  const [nx, nz] = encaixar(p[0] + st.dx, p[2] + st.dz);
+  if (o.type === 'isopor') { o.pos = nx; o.pos2 = nz; }
+  o.x = nx; o.z = nz;
+  return feito;
+}
+
+/** Move uma bolinha do cano (curva em `wx`/`wz`, saída em `ap`, chegada em `bp`). */
+export function moverCano(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio): boolean {
+  const c = ctx.cfg;
+  if (!st.cano) return false;
+  if (st.cano === 'w') {
+    const q = raio.plano('y', st.hy ?? 0);
+    if (!q) return false;
+    o.wx = Math.min(Math.max(0, snap5(q[0] + st.dx)), c.rw);
+    o.wz = Math.min(Math.max(0, snap5(q[2] + st.dz)), c.rd);
+  } else {
+    const t = porId(ctx, st.cano === 'a' ? o.de : o.para);
+    if (!t) return false;
+    const h = raio.faceDe(t.id);
+    if (!h) return false;
+    const B = box(ctx, t), m = Math.round;
+    const ep = [m(h.ponto[0] - B.cx), m(h.ponto[1] - B.y0), m(h.ponto[2] - B.cz), ...AX(h.normal)];
+    if (st.cano === 'a') o.ap = ep; else o.bp = ep;
+  }
+  return true;
+}
+
+const CAMPOS_PARA_PECA = (o: Peca): string[] => {
+  if (jw(o) || o.type === 'janela') return ['pos', 'y'];
+  if (o.type === 'suspenso') return o.fix === 'parede' ? ['pos', 'y'] : ['x', 'z'];
+  if ((PLACE as string[]).includes(o.type)) return o.apoio ? ['x', 'z', 'y', 'apoio', 'apoioN'] : ['x', 'z', 'y', 'apoio'];
+  if (o.type === 'luz') return o.fix === 'parede' ? ['pos'] : o.sobre ? ['sobre'] : ['sobre', 'x', 'z', 'y'];
+  if (o.type === 'isopor') return o.parede === 'teto' || o.parede === 'chao' ? ['pos', 'pos2', 'x', 'z'] : ['pos', 'y'];
+  return ['x', 'z'];
+};
+
+/** Campos que o `drop()` do protótipo deixaria gravados na peça ao soltá-la. */
+export function patchDoArraste(o: Peca, st: EstadoArraste): Record<string, unknown> {
+  const campos = st.cano ? (st.cano === 'w' ? ['wx', 'wz'] : st.cano === 'a' ? ['ap'] : ['bp']) : CAMPOS_PARA_PECA(o);
+  const patch: Record<string, unknown> = {};
+  for (const k of campos) patch[k] = structuredClone(o[k]);
+  return patch;
+}

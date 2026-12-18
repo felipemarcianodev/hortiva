@@ -1,0 +1,79 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
+import type { Resultado } from '../../../../dominio';
+import { ControladorCena } from './controlador';
+import type { EventoCena, ModoEscolha, OpcoesDaCena } from './eventos';
+import type { NomeDaVista } from './superficie';
+
+/**
+ * Cena 3D do simulador (ADR-004): projeção do Resultado do domínio. Recebe o estado por entradas,
+ * desenha com three.js e devolve eventos; nunca altera o projeto.
+ */
+@Component({
+  selector: 'app-cena',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div #palco class="palco" role="img" aria-label="Modelo 3D do espaço de cultivo"></div>
+    @if (semTresD()) {
+      <p class="sem-3d" role="status">Não foi possível carregar o 3D. As listas continuam funcionando.</p>
+    }
+  `,
+  styles: `
+    :host { display: block; position: relative; width: 100%; height: 100%; }
+    .sem-3d { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; color: #e6ece6; }
+    .palco { position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: none; }
+  `,
+})
+export class CenaComponent {
+  readonly resultado = input.required<Resultado>();
+  readonly selecionadaId = input<string | null>(null);
+  readonly opcoes = input<OpcoesDaCena>({ guias: true, soEmCotacao: false });
+  /** Cada incremento pede para enquadrar a câmera no cômodo (como `later(true)` do protótipo). */
+  readonly enquadrar = input<number>(0);
+  /** Modo de escolha (startPick do protótipo): destaca e aceita só as peças elegíveis. */
+  readonly modoEscolha = input<ModoEscolha | null>(null);
+  readonly evento = output<EventoCena>();
+
+  private readonly palco = viewChild.required<ElementRef<HTMLElement>>('palco');
+  private readonly zona = inject(NgZone);
+  private controlador: ControladorCena | null = null;
+  private enquadramentoVisto = 0;
+  /** Sem WebGL (navegador ou placa sem suporte): mostra o aviso do protótipo e o resto da tela segue funcionando. */
+  protected readonly semTresD = signal(false);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => { this.controlador?.destruir(); this.controlador = null; });
+
+    effect(() => {
+      const resultado = this.resultado();
+      const selId = this.selecionadaId();
+      const opcoes = this.opcoes();
+      const escolha = this.modoEscolha();
+      const pedido = this.enquadrar();
+      const host = this.palco().nativeElement;
+      untracked(() => {
+        if (this.semTresD()) return;
+        try {
+          this.controlador ??= this.zona.runOutsideAngular(() => new ControladorCena(
+            host,
+            e => this.evento.emit(e),
+            fn => this.zona.runOutsideAngular(fn),
+            fn => this.zona.run(fn),
+          ));
+        } catch {
+          this.semTresD.set(true);
+          return;
+        }
+        this.zona.runOutsideAngular(() => {
+          this.controlador!.atualizar({ resultado, selId, opcoes, escolha });
+          if (pedido !== this.enquadramentoVisto) {
+            this.enquadramentoVisto = pedido;
+            this.controlador!.enquadrar();
+          }
+        });
+      });
+    });
+  }
+
+  /** Muda a câmera para uma das vistas do protótipo (3D, de cima, de frente ou na peça selecionada). */
+  definirVista(v: NomeDaVista): void { this.controlador?.vista(v); }
+}
