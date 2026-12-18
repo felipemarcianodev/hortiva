@@ -28,7 +28,7 @@ export interface GanchoE2E {
   /** Ponto da tela do centro de um andar (prateleira, tampo, andar) da peça que os tem. */
   nivelNaTela(id: string, indice: number): PontoDeTela | null;
   /** Ponto da tela de uma bolinha do cano selecionado: 'a' (saída), 'w' (curva) ou 'b' (chegada). */
-  alcaNaTela(id: string, alca: 'a' | 'w' | 'b'): PontoDeTela | null;
+  alcaNaTela(id: string, alca: 'a' | 'w' | 'b' | 'y'): PontoDeTela | null;
 }
 
 export interface DependenciasDoGancho {

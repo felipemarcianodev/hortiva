@@ -29,6 +29,21 @@ test.describe('canos', () => {
     await expect(page.getByTestId('lista-de-pecas')).toContainText('Tambor A → Tambor B');
   });
 
+  test('a seta branca acima da curva muda a altura da dobra arrastando para cima', async ({ page }) => {
+    const p = doisTambores();
+    p.objs.push(peca('k1', 'cano', { name: 'Cano A para B', de: 't1', para: 't2', dm: 40 }));
+    await abrirComProjeto(page, p, '3D');
+    await page.getByTestId('lista-de-pecas').locator('[data-id="k1"]').click();
+    await esperarQuadros(page, 8);
+    expect((await pecaDe(page, 'k1')).ry).toBeUndefined();
+    const seta = await pontoDaAlca(page, 'k1', 'y');
+    await arrastar(page, seta, { x: seta.x, y: seta.y - 60 });
+    await expect.poll(async () => (await pecaDe(page, 'k1')).ry).toBeDefined();
+    const ry = (await pecaDe(page, 'k1')).ry as number;
+    expect(ry % 5).toBe(0);
+    await expect(page.getByTestId('aviso-3d')).toHaveText(`Curva do cano a ${ry} cm do chão`);
+  });
+
   test('ajusta o caminho: arrasta a curva, sobe a passagem e volta ao traçado automático', async ({ page }) => {
     const p = doisTambores();
     p.objs.push(peca('k1', 'cano', { name: 'Cano A para B', de: 't1', para: 't2', dm: 40 }));

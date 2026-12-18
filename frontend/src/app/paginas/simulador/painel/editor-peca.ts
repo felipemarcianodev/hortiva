@@ -128,7 +128,7 @@ export class EditorPecaComponent {
       out.push({ texto: `Cano de ${f.dm} mm com ${fmt(f.L, 0)} cm, fechado nas duas pontas, com ${n} furos de ${+o.furo || 3} mm, um a cada ${+o.esp || 10} cm. A água chega pelo meio, num tê.` });
     }
     if (o.type === 'cano' && route(S, o)) {
-      out.push({ texto: 'No 3D, arraste as bolinhas do cano: azul é a saída, amarela é a curva e verde é a chegada.' });
+      out.push({ texto: 'No 3D, arraste as bolinhas do cano: azul é a saída, amarela é a curva e verde é a chegada. A seta branca acima da curva muda a altura do trecho deitado: arraste para cima ou para baixo.' });
     }
     if (o.type === 'cano' && !route(S, o)) {
       out.push({

@@ -97,12 +97,16 @@ describe('descrição das malhas', () => {
     expect(pet.malhas[0].mat).toMatchObject({ cor: '#a9dcec', op: 0.7 });
   });
 
-  it('cano selecionado ganha três bolinhas arrastáveis e cor de destaque', () => {
+  it('cano selecionado ganha três bolinhas arrastáveis, a seta de altura da curva e cor de destaque', () => {
     const r = calcular(projetoCom(peca('t1', 'tambor', { x: 10, z: 10 }), peca('t2', 'tambor', { x: 200, z: 10 }), peca('p1', 'cano', { de: 't1', para: 't2' })));
     const cano = r.projeto.objs[2];
     const rt = r.pipes[0].r;
     const d = descreverCano(r.projeto, cano, rt, { selId: 'p1', soEmCotacao: false });
-    expect(d.malhas.filter(m => m.alca).map(m => m.alca)).toEqual(['a', 'w', 'b']);
+    expect(d.malhas.filter(m => m.alca).map(m => m.alca)).toEqual(['a', 'w', 'b', 'y']);
+    const w = d.malhas.find(m => m.alca === 'w')!, y = d.malhas.find(m => m.alca === 'y')!;
+    expect(y.geo.t).toBe('cone');
+    expect(y.pos[0]).toBe(w.pos[0]);
+    expect(y.pos[1]).toBeGreaterThan(w.pos[1]);
     expect(d.malhas.filter(m => !m.alca).every(m => m.mat.cor === '#ff2bd6')).toBe(true);
     const sem = descreverCano(r.projeto, cano, rt, opc);
     expect(sem.malhas.some(m => m.alca)).toBe(false);

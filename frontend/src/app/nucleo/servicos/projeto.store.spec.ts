@@ -39,6 +39,8 @@ describe('ProjetoStore', () => {
       store.aplicar({ projeto: store.projeto(), aviso: 'Não cabe aqui' });
       expect(store.aviso3d()?.texto).toBe('Não cabe aqui');
       expect(store.mensagem()).toBe('Não cabe aqui');
+      store.aplicarEvento({ tipo: 'alterar', pecaId: 'o5', patch: { ry: 140 } });
+      expect(store.aviso3d()?.texto).toBe('Curva do cano a 140 cm do chão');
       store.aplicarEvento({ tipo: 'alterar', pecaId: 'o9', patch: { x: 30 }, sobre: 'xx' });
       expect(store.aviso3d()?.texto).toBe('Em cima de Peça');
     } finally { vi.useRealTimers(); }

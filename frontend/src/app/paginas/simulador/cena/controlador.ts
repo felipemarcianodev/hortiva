@@ -42,7 +42,10 @@ const QUADROS_DE_QUEDA = 6;
 const ALTURA_FLUTUANDO = 20;
 
 /** Dica mostrada sobre cada alça do cano. */
-export const NOMES_DAS_ALCAS = { a: 'Saída do cano (arraste)', w: 'Curva do cano (arraste)', b: 'Chegada do cano (arraste)' } as const;
+export const NOMES_DAS_ALCAS = {
+  a: 'Saída do cano (arraste)', w: 'Curva do cano (arraste para os lados)', b: 'Chegada do cano (arraste)',
+  y: 'Altura da curva (arraste para cima ou para baixo)',
+} as const;
 
 export class ControladorCena {
   private readonly palco: Palco;
@@ -211,6 +214,14 @@ export class ControladorCena {
         const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
         return { ponto: [h.point.x, h.point.y, h.point.z], normal: [n.x, n.y, n.z] };
       },
+      vertical: p => {
+        const n = cam.getWorldDirection(new Vector3());
+        n.y = 0;
+        if (n.lengthSq() < 1e-6) n.set(0, 0, 1);
+        n.normalize();
+        const q = this.raycaster.ray.intersectPlane(new Plane().setFromNormalAndCoplanarPoint(n, new Vector3(p[0], p[1], p[2])), this.pt);
+        return q ? [q.x, q.y, q.z] : null;
+      },
       telaY: p => {
         const v = new Vector3(p[0], p[1], p[2]).project(cam);
         return rc.top + (1 - v.y) / 2 * rc.height;
@@ -257,14 +268,15 @@ export class ControladorCena {
     if (!p || this.arraste || !this.entradas) return;
     this.apontar(p.x, p.y);
     const hits = this.acertosDePeca();
-    const hh = hits.find(h => h.object.userData['h']);
+    const hh = hits.find(h => h.object.userData['h'] && h.object.visible);
     const hit = hh ?? this.preferir(hits);
     const o = hit ? this.porId(this.idDe(hit)) : undefined;
     const cv = this.palco.tela;
     const escolha = this.entradas.escolha;
     if (hh) {
-      cv.style.cursor = 'pointer';
-      cv.title = NOMES_DAS_ALCAS[hh.object.userData['h'] as 'a' | 'w' | 'b'];
+      const h = hh.object.userData['h'] as keyof typeof NOMES_DAS_ALCAS;
+      cv.style.cursor = h === 'y' ? 'ns-resize' : 'pointer';
+      cv.title = NOMES_DAS_ALCAS[h];
     } else {
       cv.title = '';
       cv.style.cursor = !o ? '' : escolha ? (escolha.elegiveis.includes(o.id) ? 'pointer' : 'not-allowed') : o.type === 'cano' || ehMovivel(o) ? 'grab' : 'pointer';
@@ -316,7 +328,7 @@ export class ControladorCena {
     }
 
     const hits = this.acertosDePeca();
-    const hh = hits.find(h => h.object.userData['h']);
+    const hh = hits.find(h => h.object.userData['h'] && h.object.visible);
     const hit = hh ?? this.preferir(hits);
     const ho = hit ? this.porId(this.idDe(hit)) : undefined;
     this.toqueNoVazio = !hit || !!(ho && ho.type === 'isopor' && !flat(ho));
@@ -327,7 +339,7 @@ export class ControladorCena {
 
     if (o.type === 'cano') {
       this.selecionar(o.id);
-      const alca = (hh ? hh.object.userData['h'] : 'w') as 'a' | 'w' | 'b';
+      const alca = (hh ? hh.object.userData['h'] : 'w') as 'a' | 'w' | 'b' | 'y';
       // A alça pode estar desenhada afastada do ponto real (ver posicaoDaAlcaDaCurva).
       const c = hh?.object.getWorldPosition(new Vector3());
       const st = iniciarArrasteCano(this.contexto, o, alca, [hit.point.x, hit.point.y, hit.point.z], this.raio(e.clientX, e.clientY), c && [c.x, c.y, c.z]);

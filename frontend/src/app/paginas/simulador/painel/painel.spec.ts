@@ -102,7 +102,7 @@ describe('painel', () => {
       expect(el.querySelector<HTMLSelectElement>('[data-k=para]')?.value).toBe('o3');
       expect(el.querySelector<HTMLInputElement>('[data-k=ry]')?.placeholder).toContain('automático');
       expect(el.querySelector('[data-m=pick-de]')).not.toBeNull();
-      expect(el.textContent).toContain('azul é a saída, amarela é a curva e verde é a chegada');
+      expect(el.textContent).toContain('A seta branca acima da curva muda a altura');
     });
 
     it('tamanho pronto do tambor troca as medidas', async () => {

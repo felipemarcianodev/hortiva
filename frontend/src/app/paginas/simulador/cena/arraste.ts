@@ -16,6 +16,8 @@ export interface Raio {
   acertos(): Array<{ id?: string; fantasma: boolean; ponto: Vet }>;
   /** Primeiro ponto e normal (em coordenadas do mundo) em que o raio toca a peça `id`. */
   faceDe(id: string): { ponto: Vet; normal: Vet } | null;
+  /** Interseção com o plano vertical que passa por `ponto` e fica de frente para a câmera. */
+  vertical(ponto: Vet): Vet | null;
   /** Coordenada Y na tela (em pixels do cliente) de um ponto do mundo. */
   telaY(ponto: Vet): number;
   /** Y do ponteiro na tela. */
@@ -23,8 +25,10 @@ export interface Raio {
 }
 
 export interface EstadoArraste {
-  /** Alça do cano: 'a' saída, 'w' curva, 'b' chegada. */
-  cano?: 'a' | 'w' | 'b';
+  /** Alça do cano: 'a' saída, 'w' curva, 'b' chegada, 'y' altura da curva. */
+  cano?: 'a' | 'w' | 'b' | 'y';
+  /** Alça de altura: diferença entre a altura da curva e o ponto tocado. */
+  dy?: number;
   hy?: number;
   py: number;
   wasOn: boolean;
@@ -59,9 +63,13 @@ export function iniciarArrastePeca(ctx: Contexto, o: Peca, ponto: Vet): EstadoAr
  * ele acompanha o dedo sem pular; com ele, a bolinha tocada vai para baixo do dedo, mantendo a
  * distância entre a bolinha desenhada e o ponto real (que só existe quando a alça foi afastada).
  */
-export function iniciarArrasteCano(ctx: Contexto, o: Peca, alca: 'a' | 'w' | 'b', ponto: Vet, raio: Raio | null, centroDaAlca?: Vet): EstadoArraste | null {
+export function iniciarArrasteCano(ctx: Contexto, o: Peca, alca: 'a' | 'w' | 'b' | 'y', ponto: Vet, raio: Raio | null, centroDaAlca?: Vet): EstadoArraste | null {
   const rt = route(ctx, o);
   if (!rt) return null;
+  if (alca === 'y') {
+    const w = rt.ends.w, q = raio?.vertical([w[0], rt.ry, w[2]]) ?? ponto;
+    return { cano: 'y', hy: rt.ry, dy: rt.ry - q[1], py: 0, wasOn: false, gy: 0, dx: 0, dz: 0, moved: false };
+  }
   const hy = alca === 'w' ? rt.ry : rt.ends[alca][1];
   const q = centroDaAlca ?? raio?.plano('y', hy) ?? ponto;
   return { cano: alca, hy, py: 0, wasOn: false, gy: 0, dx: rt.ends[alca][0] - q[0], dz: rt.ends[alca][2] - q[2], moved: false };
@@ -228,7 +236,13 @@ export function moverCano(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio)
   const snap = (v: number): number => naGrade(v, st.grade);
   const c = ctx.cfg;
   if (!st.cano) return false;
-  if (st.cano === 'w') {
+  if (st.cano === 'y') {
+    const rt = route(ctx, o);
+    if (!rt) return false;
+    const w = rt.ends.w, q = raio.vertical([w[0], rt.ry, w[2]]);
+    if (!q) return false;
+    o.ry = Math.min(Math.max(0, snap(q[1] + (st.dy ?? 0))), c.rh);
+  } else if (st.cano === 'w') {
     const q = raio.plano('y', st.hy ?? 0);
     if (!q) return false;
     o.wx = Math.min(Math.max(0, snap(q[0] + st.dx)), c.rw);
@@ -256,7 +270,7 @@ const CAMPOS_PARA_PECA = (o: Peca): string[] => {
 
 /** Campos que o `drop()` do protótipo deixaria gravados na peça ao soltá-la. */
 export function patchDoArraste(o: Peca, st: EstadoArraste): Record<string, unknown> {
-  const campos = st.cano ? (st.cano === 'w' ? ['wx', 'wz'] : st.cano === 'a' ? ['ap'] : ['bp']) : CAMPOS_PARA_PECA(o);
+  const campos = st.cano ? (st.cano === 'w' ? ['wx', 'wz'] : st.cano === 'y' ? ['ry'] : st.cano === 'a' ? ['ap'] : ['bp']) : CAMPOS_PARA_PECA(o);
   const patch: Record<string, unknown> = {};
   for (const k of campos) patch[k] = structuredClone(o[k]);
   return patch;

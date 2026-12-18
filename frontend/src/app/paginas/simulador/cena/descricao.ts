@@ -45,7 +45,8 @@ export interface MalhaDesc {
   /** Invisível, mas recebe toque (área de toque do chuveiro). */
   invisivel?: boolean;
   /** Bolinha arrastável do cano: a saída, a curva ou a chegada. */
-  alca?: 'a' | 'w' | 'b';
+  /** Alça do cano: saída, curva, chegada e 'y', a altura da curva (Hortiva). */
+  alca?: 'a' | 'w' | 'b' | 'y';
   ordem?: number;
 }
 
@@ -380,6 +381,11 @@ export function descreverCano(ctx: Contexto, o: Peca, rt: Rota | null, opc: Opco
           pos: h === 'w' ? posW : vet(rt.ends[h]), ordem: 2, alca: h,
         });
       });
+    // Alça de altura (Hortiva): seta branca logo acima da curva; arrastar para cima ou para baixo muda a altura do trecho deitado.
+    d.malhas.push({
+      id, geo: { t: 'cone', r: ra * 0.8, h: ra * 1.8, seg: 16 }, mat: { cor: '#ffffff', op: 0.95, em: '#ffffff', semTesteProf: true },
+      pos: [posW[0], posW[1] + ra * 2.6, posW[2]], ordem: 2, alca: 'y',
+    });
   }
   return d;
 }

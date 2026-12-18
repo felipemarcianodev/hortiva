@@ -13,7 +13,7 @@ interface GanchoNaPagina {
   pontoNaTela(p: [number, number, number]): Ponto | null;
   pecaNaTela(id: string, onde?: 'topo' | 'centro'): Ponto | null;
   nivelNaTela(id: string, indice: number): Ponto | null;
-  alcaNaTela(id: string, alca: 'a' | 'w' | 'b'): Ponto | null;
+  alcaNaTela(id: string, alca: 'a' | 'w' | 'b' | 'y'): Ponto | null;
 }
 declare global { interface Window { __hortivaE2E?: GanchoNaPagina } }
 
@@ -98,8 +98,8 @@ export const pontoDaPeca = (page: Page, id: string, onde: 'topo' | 'centro' = 't
 export const pontoDoNivel = (page: Page, id: string, nivel: number): Promise<Ponto> =>
   pontoOuErro(page, `o andar ${nivel} de ${id}`, () => page.evaluate(([i, n]) => window.__hortivaE2E?.nivelNaTela(i as string, n as number) ?? null, [id, nivel] as const));
 
-export const pontoDaAlca = (page: Page, id: string, alca: 'a' | 'w' | 'b'): Promise<Ponto> =>
-  pontoOuErro(page, `a alça ${alca} de ${id}`, () => page.evaluate(([i, a]) => window.__hortivaE2E?.alcaNaTela(i as string, a as 'a' | 'w' | 'b') ?? null, [id, alca] as const));
+export const pontoDaAlca = (page: Page, id: string, alca: 'a' | 'w' | 'b' | 'y'): Promise<Ponto> =>
+  pontoOuErro(page, `a alça ${alca} de ${id}`, () => page.evaluate(([i, a]) => window.__hortivaE2E?.alcaNaTela(i as string, a as 'a' | 'w' | 'b' | 'y') ?? null, [id, alca] as const));
 
 /** Ponto da tela de um ponto do cômodo, em cm: [x ao longo da parede do fundo, altura, z para a frente]. */
 export const pontoNoComodo = (page: Page, p: [number, number, number]): Promise<Ponto> =>

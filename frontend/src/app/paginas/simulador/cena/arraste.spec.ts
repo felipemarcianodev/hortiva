@@ -14,6 +14,7 @@ function raioFalso(opc: { x?: number; y?: number; z?: number; acertos?: Array<{ 
     },
     acertos: () => (opc.acertos ?? []).map(a => ({ id: a.id, fantasma: false, ponto: a.ponto })),
     faceDe: () => ({ ponto: [10, 20, 30], normal: [0, 0.2, 1] }),
+    vertical: p => (opc.y === undefined ? [p[0], p[1], p[2]] : [p[0], opc.y, p[2]]),
     telaY: p => 500 - p[1],
   };
 }
@@ -100,6 +101,36 @@ describe('arraste', () => {
     const st = iniciarArrasteCano(proj, o, 'w', [0, 0, 0], raioFalso({ x: 0, z: 0 }), centro)!;
     expect(st.dx).toBeCloseTo(-7, 6);
     expect(st.dz).toBeCloseTo(3, 6);
+  });
+
+  it('seta de altura da curva grava ry: segue o ponteiro na vertical, na grade e dentro do cômodo', () => {
+    const proj = calcular(projetoCom(
+      peca('t1', 'tambor', { x: 10, z: 10 }),
+      peca('t2', 'tambor', { x: 200, z: 10 }),
+      peca('p1', 'cano', { de: 't1', para: 't2' }),
+    )).projeto;
+    const o = proj.objs[2];
+    // tocou 4 cm abaixo do ponto da curva: a diferença se mantém
+    const st = iniciarArrasteCano(proj, o, 'y', [0, 0, 0], raioFalso({ y: 100 }))!;
+    expect(st.cano).toBe('y');
+    const ry0 = st.hy!;
+    expect(st.dy).toBeCloseTo(ry0 - 100, 6);
+    st.grade = 1;
+    expect(moverCano(proj, o, st, raioFalso({ y: 150 }))).toBe(true);
+    expect(patchDoArraste(o, st)).toEqual({ ry: Math.round(ry0 + 50) });
+    st.grade = 5;
+    moverCano(proj, o, st, raioFalso({ y: 9000 }));
+    expect(o['ry']).toBe(proj.cfg.rh);
+    moverCano(proj, o, st, raioFalso({ y: -9000 }));
+    expect(o['ry']).toBe(0);
+    // sem plano (raio paralelo) não mexe; sem rota não começa nem move
+    expect(moverCano(proj, o, st, { ...raioFalso({}), vertical: () => null })).toBe(false);
+    const solto = { ...o, para: '' } as typeof o;
+    expect(iniciarArrasteCano(proj, solto, 'y', [0, 0, 0], null)).toBeNull();
+    expect(moverCano(proj, solto, st, raioFalso({ y: 10 }))).toBe(false);
+    // sem raio, usa o ponto tocado
+    const st2 = iniciarArrasteCano(proj, o, 'y', [0, 30, 0], null)!;
+    expect(st2.dy).toBeCloseTo(st2.hy! - 30, 6);
   });
 
   it('bolinha da chegada grava bp com o eixo dominante da normal', () => {

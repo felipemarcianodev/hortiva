@@ -300,12 +300,24 @@ export class Palco {
   private ajustarAlcas(): void {
     const altura = this.renderer.domElement.clientHeight || 1;
     const fator = 2 * Math.tan((this.camera.fov * Math.PI) / 360) / altura;
-    const p = new Vector3();
+    const p = new Vector3(), curvas = new Map<string, Object3D>();
     for (const m of this.grp.children) {
       if (!m.userData['h'] || !(m as Mesh).isMesh) continue;
       const r0 = ((m as Mesh).geometry as { parameters?: { radius?: number } }).parameters?.radius ?? 4;
       const px = m.getWorldPosition(p).distanceTo(this.camera.position) * fator;
       m.scale.setScalar(Math.max(1, (this.alcaPx * px) / r0));
+      if (m.userData['h'] === 'w') curvas.set(m.userData['id'] as string, m);
+    }
+    // A seta de altura fica sempre logo acima da bolinha da curva, qualquer que seja o tamanho das duas.
+    // Olhando de cima ela cobriria a curva (e não dá para arrastar na vertical): some nessa vista.
+    const deCima = Math.abs(this.camera.getWorldDirection(p).y) > 0.85;
+    for (const m of this.grp.children) {
+      const w = m.userData['h'] === 'y' ? curvas.get(m.userData['id'] as string) : undefined;
+      if (!w) continue;
+      m.visible = !deCima;
+      const rw = ((w as Mesh).geometry as unknown as { parameters: { radius: number } }).parameters.radius * w.scale.y;
+      const g = (m as Mesh).geometry as unknown as { parameters: { radius: number; height: number } };
+      m.position.set(w.position.x, w.position.y + rw + g.parameters.height * m.scale.y * 0.5 + rw * 0.3, w.position.z);
     }
   }
 

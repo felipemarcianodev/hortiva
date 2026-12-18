@@ -408,6 +408,7 @@ export class ProjetoStore {
       case 'alterar':
         this.registrar(aplicarPatch(this.base(), ev.pecaId, ev.patch));
         if (ev.sobre) this.avisar(`Em cima de ${this.nomeDe(ev.sobre)}`);
+        else if (typeof ev.patch['ry'] === 'number') this.avisar(`Curva do cano a ${ev.patch['ry']} cm do chão`);
         break;
       case 'menuPeca':
         this.selecionadaId.set(ev.pecaId);
