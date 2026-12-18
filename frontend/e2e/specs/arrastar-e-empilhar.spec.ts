@@ -70,9 +70,9 @@ test.describe('empilhar nos andares da estante', () => {
       await expect.poll(async () => (await pecaDe(page, 'c1')).apoio).toBe('e1');
       const c = await pecaDe(page, 'c1');
       expect(c.apoioN).toBe(andar);
-      // Cada andar fica mais alto que o anterior; o primeiro está a poucos centímetros do chão.
+      // Cada andar fica mais alto que o anterior. O último andar fica na altura da estante (H = 180), por isso o limite é inclusivo.
       expect(c.y).toBeGreaterThan(andar * 40);
-      expect(c.y).toBeLessThan(180);
+      expect(c.y).toBeLessThanOrEqual(180);
     });
   }
 

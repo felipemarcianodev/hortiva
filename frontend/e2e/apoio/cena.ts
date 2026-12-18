@@ -39,7 +39,14 @@ export async function abrirComProjeto(page: Page, p: ProjetoJson, vista: Vista =
 export async function carregarTexto(page: Page, p: ProjetoJson): Promise<void> {
   const detalhes = page.locator('details.proj');
   if (!(await detalhes.evaluate(d => (d as HTMLDetailsElement).open))) await detalhes.locator('summary').click();
-  await page.locator('#json').fill(JSON.stringify(p));
+  // Ao abrir a seção, o app lê as listas e o catálogo; quando chegam, o texto do projeto é reescrito (o JSON ganha os preços).
+  // Se isso cair no meio do `fill`, o texto novo se junta ao antigo e o JSON fica inválido. Por isso confere o valor e repete.
+  const texto = JSON.stringify(p);
+  const area = page.locator('#json');
+  await expect(async () => {
+    await area.fill(texto);
+    await expect(area).toHaveValue(texto, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await page.locator('#loadj').click();
   await expect(page.locator('#jmsg')).toHaveText('Projeto carregado.');
   await expect.poll(() => estado(page).then(e => e?.objs.length)).toBe(p.objs.length);

@@ -33,7 +33,8 @@ test.describe('rodízios', () => {
     await page.locator('#editor select[data-k="rod"]').selectOption('ind50');
     await page.locator('#editor select[data-k="nrod"]').selectOption('8');
 
-    await expect.poll(async () => (await pecaDe(page, 't1')).nrod).toBe(8);
+    // O protótipo guarda o valor do <select> como texto ("8"); o domínio lê com +o.nrod.
+    await expect.poll(async () => Number((await pecaDe(page, 't1')).nrod)).toBe(8);
     expect((await pecaDe(page, 't1')).rod).toBe('ind50');
     await expect(painelDeAvisos(page)).not.toContainText('cada rodízio precisa aguentar');
   });

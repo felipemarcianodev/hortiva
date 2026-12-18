@@ -65,7 +65,7 @@
     <p class="hint">O projeto é salvo sozinho no servidor e fica guardado também neste navegador. Para levar a outro aparelho sem o servidor, copie o texto abaixo e cole lá.</p>
     <app-projetos-servidor />
     <app-versoes-projeto />
-    <textarea id="json" aria-label="Projeto em texto" [value]="textoDoProjeto()" (input)="aoEditarProjeto($event)"></textarea>
+    <textarea id="json" aria-label="Projeto em texto" [value]="textoDoProjeto()" (focus)="aoFocarProjeto()" (blur)="aoSairDoProjeto()" (input)="aoEditarProjeto($event)"></textarea>
     <div class="act">
       <button type="button" id="copy" (click)="copiar()">Copiar</button>
       <button type="button" id="loadj" (click)="carregarTexto()">Carregar o texto colado</button>

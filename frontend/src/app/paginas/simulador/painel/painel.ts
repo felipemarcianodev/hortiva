@@ -73,7 +73,27 @@ export class PainelComponent {
   protected readonly textoDoProjeto = computed(() => this.editado() ? this.texto() : this.store.json());
   private readonly editado = signal(false);
 
+  /**
+   * Com o foco na caixa, o texto para de seguir o projeto: o catálogo que chega ao abrir a seção
+   * não pode reescrever a caixa no meio de um colar (o texto colado ia parar depois do antigo).
+   */
+  protected aoFocarProjeto(): void {
+    if (this.editado()) return;
+    this.texto.set(this.store.json());
+    this.editado.set(true);
+    this.congeladoSemEdicao = true;
+  }
+
+  /** Saiu da caixa sem mudar nada: volta a seguir o projeto. */
+  protected aoSairDoProjeto(): void {
+    if (this.congeladoSemEdicao) this.editado.set(false);
+    this.congeladoSemEdicao = false;
+  }
+
+  private congeladoSemEdicao = false;
+
   protected aoEditarProjeto(ev: Event): void {
+    this.congeladoSemEdicao = false;
     this.editado.set(true);
     this.texto.set((ev.target as HTMLTextAreaElement).value);
   }

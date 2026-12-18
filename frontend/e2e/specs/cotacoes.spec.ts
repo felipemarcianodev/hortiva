@@ -3,7 +3,6 @@ import { test, expect } from '../apoio/base';
 import { abrirComProjeto, estado, peca, projeto } from '../apoio/cena';
 import { precosDoItem } from '../apoio/servidor';
 
-const aoGravarPreco = (page: Page) => page.waitForResponse(r => r.url().endsWith('/api/precos') && r.request().method() === 'PUT' && r.ok());
 const aoGravarLoja = (page: Page) => page.waitForResponse(r => /\/api\/lojas\//.test(r.url()) && r.request().method() === 'PUT' && r.ok());
 
 /** Abre a aba de cotações pelo cabeçalho (navegação do app, sem recarregar) e espera o catálogo chegar. */
@@ -25,16 +24,16 @@ test.describe('aba de cotações', () => {
     const barato = 30 + Math.floor(Math.random() * 40) + 0.5;
     const caro = barato + 12;
 
-    const gravados = Promise.all([aoGravarPreco(page), aoGravarPreco(page)]);
     await linha.locator('input[data-j="0"]').fill(String(barato));
     await linha.locator('input[data-j="1"]').fill(String(caro));
-    await gravados;
 
     await expect(linha.locator('input[data-j="0"]')).toHaveClass(/win/);
     await expect(linha.locator('input[data-j="1"]')).not.toHaveClass(/win/);
     await expect(linha.locator('td.best')).toContainText('R$');
     await expect(linha.locator('td.best')).not.toHaveText('—');
-    expect((await precosDoItem(request, chave)).slice(0, 2)).toEqual([barato, caro]);
+    // Cada célula tem o próprio temporizador de 800 ms e o próprio PUT. Dois `waitForResponse` em paralelo resolvem os dois
+    // no primeiro PUT, então a espera é pelo estado do catálogo no servidor, que só fica completo depois dos dois envios.
+    await expect.poll(async () => (await precosDoItem(request, chave)).slice(0, 2), { timeout: 15_000 }).toEqual([barato, caro]);
 
     // O preço vale para o catálogo inteiro: depois de recarregar a aba, ele continua lá.
     await page.goto('/cotacoes');

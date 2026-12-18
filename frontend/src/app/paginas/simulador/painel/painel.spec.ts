@@ -181,6 +181,19 @@ describe('painel', () => {
       Object.defineProperty(globalThis.navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
       el.querySelector<HTMLButtonElement>('#copy')!.click();
     });
+
+    it('com o foco na caixa, uma mudança do projeto não reescreve o texto; ao sair sem editar, volta a seguir', async () => {
+      const { fx, el } = await montar(PainelComponent);
+      const area = el.querySelector<HTMLTextAreaElement>('#json')!;
+      area.dispatchEvent(new Event('focus'));
+      const antes = area.value;
+      store.importar(projetoSemPecas);
+      fx.detectChanges();
+      expect(area.value).toBe(antes);
+      area.dispatchEvent(new Event('blur'));
+      fx.detectChanges();
+      expect(JSON.parse(area.value).objs).toHaveLength(0);
+    });
   });
 
   describe('menu de contexto', () => {
