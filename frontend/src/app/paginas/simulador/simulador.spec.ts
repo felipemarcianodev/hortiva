@@ -16,6 +16,7 @@ class CenaFalsa {
   readonly opcoes = input<OpcoesDaCena>({ guias: true, soEmCotacao: false });
   readonly enquadrar = input<number>(0);
   readonly modoEscolha = input<ModoEscolha | null>(null);
+  readonly foco = input<{ id: string; n: number } | null>(null);
   readonly evento = output<EventoCena>();
 }
 

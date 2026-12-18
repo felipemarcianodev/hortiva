@@ -4,8 +4,8 @@
  * (amortecimento da câmera, animação de soltar a peça).
  */
 import {
-  BoxHelper, Color, ColorManagement, DirectionalLight, LinearSRGBColorSpace, EdgesGeometry, BoxGeometry, GridHelper, Group, HemisphereLight, LineSegments,
-  Mesh, Object3D, PerspectiveCamera, PlaneGeometry, Scene, WebGLRenderer,
+  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial,
+  LineSegments, LinearSRGBColorSpace, Mesh, Object3D, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -42,6 +42,10 @@ export interface EstadoDeCena {
   arrastando?: boolean;
 }
 
+/** Peças finas que ganham área de toque invisível (cm de cada lado). */
+export const PECAS_FINAS = ['janela', 'luz', 'isopor'] as const;
+export const MARGEM_DE_TOQUE = 4;
+
 export class Palco {
   readonly cena = new Scene();
   readonly camera = new PerspectiveCamera(40, 1, 1, 8000);
@@ -58,6 +62,13 @@ export class Palco {
   private raf = 0;
   private morto = false;
   private ultimo: EstadoDeCena | null = null;
+  /** Peça sob o cursor (hover) e o realce fraco dela. */
+  private passagemId: string | null = null;
+  private passagem: BoxHelper | null = null;
+  private piscando: ReturnType<typeof setTimeout> | null = null;
+  private voo: { de: Vector3; para: Vector3; inicio: number } | null = null;
+  /** Raio mínimo das alças do cano na tela, em pixels (maior com o dedo). */
+  private readonly alcaPx = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 18 : 12;
 
   constructor(private readonly host: HTMLElement, private readonly fora: <T>(fn: () => T) => T) {
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true });
@@ -114,9 +125,11 @@ export class Palco {
     if (this.morto) return;
     const ts = this.tarefas.splice(0);
     ts.forEach(t => t());
+    const voando = this.passoDoVoo();
     const mudou = this.controles.update();
+    this.ajustarAlcas();
     this.renderer.render(this.cena, this.camera);
-    if (mudou || this.tarefas.length) this.pedir();
+    if (mudou || voando || this.tarefas.length) this.pedir();
   };
 
   /** Câmera numa das vistas do protótipo (`view`). */
@@ -149,6 +162,7 @@ export class Palco {
     limpar(this.sala);
     this.grupos.clear();
     this.ajudantes.clear();
+    this.passagem = null;
     const mats = this.mats;
 
     this.montarComodo(c.rw, c.rd, c.rh);
@@ -182,6 +196,7 @@ export class Palco {
       if (e.viz && e.viz.lift > 0 && e.viz.target === o.id) { adicionarContorno(g, ESTADOS.alvo, 1, mats, 0.85); this.ajudar(o.id, g, ESTADOS.alvo); }
       else if (selecionada) realcar(o.id, g);
       else if (e.escolha?.elegiveis.includes(o.id)) this.ajudar(o.id, g, ESTADOS.elegivel);
+      if ((PECAS_FINAS as readonly string[]).includes(o.type) && !e.arrastando) this.adicionarAlvo(o.id, g);
     }
 
     if (e.viz && e.viz.lift > 0) adicionarDescricao(this.grp, descreverMarcador(e.viz), mats);
@@ -199,8 +214,94 @@ export class Palco {
       this.grp.add(m);
     }
     this.grp.updateMatrixWorld(true);
+    if (this.passagemId) this.desenharPassagem(this.passagemId);
     if (enquadrar) this.vista('iso');
     this.pedir();
+  }
+
+  /**
+   * Área de toque invisível em volta das peças finas (janela, luz, isopor): o raio acerta um pouco antes da
+   * peça. Não aparece no desenho nem na caixa das malhas do gancho de E2E (é invisível).
+   */
+  private adicionarAlvo(id: string, g: Object3D): void {
+    g.updateMatrixWorld(true);
+    const b = new Box3().setFromObject(g);
+    if (b.isEmpty()) return;
+    const tam = b.getSize(new Vector3()).addScalar(2 * MARGEM_DE_TOQUE), c = b.getCenter(new Vector3());
+    const m = new Mesh(new BoxGeometry(tam.x, tam.y, tam.z), this.mats.contorno(0xffffff));
+    m.visible = false;
+    m.position.copy(c);
+    m.userData['id'] = id;
+    m.userData['alvo'] = 1;
+    this.grp.add(m);
+  }
+
+  /** Realce fraco da peça sob o cursor (não repete a selecionada). */
+  passarSobre(id: string | null): void {
+    if (id === this.passagemId) return;
+    this.passagemId = id;
+    this.desenharPassagem(id);
+    this.pedir();
+  }
+
+  /** Realce fraco: a caixa na cor da seleção, meio transparente (o branco sumia sobre a madeira clara). */
+  private desenharPassagem(id: string | null, cor = this.corDaSelecao(), op = 0.6): void {
+    if (this.passagem) { this.grp.remove(this.passagem); this.passagem.geometry.dispose(); (this.passagem.material as LineBasicMaterial).dispose(); this.passagem = null; }
+    const g = id ? this.grupos.get(id) : undefined;
+    if (!g || (id === this.ultimo?.selId && !this.piscando)) return;
+    const h = new BoxHelper(g, cor);
+    const m = h.material as LineBasicMaterial;
+    m.transparent = op < 1; m.opacity = op; m.depthTest = false;
+    h.renderOrder = 3;
+    h.userData['proprio'] = true;
+    this.grp.add(h);
+    this.passagem = h;
+  }
+
+  private corDaSelecao(): number { return corEmNumero((this.ultimo?.opcoes.selecao ?? SELECAO_PADRAO).cor); }
+
+  /** Leva a câmera até a peça (sem mudar o ângulo) e pisca o realce por 600 ms. */
+  focar(id: string): void {
+    const e = this.ultimo;
+    if (!e) return;
+    const o = porId(e.resultado.projeto, id);
+    const g = this.grupos.get(id);
+    let centro: Vector3 | null = null;
+    if (g) { const b = new Box3().setFromObject(g); if (!b.isEmpty()) centro = b.getCenter(new Vector3()); }
+    else if (o) { const c = caixaParaVista(e.resultado.projeto, o); if (c) centro = new Vector3(c.cx, (c.y0 + c.y1) / 2, c.cz); }
+    if (!centro) return;
+    this.voo = { de: this.controles.target.clone(), para: centro, inicio: performance.now() };
+    if (g) {
+      if (this.piscando) clearTimeout(this.piscando);
+      this.piscando = setTimeout(() => { this.piscando = null; this.desenharPassagem(this.passagemId); this.pedir(); }, 600);
+      this.desenharPassagem(id, this.corDaSelecao(), 1);
+    }
+    this.pedir();
+  }
+
+  /** Um passo do voo da câmera (300 ms, suavizado); devolve se ainda está voando. */
+  private passoDoVoo(): boolean {
+    const v = this.voo;
+    if (!v) return false;
+    const t = Math.min(1, (performance.now() - v.inicio) / 300), k = 1 - Math.pow(1 - t, 3);
+    const alvo = v.de.clone().lerp(v.para, k), delta = alvo.clone().sub(this.controles.target);
+    this.controles.target.add(delta);
+    this.camera.position.add(delta);
+    if (t >= 1) this.voo = null;
+    return !!this.voo;
+  }
+
+  /** Alças do cano com tamanho mínimo na tela, para o mouse e o dedo acertarem de longe. */
+  private ajustarAlcas(): void {
+    const altura = this.renderer.domElement.clientHeight || 1;
+    const fator = 2 * Math.tan((this.camera.fov * Math.PI) / 360) / altura;
+    const p = new Vector3();
+    for (const m of this.grp.children) {
+      if (!m.userData['h'] || !(m as Mesh).isMesh) continue;
+      const r0 = ((m as Mesh).geometry as { parameters?: { radius?: number } }).parameters?.radius ?? 4;
+      const px = m.getWorldPosition(p).distanceTo(this.camera.position) * fator;
+      m.scale.setScalar(Math.max(1, (this.alcaPx * px) / r0));
+    }
   }
 
   private ajudar(id: string, g: Object3D, cor: number): void {
@@ -233,6 +334,7 @@ export class Palco {
   destruir(): void {
     this.morto = true;
     if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.piscando) clearTimeout(this.piscando);
     this.observador.disconnect();
     this.controles.dispose();
     limpar(this.grp);

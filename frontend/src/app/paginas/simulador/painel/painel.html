@@ -24,7 +24,7 @@
         }
         <div class="objs" id="objs" data-testid="lista-de-pecas">
           @for (p of pecas(); track p.id) {
-            <button type="button" [attr.data-id]="p.id" [attr.aria-pressed]="p.ativa" [class.bad]="p.ruim" [class.eleg]="elegiveis().has(p.id)" (click)="store.selecionar(p.id)">
+            <button type="button" [attr.data-id]="p.id" [attr.aria-pressed]="p.ativa" [class.bad]="p.ruim" [class.eleg]="elegiveis().has(p.id)" (click)="store.selecionarEFocar(p.id)">
               <span class="dot" aria-hidden="true" [style.background]="p.cor"></span>{{ p.nome }}@if (p.via) { <small class="via"> {{ p.via }}</small> }
             </button>
           }

@@ -31,10 +31,17 @@ interface Arraste {
 }
 
 const TOQUE_LONGO_MS = 550;
+/** O anel do toque longo aparece depois deste tempo, para não piscar num toque comum. */
+const ANEL_APOS_MS = 200;
 const LIMITE_TOQUE_PX = 5;
+/** Com o dedo, o limite entre toque e arraste é maior. */
+const LIMITE_DEDO_PX = 10;
 const LIMITE_TOQUE_LONGO_PX = 8;
 const QUADROS_DE_QUEDA = 6;
 const ALTURA_FLUTUANDO = 20;
+
+/** Dica mostrada sobre cada alça do cano. */
+export const NOMES_DAS_ALCAS = { a: 'Saída do cano (arraste)', w: 'Curva do cano (arraste)', b: 'Chegada do cano (arraste)' } as const;
 
 export class ControladorCena {
   private readonly palco: Palco;
@@ -53,6 +60,14 @@ export class ControladorCena {
   private recuo: ReturnType<typeof setTimeout> | null = null;
   private precisaEnquadrar = true;
   private removerGancho: (() => void) | null = null;
+  /** Limite entre toque e arraste do gesto atual (5 px no mouse, 10 px no dedo). */
+  private limite = LIMITE_TOQUE_PX;
+  /** Peça selecionada antes do clique e a peça acertada nele (para passar à peça de trás). */
+  private selAntes: string | null = null;
+  private idPressionado: string | null = null;
+  private passagemPendente: { x: number; y: number } | null = null;
+  private readonly anel: HTMLDivElement;
+  private anelT: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     host: HTMLElement,
@@ -62,6 +77,11 @@ export class ControladorCena {
   ) {
     this.palco = new Palco(host, fora);
     const cv = this.palco.tela;
+    this.anel = document.createElement('div');
+    this.anel.className = 'anel-toque';
+    this.anel.setAttribute('aria-hidden', 'true');
+    host.appendChild(this.anel);
+    cv.addEventListener('pointerleave', this.aoSair);
     // Captura: roda antes do OrbitControls, que precisa já estar desligado quando começa um arraste.
     cv.addEventListener('pointerdown', this.aoPressionar, { capture: true });
     cv.addEventListener('pointermove', this.aoMover);
@@ -90,6 +110,9 @@ export class ControladorCena {
 
   vista(v: NomeDaVista): void { this.palco.vista(v); }
 
+  /** Leva a câmera até a peça e pisca o realce (seleção pela lista, por um aviso ou peça nova). */
+  focar(id: string): void { this.palco.focar(id); }
+
   destruir(): void {
     const cv = this.palco.tela;
     cv.removeEventListener('pointerdown', this.aoPressionar, { capture: true });
@@ -97,6 +120,9 @@ export class ControladorCena {
     cv.removeEventListener('pointerup', this.aoSoltar);
     cv.removeEventListener('pointercancel', this.aoCancelar);
     cv.removeEventListener('contextmenu', this.aoMenuDoNavegador);
+    cv.removeEventListener('pointerleave', this.aoSair);
+    this.esconderAnel();
+    this.anel.remove();
     this.removerGancho?.();
     this.pararToqueLongo();
     if (this.recuo) clearTimeout(this.recuo);
@@ -173,9 +199,9 @@ export class ControladorCena {
         const p = this.raycaster.ray.intersectPlane(new Plane(n, -valor), this.pt);
         return p ? [p.x, p.y, p.z] : null;
       },
-      acertos: () => this.acertos().map(h => ({ id: this.idDe(h), fantasma: !!h.object.userData['ghost'], ponto: [h.point.x, h.point.y, h.point.z] as Vet })),
+      acertos: () => this.acertos().filter(h => !h.object.userData['alvo']).map(h => ({ id: this.idDe(h), fantasma: !!h.object.userData['ghost'], ponto: [h.point.x, h.point.y, h.point.z] as Vet })),
       faceDe: id => {
-        const h = this.acertos().find(a => a.object.userData['id'] === id && !a.object.userData['h'] && a.face);
+        const h = this.acertos().find(a => a.object.userData['id'] === id && !a.object.userData['h'] && !a.object.userData['alvo'] && a.face);
         if (!h || !h.face) return null;
         const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
         return { ponto: [h.point.x, h.point.y, h.point.z], normal: [n.x, n.y, n.z] };
@@ -198,11 +224,61 @@ export class ControladorCena {
 
   private pararToqueLongo(): void {
     if (this.toqueLongo) { clearTimeout(this.toqueLongo.t); this.toqueLongo = null; }
+    this.esconderAnel();
   }
+
+  /** Anel de progresso do toque longo, no ponto do dedo. */
+  private mostrarAnel(x: number, y: number): void {
+    this.esconderAnel();
+    this.anelT = setTimeout(() => {
+      this.anelT = null;
+      const r = this.palco.tela.getBoundingClientRect();
+      this.anel.style.left = `${x - r.left}px`;
+      this.anel.style.top = `${y - r.top}px`;
+      this.anel.style.setProperty('--duracao', `${TOQUE_LONGO_MS - ANEL_APOS_MS}ms`);
+      this.anel.classList.add('ativo');
+    }, ANEL_APOS_MS);
+  }
+
+  private esconderAnel(): void {
+    if (this.anelT) { clearTimeout(this.anelT); this.anelT = null; }
+    this.anel?.classList.remove('ativo');
+  }
+
+  /** Hover com o mouse: cursor conforme o que está embaixo e realce fraco na peça. */
+  private processarPassagem(): void {
+    const p = this.passagemPendente;
+    this.passagemPendente = null;
+    if (!p || this.arraste || !this.entradas) return;
+    this.apontar(p.x, p.y);
+    const hits = this.acertosDePeca();
+    const hh = hits.find(h => h.object.userData['h']);
+    const hit = hh ?? this.preferir(hits);
+    const o = hit ? this.porId(this.idDe(hit)) : undefined;
+    const cv = this.palco.tela;
+    const escolha = this.entradas.escolha;
+    if (hh) {
+      cv.style.cursor = 'pointer';
+      cv.title = NOMES_DAS_ALCAS[hh.object.userData['h'] as 'a' | 'w' | 'b'];
+    } else {
+      cv.title = '';
+      cv.style.cursor = !o ? '' : escolha ? (escolha.elegiveis.includes(o.id) ? 'pointer' : 'not-allowed') : o.type === 'cano' || ehMovivel(o) ? 'grab' : 'pointer';
+    }
+    this.palco.passarSobre(o && o.type !== 'cano' && !(o.type === 'isopor' && !flat(o)) ? o.id : null);
+  }
+
+  private readonly aoSair = (): void => {
+    this.passagemPendente = null;
+    if (!this.arraste) { this.palco.tela.style.cursor = ''; this.palco.tela.title = ''; }
+    this.palco.passarSobre(null);
+  };
 
   private readonly aoPressionar = (e: PointerEvent): void => {
     if (!this.entradas || e.button === 2) return;
     this.abaixo = [e.clientX, e.clientY];
+    this.limite = e.pointerType === 'mouse' ? LIMITE_TOQUE_PX : LIMITE_DEDO_PX;
+    this.selAntes = this.entradas.selId;
+    this.idPressionado = null;
     this.apontar(e.clientX, e.clientY);
     this.toqueNoVazio = false;
     const escolha = this.entradas.escolha;
@@ -220,6 +296,7 @@ export class ControladorCena {
         }, TOQUE_LONGO_MS),
       };
       this.toqueLongo = tl;
+      this.mostrarAnel(e.clientX, e.clientY);
     }
 
     if (escolha) {
@@ -239,6 +316,7 @@ export class ControladorCena {
     this.toqueNoVazio = !hit || !!(ho && ho.type === 'isopor' && !flat(ho));
     if (!hit || !ho) return;
     const o = ho;
+    if (!hh) this.idPressionado = o.id;
     const cv = this.palco.tela;
 
     if (o.type === 'cano') {
@@ -271,11 +349,17 @@ export class ControladorCena {
 
   private readonly aoMover = (e: PointerEvent): void => {
     const tl = this.toqueLongo;
-    if (tl && Math.hypot(e.clientX - tl.x, e.clientY - tl.y) > LIMITE_TOQUE_LONGO_PX) this.pararToqueLongo();
+    if (tl && Math.hypot(e.clientX - tl.x, e.clientY - tl.y) > Math.max(LIMITE_TOQUE_LONGO_PX, this.limite)) this.pararToqueLongo();
     const a = this.arraste;
+    if (!a && e.pointerType === 'mouse' && e.buttons === 0) {
+      const novo = !this.passagemPendente;
+      this.passagemPendente = { x: e.clientX, y: e.clientY };
+      if (novo) this.palco.noProximoQuadro(() => this.processarPassagem());
+      return;
+    }
     if (!a || !this.abaixo) return;
     if (!a.iniciado) {
-      if (Math.hypot(e.clientX - this.abaixo[0], e.clientY - this.abaixo[1]) < LIMITE_TOQUE_PX) return;
+      if (Math.hypot(e.clientX - this.abaixo[0], e.clientY - this.abaixo[1]) < this.limite) return;
       a.iniciado = true;
     }
     const novo = !this.pendente;
@@ -303,8 +387,9 @@ export class ControladorCena {
     const longo = !!tl?.disparou;
     if (tl && !longo) this.pararToqueLongo();
 
-    if (this.toqueNoVazio && !longo && !this.entradas?.escolha && this.abaixo
-      && Math.hypot(e.clientX - this.abaixo[0], e.clientY - this.abaixo[1]) < LIMITE_TOQUE_PX && this.entradas) {
+    const toque = !longo && !this.entradas?.escolha && !!this.abaixo && !!this.entradas
+      && Math.hypot(e.clientX - this.abaixo[0], e.clientY - this.abaixo[1]) < this.limite;
+    if (toque && this.toqueNoVazio) {
       this.apontar(e.clientX, e.clientY);
       const h = this.preferir(this.acertosDePeca());
       const ho = h ? this.porId(this.idDe(h)) : undefined;
@@ -314,14 +399,38 @@ export class ControladorCena {
           if (ho) sf.iso = ho.id;
           const s = sf;
           this.dentro(() => this.emitir({ tipo: 'menuSuperficie', superficie: s, clienteX: e.clientX, clienteY: e.clientY }));
+        } else if (!ho && this.entradas!.selId) {
+          // Clique ou toque no vazio (piso, fora do cômodo): tira a seleção.
+          this.entradas!.selId = null;
+          this.dentro(() => this.emitir({ tipo: 'selecionar', pecaId: null }));
         }
       }
+    } else if (toque && this.idPressionado && this.idPressionado === this.selAntes) {
+      // Novo clique numa peça já selecionada: passa para a peça seguinte sob o cursor (a de trás ou a de dentro).
+      const seguinte = this.pecaSeguinte(e.clientX, e.clientY, this.idPressionado);
+      if (seguinte) { this.terminarArraste(false); this.selecionar(seguinte); }
     }
     this.toqueNoVazio = false;
     this.terminarArraste(true);
   };
 
-  private readonly aoCancelar = (): void => { this.terminarArraste(false); };
+  private readonly aoCancelar = (): void => { this.pararToqueLongo(); this.terminarArraste(false); };
+
+  /** Próxima peça (por distância) sob o ponto, depois de `atual`; null se só há uma. */
+  private pecaSeguinte(x: number, y: number, atual: string): string | null {
+    this.apontar(x, y);
+    const hits = this.acertosDePeca().filter(h => !h.object.userData['h']);
+    const prim = this.idDe(this.preferir(hits));
+    const ids: string[] = [];
+    for (const id of [prim, ...hits.map(h => this.idDe(h))]) {
+      if (!id || ids.includes(id)) continue;
+      const o = this.porId(id);
+      if (o && !(o.type === 'isopor' && !flat(o))) ids.push(id);
+    }
+    if (ids.length < 2) return null;
+    const i = ids.indexOf(atual);
+    return ids[(i + 1) % ids.length];
+  }
 
   /** Fim do gesto: emite UM `alterar` se a peça mexeu e anima a queda. */
   private terminarArraste(confirmar: boolean): void {

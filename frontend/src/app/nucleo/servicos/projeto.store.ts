@@ -68,6 +68,8 @@ export class ProjetoStore {
   readonly mensagem = signal('');
   /** Aviso curto sobre o 3D (recusa, peça adicionada, peça empilhada); some sozinho. */
   readonly aviso3d = signal<{ texto: string; n: number } | null>(null);
+  /** Pedido para a câmera ir até uma peça (seleção pela lista, por um aviso ou peça nova). */
+  readonly foco = signal<{ id: string; n: number } | null>(null);
   private contadorDeAvisos = 0;
   readonly menu = signal<MenuAberto | null>(null);
   readonly escolha = signal<{ pecaId: string; campo: 'de' | 'para'; texto: string } | null>(null);
@@ -231,11 +233,17 @@ export class ProjetoStore {
     this.salvar();
   }
 
+  /** Seleciona e leva a câmera até a peça. */
+  selecionarEFocar(id: string): void {
+    this.selecionar(id);
+    this.foco.set({ id, n: (this.foco()?.n ?? 0) + 1 });
+  }
+
   adicionar(botao: string): void {
     const antes = new Set(this.base().objs.map(o => o.id));
     this.aplicar(adicionarPeloBotao(this.base(), botao));
     const novas = this.base().objs.filter(o => !antes.has(o.id));
-    if (novas.length === 1) this.avisar(`${this.nomeDe(novas[0].id)} adicionado`);
+    if (novas.length === 1) { this.avisar(`${this.nomeDe(novas[0].id)} adicionado`); this.selecionarEFocar(this.selecionadaId() ?? novas[0].id); }
     else if (novas.length > 1) this.avisar(`${novas.length} peças adicionadas`);
   }
 
@@ -755,6 +763,7 @@ export class ProjetoStore {
   aoTeclar(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'preventDefault'>, alvoEditavel = false): boolean {
     if (e.key === 'Escape' && this.menu()) { this.fecharMenu(); return true; }
     if (e.key === 'Escape' && this.escolha()) { this.encerrarEscolha(); return true; }
+    if (e.key === 'Escape' && !alvoEditavel && this.selecionadaId()) { this.selecionar(null); return true; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey && !e.metaKey && !alvoEditavel && this.selecionadaId()) {
       e.preventDefault();
       this.excluirSelecionada();

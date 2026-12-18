@@ -41,3 +41,11 @@
 .aviso3d { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -8px); max-width: min(92%, 460px); margin: 0; padding: 9px 14px; border-radius: 10px; background: rgba(10, 20, 14, .9); color: #fff; font-size: 14px; font-weight: 600; text-align: center; pointer-events: none; opacity: 0; transition: opacity .18s, transform .18s; z-index: 2; }
 .aviso3d.visivel { opacity: 1; transform: translate(-50%, 0); }
 .aviso3d:empty { padding: 0; }
+
+// Anel de progresso do toque longo (abre o menu da peça ao completar)
+.anel-toque { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; opacity: 0; z-index: 2;
+  background: conic-gradient(#fff var(--p, 0%), rgba(255, 255, 255, .18) 0); -webkit-mask: radial-gradient(circle, transparent 21px, #000 22px); mask: radial-gradient(circle, transparent 21px, #000 22px); }
+.anel-toque.ativo { opacity: .9; animation: anel-toque var(--duracao, 350ms) linear forwards; }
+@property --p { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes anel-toque { from { --p: 0%; } to { --p: 100%; } }
+@media (prefers-reduced-motion: reduce) { .anel-toque.ativo { animation: none; --p: 100%; } }

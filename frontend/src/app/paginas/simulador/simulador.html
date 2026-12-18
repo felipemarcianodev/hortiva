@@ -3,7 +3,7 @@
   <app-painel />
   <div id="stage" class="palco" aria-label="Modelo 3D do espaço">
     <app-cena [resultado]="store.resultado()" [selecionadaId]="store.selecionadaId()" [opcoes]="store.opcoesDaCena()"
-      [enquadrar]="store.enquadrar()" [modoEscolha]="store.modoEscolha()" (evento)="store.aplicarEvento($event)" />
+      [enquadrar]="store.enquadrar()" [modoEscolha]="store.modoEscolha()" [foco]="store.foco()" (evento)="store.aplicarEvento($event)" />
     @if (store.exemploVisivel()) { <div class="tag" id="extag">Exemplo inicial para você editar ou apagar</div> }
     <app-indicador-salvamento />
     <app-menu-contexto />

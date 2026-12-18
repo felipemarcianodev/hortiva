@@ -165,7 +165,19 @@ describe('ProjetoStore', () => {
     store.aplicarEvento({ tipo: 'menuPeca', pecaId: 'o1', clienteX: 0, clienteY: 0 });
     expect(store.aoTeclar(tecla('Escape'))).toBe(true);
     expect(store.menu()).toBeNull();
+    // sem menu nem escolha, o Esc tira a seleção (num campo de texto, não)
+    expect(store.aoTeclar(tecla('Escape'), true)).toBe(false);
+    expect(store.aoTeclar(tecla('Escape'))).toBe(true);
+    expect(store.selecionadaId()).toBeNull();
     expect(store.aoTeclar(tecla('Escape'))).toBe(false);
+  });
+
+  it('selecionar pela lista, por um aviso ou peça nova pede a câmera na peça', () => {
+    store.selecionarEFocar('o3');
+    expect(store.selecionadaId()).toBe('o3');
+    expect(store.foco()).toEqual({ id: 'o3', n: 1 });
+    store.adicionar('caixa');
+    expect(store.foco()).toEqual({ id: 'o9', n: 2 });
   });
 
   it('persiste no localStorage e reabre o que foi salvo', () => {

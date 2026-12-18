@@ -77,7 +77,7 @@ export class PainelComponent {
 
   protected mostrar(id: string): void {
     this.store.aba.set('pecas');
-    this.store.selecionar(id);
+    this.store.selecionarEFocar(id);
   }
 
   protected adicionar(t: string): void { this.store.adicionar(t); }

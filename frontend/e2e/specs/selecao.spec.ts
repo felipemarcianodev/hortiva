@@ -1,5 +1,5 @@
 import { test, expect } from '../apoio/base';
-import { abrirComProjeto, peca, projeto } from '../apoio/cena';
+import { abrirComProjeto, clicarNaCena, esperarQuadros, peca, pontoDaPeca, pontoNoComodo, projeto } from '../apoio/cena';
 
 test.describe('aparência da seleção', () => {
   test('a cor e o contorno escolhidos no ⚙ ficam guardados no navegador e não entram no projeto', async ({ page }) => {
@@ -27,5 +27,26 @@ test.describe('retorno de cada ação', () => {
     await expect(page.getByTestId('aviso-3d')).toHaveText(/adicionado$/);
     await expect(page.getByTestId('aviso-3d')).toHaveText('', { timeout: 8000 });
     await expect(page.locator('#undo')).toHaveAttribute('aria-keyshortcuts', 'Control+Z');
+  });
+});
+
+test.describe('selecionar e desselecionar', () => {
+  const sel = (page: import('@playwright/test').Page) => page.locator('#objs button[aria-pressed=true]');
+
+  test('clique no piso vazio e Esc tiram a seleção; a seleção volta com outro clique', async ({ page }) => {
+    await abrirComProjeto(page, projeto(
+      peca('t1', 'tambor', { name: 'Tambor', x: 100, z: 100, vol: 200, D: 58, A: 93 }),
+      peca('b1', 'bancada', { name: 'Bancada', x: 20, z: 20 }),
+    ));
+    await clicarNaCena(page, await pontoDaPeca(page, 'b1'));
+    await expect(sel(page)).toHaveAttribute('data-id', 'b1');
+    await clicarNaCena(page, await pontoNoComodo(page, [260, 0, 170]));
+    await expect(sel(page)).toHaveCount(0);
+
+    await clicarNaCena(page, await pontoDaPeca(page, 'b1'));
+    await expect(sel(page)).toHaveAttribute('data-id', 'b1');
+    await page.keyboard.press('Escape');
+    await expect(sel(page)).toHaveCount(0);
+    await esperarQuadros(page);
   });
 });

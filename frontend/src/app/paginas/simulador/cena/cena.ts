@@ -31,12 +31,15 @@ export class CenaComponent {
   readonly enquadrar = input<number>(0);
   /** Modo de escolha (startPick do protótipo): destaca e aceita só as peças elegíveis. */
   readonly modoEscolha = input<ModoEscolha | null>(null);
+  /** Cada pedido novo leva a câmera até a peça e pisca o realce. */
+  readonly foco = input<{ id: string; n: number } | null>(null);
   readonly evento = output<EventoCena>();
 
   private readonly palco = viewChild.required<ElementRef<HTMLElement>>('palco');
   private readonly zona = inject(NgZone);
   private controlador: ControladorCena | null = null;
   private enquadramentoVisto = 0;
+  private focoVisto = 0;
   /** Sem WebGL (navegador ou placa sem suporte): mostra o aviso do protótipo e o resto da tela segue funcionando. */
   protected readonly semTresD = signal(false);
 
@@ -49,6 +52,7 @@ export class CenaComponent {
       const opcoes = this.opcoes();
       const escolha = this.modoEscolha();
       const pedido = this.enquadrar();
+      const foco = this.foco();
       const host = this.palco().nativeElement;
       untracked(() => {
         if (this.semTresD()) return;
@@ -68,6 +72,10 @@ export class CenaComponent {
           if (pedido !== this.enquadramentoVisto) {
             this.enquadramentoVisto = pedido;
             this.controlador!.enquadrar();
+          }
+          if (foco && foco.n !== this.focoVisto) {
+            this.focoVisto = foco.n;
+            this.controlador!.focar(foco.id);
           }
         });
       });

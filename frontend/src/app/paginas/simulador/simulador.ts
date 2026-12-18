@@ -31,6 +31,8 @@ export class Simulador {
   @HostListener('document:keydown', ['$event'])
   protected aoTeclar(e: KeyboardEvent): void {
     const alvo = (e.target as HTMLElement | null)?.tagName ?? '';
+    // Com os ajustes da seleção abertos, o Esc só fecha os ajustes.
+    if (e.key === 'Escape' && document.querySelector('[data-testid=ajustes-selecao]')) return;
     this.store.aoTeclar(e, /INPUT|TEXTAREA|SELECT/.test(alvo));
   }
 }
