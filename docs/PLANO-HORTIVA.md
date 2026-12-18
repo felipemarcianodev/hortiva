@@ -47,10 +47,10 @@ hortiva/
     hortiva.slnx
     Directory.Build.props          net10.0, Nullable, ImplicitUsings, versão lida de VERSION
     src/
-      Hortiva.API/                 apresentação: controllers, Program.cs, middleware, migrations
+      Hortiva.API/                 apresentação: controllers, Program.cs, middleware
       Hortiva.Application/         orquestração: AppServices, DTOs, validadores
       Hortiva.Domain/              entidades, enums, serviços de domínio, interfaces de repositório
-      Hortiva.Infra.Data/          EF Core + Npgsql, DbContext, configurações, repositórios
+      Hortiva.Infra.Data/          EF Core + Npgsql, DbContext, configurações, migrations, repositórios
       Hortiva.Infra.Ioc/           registro de DI (AddHortiva)
     tests/
       Hortiva.Tests/               xUnit + Testcontainers
@@ -106,9 +106,15 @@ Um teste de arquitetura em `Hortiva.Tests` cobra essa tabela.
 
 ### Fase 1: esqueleto do backend
 
+> **[x] Feita em 18/12/2026.** Solution, os cinco projetos, `Hortiva.Tests` (17 testes: arquitetura, domínio e integração com Postgres real), `Projeto` com JSONB, migration `Inicial` e `GET /api/health`.
+>
+> **Nota (diferença do plano):** a migration foi para a `Hortiva.Infra.Data`, não para a API. Na API, o atributo `[DbContext]` das migrations fazia a API depender da `Infra.Data`, e o teste de arquitetura recusou.
+>
+> - [ ] Porta local do Postgres fixada em 5433 (o Planuz usa a 5432); confirmar no `docker-compose.yml` da Fase 2.
+
 - `backend/hortiva.slnx`, `Directory.Build.props` e os cinco projetos (`Hortiva.API`, `Hortiva.Application`, `Hortiva.Domain`, `Hortiva.Infra.Data`, `Hortiva.Infra.Ioc`), com as referências da tabela de dependências.
 - `Hortiva.Tests` com xUnit e Testcontainers, mais o teste de arquitetura que cobra as dependências.
-- `HortivaDbContext` com EFCore.NamingConventions (snake_case), a entidade `Projeto` com a coluna JSONB e a migration inicial.
+- `HortivaDbContext` com EFCore.NamingConventions (snake_case), a entidade `Projeto` com a coluna JSONB e a migration inicial (na `Infra.Data`).
 - `GET /api/health`, que confere a conexão com o banco.
 - `AddHortiva` no `Infra.Ioc`, chamado pelo `Program.cs`.
 

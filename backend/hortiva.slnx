@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Hortiva.API/Hortiva.API.csproj" />
+    <Project Path="src/Hortiva.Application/Hortiva.Application.csproj" />
+    <Project Path="src/Hortiva.Domain/Hortiva.Domain.csproj" />
+    <Project Path="src/Hortiva.Infra.Data/Hortiva.Infra.Data.csproj" />
+    <Project Path="src/Hortiva.Infra.Ioc/Hortiva.Infra.Ioc.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Hortiva.Tests/Hortiva.Tests.csproj" />
+  </Folder>
+</Solution>

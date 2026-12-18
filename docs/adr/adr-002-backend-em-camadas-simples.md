@@ -18,10 +18,10 @@ Cinco projetos, com o prefixo `Hortiva`, na solution `backend/hortiva.slnx`:
 
 | Projeto | Papel | Referencia |
 |---|---|---|
-| `Hortiva.API` | Apresentação: controllers, middleware, migrations | `Application`, `Infra.Ioc` |
+| `Hortiva.API` | Apresentação: controllers, middleware | `Application`, `Infra.Ioc` |
 | `Hortiva.Application` | Orquestra o caso de uso: valida, chama domínio e repositórios, monta o DTO | `Domain` |
 | `Hortiva.Domain` | Entidades, enums, serviços de domínio, interfaces de repositório | nada |
-| `Hortiva.Infra.Data` | EF Core, `DbContext`, mapeamentos, repositórios | `Domain` |
+| `Hortiva.Infra.Data` | EF Core, `DbContext`, mapeamentos, migrations, repositórios | `Domain` |
 | `Hortiva.Infra.Ioc` | Registro da injeção de dependência | `Application`, `Infra.Data` |
 
 Sem CQRS, sem BuildingBlocks, sem bounded contexts e sem portas entre contextos. A API nunca referencia a `Infra.Data` direto. Um teste de arquitetura em `Hortiva.Tests` cobra a tabela.

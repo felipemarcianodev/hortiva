@@ -41,10 +41,10 @@ hortiva/
 │   ├── hortiva.slnx
 │   ├── Directory.Build.props          # net10.0, Nullable, ImplicitUsings, versão lida de VERSION
 │   ├── src/
-│   │   ├── Hortiva.API/               # apresentação: controllers, Program.cs, middleware, migrations
+│   │   ├── Hortiva.API/               # apresentação: controllers, Program.cs, middleware
 │   │   ├── Hortiva.Application/       # orquestra: AppServices, DTOs, validadores
 │   │   ├── Hortiva.Domain/            # entidades, enums, serviços de domínio, interfaces de repositório
-│   │   ├── Hortiva.Infra.Data/        # EF Core, DbContext, configurações, repositórios
+│   │   ├── Hortiva.Infra.Data/        # EF Core, DbContext, configurações, migrations, repositórios
 │   │   └── Hortiva.Infra.Ioc/         # registro de injeção de dependência
 │   └── tests/
 │       └── Hortiva.Tests/             # xUnit + Testcontainers
@@ -78,6 +78,8 @@ Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bo
 - A `API` **nunca** referencia a `Infra.Data` direto, e o controller não usa `DbContext`.
 - O teste de arquitetura em `Hortiva.Tests` cobra essas dependências: dependência nova que quebre a tabela não passa.
 - Regra de negócio fica no `Domain` (entidade ou serviço de domínio), não no controller nem no repositório.
+- **Migrations** ficam na `Hortiva.Infra.Data` (não na API, como no Planuz: lá a API dependeria do `DbContext`). Para gerar: `dotnet ef migrations add <Nome> --project backend/src/Hortiva.Infra.Data --startup-project backend/src/Hortiva.API -o Migrations`. O `dotnet-ef` é ferramenta local (`dotnet-tools.json`): `dotnet tool restore` uma vez por clone.
+- **Pacotes NuGet na linha 10** (EF Core, Npgsql, Mvc.Testing): a versão mais nova de vários já é do .NET 11 e não instala em `net10.0`. Fixar a versão no `dotnet add package -v`.
 
 ## Domínio do simulador em TypeScript — BLOQUEANTE
 

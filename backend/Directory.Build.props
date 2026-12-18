@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!--
+    Versão do app: fonte única no arquivo VERSION da raiz do repositório (atualizado só pela skill
+    gerar-release). No Docker o contexto de build é backend/, então o Dockerfile recebe a versão pelo
+    build arg APP_VERSION e grava em /VERSION (= /src/../VERSION, o mesmo caminho relativo daqui).
+  -->
+  <PropertyGroup>
+    <HortivaVersionFile>$(MSBuildThisFileDirectory)../VERSION</HortivaVersionFile>
+    <Version Condition="'$(Version)' == '' And Exists('$(HortivaVersionFile)')">$([System.IO.File]::ReadAllText('$(HortivaVersionFile)').Trim())</Version>
+    <Version Condition="'$(Version)' == ''">0.0.0</Version>
+  </PropertyGroup>
+</Project>
