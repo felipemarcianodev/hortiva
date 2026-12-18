@@ -15,6 +15,7 @@ public class ProjetoAppService(
     IUnidadeDeTrabalho unidadeDeTrabalho,
     ProjetoVersionamentoService versionamento,
     ProjetoImportacaoService importacao,
+    ImportadorDePrecos importadorDePrecos,
     TimeProvider relogio) : IProjetoAppService
 {
     public async Task<Resultado<IReadOnlyList<ProjetoResumoDto>>> ListarAsync(CancellationToken cancellationToken = default)
@@ -68,12 +69,23 @@ public class ProjetoAppService(
             var projeto = importacao.Importar(requisicao.Nome, requisicao.Dados.GetRawText(), agora);
             projetos.Adicionar(projeto);
             versoes.Adicionar(versionamento.GerarInstantaneo(projeto, agora));
+            await ImportarPrecosDoQuotesAsync(requisicao.Dados, cancellationToken);
             return await GravarAsync(projeto, cancellationToken);
         }
         catch (DominioException ex)
         {
             return Traduzir<ProjetoDto>(ex);
         }
+    }
+
+    // Os preços do quotes entram no catálogo global na mesma transação do projeto. Quotes ausente ou malformado é ignorado.
+    private async Task ImportarPrecosDoQuotesAsync(JsonElement dados, CancellationToken cancellationToken)
+    {
+        if (!dados.TryGetProperty("quotes", out var quotes) || quotes.ValueKind != JsonValueKind.Object) return;
+        quotes.TryGetProperty("stores", out var stores);
+        quotes.TryGetProperty("prices", out var prices);
+        if (ImportadorDePrecos.Extrair(stores, prices) is not { } entrada) return;
+        await importadorDePrecos.PrepararAsync(entrada.Nomes, entrada.Precos, cancellationToken);
     }
 
     public async Task<Resultado<IReadOnlyList<VersaoResumoDto>>> ListarVersoesAsync(Guid id, CancellationToken cancellationToken = default)

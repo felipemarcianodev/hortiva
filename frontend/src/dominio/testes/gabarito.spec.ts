@@ -1,5 +1,5 @@
 // Compara o domínio TypeScript com o gabarito gerado pelo protótipo (ferramentas/gabarito/gerar.mjs).
-import { carregarProjeto, calcular, itensDeCompra, resumir, cobrirComIsopor, cortarIsoporEmVolta, pecasDaCotacao, subconjuntoDaCotacao } from '../index';
+import { carregarProjeto, calcular, itensDeCompra, resumir, cobrirComIsopor, cortarIsoporEmVolta, pecasDaCotacao, resumoDaCotacao, subconjuntoDaCotacao } from '../index';
 import exemploFixture from './fixtures/exemplo.json';
 import exemploGabarito from './gabaritos/exemplo.json';
 import aquaponiaFixture from './fixtures/aquaponia.json';
@@ -100,6 +100,29 @@ describe('gabarito do protótipo', () => {
       expect(subconjuntoDaCotacao(p).map(o => o.id)).toEqual(esperado.subconjunto);
       const itens = itensDeCompra(calcular(p, esperado.subconjunto)).map(i => ({ key: i.key, name: i.name, qty: arred(i.qty), unit: i.unit, detail: i.detail }));
       expect(itens).toEqual(esperado.compras);
+    });
+
+    describe('resumoDaCotacao igual ao renderQuotes do protótipo', () => {
+      const resumo = gab.cotacao.resumo;
+      const c2 = (v: number): number => Math.round(v * 100) / 100;
+      const casos = Object.entries(resumo.cenarios).flatMap(([cenario, cen]: [string, any]) =>
+        Object.entries(cen.modos).map(([modo, esperado]) => [cenario, modo, cen.precos, esperado] as [string, string, any, any]));
+
+      it.each(casos)('%s no modo %s', (_cenario, modo, precos, esperado) => {
+        const p = carregarProjeto(cotacaoFixture);
+        p.quotes = { ...p.quotes, mode: modo, ids: gab.cotacao[modo].ids };
+        const r = resumoDaCotacao(p, precos, resumo.lojas);
+        expect(r.titulo).toBe(esperado.titulo);
+        expect(r.totais.map(c2)).toEqual(esperado.totais);
+        expect(r.cotados).toEqual(esperado.cotados);
+        expect(r.totalDeItens).toBe(esperado.totalDeItens);
+        expect(c2(r.melhorTotal)).toBe(esperado.melhorTotal);
+        expect(r.lojaMaisBarata).toBe(esperado.lojaMaisBarata);
+        expect(r.porStatus).toEqual(esperado.porStatus);
+        expect(r.linhas.map(l => l.item.key)).toEqual(esperado.linhas.map((l: any) => l.chave));
+        expect(r.linhas.map(l => l.melhorTotal == null ? null : c2(l.melhorTotal))).toEqual(esperado.linhas.map((l: any) => l.melhorTotal));
+        expect(r.linhas.map(l => l.precos.map(v => v != null && v === l.melhor))).toEqual(esperado.linhas.map((l: any) => l.destaques));
+      });
     });
   });
 });

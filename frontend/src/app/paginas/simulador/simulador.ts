@@ -6,11 +6,12 @@ import { DialogoConfirmacaoComponent } from '../../painel/dialogo-confirmacao';
 import { IndicadorSalvamentoComponent } from '../../painel/indicador-salvamento';
 import { MenuContextoComponent } from '../../painel/menu-contexto';
 import { PainelComponent } from '../../painel/painel';
+import { CabecalhoAbasComponent } from '../cabecalho-abas';
 
 /** Tela do simulador: painel lateral e 3D (no celular, o 3D em cima e o painel embaixo). */
 @Component({
   selector: 'app-simulador',
-  imports: [CenaComponent, PainelComponent, MenuContextoComponent, BarraEscolhaComponent, DialogoConfirmacaoComponent, IndicadorSalvamentoComponent],
+  imports: [CabecalhoAbasComponent, CenaComponent, PainelComponent, MenuContextoComponent, BarraEscolhaComponent, DialogoConfirmacaoComponent, IndicadorSalvamentoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './simulador.html',
 })

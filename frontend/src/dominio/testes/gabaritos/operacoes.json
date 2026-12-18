@@ -13856,6 +13856,2790 @@
           "detail": "165 L, cerca de 214 kg molhada"
         }
       ]
+    },
+    "resumo": {
+      "lojas": [
+        "Atacado & Cia",
+        "Casa do Cultivo",
+        "Loja 3"
+      ],
+      "cenarios": {
+        "padrao": {
+          "precos": {
+            "tabua|300x30x2.5": [
+              10,
+              null,
+              10
+            ],
+            "caibro|300x5": [
+              11.5,
+              11,
+              0
+            ],
+            "aquario|50": [
+              13,
+              13,
+              null
+            ],
+            "tambor|200": [
+              14.5,
+              null,
+              23
+            ],
+            "bomba|800": [
+              16,
+              17,
+              16
+            ],
+            "chuveiro|15": [
+              17.5,
+              19,
+              0
+            ],
+            "timerciclo": [
+              19,
+              null,
+              null
+            ],
+            "cano|40": [
+              20.5,
+              23,
+              27
+            ],
+            "joelho|40": [
+              22,
+              25,
+              22
+            ],
+            "flange|40": [
+              23.5,
+              null,
+              0
+            ],
+            "refletor|50": [
+              25,
+              29,
+              null
+            ],
+            "fio": [
+              26.5,
+              31,
+              31
+            ],
+            "timer": [
+              28,
+              null,
+              28
+            ],
+            "barbante": [
+              29.5,
+              35,
+              0
+            ],
+            "terra": [
+              31,
+              37,
+              null
+            ]
+          },
+          "modos": {
+            "all": {
+              "titulo": "Cotações: todas as peças",
+              "totais": [
+                1462,
+                1465,
+                552
+              ],
+              "cotados": [
+                15,
+                10,
+                7
+              ],
+              "totalDeItens": 15,
+              "melhorTotal": 1458.5,
+              "lojaMaisBarata": 0,
+              "textoDaLojaMaisBarata": "loja mais barata para comprar tudo junto",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 60,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 77,
+                  "destaques": [
+                    false,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "aquario|50",
+                  "melhorTotal": 13,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 43.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 32,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 17.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timerciclo",
+                  "melhorTotal": 19,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 20.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 88,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 47,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 50,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 212,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 28,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 472,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 279,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "st1": {
+              "titulo": "Cotações: peças em cotação",
+              "totais": [
+                1331,
+                1382,
+                462
+              ],
+              "cotados": [
+                15,
+                10,
+                7
+              ],
+              "totalDeItens": 15,
+              "melhorTotal": 1329,
+              "lojaMaisBarata": 0,
+              "textoDaLojaMaisBarata": "loja mais barata para comprar tudo junto",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 60,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 44,
+                  "destaques": [
+                    false,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "aquario|50",
+                  "melhorTotal": 13,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 14.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 32,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 17.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timerciclo",
+                  "melhorTotal": 19,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 20.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 44,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 23.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 50,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 212,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 28,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 472,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 279,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "custom": {
+              "titulo": "Cotações: 2 peças escolhidas",
+              "totais": [
+                922.5,
+                932,
+                322
+              ],
+              "cotados": [
+                13,
+                9,
+                7
+              ],
+              "totalDeItens": 13,
+              "melhorTotal": 921.5,
+              "lojaMaisBarata": 0,
+              "textoDaLojaMaisBarata": "loja mais barata para comprar tudo junto",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 60,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 22,
+                  "destaques": [
+                    false,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 14.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 16,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 17.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 20.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 44,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 23.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 25,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 106,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 28,
+                  "destaques": [
+                    true,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 265.5,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 279,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "loja3-completa": {
+          "precos": {
+            "tabua|300x30x2.5": [
+              10,
+              null,
+              8
+            ],
+            "caibro|300x5": [
+              null,
+              13,
+              8.8
+            ],
+            "aquario|50": [
+              12,
+              14,
+              9.6
+            ],
+            "tambor|200": [
+              null,
+              null,
+              10.4
+            ],
+            "bomba|800": [
+              14,
+              16,
+              11.2
+            ],
+            "chuveiro|15": [
+              null,
+              17,
+              12
+            ],
+            "timerciclo": [
+              16,
+              null,
+              12.8
+            ],
+            "cano|40": [
+              null,
+              19,
+              13.600000000000001
+            ],
+            "joelho|40": [
+              18,
+              20,
+              14.4
+            ],
+            "flange|40": [
+              null,
+              null,
+              15.2
+            ],
+            "refletor|50": [
+              20,
+              22,
+              16
+            ],
+            "fio": [
+              null,
+              23,
+              16.8
+            ],
+            "timer": [
+              22,
+              null,
+              17.6
+            ],
+            "barbante": [
+              null,
+              25,
+              18.4
+            ],
+            "terra": [
+              24,
+              26,
+              19.200000000000003
+            ]
+          },
+          "modos": {
+            "all": {
+              "titulo": "Cotações: todas as peças",
+              "totais": [
+                466,
+                1115,
+                950.4
+              ],
+              "cotados": [
+                8,
+                10,
+                15
+              ],
+              "totalDeItens": 15,
+              "melhorTotal": 950.4,
+              "lojaMaisBarata": 2,
+              "textoDaLojaMaisBarata": "loja mais barata para comprar tudo junto",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 48,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 61.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "aquario|50",
+                  "melhorTotal": 9.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 31.2,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 22.4,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 12,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "timerciclo",
+                  "melhorTotal": 12.8,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 13.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 57.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 30.4,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 32,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 134.4,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 17.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 294.4,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 172.8,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "st1": {
+              "titulo": "Cotações: peças em cotação",
+              "totais": [
+                430,
+                1036,
+                859.2
+              ],
+              "cotados": [
+                8,
+                10,
+                15
+              ],
+              "totalDeItens": 15,
+              "melhorTotal": 859.2,
+              "lojaMaisBarata": 2,
+              "textoDaLojaMaisBarata": "loja mais barata para comprar tudo junto",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 48,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 35.2,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "aquario|50",
+                  "melhorTotal": 9.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 10.4,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 22.4,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 12,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "timerciclo",
+                  "melhorTotal": 12.8,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 13.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 28.8,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 15.2,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 32,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 134.4,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 17.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 294.4,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 172.8,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "custom": {
+              "titulo": "Cotações: 2 peças escolhidas",
+              "totais": [
+                368,
+                691,
+                596
+              ],
+              "cotados": [
+                6,
+                9,
+                13
+              ],
+              "totalDeItens": 13,
+              "melhorTotal": 596,
+              "lojaMaisBarata": 2,
+              "textoDaLojaMaisBarata": "loja mais barata para comprar tudo junto",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 48,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 17.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 10.4,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 11.2,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 12,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 13.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 28.8,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 15.2,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 16,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 67.2,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 17.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 165.6,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 172.8,
+                  "destaques": [
+                    false,
+                    false,
+                    true
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "nenhuma-completa": {
+          "precos": {
+            "tabua|300x30x2.5": [
+              10,
+              11,
+              12
+            ],
+            "caibro|300x5": [
+              11,
+              12,
+              13
+            ],
+            "aquario|50": [
+              null,
+              13,
+              14
+            ],
+            "tambor|200": [
+              13,
+              null,
+              15
+            ],
+            "bomba|800": [
+              14,
+              15,
+              null
+            ],
+            "chuveiro|15": [
+              15,
+              16,
+              17
+            ],
+            "timerciclo": [
+              16,
+              17,
+              18
+            ],
+            "cano|40": [
+              17,
+              18,
+              19
+            ],
+            "joelho|40": [
+              18,
+              19,
+              20
+            ],
+            "flange|40": [
+              19,
+              20,
+              21
+            ],
+            "refletor|50": [
+              20,
+              21,
+              22
+            ],
+            "fio": [
+              21,
+              22,
+              23
+            ],
+            "timer": [
+              22,
+              23,
+              24
+            ],
+            "barbante": [
+              23,
+              24,
+              25
+            ],
+            "terra": [
+              24,
+              25,
+              26
+            ]
+          },
+          "modos": {
+            "all": {
+              "titulo": "Cotações: todas as peças",
+              "totais": [
+                1176,
+                1210,
+                1284
+              ],
+              "cotados": [
+                14,
+                14,
+                14
+              ],
+              "totalDeItens": 15,
+              "melhorTotal": 1189,
+              "lojaMaisBarata": null,
+              "textoDaLojaMaisBarata": "nenhuma loja tem todos os preços",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 60,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 77,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "aquario|50",
+                  "melhorTotal": 13,
+                  "destaques": [
+                    false,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 39,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 28,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 15,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timerciclo",
+                  "melhorTotal": 16,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 17,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 72,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 38,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 40,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 168,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 22,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 368,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 216,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "st1": {
+              "titulo": "Cotações: peças em cotação",
+              "totais": [
+                1062,
+                1116,
+                1154
+              ],
+              "cotados": [
+                14,
+                14,
+                14
+              ],
+              "totalDeItens": 15,
+              "melhorTotal": 1075,
+              "lojaMaisBarata": null,
+              "textoDaLojaMaisBarata": "nenhuma loja tem todos os preços",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 60,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 44,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "aquario|50",
+                  "melhorTotal": 13,
+                  "destaques": [
+                    false,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 13,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 28,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 15,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timerciclo",
+                  "melhorTotal": 16,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 17,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 36,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 19,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 40,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 168,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 22,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 368,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 216,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "custom": {
+              "titulo": "Cotações: 2 peças escolhidas",
+              "totais": [
+                745,
+                770,
+                807
+              ],
+              "cotados": [
+                13,
+                12,
+                12
+              ],
+              "totalDeItens": 13,
+              "melhorTotal": 745,
+              "lojaMaisBarata": 0,
+              "textoDaLojaMaisBarata": "loja mais barata para comprar tudo junto",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 60,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 22,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 13,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 14,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 15,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 17,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 36,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 19,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 20,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 84,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 22,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 207,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 216,
+                  "destaques": [
+                    true,
+                    false,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "empate": {
+          "precos": {
+            "tabua|300x30x2.5": [
+              10,
+              10,
+              30
+            ],
+            "caibro|300x5": [
+              11,
+              11,
+              31
+            ],
+            "aquario|50": [
+              12,
+              12,
+              32
+            ],
+            "tambor|200": [
+              13,
+              13,
+              33
+            ],
+            "bomba|800": [
+              14,
+              14,
+              34
+            ],
+            "chuveiro|15": [
+              15,
+              15,
+              35
+            ],
+            "timerciclo": [
+              16,
+              16,
+              36
+            ],
+            "cano|40": [
+              17,
+              17,
+              37
+            ],
+            "joelho|40": [
+              18,
+              18,
+              38
+            ],
+            "flange|40": [
+              19,
+              19,
+              39
+            ],
+            "refletor|50": [
+              20,
+              20,
+              40
+            ],
+            "fio": [
+              21,
+              21,
+              41
+            ],
+            "timer": [
+              22,
+              22,
+              42
+            ],
+            "barbante": [
+              23,
+              23,
+              43
+            ],
+            "terra": [
+              24,
+              24,
+              44
+            ]
+          },
+          "modos": {
+            "all": {
+              "titulo": "Cotações: todas as peças",
+              "totais": [
+                1188,
+                1188,
+                2468
+              ],
+              "cotados": [
+                15,
+                15,
+                15
+              ],
+              "totalDeItens": 15,
+              "melhorTotal": 1188,
+              "lojaMaisBarata": 0,
+              "textoDaLojaMaisBarata": "loja mais barata para comprar tudo junto",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 60,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 77,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "aquario|50",
+                  "melhorTotal": 12,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 39,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 28,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 15,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timerciclo",
+                  "melhorTotal": 16,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 17,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 72,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 38,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 40,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 168,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 22,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 368,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 216,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "st1": {
+              "titulo": "Cotações: peças em cotação",
+              "totais": [
+                1074,
+                1074,
+                2194
+              ],
+              "cotados": [
+                15,
+                15,
+                15
+              ],
+              "totalDeItens": 15,
+              "melhorTotal": 1074,
+              "lojaMaisBarata": 0,
+              "textoDaLojaMaisBarata": "loja mais barata para comprar tudo junto",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 60,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 44,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "aquario|50",
+                  "melhorTotal": 12,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 13,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 28,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 15,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timerciclo",
+                  "melhorTotal": 16,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 17,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 36,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 19,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 40,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 168,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 22,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 368,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 216,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "custom": {
+              "titulo": "Cotações: 2 peças escolhidas",
+              "totais": [
+                745,
+                745,
+                1525
+              ],
+              "cotados": [
+                13,
+                13,
+                13
+              ],
+              "totalDeItens": 13,
+              "melhorTotal": 745,
+              "lojaMaisBarata": 0,
+              "textoDaLojaMaisBarata": "loja mais barata para comprar tudo junto",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": 60,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": 22,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": 13,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": 14,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": 15,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": 17,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": 36,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": 19,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": 20,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": 84,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": 22,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": 207,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": 216,
+                  "destaques": [
+                    true,
+                    true,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "sem-precos": {
+          "precos": {
+            "tabua|300x30x2.5": [
+              null,
+              null,
+              null
+            ],
+            "caibro|300x5": [
+              null,
+              null,
+              null
+            ],
+            "aquario|50": [
+              null,
+              null,
+              null
+            ],
+            "tambor|200": [
+              null,
+              null,
+              null
+            ],
+            "bomba|800": [
+              null,
+              null,
+              null
+            ],
+            "chuveiro|15": [
+              null,
+              null,
+              null
+            ],
+            "timerciclo": [
+              null,
+              null,
+              null
+            ],
+            "cano|40": [
+              null,
+              null,
+              null
+            ],
+            "joelho|40": [
+              null,
+              null,
+              null
+            ],
+            "flange|40": [
+              null,
+              null,
+              null
+            ],
+            "refletor|50": [
+              null,
+              null,
+              null
+            ],
+            "fio": [
+              null,
+              null,
+              null
+            ],
+            "timer": [
+              null,
+              null,
+              null
+            ],
+            "barbante": [
+              null,
+              null,
+              null
+            ],
+            "terra": [
+              null,
+              null,
+              null
+            ]
+          },
+          "modos": {
+            "all": {
+              "titulo": "Cotações: todas as peças",
+              "totais": [
+                0,
+                0,
+                0
+              ],
+              "cotados": [
+                0,
+                0,
+                0
+              ],
+              "totalDeItens": 15,
+              "melhorTotal": 0,
+              "lojaMaisBarata": null,
+              "textoDaLojaMaisBarata": "nenhuma loja tem todos os preços",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "aquario|50",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timerciclo",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "st1": {
+              "titulo": "Cotações: peças em cotação",
+              "totais": [
+                0,
+                0,
+                0
+              ],
+              "cotados": [
+                0,
+                0,
+                0
+              ],
+              "totalDeItens": 15,
+              "melhorTotal": 0,
+              "lojaMaisBarata": null,
+              "textoDaLojaMaisBarata": "nenhuma loja tem todos os preços",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "aquario|50",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timerciclo",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "custom": {
+              "titulo": "Cotações: 2 peças escolhidas",
+              "totais": [
+                0,
+                0,
+                0
+              ],
+              "cotados": [
+                0,
+                0,
+                0
+              ],
+              "totalDeItens": 13,
+              "melhorTotal": 0,
+              "lojaMaisBarata": null,
+              "textoDaLojaMaisBarata": "nenhuma loja tem todos os preços",
+              "linhas": [
+                {
+                  "chave": "tabua|300x30x2.5",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "caibro|300x5",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "tambor|200",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "bomba|800",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "chuveiro|15",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "cano|40",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "joelho|40",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "flange|40",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "refletor|50",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "fio",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "timer",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "barbante",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                },
+                {
+                  "chave": "terra",
+                  "melhorTotal": null,
+                  "destaques": [
+                    false,
+                    false,
+                    false
+                  ]
+                }
+              ],
+              "porStatus": [
+                13,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
     }
   }
 }

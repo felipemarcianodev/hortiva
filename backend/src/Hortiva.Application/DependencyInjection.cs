@@ -12,7 +12,10 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ProjetoVersionamentoService>();
         services.AddSingleton<ProjetoImportacaoService>();
+        services.AddSingleton<PrecoImportacaoService>();
+        services.AddScoped<ImportadorDePrecos>();
         services.AddScoped<IProjetoAppService, ProjetoAppService>();
+        services.AddScoped<ICatalogoAppService, CatalogoAppService>();
         return services;
     }
 }

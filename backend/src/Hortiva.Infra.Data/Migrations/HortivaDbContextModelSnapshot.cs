@@ -22,6 +22,121 @@ namespace Hortiva.Infra.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Hortiva.Domain.Entities.ItemCatalogo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Chave")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("chave");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nome");
+
+                    b.Property<string>("Unidade")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("unidade");
+
+                    b.HasKey("Id")
+                        .HasName("pk_itens_catalogo");
+
+                    b.HasIndex("Chave")
+                        .IsUnique()
+                        .HasDatabaseName("ix_itens_catalogo_chave");
+
+                    b.ToTable("itens_catalogo", (string)null);
+                });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.Loja", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("nome");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordem");
+
+                    b.HasKey("Id")
+                        .HasName("pk_lojas");
+
+                    b.HasIndex("Ordem")
+                        .IsUnique()
+                        .HasDatabaseName("ix_lojas_ordem");
+
+                    b.ToTable("lojas", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("a1b2c3d4-0001-4000-8000-000000000001"),
+                            Nome = "Loja 1",
+                            Ordem = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("a1b2c3d4-0001-4000-8000-000000000002"),
+                            Nome = "Loja 2",
+                            Ordem = 2
+                        },
+                        new
+                        {
+                            Id = new Guid("a1b2c3d4-0001-4000-8000-000000000003"),
+                            Nome = "Loja 3",
+                            Ordem = 3
+                        });
+                });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.Preco", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<Guid>("LojaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("loja_id");
+
+                    b.Property<decimal>("Valor")
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("valor");
+
+                    b.HasKey("Id")
+                        .HasName("pk_precos");
+
+                    b.HasIndex("LojaId")
+                        .HasDatabaseName("ix_precos_loja_id");
+
+                    b.HasIndex("ItemId", "LojaId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_precos_item_id_loja_id");
+
+                    b.ToTable("precos", (string)null);
+                });
+
             modelBuilder.Entity("Hortiva.Domain.Entities.Projeto", b =>
                 {
                     b.Property<Guid>("Id")
@@ -100,6 +215,23 @@ namespace Hortiva.Infra.Data.Migrations
                     b.ToTable("projeto_versoes", (string)null);
                 });
 
+            modelBuilder.Entity("Hortiva.Domain.Entities.Preco", b =>
+                {
+                    b.HasOne("Hortiva.Domain.Entities.ItemCatalogo", null)
+                        .WithMany("Precos")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_precos_itens_catalogo_item_id");
+
+                    b.HasOne("Hortiva.Domain.Entities.Loja", null)
+                        .WithMany()
+                        .HasForeignKey("LojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_precos_lojas_loja_id");
+                });
+
             modelBuilder.Entity("Hortiva.Domain.Entities.ProjetoVersao", b =>
                 {
                     b.HasOne("Hortiva.Domain.Entities.Projeto", null)
@@ -108,6 +240,11 @@ namespace Hortiva.Infra.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_projeto_versoes_projetos_projeto_id");
+                });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.ItemCatalogo", b =>
+                {
+                    b.Navigation("Precos");
                 });
 #pragma warning restore 612, 618
         }

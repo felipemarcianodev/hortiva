@@ -18,7 +18,7 @@ function preparar(html) {
   // guarda o estado logo depois de migrate() (boot chama migrate antes do snapshot)
   html = html.replace(SNAP, `window.__carregado=JSON.parse(JSON.stringify({cfg:S.cfg,seq:S.seq,objs:S.objs,quotes:S.quotes}));${SNAP}`);
   html = html.replace(ULTIMA, `${ULTIMA}
-window.__sim={compute,buyItems,peso,rodInfo,route,getS:()=>S,setS:v=>{S=v},addObj,isoTile,isoCut,example,box,byId,fmt,TYPES,PUMPS,TAMB,minFlow,qBase,subset};`);
+window.__sim={compute,buyItems,peso,rodInfo,route,getS:()=>S,setS:v=>{S=v},addObj,isoTile,isoCut,example,box,byId,fmt,TYPES,PUMPS,TAMB,minFlow,qBase,subset,renderQuotes};`);
   return html;
 }
 

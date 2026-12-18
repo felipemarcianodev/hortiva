@@ -20,7 +20,8 @@ public class UnidadeDeTrabalho(HortivaDbContext contexto) : IUnidadeDeTrabalho
         {
             throw await ConflitoAsync(ex, cancellationToken);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation }
+                                       && ex.Entries.Any(e => e.Entity is Projeto or ProjetoVersao))
         {
             // Duas gravações simultâneas geraram o mesmo número de versão: perdeu quem chegou depois.
             throw await ConflitoAsync(ex, cancellationToken);

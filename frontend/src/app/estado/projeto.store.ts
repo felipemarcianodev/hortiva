@@ -1,10 +1,11 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Observable } from 'rxjs';
 import {
-  acaoDoEditor, adicionarPeloBotao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, aplicarPatch, calcular, carregarProjeto,
+  acaoDoEditor, adicionarPeloBotao, alternarNaCotacao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, aplicarPatch, calcular, carregarProjeto,
   elegiveisDaEscolha, escolherPonta, escolherModoDaCotacao, example, executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes,
-  kitDeAquaponia, mudaOComodo, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
+  itensDeCompra, kitDeAquaponia, mudaOComodo, precosParaExportar, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
 } from '../../dominio';
+import { CatalogoStore } from './catalogo.store';
 import { ErroDaApi, ProjetosApiService, type DadosDoProjeto, type ProjetoDoServidor, type ProjetoResumo, type VersaoResumo } from '../core/projetos-api.service';
 import type { EventoCena, ModoEscolha, OpcoesDaCena } from '../cena/eventos';
 
@@ -84,7 +85,17 @@ export class ProjetoStore {
   });
   /** O protótipo mostra "Exemplo inicial" enquanto o projeto tem até 8 ids. */
   readonly exemploVisivel = computed(() => this.projeto().seq <= 8);
-  readonly json = computed(() => fotografar(this.normalizado()));
+  /** Chaves dos itens da lista de compras do projeto inteiro: o que se consulta e se exporta do catálogo de preços. */
+  readonly chavesDeCompra = computed(() => itensDeCompra(this.resultado()).map(i => i.key));
+  /**
+   * Projeto em texto (exportar e copiar). Com o catálogo lido, `quotes.stores` e `quotes.prices` levam os nomes das lojas
+   * e os preços do catálogo para os itens do projeto, no formato do protótipo; sem o catálogo, vai o que o projeto já tem.
+   */
+  readonly json = computed(() => {
+    const p = this.normalizado();
+    if (!this.catalogo.carregado()) return fotografar(p);
+    return fotografar({ ...p, quotes: { ...p.quotes, ...precosParaExportar(this.chavesDeCompra(), this.catalogo.nomes(), this.catalogo.precos()) } });
+  });
 
   private passados: string[] = [];
   private futuros: string[] = [];
@@ -93,6 +104,7 @@ export class ProjetoStore {
   private abertoEm = 0;
 
   private readonly api = inject(ProjetosApiService);
+  private readonly catalogo = inject(CatalogoStore);
   private vinculo: Vinculo | null = null;
   /** Há mudança local que o servidor ainda não tem. */
   private sujo = false;
@@ -225,6 +237,9 @@ export class ProjetoStore {
 
   alterarStatus(pecaId: string, status: string): void { this.registrar(alterarStatus(this.base(), pecaId, status)); }
 
+  /** Chip de peça da aba Cotações: inclui ou tira a peça da cotação (passa para o modo "escolhidas"). */
+  alternarNaCotacao(pecaId: string): void { this.registrar(alternarNaCotacao(this.base(), pecaId)); }
+
   alterarConfig(chave: string, texto: string): void {
     this.registrar(alterarConfig(this.base(), chave, texto), `cfg:${chave}`);
     if (mudaOComodo(chave)) this.enquadrar.update(n => n + 1);
@@ -253,6 +268,7 @@ export class ProjetoStore {
     } else fazer();
   }
 
+  /** Botões "Todas", "Só as em cotação" e "Limpar" da aba Cotações. */
   escolherModoDaCotacao(modo: 'all' | 'st1' | 'none'): void { this.registrar(escolherModoDaCotacao(this.base(), modo)); }
 
   alternarOpcao(chave: keyof OpcoesDaCena): void { this.opcoes.update(o => ({ ...o, [chave]: !o[chave] })); }
@@ -464,11 +480,17 @@ export class ProjetoStore {
     this.vinculo = null;
     this.aberto = true;
     this.conflito.set(null);
-    this.despachar(this.api.importar(dados as DadosDoProjeto));
+    this.despachar(this.api.importar(dados as DadosDoProjeto), () => this.aoImportarNoServidor());
+  }
+
+  /** O servidor importa os preços do `quotes` junto com o projeto: o que a tela e o texto exportado mostram precisa reler o catálogo. */
+  private aoImportarNoServidor(): void {
+    this.catalogo.invalidar();
+    if (this.catalogo.carregado()) this.catalogo.carregar(this.chavesDeCompra());
   }
 
   /** Executa um envio (POST, PUT ou importar) e trata o resultado. A pendência só se desfaz se der certo. */
-  private despachar(req: Observable<ProjetoDoServidor>): void {
+  private despachar(req: Observable<ProjetoDoServidor>, aoConcluir?: () => void): void {
     const g = this.geracao;
     this.emVoo = true;
     this.sujo = false;
@@ -482,6 +504,7 @@ export class ProjetoStore {
         this.persistirVinculo();
         if (this.sujo) { this.agendarSalvar(); } else this.estadoDeSalvamento.set('salvo');
         this.atualizarListas();
+        aoConcluir?.();
       },
       error: (e: unknown) => {
         if (g !== this.geracao) return;
@@ -600,7 +623,7 @@ export class ProjetoStore {
   /** O painel avisa quando a lista de projetos e de versões está à vista, para mantê-la em dia. */
   observarListas(visiveis: boolean): void {
     this.listasVisiveis = visiveis;
-    if (visiveis) this.atualizarListas();
+    if (visiveis) { this.atualizarListas(); if (this.ativo) this.catalogo.carregar(this.chavesDeCompra()); }
   }
 
   private atualizarListas(): void {

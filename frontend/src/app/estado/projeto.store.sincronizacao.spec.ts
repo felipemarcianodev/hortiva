@@ -256,6 +256,9 @@ describe('ProjetoStore: sincronização com o servidor', () => {
       store.observarListas(true);
       http.expectOne('/api/projetos').flush([{ id: ID, nome: 'Meu projeto', versao: 1, atualizadoEm: 'x' }]);
       http.expectOne(`/api/projetos/${ID}/versoes`).flush([{ id: 'v1', versao: 1, criadoEm: '2026-05-01T12:30:00Z' }]);
+      // abrir a seção também lê o catálogo de preços, para o texto exportado levar os preços
+      http.expectOne('/api/lojas').flush([]);
+      http.expectOne('/api/precos/consulta').flush([]);
       expect(store.projetosDoServidor()).toHaveLength(1);
       expect(store.versoesDoProjeto()).toHaveLength(1);
       store.adicionar('caixa');
@@ -311,6 +314,25 @@ describe('ProjetoStore: sincronização com o servidor', () => {
       expect(store.nomeDoProjeto()).toBe('Projeto importado');
       expect(vinculo()).toMatchObject({ id: OUTRO, versao: 1 });
       expect(store.estadoDeSalvamento()).toBe('salvo');
+    });
+
+    it('importar um JSON com quotes: o servidor importa os preços e o catálogo (já lido) é relido', () => {
+      store.observarListas(true);
+      http.expectOne('/api/projetos').flush([]);
+      http.expectOne(`/api/projetos/${ID}/versoes`).flush([]);
+      http.expectOne('/api/lojas').flush([]);
+      http.expectOne('/api/precos/consulta').flush([]);
+      store.importar(JSON.stringify({ ...example(), quotes: { stores: ['A', 'B', 'C'], prices: { 'dobradica': [8, '', ''] }, mode: 'all', ids: [] } }));
+      const r = http.expectOne(x => x.method === 'POST' && x.url === '/api/projetos/importar');
+      expect((r.request.body.dados.quotes as { prices: unknown }).prices).toEqual({ dobradica: [8, '', ''] });
+      r.flush(servidor(1, { id: OUTRO }), { status: 201, statusText: 'Created' });
+      // depois de importar, as lojas e os preços novos são lidos de novo (a aba e o texto exportado mostram o catálogo atual)
+      http.expectOne('/api/lojas').flush([{ id: 'l1', nome: 'A', ordem: 1 }, { id: 'l2', nome: 'B', ordem: 2 }, { id: 'l3', nome: 'C', ordem: 3 }]);
+      const consulta = http.expectOne('/api/precos/consulta');
+      consulta.flush((consulta.request.body.chaves as string[]).map(c => ({ chave: c, valores: [c === 'dobradica' ? 8 : null, null, null] })));
+      expect(JSON.parse(store.json()).quotes.stores).toEqual(['A', 'B', 'C']);
+      http.match(() => true);
+      store.observarListas(false);
     });
 
     it('importar sem conexão guarda local e, na nova tentativa, cria o projeto', () => {

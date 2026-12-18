@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, input, output } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import type { Resultado } from '../../../dominio';
 import { CenaComponent } from '../../cena/cena';
@@ -21,7 +22,7 @@ class CenaFalsa {
 describe('Simulador (página)', () => {
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ imports: [Simulador], providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ imports: [Simulador], providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     TestBed.overrideComponent(Simulador, { remove: { imports: [CenaComponent] }, add: { imports: [CenaFalsa] } });
   });
 
@@ -33,7 +34,8 @@ describe('Simulador (página)', () => {
     expect(el.querySelector('app-painel')).not.toBeNull();
     expect(el.querySelector('[data-testid=cena]')).not.toBeNull();
     expect(el.querySelector('#extag')).not.toBeNull();
-    expect(el.querySelector('.tabs a[aria-disabled=true]')?.textContent).toContain('Cotações e status');
+    expect([...el.querySelectorAll('.tabs a')].map(a => a.textContent?.trim())).toEqual(['Montagem 3D', 'Cotações e status']);
+    expect(el.querySelector('.tabs a[aria-disabled=true]')).toBeNull();
     const cena = fx.debugElement.query((d) => d.componentInstance instanceof CenaFalsa).componentInstance as CenaFalsa;
     cena.evento.emit({ tipo: 'selecionar', pecaId: 'o3' });
     expect(TestBed.inject(ProjetoStore).selecionadaId()).toBe('o3');

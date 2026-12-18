@@ -203,6 +203,13 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 
 ### Fase 6: cotações e status
 
+> **[x] Feita em 18/12/2026.** Decisão do Felipe: lojas e preços num **catálogo global** no backend (tabelas `lojas`, `itens_catalogo` e `precos`, migration `Catalogo`), valendo para todos os projetos; o status de cada peça e a escolha do que está em cotação continuam no JSON do projeto. O `quotes` do protótipo virou ponte: importar põe os preços no catálogo sem sobrescrever e só renomeia loja com nome padrão; exportar leva os preços do catálogo no formato do protótipo. Aba "Cotações e status" em `/cotacoes`, com o gabarito rodando o `renderQuotes` do próprio protótipo (5 cenários de preço × 3 modos, 15 casos; o porte bateu de primeira). Backend 162 testes, front 294, cobertura do domínio de 98,1% e 91,6%.
+>
+> Validado no navegador com a API real: preço digitado com vírgula gravado como 42,50 depois de 800 ms, loja renomeada, preço e nome de volta depois de recarregar, totais certos (14 tábuas × R$ 42,50 = R$ 595).
+>
+> - [ ] Ver a aba no celular: usa tabela com rolagem lateral em vez do empilhamento do protótipo.
+> - [ ] Item criado pela importação de preços fica com a chave como nome até a aba gravar um preço dele.
+
 - Backend: entidades `Loja`, `ItemCatalogo` e `Preco`, migration, serviço de domínio de cotação, AppService e endpoints (`/api/lojas`, `/api/precos`).
 - Aba de cotações: três lojas com nome editável, preço por item, destaque do menor preço, seleção das peças cotadas (todas, só as em cotação ou escolhidas uma a uma) e os oito status por peça. Os status continuam no JSON do projeto (`st`).
 - Opção do 3D "Só em cotação", que apaga as peças que já passaram dessa etapa.
@@ -217,6 +224,8 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 **Pronto quando:** o projeto abre no celular sem internet e as mudanças feitas sem rede sobem quando a conexão volta.
 
 ### Fase 8: qualidade e publicação
+
+> **Decisões do Felipe (18/12/2026):** pipeline no **GitHub Actions**; o Hortiva **não vai para produção**, então a fase termina nos testes de ponta a ponta e no pipeline, sem deploy na VPS.
 
 - Testes de ponta a ponta com Playwright, portando os cenários que validaram o protótipo:
   - arrastar e empilhar em cada andar de bancada e estante;

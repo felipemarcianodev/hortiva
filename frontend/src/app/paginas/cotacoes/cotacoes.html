@@ -1,0 +1,98 @@
+<app-cabecalho-abas />
+<section class="wrap qt" data-testid="aba-cotacoes-conteudo">
+  <h2 id="qhead">{{ resumo().titulo }}</h2>
+  <p class="sub">Escolha as peças que entram nesta cotação (todas, só as em cotação ou quantas quiser, tocando nelas) e digite o preço de cada item em até três lojas. O menor preço de cada item fica destacado. Os preços e os nomes das lojas valem para todos os seus projetos.</p>
+
+  @if (catalogo.aviso(); as aviso) {
+    <div class="warn" role="alert" data-testid="aviso-catalogo">
+      <p class="msg">{{ aviso }}</p>
+      @if (catalogo.temPendencia()) {
+        <div class="act"><button type="button" data-testid="tentar-de-novo" (click)="catalogo.tentarDeNovo()">Tentar de novo</button></div>
+      }
+    </div>
+  }
+
+  <div class="qsel"><b>Peças nesta cotação</b>
+    <div class="qq">
+      <button type="button" data-qm="all" [attr.aria-pressed]="modo() === 'all'" (click)="store.escolherModoDaCotacao('all')">Todas</button>
+      <button type="button" data-qm="st1" [attr.aria-pressed]="modo() === 'st1'" (click)="store.escolherModoDaCotacao('st1')">Só as em cotação</button>
+      <button type="button" data-qm="none" [attr.aria-pressed]="modo() === 'none'" (click)="store.escolherModoDaCotacao('none')">Limpar</button>
+    </div>
+    <div class="qchips" id="qchips">
+      @for (c of chips(); track c.id) {
+        <button type="button" [attr.data-qo]="c.id" [attr.aria-pressed]="c.incluida" (click)="store.alternarNaCotacao(c.id)"><span class="dot" [style.background]="c.cor"></span>{{ c.nome }}</button>
+      }
+    </div>
+  </div>
+
+  <div class="qbar">
+    @for (j of indices; track j) {
+      <label>Nome da loja {{ j + 1 }}<input [id]="'qs' + j" type="text" maxlength="60" [value]="catalogo.textoDoNome(j)" (input)="digitarNome(j, $event)"></label>
+    }
+  </div>
+
+  <div class="kpis" id="qk">
+    @for (k of kpis(); track $index) {
+      <div class="kpi" [class.main]="k.principal"><b>{{ k.valor }}</b><span>{{ k.texto }}</span></div>
+    }
+  </div>
+
+  <h3>Preços por item</h3>
+  <div class="tabela-rolavel">
+    <table id="qtable">
+      <thead>
+        <tr><th>Item</th><th>Qtd</th>@for (n of catalogo.nomes(); track $index) { <th>{{ n }} (R$ por unidade)</th> }<th>Melhor total</th></tr>
+      </thead>
+      <tbody id="qtb">
+        @for (l of resumo().linhas; track l.item.key) {
+          <tr [attr.data-chave]="l.item.key">
+            <td>{{ l.item.name }}<br><small class="hint">{{ l.item.detail }}</small></td>
+            <td class="n">{{ fmt(l.item.qty, 1) }} {{ l.item.unit }}</td>
+            @for (j of indices; track j) {
+              <td><input type="number" min="0" step="0.01" inputmode="decimal" [attr.data-q]="l.item.key" [attr.data-j]="j"
+                [value]="catalogo.textoDoPreco(l.item.key, j)" [attr.aria-label]="'Preço de ' + l.item.name + ' na ' + catalogo.nomes()[j]"
+                [class.win]="l.precos[j] != null && l.precos[j] === l.melhor" (input)="digitarPreco(l.item, j, $event)"></td>
+            }
+            <td class="n best">{{ l.melhorTotal != null ? 'R$ ' + fmt(l.melhorTotal, 2) : '—' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6">Nenhum material para essa seleção.</td></tr>
+        }
+      </tbody>
+      @if (resumo().linhas.length) {
+        <tfoot id="qtf">
+          <tr>
+            <td>Total</td><td>{{ resumo().totalDeItens }} itens</td>
+            @for (j of indices; track j) {
+              <td class="n">R$ {{ fmt(resumo().totais[j], 2) }}<br><small class="hint">{{ resumo().cotados[j] }} de {{ resumo().totalDeItens }} cotados</small></td>
+            }
+            <td class="n">R$ {{ fmt(resumo().melhorTotal, 2) }}</td>
+          </tr>
+        </tfoot>
+      }
+    </table>
+  </div>
+
+  <h3>Status das peças</h3>
+  <div class="sts" id="sts">
+    @for (s of status; track $index) {
+      <div><b><span class="dot" [style.background]="s[1]"></span>{{ resumo().porStatus[$index] }}</b><span>{{ s[0] }}</span></div>
+    }
+  </div>
+  <div class="tabela-rolavel">
+    <table style="margin-top: 12px">
+      <thead><tr><th>Peça</th><th>Tipo</th><th>Status</th></tr></thead>
+      <tbody id="stb">
+        @for (o of pecas(); track o.id) {
+          <tr>
+            <td><span class="dot" [style.background]="o.cor"></span>{{ o.nome }}</td>
+            <td>{{ o.tipo }}</td>
+            <td><select [attr.data-st]="o.id" [attr.aria-label]="'Status de ' + o.nome" (change)="mudarStatus(o.id, $event)">
+              @for (s of status; track $index) { <option [value]="$index + 1" [selected]="o.st === $index + 1">{{ $index + 1 }}. {{ s[0] }}</option> }
+            </select></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

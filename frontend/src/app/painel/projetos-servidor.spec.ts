@@ -125,9 +125,20 @@ describe('painel: projetos no servidor', () => {
     detalhes.dispatchEvent(new Event('toggle'));
     http.expectOne('/api/projetos').flush([{ id: 'a', nome: 'Meu projeto', versao: 1, atualizadoEm: 'x' }]);
     http.expectOne('/api/projetos/a/versoes').flush([{ id: 'v1', versao: 1, criadoEm: '2026-05-01T12:30:00Z' }]);
+    // o catálogo de preços é lido junto: o texto exportado leva os nomes das lojas e os preços dele
+    http.expectOne('/api/lojas').flush([{ id: 'l1', nome: 'Atacado', ordem: 1 }, { id: 'l2', nome: 'Loja 2', ordem: 2 }, { id: 'l3', nome: 'Loja 3', ordem: 3 }]);
+    const consulta = http.expectOne('/api/precos/consulta');
+    const chaves: string[] = consulta.request.body.chaves;
+    consulta.flush(chaves.map((c, i) => ({ chave: c, valores: [i === 0 ? 12.5 : null, null, null] })));
     fx.detectChanges();
     expect(el.querySelectorAll('[data-testid=lista-de-projetos] button')).toHaveLength(1);
     expect(el.querySelector<HTMLTextAreaElement>('#json')!.value).toBe(store.json());
+    const exportado = JSON.parse(store.json());
+    expect(exportado.quotes.stores).toEqual(['Atacado', 'Loja 2', 'Loja 3']);
+    expect(Object.keys(exportado.quotes.prices)).toEqual(chaves);
+    expect(exportado.quotes.prices[chaves[0]]).toEqual([12.5, '', '']);
+    expect(exportado.quotes.prices[chaves[1]]).toEqual(['', '', '']);
+    expect(exportado.quotes.mode).toBe(store.projeto().quotes.mode);
     const escrever = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(globalThis.navigator, 'clipboard', { value: { writeText: escrever }, configurable: true });
     el.querySelector<HTMLButtonElement>('#copy')!.click();
