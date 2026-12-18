@@ -1,0 +1,311 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 10,
+      "y": 40,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o2",
+      "x": 123,
+      "y": 0,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o3",
+      "x": 191,
+      "y": 0,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o4",
+      "x": 247,
+      "y": 0,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o5",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o6",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o7",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o8",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o9",
+      "x": 262,
+      "y": 1,
+      "z": 35,
+      "rot": 0
+    }
+  ],
+  "avisos": [],
+  "tabuas": [],
+  "caibros": [],
+  "canos": {
+    "25": [
+      [
+        205.5,
+        103,
+        31.5,
+        10
+      ]
+    ],
+    "40": [
+      [
+        90.5,
+        62,
+        53,
+        22.5,
+        13,
+        10,
+        6,
+        3,
+        3
+      ]
+    ]
+  },
+  "rotas": {
+    "o5": {
+      "pts": [
+        [
+          61.5,
+          96,
+          71.5
+        ],
+        [
+          152,
+          96,
+          71.5
+        ],
+        [
+          152,
+          96,
+          49
+        ],
+        [
+          152,
+          93,
+          49
+        ]
+      ],
+      "needPump": false,
+      "lift": 0.56,
+      "elbows": 2,
+      "len": 116
+    },
+    "o6": {
+      "pts": [
+        [
+          152,
+          88,
+          49
+        ],
+        [
+          214,
+          88,
+          49
+        ],
+        [
+          214,
+          88,
+          43
+        ],
+        [
+          214,
+          75,
+          43
+        ]
+      ],
+      "needPump": false,
+      "lift": 0.88,
+      "elbows": 2,
+      "len": 81
+    },
+    "o7": {
+      "pts": [
+        [
+          214,
+          70,
+          43
+        ],
+        [
+          267,
+          70,
+          43
+        ],
+        [
+          267,
+          70,
+          40
+        ],
+        [
+          267,
+          60,
+          40
+        ]
+      ],
+      "needPump": false,
+      "lift": 0.7,
+      "elbows": 2,
+      "len": 66
+    },
+    "o8": {
+      "pts": [
+        [
+          267,
+          8,
+          40
+        ],
+        [
+          267,
+          111,
+          40
+        ],
+        [
+          61.5,
+          111,
+          40
+        ],
+        [
+          61.5,
+          111,
+          71.5
+        ],
+        [
+          61.5,
+          101,
+          71.5
+        ]
+      ],
+      "needPump": true,
+      "lift": 1.11,
+      "elbows": 3,
+      "len": 350
+    }
+  },
+  "pesos": {
+    "o1": 330,
+    "o2": 210,
+    "o3": 110,
+    "o4": 70,
+    "o9": 0
+  },
+  "rodizios": {},
+  "compras": [
+    {
+      "key": "caixad|310",
+      "name": "Caixa d'água de 310 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Tanque dos peixes"
+    },
+    {
+      "key": "tambor|200",
+      "name": "Tambor de 200 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Decantador"
+    },
+    {
+      "key": "tambor|100",
+      "name": "Tambor de 100 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Filtro biológico"
+    },
+    {
+      "key": "tambor|60",
+      "name": "Tambor de 60 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Sump"
+    },
+    {
+      "key": "bomba|800",
+      "name": "Bomba submersível 800 L/h (sobe 1,5 m, 12 W)",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Bomba do sump"
+    },
+    {
+      "key": "cano|25",
+      "name": "Cano 25 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "cano|40",
+      "name": "Cano 40 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "joelho|25",
+      "name": "Joelho de 90° de 25 mm",
+      "qty": 3,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "joelho|40",
+      "name": "Joelho de 90° de 40 mm",
+      "qty": 6,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "flange|25",
+      "name": "Flange ou adaptador de 25 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "flange|40",
+      "name": "Flange ou adaptador de 40 mm",
+      "qty": 3,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    }
+  ],
+  "totais": {
+    "elb": 9,
+    "luvas": 0,
+    "lit": 0,
+    "isoA": 0,
+    "cable": 0,
+    "kwh": 8.64,
+    "ferro": 0,
+    "fio": 0,
+    "pets": 0,
+    "potes": 0
+  }
+}

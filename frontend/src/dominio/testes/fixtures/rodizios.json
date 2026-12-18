@@ -1,0 +1,298 @@
+{
+  "cfg": {
+    "rw": 700,
+    "rd": 300,
+    "rh": 260,
+    "th": 300,
+    "tw": 30,
+    "tt": 2.5,
+    "tp": 35,
+    "ch": 300,
+    "cs": 5,
+    "cp": 25,
+    "pb": 600,
+    "pp": 40,
+    "hp": 8,
+    "kerf": 3,
+    "ipw": 100,
+    "iph": 50,
+    "ipp": 15
+  },
+  "seq": 11,
+  "objs": [
+    {
+      "id": "o1",
+      "type": "caixa",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "dob": false,
+      "name": "Canteiro pesado em gel",
+      "L": 150,
+      "W": 40,
+      "H": 35,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 3,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa",
+      "rod": "gel50",
+      "nrod": 4
+    },
+    {
+      "id": "o2",
+      "type": "aquario",
+      "st": 1,
+      "rot": 0,
+      "x": 200,
+      "z": 10,
+      "y": 0,
+      "name": "Aquário em PVC",
+      "vol": 50,
+      "L": 60,
+      "W": 30,
+      "H": 30,
+      "rod": "pvc75",
+      "nrod": 6
+    },
+    {
+      "id": "o3",
+      "type": "bancada",
+      "st": 1,
+      "rot": 0,
+      "x": 300,
+      "z": 10,
+      "y": 0,
+      "dob": false,
+      "name": "Bancada industrial",
+      "L": 120,
+      "W": 50,
+      "H": 90,
+      "nprat": 1,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "esq",
+      "rod": "ind50",
+      "nrod": 8
+    },
+    {
+      "id": "o4",
+      "type": "caixa",
+      "st": 1,
+      "rot": 0,
+      "x": 0,
+      "z": 0,
+      "y": 0,
+      "dob": false,
+      "name": "Vaso sobre a bancada",
+      "L": 40,
+      "W": 30,
+      "H": 30,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 0,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa",
+      "apoio": "o3",
+      "apoioN": 1
+    },
+    {
+      "id": "o5",
+      "type": "estante",
+      "st": 1,
+      "rot": 0,
+      "x": 450,
+      "z": 10,
+      "y": 0,
+      "dob": false,
+      "name": "Estante leve em gel",
+      "L": 60,
+      "W": 30,
+      "H": 120,
+      "andares": 2,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "esq",
+      "rod": "gel50",
+      "nrod": 4
+    },
+    {
+      "id": "o6",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 120,
+      "y": 0,
+      "name": "Tambor no carrinho",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93,
+      "rod": "tart"
+    },
+    {
+      "id": "o7",
+      "type": "caixad",
+      "st": 1,
+      "rot": 0,
+      "x": 120,
+      "z": 120,
+      "y": 0,
+      "name": "Caixa d'água no carrinho",
+      "vol": 500,
+      "D": 122,
+      "A": 72,
+      "rod": "tart"
+    },
+    {
+      "id": "o8",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 250,
+      "z": 120,
+      "y": 0,
+      "name": "Tambor sobrecarregado",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93,
+      "rod": "pvc75",
+      "nrod": 4
+    },
+    {
+      "id": "o9",
+      "type": "bancada",
+      "st": 1,
+      "rot": 0,
+      "x": 400,
+      "z": 120,
+      "y": 0,
+      "dob": false,
+      "name": "Bancada com rodízio inválido",
+      "L": 120,
+      "W": 50,
+      "H": 90,
+      "nprat": 1,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "esq",
+      "rod": "zzz"
+    },
+    {
+      "id": "o10",
+      "type": "caixa",
+      "st": 1,
+      "rot": 0,
+      "x": 520,
+      "z": 120,
+      "y": 0,
+      "dob": false,
+      "name": "Canteiro sem rodízio",
+      "L": 150,
+      "W": 40,
+      "H": 35,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 3,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa"
+    },
+    {
+      "id": "o11",
+      "type": "luz",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Luz sobre o canteiro pesado",
+      "W": 60,
+      "fix": "teto",
+      "sobre": "o1",
+      "dist": 30,
+      "parede": "fundo",
+      "pos": 100
+    }
+  ],
+  "quotes": {
+    "stores": [
+      "Loja 1",
+      "Loja 2",
+      "Loja 3"
+    ],
+    "prices": {
+      "tabua|300x30x2.5": [
+        35,
+        "",
+        ""
+      ],
+      "caibro|300x5": [
+        25,
+        "",
+        ""
+      ],
+      "cano|20": [
+        40,
+        "",
+        ""
+      ],
+      "cano|25": [
+        40,
+        "",
+        ""
+      ],
+      "cano|32": [
+        40,
+        "",
+        ""
+      ],
+      "cano|40": [
+        40,
+        "",
+        ""
+      ],
+      "cano|50": [
+        40,
+        "",
+        ""
+      ],
+      "dobradica": [
+        8,
+        "",
+        ""
+      ],
+      "isopor|1|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|2|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|3|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|5|100x50": [
+        15,
+        "",
+        ""
+      ]
+    },
+    "mode": "all",
+    "ids": []
+  }
+}

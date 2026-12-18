@@ -1,0 +1,255 @@
+{
+  "cfg": {
+    "rw": 350,
+    "rd": 220,
+    "rh": 250,
+    "th": 300,
+    "tw": 30,
+    "tt": 2.5,
+    "tp": 35,
+    "ch": 300,
+    "cs": 5,
+    "cp": 25,
+    "pb": 600,
+    "pp": 40,
+    "hp": 8,
+    "kerf": 3,
+    "ipw": 100,
+    "iph": 50,
+    "ipp": 15
+  },
+  "seq": 12,
+  "objs": [
+    {
+      "id": "o1",
+      "type": "bancada",
+      "name": "Bancada antiga",
+      "L": 120,
+      "W": 50,
+      "H": 90,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "st": 1,
+      "nprat": 1,
+      "dob": false,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "esq"
+    },
+    {
+      "id": "o2",
+      "type": "bancada",
+      "name": "Bancada sem prateleira",
+      "L": 100,
+      "W": 50,
+      "H": 90,
+      "x": 150,
+      "z": 10,
+      "y": 0,
+      "st": 1,
+      "nprat": 0,
+      "dob": false,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "esq"
+    },
+    {
+      "id": "o3",
+      "type": "isopor",
+      "name": "Isopor do piso",
+      "parede": "chao",
+      "L": 100,
+      "H": 100,
+      "e": 2,
+      "pos": 0,
+      "pos2": 0,
+      "st": 1
+    },
+    {
+      "id": "o5",
+      "type": "jardim",
+      "name": "Painel no fundo",
+      "tipo": "ripasc",
+      "L": 60,
+      "H": 100,
+      "n": 3,
+      "col": 2,
+      "x": 200,
+      "z": 0,
+      "y": 80,
+      "rot": 0,
+      "st": 1,
+      "parede": "fundo",
+      "pos": 200,
+      "apoio": ""
+    },
+    {
+      "id": "o6",
+      "type": "jardim",
+      "name": "Painel na esquerda",
+      "tipo": "ripasc",
+      "L": 60,
+      "H": 100,
+      "n": 3,
+      "col": 2,
+      "x": 0,
+      "z": 50,
+      "y": 50,
+      "rot": 90,
+      "st": 1,
+      "parede": "esq",
+      "pos": 50,
+      "apoio": ""
+    },
+    {
+      "id": "o7",
+      "type": "jardim",
+      "name": "Painel na direita",
+      "tipo": "ripasc",
+      "L": 60,
+      "H": 100,
+      "n": 3,
+      "col": 2,
+      "x": 330,
+      "z": 80,
+      "y": 50,
+      "rot": 90,
+      "st": 1,
+      "parede": "dir",
+      "pos": 80,
+      "apoio": ""
+    },
+    {
+      "id": "o8",
+      "type": "caixa",
+      "name": "Canteiro com dobradiças",
+      "L": 150,
+      "W": 40,
+      "H": 35,
+      "hq": 2,
+      "x": 20,
+      "z": 120,
+      "y": 0,
+      "st": 1,
+      "dob": true,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 3,
+      "hl": "fora",
+      "hb": "tampa"
+    },
+    {
+      "id": "o9",
+      "type": "tambor",
+      "name": "Tambor antigo",
+      "D": 58,
+      "A": 93,
+      "x": 250,
+      "z": 120,
+      "y": 0,
+      "st": 1,
+      "func": "agua",
+      "vol": ""
+    },
+    {
+      "id": "o10",
+      "type": "bomba",
+      "name": "Bomba antiga",
+      "em": "o9",
+      "vz": 500,
+      "st": 1
+    },
+    {
+      "id": "o11",
+      "type": "caixa",
+      "name": "Canteiro sem campos novos",
+      "L": 100,
+      "W": 40,
+      "H": 30,
+      "x": 200,
+      "z": 150,
+      "y": 0,
+      "st": 1,
+      "dob": false,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 3,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa"
+    }
+  ],
+  "quotes": {
+    "stores": [
+      "Loja 1",
+      "Loja 2",
+      "Loja 3"
+    ],
+    "prices": {
+      "tabua|300x30x2.5": [
+        35,
+        "",
+        ""
+      ],
+      "caibro|300x5": [
+        25,
+        "",
+        ""
+      ],
+      "cano|20": [
+        40,
+        "",
+        ""
+      ],
+      "cano|25": [
+        40,
+        "",
+        ""
+      ],
+      "cano|32": [
+        40,
+        "",
+        ""
+      ],
+      "cano|40": [
+        40,
+        "",
+        ""
+      ],
+      "cano|50": [
+        40,
+        "",
+        ""
+      ],
+      "dobradica": [
+        8,
+        "",
+        ""
+      ],
+      "isopor|1|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|2|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|3|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|5|100x50": [
+        15,
+        "",
+        ""
+      ]
+    },
+    "filter": ""
+  }
+}

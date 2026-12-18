@@ -1,0 +1,335 @@
+{
+  "cfg": {
+    "rw": 600,
+    "rd": 300,
+    "rh": 260,
+    "th": 300,
+    "tw": 30,
+    "tt": 2.5,
+    "tp": 35,
+    "ch": 300,
+    "cs": 5,
+    "cp": 25,
+    "pb": 600,
+    "pp": 40,
+    "hp": 8,
+    "kerf": 3,
+    "ipw": 100,
+    "iph": 50,
+    "ipp": 15
+  },
+  "seq": 17,
+  "objs": [
+    {
+      "id": "o1",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 20,
+      "z": 20,
+      "y": 100,
+      "name": "Alto",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o2",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 120,
+      "z": 20,
+      "y": 0,
+      "name": "Baixo",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o3",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 220,
+      "z": 20,
+      "y": 0,
+      "name": "Chão",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o4",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 320,
+      "z": 20,
+      "y": 100,
+      "name": "Elevado",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o5",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 20,
+      "z": 120,
+      "y": 0,
+      "name": "Origem da bomba fraca",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o6",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 120,
+      "z": 120,
+      "y": 150,
+      "name": "Destino alto",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o7",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 220,
+      "z": 120,
+      "y": 60,
+      "name": "Meia altura",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o8",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 320,
+      "z": 120,
+      "y": 0,
+      "name": "Chão 2",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o9",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Desce sem bomba",
+      "de": "o1",
+      "saida": "fundo",
+      "para": "o2",
+      "dm": 40
+    },
+    {
+      "id": "o10",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Sobe sem bomba",
+      "de": "o3",
+      "saida": "fundo",
+      "para": "o4",
+      "dm": 32
+    },
+    {
+      "id": "o11",
+      "type": "bomba",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Bomba fraca",
+      "em": "o5",
+      "vz": 300
+    },
+    {
+      "id": "o12",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Sobe com bomba fraca",
+      "de": "o5",
+      "saida": "fundo",
+      "para": "o6",
+      "dm": 25
+    },
+    {
+      "id": "o13",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Saída pelo topo",
+      "de": "o7",
+      "saida": "topo",
+      "para": "o8",
+      "dm": 50
+    },
+    {
+      "id": "o14",
+      "type": "chuveiro",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Chuveiro de crivo",
+      "cano": "o10",
+      "forma": "crivo",
+      "alt": 30,
+      "diam": 20,
+      "comp": "",
+      "esp": 10,
+      "furo": 3
+    },
+    {
+      "id": "o15",
+      "type": "chuveiro",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Cano furado",
+      "cano": "o13",
+      "forma": "furado",
+      "alt": 30,
+      "diam": 15,
+      "comp": "",
+      "esp": 10,
+      "furo": 4
+    },
+    {
+      "id": "o16",
+      "type": "timer",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Timer da subida",
+      "cano": "o12",
+      "cada": 60,
+      "dura": 5
+    },
+    {
+      "id": "o17",
+      "type": "timer",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Timer da descida",
+      "cano": "o9",
+      "cada": 120,
+      "dura": 10
+    }
+  ],
+  "quotes": {
+    "stores": [
+      "Loja 1",
+      "Loja 2",
+      "Loja 3"
+    ],
+    "prices": {
+      "tabua|300x30x2.5": [
+        35,
+        "",
+        ""
+      ],
+      "caibro|300x5": [
+        25,
+        "",
+        ""
+      ],
+      "cano|20": [
+        40,
+        "",
+        ""
+      ],
+      "cano|25": [
+        40,
+        "",
+        ""
+      ],
+      "cano|32": [
+        40,
+        "",
+        ""
+      ],
+      "cano|40": [
+        40,
+        "",
+        ""
+      ],
+      "cano|50": [
+        40,
+        "",
+        ""
+      ],
+      "dobradica": [
+        8,
+        "",
+        ""
+      ],
+      "isopor|1|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|2|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|3|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|5|100x50": [
+        15,
+        "",
+        ""
+      ]
+    },
+    "mode": "all",
+    "ids": []
+  }
+}

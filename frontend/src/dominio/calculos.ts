@@ -1,0 +1,54 @@
+import { PUMPS, RODS } from './constantes';
+import { parts } from './partes';
+import type { Barra, Contexto, Corte, InfoRodizio, Peca } from './tipos';
+
+export const vol = (o: Peca): number =>
+  o.vol ? +o.vol
+    : o.type === 'aquario' ? o.L * o.W * o.H / 1000
+    : o.type === 'caixad' ? Math.PI * (o.D / 2) ** 2 * o.A / 1000 * 0.85
+    : o.type === 'tambor' ? Math.PI * (o.D / 2) ** 2 * o.A / 1000
+    : 0;
+
+/** Vazão mínima (L/h) da bomba de um recipiente: o aquário troca a água 4 vezes por hora. */
+export const minFlow = (o: Peca): number => Math.ceil(vol(o) * (o.type === 'aquario' ? 4 : 1));
+
+export const pumpOf = (v: any): number[] => PUMPS.find(p => p[0] === +v) || PUMPS[0];
+
+export function pesoProprio(ctx: Contexto, o: Peca): number {
+  let kg = 0;
+  try { parts(ctx, o).forEach(p => { if (p.k === 'tabua' || p.k === 'caibro') kg += p.size![0] * p.size![1] * p.size![2] * 0.00055; }); } catch { /* como no protótipo */ }
+  const T = ctx.cfg.tt;
+  if (o.type === 'caixa') kg += Math.max(0, (o.L - 2 * T) * (o.W - 2 * T) * (o.H - (o.fundo ? T : 0))) / 1000 * 1.3;
+  if (o.type === 'tambor') kg += vol(o) + 10;
+  if (o.type === 'caixad') kg += vol(o) + 20;
+  if (o.type === 'aquario') kg += vol(o) * 1.3;
+  if (o.type === 'jardim') kg += o.tipo === 'pet' ? Math.max(1, Math.round(o.n)) * 2.5
+    : o.tipo === 'pvc' ? Math.max(1, Math.round(o.n)) * o.L / 100 * (3 + 6)
+    : o.tipo === 'ripasc' ? Math.max(1, Math.round(o.n)) * Math.max(1, Math.round(o.col)) * 3.5 + o.L * o.H / 1500
+    : o.L * o.H / 1500;
+  return kg;
+}
+
+/** Peso da peça somado ao de tudo o que está apoiado nela (até 6 níveis). */
+export function peso(ctx: Contexto, o: Peca, d = 0): number {
+  return pesoProprio(ctx, o) + (d < 6 ? ctx.objs.filter(x => x.apoio === o.id && x !== o).reduce((s, x) => s + peso(ctx, x, d + 1), 0) : 0);
+}
+
+export function rodInfo(ctx: Contexto, o: Peca): InfoRodizio | null {
+  const r = RODS[o.rod];
+  if (!r) return null;
+  const kg = peso(ctx, o), n = r.base ? 1 : Math.max(3, +o.nrod || 4), per = r.base ? kg : kg / Math.max(1, n - 1);
+  return { r, kg, n, per, ok: per <= r.kg };
+}
+
+/** Plano de corte: primeira posição que cabe, das peças maiores para as menores. */
+export function pack(cuts: Corte[], stock: number, K: number): Barra[] {
+  cuts.sort((a, b) => b.len - a.len);
+  const bins: Barra[] = [];
+  for (const c of cuts) {
+    let b = bins.find(b => b.rem >= c.len + K - 1e-9);
+    if (!b) { b = { rem: stock + K, cuts: [] }; bins.push(b); }
+    b.rem -= c.len + K; b.cuts.push(c); c.b = bins.indexOf(b);
+  }
+  return bins;
+}

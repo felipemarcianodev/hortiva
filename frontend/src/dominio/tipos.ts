@@ -1,0 +1,229 @@
+/**
+ * Tipos do domínio do simulador.
+ *
+ * O JSON do protótipo (`docs/referencia/simulador.html`) é o contrato de dados: as chaves
+ * (cfg, objs, rw, rd, L, W, H...) são preservadas exatamente. Os campos das peças ficam com
+ * tipo `any` de propósito: o protótipo aceita valores soltos ('' ou texto numérico vindos do
+ * formulário) e as fórmulas dependem das coerções do JavaScript (`+o.x||padrão`).
+ */
+
+export type TipoPeca =
+  | 'caixa' | 'bancada' | 'estante' | 'arco' | 'jardim' | 'aquario' | 'caixad' | 'tambor'
+  | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor';
+
+/** Ponto 3D [x, y, z] em centímetros. */
+export type Ponto = number[];
+
+export interface Config {
+  rw: number; rd: number; rh: number;
+  th: number; tw: number; tt: number; tp: number;
+  ch: number; cs: number; cp: number;
+  pb: number; pp: number; hp: number;
+  kerf: number;
+  ipw: number; iph: number; ipp: number;
+  [campo: string]: unknown;
+}
+
+/** Campos comuns e específicos de todas as peças (todos opcionais, com semântica do protótipo). */
+export interface PecaBase {
+  id: string;
+  type: TipoPeca;
+  name: string;
+  st: any;
+  rot: any;
+  x: any; y: any; z: any;
+  apoio?: any; apoioN?: any;
+  // dimensões
+  L?: any; W?: any; H?: any; D?: any; A?: any; vol?: any;
+  // caixa, bancada, estante
+  fundo?: any; cantos?: any; tampa?: any; pes?: any; nprat?: any; prat?: any; andares?: any;
+  dob?: any; hq?: any; hl?: any; hb?: any;
+  // rodízios
+  rod?: any; nrod?: any;
+  // arco
+  host?: any; mat?: any; alt?: any; dir?: any;
+  // jardim vertical
+  tipo?: any; n?: any; col?: any;
+  // parede
+  parede?: any; pos?: any; pos2?: any; grade?: any; e?: any;
+  // tambor, bomba
+  func?: any; em?: any; vz?: any;
+  // cano
+  de?: any; saida?: any; para?: any; dm?: any; ap?: any; bp?: any;
+  ax?: any; az?: any; bx?: any; bz?: any; wx?: any; wz?: any; ry?: any;
+  // luz, suspenso
+  fix?: any; sobre?: any; dist?: any; corda?: any;
+  // chuveiro, timer
+  cano?: any; forma?: any; diam?: any; comp?: any; esp?: any; furo?: any; cada?: any; dura?: any;
+  /** Campos desconhecidos são aceitos e preservados. */
+  [campo: string]: unknown;
+}
+
+export interface PecaCaixa extends PecaBase { type: 'caixa' }
+export interface PecaBancada extends PecaBase { type: 'bancada' }
+export interface PecaEstante extends PecaBase { type: 'estante' }
+export interface PecaArco extends PecaBase { type: 'arco' }
+export interface PecaJardim extends PecaBase { type: 'jardim' }
+export interface PecaAquario extends PecaBase { type: 'aquario' }
+export interface PecaCaixaD extends PecaBase { type: 'caixad' }
+export interface PecaTambor extends PecaBase { type: 'tambor' }
+export interface PecaBomba extends PecaBase { type: 'bomba' }
+export interface PecaCano extends PecaBase { type: 'cano' }
+export interface PecaLuz extends PecaBase { type: 'luz' }
+export interface PecaJanela extends PecaBase { type: 'janela' }
+export interface PecaSuspenso extends PecaBase { type: 'suspenso' }
+export interface PecaChuveiro extends PecaBase { type: 'chuveiro' }
+export interface PecaTimer extends PecaBase { type: 'timer' }
+export interface PecaIsopor extends PecaBase { type: 'isopor' }
+
+/** União discriminada por `type`. */
+export type Peca =
+  | PecaCaixa | PecaBancada | PecaEstante | PecaArco | PecaJardim | PecaAquario | PecaCaixaD
+  | PecaTambor | PecaBomba | PecaCano | PecaLuz | PecaJanela | PecaSuspenso | PecaChuveiro
+  | PecaTimer | PecaIsopor;
+
+/** Preços por chave: [loja 1, loja 2, loja 3] (texto vazio = sem preço). */
+export type PrecosDaCotacao = Record<string, Array<number | string | null>>;
+
+export interface Cotacao {
+  stores: string[];
+  prices: PrecosDaCotacao;
+  filter: string;
+  mode?: string;
+  ids?: string[];
+  [campo: string]: unknown;
+}
+
+export interface Projeto {
+  cfg: Config;
+  seq: number;
+  objs: Peca[];
+  quotes: Cotacao;
+  sel?: string;
+  [campo: string]: unknown;
+}
+
+/** O que as funções de geometria precisam do projeto. */
+export type Contexto = Pick<Projeto, 'cfg' | 'objs'>;
+
+export interface Aviso {
+  pecaId: string | null;
+  nivel: 'aviso';
+  texto: string;
+}
+
+export interface Parte {
+  k: string;
+  name?: string;
+  len?: number;
+  wid?: number;
+  size?: number[];
+  pos?: Ponto;
+  curve?: Ponto[];
+  lines?: Ponto[][];
+  w?: number;
+  h?: number;
+  col?: string;
+  ax?: string;
+  o?: Peca;
+  split?: number;
+  b?: number;
+  [campo: string]: unknown;
+}
+
+export interface Corte {
+  p?: Parte;
+  o?: Peca;
+  dm?: any;
+  len: number;
+  b?: number;
+}
+
+export interface Barra {
+  rem: number;
+  cuts: Corte[];
+}
+
+export interface Caixa3D {
+  x0: number; z0: number; w: number; d: number; cx: number; cz: number; y0: number; y1: number;
+}
+
+export interface Rota {
+  pts: Ponto[];
+  segs: Ponto[][];
+  needPump: boolean;
+  pump: Peca | undefined;
+  auto: number;
+  ry: number;
+  sh: Peca | undefined;
+  ends: { a: Ponto; b: Ponto; w: Ponto };
+  lift: number;
+  len: number;
+  elbows: number;
+}
+
+export interface InfoRodizio {
+  r: any;
+  kg: number;
+  n: number;
+  per: number;
+  ok: boolean;
+}
+
+export interface Nivel {
+  lab: string;
+  em: string;
+  y: number;
+}
+
+export interface Resultado {
+  /** Projeto normalizado (posições resolvidas); a entrada de `calcular` nunca é mutada. */
+  projeto: Projeto;
+  objs: Peca[];
+  elbD: Record<string, number>;
+  luvD: Record<string, number>;
+  all: Parte[];
+  tabs: Parte[];
+  cais: Parte[];
+  tb: Barra[];
+  cb: Barra[];
+  pipes: Array<{ o: Peca; r: Rota | null }>;
+  pb: Array<{ dm: string; bins: Barra[] }>;
+  elb: number;
+  luvas: number;
+  hinge: Parte[];
+  lit: number;
+  iso: Parte[];
+  isoA: number;
+  isoBy: Record<string, number>;
+  lights: Peca[];
+  pumps: Peca[];
+  cable: number;
+  kwh: number;
+  ferro: number;
+  fio: number;
+  avisos: Aviso[];
+  pets: number;
+  potes: number;
+}
+
+export interface ItemDeCompra {
+  key: string;
+  name: string;
+  qty: number;
+  unit: string;
+  detail: string;
+}
+
+export interface Resumo {
+  objs: Array<{ id: string; x: number; y: number; z: number; rot: number; W?: number }>;
+  avisos: Array<{ pecaId: string | null; texto: string }>;
+  tabuas: number[][];
+  caibros: number[][];
+  canos: Record<string, number[][]>;
+  rotas: Record<string, { pts: number[][]; needPump: boolean; lift: number; elbows: number; len: number } | null>;
+  pesos: Record<string, number>;
+  rodizios: Record<string, { kg: number; n: number; per: number; ok: boolean }>;
+  compras: ItemDeCompra[];
+  totais: { elb: number; luvas: number; lit: number; isoA: number; cable: number; kwh: number; ferro: number; fio: number; pets: number; potes: number };
+}

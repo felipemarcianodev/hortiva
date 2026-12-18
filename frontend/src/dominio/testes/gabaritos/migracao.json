@@ -1,0 +1,263 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o2",
+      "x": 150,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o3",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o5",
+      "x": 200,
+      "y": 80,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o6",
+      "x": 0,
+      "y": 50,
+      "z": 50,
+      "rot": 90
+    },
+    {
+      "id": "o7",
+      "x": 330,
+      "y": 50,
+      "z": 80,
+      "rot": 270
+    },
+    {
+      "id": "o8",
+      "x": 20,
+      "y": 0,
+      "z": 120,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o9",
+      "x": 250,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o10",
+      "x": 274,
+      "y": 1,
+      "z": 144,
+      "rot": 0
+    },
+    {
+      "id": "o11",
+      "x": 200,
+      "y": 0,
+      "z": 150,
+      "rot": 0,
+      "W": 40
+    }
+  ],
+  "avisos": [],
+  "tabuas": [
+    [
+      150,
+      120,
+      27.5
+    ],
+    [
+      150,
+      120,
+      27.5
+    ],
+    [
+      150,
+      110,
+      35
+    ],
+    [
+      150,
+      110,
+      35
+    ],
+    [
+      150,
+      100,
+      35
+    ],
+    [
+      150,
+      100,
+      35
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      32.5,
+      32.5,
+      32.5
+    ],
+    [
+      32.5,
+      27.5
+    ]
+  ],
+  "caibros": [
+    [
+      110,
+      110,
+      40
+    ],
+    [
+      110,
+      110,
+      40
+    ],
+    [
+      90,
+      90,
+      87.5
+    ],
+    [
+      87.5,
+      87.5,
+      87.5
+    ],
+    [
+      87.5,
+      87.5,
+      87.5
+    ],
+    [
+      87.5,
+      40,
+      40,
+      40,
+      40,
+      40
+    ],
+    [
+      40,
+      40,
+      40,
+      40,
+      40
+    ]
+  ],
+  "canos": {},
+  "rotas": {},
+  "pesos": {
+    "o1": 28.875,
+    "o2": 15.2625,
+    "o3": 0,
+    "o5": 25,
+    "o6": 25,
+    "o7": 25,
+    "o8": 241.7469,
+    "o9": 255.7134,
+    "o10": 0,
+    "o11": 136.9844
+  },
+  "rodizios": {},
+  "compras": [
+    {
+      "key": "tabua|300x30x2.5",
+      "name": "Tábua",
+      "qty": 9,
+      "unit": "peça",
+      "detail": "300 × 30 × 2,5 cm"
+    },
+    {
+      "key": "caibro|300x5",
+      "name": "Caibro",
+      "qty": 7,
+      "unit": "peça",
+      "detail": "300 cm, seção 5 × 5 cm"
+    },
+    {
+      "key": "tambor|246",
+      "name": "Tambor de 246 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Tambor antigo"
+    },
+    {
+      "key": "bomba|500",
+      "name": "Bomba submersível 500 L/h (sobe 1 m, 8 W)",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Bomba antiga"
+    },
+    {
+      "key": "dobradica",
+      "name": "Dobradiça",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "2 por fora"
+    },
+    {
+      "key": "isopor|2|100x50",
+      "name": "Placa de isopor de 2 cm",
+      "qty": 2,
+      "unit": "placa",
+      "detail": "100 × 50 cm, contando as cortadas nas bordas"
+    },
+    {
+      "key": "painelripas",
+      "name": "Painel de ripas de madeira 50 × 30 cm",
+      "qty": 12,
+      "unit": "un.",
+      "detail": "vendido pronto, para montar lado a lado"
+    },
+    {
+      "key": "cachepo",
+      "name": "Cachepô de madeira para painel",
+      "qty": 18,
+      "unit": "un.",
+      "detail": "encaixa nas ripas"
+    },
+    {
+      "key": "terra",
+      "name": "Terra adubada",
+      "qty": 13,
+      "unit": "saco de 20 L",
+      "detail": "256 L, cerca de 333 kg molhada"
+    }
+  ],
+  "totais": {
+    "elb": 0,
+    "luvas": 0,
+    "lit": 256.375,
+    "isoA": 1,
+    "cable": 0,
+    "kwh": 5.76,
+    "ferro": 0,
+    "fio": 0,
+    "pets": 0,
+    "potes": 0
+  }
+}

@@ -1,0 +1,397 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o2",
+      "x": 200,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o3",
+      "x": 10,
+      "y": 80,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o4",
+      "x": 120,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o5",
+      "x": 230,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o6",
+      "x": 34,
+      "y": 81,
+      "z": 144,
+      "rot": 0
+    },
+    {
+      "id": "o7",
+      "x": 144,
+      "y": 1,
+      "z": 144,
+      "rot": 0
+    },
+    {
+      "id": "o8",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o9",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o10",
+      "x": 75,
+      "y": 70,
+      "z": 22.5,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o11",
+      "x": 250,
+      "y": 120,
+      "z": 27.5,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o12",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o13",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o14",
+      "x": 141.5,
+      "y": 119,
+      "z": 141.5,
+      "rot": 0
+    },
+    {
+      "id": "o15",
+      "x": 145,
+      "y": 130,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o16",
+      "x": 350,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 30
+    }
+  ],
+  "avisos": [],
+  "tabuas": [
+    [
+      150,
+      120
+    ],
+    [
+      150,
+      120
+    ],
+    [
+      150,
+      110,
+      35
+    ],
+    [
+      150,
+      110,
+      35
+    ],
+    [
+      150,
+      35,
+      35,
+      32.5,
+      32.5
+    ],
+    [
+      150,
+      32.5,
+      32.5
+    ]
+  ],
+  "caibros": [
+    [
+      150,
+      120
+    ],
+    [
+      120,
+      120,
+      40
+    ],
+    [
+      120,
+      120,
+      40
+    ],
+    [
+      110,
+      110,
+      40
+    ],
+    [
+      110,
+      110,
+      40
+    ],
+    [
+      87.5,
+      87.5,
+      87.5
+    ],
+    [
+      87.5,
+      40,
+      40,
+      40
+    ]
+  ],
+  "canos": {
+    "40": [
+      [
+        110,
+        110,
+        95,
+        95,
+        60,
+        10
+      ]
+    ]
+  },
+  "rotas": {
+    "o12": {
+      "pts": [
+        [
+          39,
+          88,
+          149
+        ],
+        [
+          39,
+          183,
+          149
+        ],
+        [
+          149,
+          183,
+          149
+        ],
+        [
+          149,
+          123,
+          149
+        ]
+      ],
+      "needPump": true,
+      "lift": 1.03,
+      "elbows": 2,
+      "len": 265
+    },
+    "o13": {
+      "pts": [
+        [
+          149,
+          8,
+          149
+        ],
+        [
+          149,
+          103,
+          149
+        ],
+        [
+          259,
+          103,
+          149
+        ],
+        [
+          259,
+          93,
+          149
+        ]
+      ],
+      "needPump": true,
+      "lift": 1.03,
+      "elbows": 2,
+      "len": 215
+    }
+  },
+  "pesos": {
+    "o1": 241.7469,
+    "o2": 28.875,
+    "o3": 210,
+    "o4": 210,
+    "o5": 210,
+    "o6": 0,
+    "o7": 0,
+    "o8": 5.3625,
+    "o9": 4.95,
+    "o10": 0,
+    "o11": 0,
+    "o14": 0,
+    "o15": 0,
+    "o16": 65
+  },
+  "rodizios": {},
+  "compras": [
+    {
+      "key": "tabua|300x30x2.5",
+      "name": "Tábua",
+      "qty": 6,
+      "unit": "peça",
+      "detail": "300 × 30 × 2,5 cm"
+    },
+    {
+      "key": "caibro|300x5",
+      "name": "Caibro",
+      "qty": 7,
+      "unit": "peça",
+      "detail": "300 cm, seção 5 × 5 cm"
+    },
+    {
+      "key": "aquario|50",
+      "name": "Aquário de 50 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Aquário status 1"
+    },
+    {
+      "key": "tambor|200",
+      "name": "Tambor de 200 L",
+      "qty": 3,
+      "unit": "un.",
+      "detail": "Tambor status 1, Tambor status 3, Tambor status 2"
+    },
+    {
+      "key": "bomba|800",
+      "name": "Bomba submersível 800 L/h (sobe 1,5 m, 12 W)",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "Bomba do tambor 1, Bomba do tambor 3"
+    },
+    {
+      "key": "chuveiro|15",
+      "name": "Chuveiro (crivo) de 15 cm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Chuveiro do cano 1"
+    },
+    {
+      "key": "timerciclo",
+      "name": "Timer cíclico de tomada",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "digital, que liga e desliga em minutos: Timer do cano 2"
+    },
+    {
+      "key": "cano|40",
+      "name": "Cano 40 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "joelho|40",
+      "name": "Joelho de 90° de 40 mm",
+      "qty": 4,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "flange|40",
+      "name": "Flange ou adaptador de 40 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "refletor|50",
+      "name": "Refletor LED de 50 W",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "branco frio para as plantas"
+    },
+    {
+      "key": "fio",
+      "name": "Fio extensor",
+      "qty": 8,
+      "unit": "metro",
+      "detail": "do teto ou da parede até a tomada, com folga"
+    },
+    {
+      "key": "timer",
+      "name": "Timer de tomada",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para as luzes ficarem 12 a 14 horas ligadas"
+    },
+    {
+      "key": "barbante",
+      "name": "Barbante ou arame",
+      "qty": 16,
+      "unit": "metro",
+      "detail": "para a trepadeira subir no arco"
+    },
+    {
+      "key": "terra",
+      "name": "Terra adubada",
+      "qty": 9,
+      "unit": "saco de 20 L",
+      "detail": "165 L, cerca de 214 kg molhada"
+    }
+  ],
+  "totais": {
+    "elb": 4,
+    "luvas": 0,
+    "lit": 164.9375,
+    "isoA": 0,
+    "cable": 718,
+    "kwh": 45.36,
+    "ferro": 0,
+    "fio": 1560,
+    "pets": 0,
+    "potes": 0
+  }
+}

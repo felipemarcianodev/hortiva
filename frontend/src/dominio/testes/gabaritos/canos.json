@@ -1,0 +1,444 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 20,
+      "y": 100,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o2",
+      "x": 120,
+      "y": 0,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o3",
+      "x": 220,
+      "y": 0,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o4",
+      "x": 320,
+      "y": 100,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o5",
+      "x": 20,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o6",
+      "x": 120,
+      "y": 150,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o7",
+      "x": 220,
+      "y": 60,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o8",
+      "x": 320,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o9",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o10",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o11",
+      "x": 44,
+      "y": 1,
+      "z": 144,
+      "rot": 0
+    },
+    {
+      "id": "o12",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o13",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o14",
+      "x": 339,
+      "y": 219,
+      "z": 39,
+      "rot": 0
+    },
+    {
+      "id": "o15",
+      "x": 325,
+      "y": 119,
+      "z": 146,
+      "rot": 0
+    },
+    {
+      "id": "o16",
+      "x": 45,
+      "y": 130,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o17",
+      "x": 45,
+      "y": 130,
+      "z": 0,
+      "rot": 0
+    }
+  ],
+  "avisos": [
+    {
+      "pecaId": "o10",
+      "texto": "Sobe sem bomba: a água precisa subir nesse caminho, então adicione uma bomba submersível dentro de Chão."
+    },
+    {
+      "pecaId": "o12",
+      "texto": "Sobe com bomba fraca: a bomba de 300 L/h sobe até 0,8 m, mas precisa vencer uns 2,8 m. Escolha uma mais forte."
+    }
+  ],
+  "tabuas": [],
+  "caibros": [],
+  "canos": {
+    "25": [
+      [
+        245,
+        100,
+        10
+      ]
+    ],
+    "32": [
+      [
+        225,
+        100,
+        10
+      ]
+    ],
+    "40": [
+      [
+        100,
+        5,
+        2
+      ]
+    ],
+    "50": [
+      [
+        100,
+        48,
+        25
+      ]
+    ]
+  },
+  "rotas": {
+    "o9": {
+      "pts": [
+        [
+          49,
+          100,
+          49
+        ],
+        [
+          49,
+          98,
+          49
+        ],
+        [
+          149,
+          98,
+          49
+        ],
+        [
+          149,
+          93,
+          49
+        ]
+      ],
+      "needPump": false,
+      "lift": 0,
+      "elbows": 2,
+      "len": 107
+    },
+    "o10": {
+      "pts": [
+        [
+          249,
+          8,
+          49
+        ],
+        [
+          249,
+          233,
+          49
+        ],
+        [
+          349,
+          233,
+          49
+        ],
+        [
+          349,
+          223,
+          49
+        ]
+      ],
+      "needPump": true,
+      "lift": 2.33,
+      "elbows": 2,
+      "len": 335
+    },
+    "o12": {
+      "pts": [
+        [
+          49,
+          8,
+          149
+        ],
+        [
+          49,
+          253,
+          149
+        ],
+        [
+          149,
+          253,
+          149
+        ],
+        [
+          149,
+          243,
+          149
+        ]
+      ],
+      "needPump": true,
+      "lift": 2.53,
+      "elbows": 2,
+      "len": 355
+    },
+    "o13": {
+      "pts": [
+        [
+          249,
+          148,
+          149
+        ],
+        [
+          349,
+          148,
+          149
+        ],
+        [
+          349,
+          123,
+          149
+        ]
+      ],
+      "needPump": false,
+      "lift": 0.88,
+      "elbows": 1,
+      "len": 125
+    }
+  },
+  "pesos": {
+    "o1": 210,
+    "o2": 210,
+    "o3": 210,
+    "o4": 210,
+    "o5": 210,
+    "o6": 210,
+    "o7": 210,
+    "o8": 210,
+    "o11": 0,
+    "o14": 0,
+    "o15": 0,
+    "o16": 0,
+    "o17": 0
+  },
+  "rodizios": {},
+  "compras": [
+    {
+      "key": "tambor|200",
+      "name": "Tambor de 200 L",
+      "qty": 8,
+      "unit": "un.",
+      "detail": "Alto, Baixo, Chão, Elevado, Origem da bomba fraca, Destino alto, Meia altura, Chão 2"
+    },
+    {
+      "key": "bomba|300",
+      "name": "Bomba submersível 300 L/h (sobe 0,8 m, 5 W)",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Bomba fraca"
+    },
+    {
+      "key": "chuveiro|20",
+      "name": "Chuveiro (crivo) de 20 cm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Chuveiro de crivo"
+    },
+    {
+      "key": "te|50",
+      "name": "Tê de 50 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde o cano chega no meio do cano com furos"
+    },
+    {
+      "key": "tampao|50",
+      "name": "Tampão (cap) de 50 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "nas duas pontas do cano com furos"
+    },
+    {
+      "key": "broca|4",
+      "name": "Broca de 4 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para furar o cano"
+    },
+    {
+      "key": "timerciclo",
+      "name": "Timer cíclico de tomada",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "digital, que liga e desliga em minutos: Timer da subida, Timer da descida"
+    },
+    {
+      "key": "solenoide|40",
+      "name": "Válvula solenoide de 40 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "abre o cano quando o timer liga, nos canos em que a água desce sem bomba"
+    },
+    {
+      "key": "cano|25",
+      "name": "Cano 25 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "cano|32",
+      "name": "Cano 32 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "cano|40",
+      "name": "Cano 40 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "cano|50",
+      "name": "Cano 50 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "joelho|25",
+      "name": "Joelho de 90° de 25 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "joelho|32",
+      "name": "Joelho de 90° de 32 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "joelho|40",
+      "name": "Joelho de 90° de 40 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "joelho|50",
+      "name": "Joelho de 90° de 50 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "flange|25",
+      "name": "Flange ou adaptador de 25 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "flange|32",
+      "name": "Flange ou adaptador de 32 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "flange|40",
+      "name": "Flange ou adaptador de 40 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "flange|50",
+      "name": "Flange ou adaptador de 50 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    }
+  ],
+  "totais": {
+    "elb": 7,
+    "luvas": 0,
+    "lit": 0,
+    "isoA": 0,
+    "cable": 0,
+    "kwh": 0.3,
+    "ferro": 0,
+    "fio": 0,
+    "pets": 0,
+    "potes": 0
+  }
+}

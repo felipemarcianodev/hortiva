@@ -1,0 +1,218 @@
+{
+  "cfg": {
+    "rw": 300,
+    "rd": 200,
+    "rh": 260,
+    "th": 300,
+    "tw": 30,
+    "tt": 2.5,
+    "tp": 35,
+    "ch": 300,
+    "cs": 5,
+    "cp": 25,
+    "pb": 600,
+    "pp": 40,
+    "hp": 8,
+    "kerf": 3,
+    "ipw": 100,
+    "iph": 50,
+    "ipp": 15
+  },
+  "seq": 9,
+  "objs": [
+    {
+      "id": "o1",
+      "type": "caixad",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 20,
+      "y": 40,
+      "name": "Tanque dos peixes",
+      "vol": 310,
+      "D": 103,
+      "A": 61
+    },
+    {
+      "id": "o2",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 123,
+      "z": 20,
+      "y": 0,
+      "name": "Decantador",
+      "func": "decant",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o3",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 191,
+      "z": 20,
+      "y": 0,
+      "name": "Filtro biológico",
+      "func": "filtro",
+      "vol": 100,
+      "D": 46,
+      "A": 75
+    },
+    {
+      "id": "o4",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 247,
+      "z": 20,
+      "y": 0,
+      "name": "Sump",
+      "func": "sump",
+      "vol": 60,
+      "D": 40,
+      "A": 60
+    },
+    {
+      "id": "o5",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Tanque para decantador",
+      "de": "o1",
+      "saida": "topo",
+      "para": "o2",
+      "dm": 40
+    },
+    {
+      "id": "o6",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Decantador para filtro",
+      "de": "o2",
+      "saida": "topo",
+      "para": "o3",
+      "dm": 40
+    },
+    {
+      "id": "o7",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Filtro para sump",
+      "de": "o3",
+      "saida": "topo",
+      "para": "o4",
+      "dm": 40
+    },
+    {
+      "id": "o8",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Retorno ao tanque",
+      "de": "o4",
+      "saida": "fundo",
+      "para": "o1",
+      "dm": 25
+    },
+    {
+      "id": "o9",
+      "type": "bomba",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Bomba do sump",
+      "em": "o4",
+      "vz": 800
+    }
+  ],
+  "quotes": {
+    "stores": [
+      "Loja 1",
+      "Loja 2",
+      "Loja 3"
+    ],
+    "prices": {
+      "tabua|300x30x2.5": [
+        35,
+        "",
+        ""
+      ],
+      "caibro|300x5": [
+        25,
+        "",
+        ""
+      ],
+      "cano|20": [
+        40,
+        "",
+        ""
+      ],
+      "cano|25": [
+        40,
+        "",
+        ""
+      ],
+      "cano|32": [
+        40,
+        "",
+        ""
+      ],
+      "cano|40": [
+        40,
+        "",
+        ""
+      ],
+      "cano|50": [
+        40,
+        "",
+        ""
+      ],
+      "dobradica": [
+        8,
+        "",
+        ""
+      ],
+      "isopor|1|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|2|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|3|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|5|100x50": [
+        15,
+        "",
+        ""
+      ]
+    },
+    "mode": "all",
+    "ids": []
+  }
+}

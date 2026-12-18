@@ -1,0 +1,287 @@
+{
+  "cfg": {
+    "rw": 400,
+    "rd": 200,
+    "rh": 260,
+    "th": 300,
+    "tw": 30,
+    "tt": 2.5,
+    "tp": 35,
+    "ch": 300,
+    "cs": 5,
+    "cp": 25,
+    "pb": 600,
+    "pp": 40,
+    "hp": 8,
+    "kerf": 3,
+    "ipw": 100,
+    "iph": 50,
+    "ipp": 15
+  },
+  "seq": 10,
+  "objs": [
+    {
+      "id": "o1",
+      "type": "bancada",
+      "st": 1,
+      "rot": 0,
+      "x": 0,
+      "z": 0,
+      "y": 0,
+      "dob": false,
+      "name": "Bancada de 2 prateleiras",
+      "L": 120,
+      "W": 50,
+      "H": 90,
+      "nprat": 2,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "esq"
+    },
+    {
+      "id": "o2",
+      "type": "estante",
+      "st": 1,
+      "rot": 0,
+      "x": 200,
+      "z": 0,
+      "y": 0,
+      "dob": false,
+      "name": "Estante de 3 andares",
+      "L": 80,
+      "W": 35,
+      "H": 150,
+      "andares": 3,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "esq"
+    },
+    {
+      "id": "o3",
+      "type": "caixa",
+      "st": 1,
+      "rot": 0,
+      "x": 0,
+      "z": 0,
+      "y": 0,
+      "dob": false,
+      "name": "Caixa alta na prateleira 1 (não cabe)",
+      "L": 60,
+      "W": 30,
+      "H": 35,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 3,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa",
+      "apoio": "o1",
+      "apoioN": 0
+    },
+    {
+      "id": "o4",
+      "type": "aquario",
+      "st": 1,
+      "rot": 0,
+      "x": 0,
+      "z": 0,
+      "y": 0,
+      "name": "Aquário na prateleira 2",
+      "vol": 20,
+      "L": 40,
+      "W": 25,
+      "H": 25,
+      "apoio": "o1",
+      "apoioN": 1
+    },
+    {
+      "id": "o5",
+      "type": "caixa",
+      "st": 1,
+      "rot": 0,
+      "x": 0,
+      "z": 0,
+      "y": 0,
+      "dob": false,
+      "name": "Canteiro no tampo",
+      "L": 100,
+      "W": 40,
+      "H": 20,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 0,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa",
+      "apoio": "o1",
+      "apoioN": 2
+    },
+    {
+      "id": "o6",
+      "type": "caixa",
+      "st": 1,
+      "rot": 0,
+      "x": 0,
+      "z": 0,
+      "y": 0,
+      "dob": false,
+      "name": "Caixa baixa no andar 1",
+      "L": 60,
+      "W": 30,
+      "H": 20,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 0,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa",
+      "apoio": "o2",
+      "apoioN": 0
+    },
+    {
+      "id": "o7",
+      "type": "aquario",
+      "st": 1,
+      "rot": 0,
+      "x": 0,
+      "z": 0,
+      "y": 0,
+      "name": "Aquário no andar 2",
+      "vol": 20,
+      "L": 40,
+      "W": 25,
+      "H": 25,
+      "apoio": "o2",
+      "apoioN": 1
+    },
+    {
+      "id": "o8",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 0,
+      "z": 0,
+      "y": 0,
+      "name": "Tambor no andar 1 (não cabe)",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93,
+      "apoio": "o2",
+      "apoioN": 0
+    },
+    {
+      "id": "o9",
+      "type": "caixa",
+      "st": 1,
+      "rot": 0,
+      "x": 0,
+      "z": 0,
+      "y": 0,
+      "dob": false,
+      "name": "Caixa no último andar",
+      "L": 60,
+      "W": 30,
+      "H": 20,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 0,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa",
+      "apoio": "o2",
+      "apoioN": 2
+    },
+    {
+      "id": "o10",
+      "type": "luz",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Luz da estante",
+      "W": 40,
+      "fix": "teto",
+      "sobre": "o2",
+      "dist": 30,
+      "parede": "fundo",
+      "pos": 100
+    }
+  ],
+  "quotes": {
+    "stores": [
+      "Loja 1",
+      "Loja 2",
+      "Loja 3"
+    ],
+    "prices": {
+      "tabua|300x30x2.5": [
+        35,
+        "",
+        ""
+      ],
+      "caibro|300x5": [
+        25,
+        "",
+        ""
+      ],
+      "cano|20": [
+        40,
+        "",
+        ""
+      ],
+      "cano|25": [
+        40,
+        "",
+        ""
+      ],
+      "cano|32": [
+        40,
+        "",
+        ""
+      ],
+      "cano|40": [
+        40,
+        "",
+        ""
+      ],
+      "cano|50": [
+        40,
+        "",
+        ""
+      ],
+      "dobradica": [
+        8,
+        "",
+        ""
+      ],
+      "isopor|1|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|2|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|3|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|5|100x50": [
+        15,
+        "",
+        ""
+      ]
+    },
+    "mode": "all",
+    "ids": []
+  }
+}

@@ -135,6 +135,13 @@ Um teste de arquitetura em `Hortiva.Tests` cobra essa tabela.
 
 ### Fase 3: domínio em TypeScript (a fase mais importante)
 
+> **[x] Portada em 18/12/2026, falta o projeto real.** Domínio em `frontend/src/dominio` (15 módulos, API em `index.ts`), 124 testes, cobertura de 97,8% em instruções e 90,8% em ramificações. A fidelidade é provada por um **gabarito**: `frontend/ferramentas/gabarito/` roda o próprio protótipo no jsdom e grava as saídas esperadas de 12 fixtures (lista de compras, plano de corte, canos, avisos, pesos, rodízios, posições, migração, isopor e cotação), comparadas no `testes/gabarito.spec.ts`. Nenhuma divergência entre o porte e o protótipo.
+>
+> - [ ] **Projeto real do Felipe** (critério obrigatório): salvar o JSON exportado em `frontend/src/dominio/testes/fixtures/projeto-real.json` e rodar `node ferramentas/gabarito/gerar.mjs`; o spec passa a comparar sozinho.
+> - [x] A regra "sem framework" é cobrada por um spec que lê os arquivos (`regra-sem-framework.spec.ts`), porque o builder do Angular não oferece `import.meta.glob`.
+>
+> **Notas (protótipo vale):** os avisos não têm nível e saem todos como `nivel: 'aviso'`; os avisos de emenda não têm peça (`pecaId: null`) e se repetem, um por peça cortada; o aviso de emenda de caibro diz "comprimento da tábua", como no protótipo.
+
 Portar do protótipo, função por função, para `frontend/src/dominio`, com tipos fortes:
 
 - tipos `Projeto`, `Config`, `Peca` (união discriminada por `type`) e `Cotacao`;

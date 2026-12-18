@@ -1,0 +1,138 @@
+{
+  "cfg": {
+    "rw": 350,
+    "rd": 220,
+    "rh": 250
+  },
+  "seq": 12,
+  "objs": [
+    {
+      "id": "o1",
+      "type": "bancada",
+      "name": "Bancada antiga",
+      "L": 120,
+      "W": 50,
+      "H": 90,
+      "prat": true,
+      "x": 10,
+      "z": 10,
+      "y": 0
+    },
+    {
+      "id": "o2",
+      "type": "bancada",
+      "name": "Bancada sem prateleira",
+      "L": 100,
+      "W": 50,
+      "H": 90,
+      "prat": false,
+      "x": 150,
+      "z": 10,
+      "y": 0
+    },
+    {
+      "id": "o3",
+      "type": "isopor",
+      "name": "Isopor do piso",
+      "parede": "piso",
+      "L": 100,
+      "H": 100,
+      "e": 2,
+      "pos": 0,
+      "pos2": 0
+    },
+    {
+      "id": "o4",
+      "type": "isopor",
+      "name": "Isopor da frente",
+      "parede": "frente",
+      "L": 100,
+      "H": 100,
+      "e": 2,
+      "pos": 0,
+      "pos2": 0
+    },
+    {
+      "id": "o5",
+      "type": "jardim",
+      "name": "Painel no fundo",
+      "tipo": "painel",
+      "L": 60,
+      "H": 100,
+      "n": 3,
+      "col": 2,
+      "x": 200,
+      "z": 0,
+      "y": 80,
+      "rot": 0
+    },
+    {
+      "id": "o6",
+      "type": "jardim",
+      "name": "Painel na esquerda",
+      "tipo": "painel",
+      "L": 60,
+      "H": 100,
+      "n": 3,
+      "col": 2,
+      "x": 0,
+      "z": 50,
+      "y": 50,
+      "rot": 90
+    },
+    {
+      "id": "o7",
+      "type": "jardim",
+      "name": "Painel na direita",
+      "tipo": "painel",
+      "L": 60,
+      "H": 100,
+      "n": 3,
+      "col": 2,
+      "x": 330,
+      "z": 80,
+      "y": 50,
+      "rot": 90
+    },
+    {
+      "id": "o8",
+      "type": "caixa",
+      "name": "Canteiro com dobradiças",
+      "L": 150,
+      "W": 40,
+      "H": 35,
+      "hq": 2,
+      "x": 20,
+      "z": 120,
+      "y": 0
+    },
+    {
+      "id": "o9",
+      "type": "tambor",
+      "name": "Tambor antigo",
+      "D": 58,
+      "A": 93,
+      "x": 250,
+      "z": 120,
+      "y": 0
+    },
+    {
+      "id": "o10",
+      "type": "bomba",
+      "name": "Bomba antiga",
+      "em": "o9",
+      "vz": 500
+    },
+    {
+      "id": "o11",
+      "type": "caixa",
+      "name": "Canteiro sem campos novos",
+      "L": 100,
+      "W": 40,
+      "H": 30,
+      "x": 200,
+      "z": 150,
+      "y": 0
+    }
+  ]
+}

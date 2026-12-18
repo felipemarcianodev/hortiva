@@ -1,0 +1,402 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o2",
+      "x": 200,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 30
+    },
+    {
+      "id": "o3",
+      "x": 300,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o4",
+      "x": 0,
+      "y": 97.5,
+      "z": 0,
+      "rot": 0,
+      "W": 30
+    },
+    {
+      "id": "o5",
+      "x": 450,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 30
+    },
+    {
+      "id": "o6",
+      "x": 10,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o7",
+      "x": 120,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o8",
+      "x": 250,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o9",
+      "x": 400,
+      "y": 0,
+      "z": 120,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o10",
+      "x": 520,
+      "y": 0,
+      "z": 120,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o11",
+      "x": 75,
+      "y": 76.5,
+      "z": 22.5,
+      "rot": 0,
+      "W": 60
+    }
+  ],
+  "avisos": [
+    {
+      "pecaId": "o1",
+      "texto": "Canteiro pesado em gel: cheio pesa uns 242 kg, então cada rodízio precisa aguentar 81 kg (contando que um fica meio no ar), e o escolhido aguenta 40 kg."
+    },
+    {
+      "pecaId": "o7",
+      "texto": "Caixa d'água no carrinho: cheio pesa uns 520 kg e o carrinho aguenta 300 kg."
+    },
+    {
+      "pecaId": "o8",
+      "texto": "Tambor sobrecarregado: cheio pesa uns 210 kg, então cada rodízio precisa aguentar 70 kg (contando que um fica meio no ar), e o escolhido aguenta 60 kg."
+    }
+  ],
+  "tabuas": [
+    [
+      150,
+      120,
+      27.5
+    ],
+    [
+      150,
+      120,
+      27.5
+    ],
+    [
+      150,
+      120,
+      27.5
+    ],
+    [
+      150,
+      120,
+      27.5
+    ],
+    [
+      150,
+      110,
+      35
+    ],
+    [
+      150,
+      110,
+      35
+    ],
+    [
+      150,
+      110,
+      35
+    ],
+    [
+      150,
+      110,
+      35
+    ],
+    [
+      150,
+      60,
+      60,
+      25
+    ],
+    [
+      150,
+      40,
+      40,
+      40,
+      25
+    ],
+    [
+      150,
+      35,
+      35,
+      35,
+      35
+    ],
+    [
+      150,
+      32.5,
+      32.5,
+      32.5,
+      32.5
+    ],
+    [
+      32.5,
+      32.5,
+      32.5,
+      32.5
+    ]
+  ],
+  "caibros": [
+    [
+      120,
+      120,
+      40
+    ],
+    [
+      120,
+      120,
+      40
+    ],
+    [
+      110,
+      110,
+      40,
+      20
+    ],
+    [
+      110,
+      110,
+      40,
+      20
+    ],
+    [
+      110,
+      110,
+      40,
+      20
+    ],
+    [
+      110,
+      110,
+      40,
+      20
+    ],
+    [
+      87.5,
+      87.5,
+      87.5
+    ],
+    [
+      87.5,
+      87.5,
+      87.5
+    ],
+    [
+      87.5,
+      87.5,
+      40,
+      40,
+      40
+    ],
+    [
+      40,
+      40,
+      40,
+      40,
+      40
+    ]
+  ],
+  "canos": {},
+  "rotas": {},
+  "pesos": {
+    "o1": 241.7469,
+    "o2": 65,
+    "o3": 67.4781,
+    "o4": 38.6031,
+    "o5": 12.65,
+    "o6": 210,
+    "o7": 520,
+    "o8": 210,
+    "o9": 28.875,
+    "o10": 241.7469,
+    "o11": 0
+  },
+  "rodizios": {
+    "o1": {
+      "kg": 241.7469,
+      "n": 4,
+      "per": 80.5823,
+      "ok": false
+    },
+    "o2": {
+      "kg": 65,
+      "n": 6,
+      "per": 13,
+      "ok": true
+    },
+    "o3": {
+      "kg": 67.4781,
+      "n": 8,
+      "per": 9.6397,
+      "ok": true
+    },
+    "o5": {
+      "kg": 12.65,
+      "n": 4,
+      "per": 4.2167,
+      "ok": true
+    },
+    "o6": {
+      "kg": 210,
+      "n": 1,
+      "per": 210,
+      "ok": true
+    },
+    "o7": {
+      "kg": 520,
+      "n": 1,
+      "per": 520,
+      "ok": false
+    },
+    "o8": {
+      "kg": 210,
+      "n": 4,
+      "per": 70,
+      "ok": false
+    }
+  },
+  "compras": [
+    {
+      "key": "tabua|300x30x2.5",
+      "name": "Tábua",
+      "qty": 13,
+      "unit": "peça",
+      "detail": "300 × 30 × 2,5 cm"
+    },
+    {
+      "key": "caibro|300x5",
+      "name": "Caibro",
+      "qty": 10,
+      "unit": "peça",
+      "detail": "300 cm, seção 5 × 5 cm"
+    },
+    {
+      "key": "aquario|50",
+      "name": "Aquário de 50 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Aquário em PVC"
+    },
+    {
+      "key": "caixad|500",
+      "name": "Caixa d'água de 500 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Caixa d'água no carrinho"
+    },
+    {
+      "key": "tambor|200",
+      "name": "Tambor de 200 L",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "Tambor no carrinho, Tambor sobrecarregado"
+    },
+    {
+      "key": "rod|gel50",
+      "name": "Rodízio de silicone (gel) 50 mm com placa e trava",
+      "qty": 8,
+      "unit": "un.",
+      "detail": "Canteiro pesado em gel, Estante leve em gel"
+    },
+    {
+      "key": "rod|pvc75",
+      "name": "Rodízio de PVC ou borracha 75 mm com placa e trava",
+      "qty": 10,
+      "unit": "un.",
+      "detail": "Aquário em PVC, Tambor sobrecarregado"
+    },
+    {
+      "key": "rod|ind50",
+      "name": "Rodízio industrial 50 mm com trava (kit de 400 kg)",
+      "qty": 8,
+      "unit": "un.",
+      "detail": "Bancada industrial"
+    },
+    {
+      "key": "rod|tart",
+      "name": "Carrinho tartaruga para tambor de 200 L",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "Tambor no carrinho, Caixa d'água no carrinho"
+    },
+    {
+      "key": "refletor|60",
+      "name": "Refletor LED de 60 W",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "branco frio para as plantas"
+    },
+    {
+      "key": "fio",
+      "name": "Fio extensor",
+      "qty": 4,
+      "unit": "metro",
+      "detail": "do teto ou da parede até a tomada, com folga"
+    },
+    {
+      "key": "timer",
+      "name": "Timer de tomada",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para as luzes ficarem 12 a 14 horas ligadas"
+    },
+    {
+      "key": "terra",
+      "name": "Terra adubada",
+      "qty": 18,
+      "unit": "saco de 20 L",
+      "detail": "354 L, cerca de 460 kg molhada"
+    }
+  ],
+  "totais": {
+    "elb": 0,
+    "luvas": 0,
+    "lit": 353.9375,
+    "isoA": 0,
+    "cable": 377.5,
+    "kwh": 21.6,
+    "ferro": 0,
+    "fio": 0,
+    "pets": 0,
+    "potes": 0
+  }
+}

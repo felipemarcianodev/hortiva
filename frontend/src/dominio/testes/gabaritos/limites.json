@@ -1,0 +1,429 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 500,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o2",
+      "x": 10,
+      "y": 0,
+      "z": 100,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o3",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o4",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o5",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o6",
+      "x": 0,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o7",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o8",
+      "x": 150,
+      "y": 100,
+      "z": 100,
+      "rot": 0
+    },
+    {
+      "id": "o9",
+      "x": 220,
+      "y": 0,
+      "z": 100,
+      "rot": 0
+    },
+    {
+      "id": "o10",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o11",
+      "x": 175,
+      "y": 130,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o12",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o13",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o14",
+      "x": 100,
+      "y": 100,
+      "z": 100,
+      "rot": 0,
+      "W": 20
+    }
+  ],
+  "avisos": [
+    {
+      "pecaId": "o1",
+      "texto": "Canteiro fora do cômodo passa dos limites do cômodo."
+    },
+    {
+      "pecaId": "o3",
+      "texto": "Arco alto demais passa do teto."
+    },
+    {
+      "pecaId": "o4",
+      "texto": "Arco sem peça: escolha o canteiro ou a bancada onde ele fica preso."
+    },
+    {
+      "pecaId": "o7",
+      "texto": "Bomba sem recipiente: escolha em qual recipiente ela fica."
+    },
+    {
+      "pecaId": "o11",
+      "texto": "Timer eterno: o tempo ligado precisa ser menor que o intervalo, senão ele nunca desliga."
+    },
+    {
+      "pecaId": "o13",
+      "texto": "Timer sem cano: escolha o cano em que ele fica ligado."
+    },
+    {
+      "pecaId": null,
+      "texto": "Canteiro comprido (emenda): Fundo de 400 cm é maior que o comprimento da tábua e precisa de emenda."
+    },
+    {
+      "pecaId": null,
+      "texto": "Canteiro comprido (emenda): Fundo de 400 cm é maior que o comprimento da tábua e precisa de emenda."
+    },
+    {
+      "pecaId": null,
+      "texto": "Canteiro comprido (emenda): Lateral comprida de 400 cm é maior que o comprimento da tábua e precisa de emenda."
+    },
+    {
+      "pecaId": null,
+      "texto": "Canteiro comprido (emenda): Lateral comprida de 400 cm é maior que o comprimento da tábua e precisa de emenda."
+    },
+    {
+      "pecaId": null,
+      "texto": "Canteiro comprido (emenda): Lateral comprida de 400 cm é maior que o comprimento da tábua e precisa de emenda."
+    },
+    {
+      "pecaId": null,
+      "texto": "Canteiro comprido (emenda): Lateral comprida de 400 cm é maior que o comprimento da tábua e precisa de emenda."
+    },
+    {
+      "pecaId": "o12",
+      "texto": "Cano sem saída nem chegada: escolha de onde sai e onde chega."
+    }
+  ],
+  "tabuas": [
+    [
+      300
+    ],
+    [
+      300
+    ],
+    [
+      300
+    ],
+    [
+      300
+    ],
+    [
+      300
+    ],
+    [
+      300
+    ],
+    [
+      150,
+      100,
+      35
+    ],
+    [
+      150,
+      100,
+      35
+    ],
+    [
+      150,
+      100,
+      35
+    ],
+    [
+      150,
+      100,
+      35
+    ],
+    [
+      150,
+      100,
+      35
+    ],
+    [
+      150,
+      100,
+      35
+    ],
+    [
+      100,
+      100,
+      35,
+      35
+    ],
+    [
+      32.5,
+      32.5,
+      32.5,
+      32.5,
+      32.5,
+      32.5,
+      32.5,
+      32.5
+    ]
+  ],
+  "caibros": [
+    [
+      200,
+      90
+    ],
+    [
+      200,
+      90
+    ],
+    [
+      100,
+      87.5,
+      87.5
+    ],
+    [
+      87.5,
+      87.5,
+      40,
+      40,
+      40
+    ],
+    [
+      40,
+      40,
+      40,
+      40,
+      40
+    ]
+  ],
+  "canos": {
+    "40": [
+      [
+        70,
+        5,
+        2
+      ]
+    ]
+  },
+  "rotas": {
+    "o10": {
+      "pts": [
+        [
+          179,
+          100,
+          129
+        ],
+        [
+          179,
+          98,
+          129
+        ],
+        [
+          249,
+          98,
+          129
+        ],
+        [
+          249,
+          93,
+          129
+        ]
+      ],
+      "needPump": false,
+      "lift": 0,
+      "elbows": 2,
+      "len": 77
+    },
+    "o12": null
+  },
+  "pesos": {
+    "o1": 241.7469,
+    "o2": 15.2625,
+    "o3": 6.875,
+    "o4": 0,
+    "o5": 0,
+    "o6": 647.5281,
+    "o7": 0,
+    "o8": 210,
+    "o9": 210,
+    "o11": 0,
+    "o13": 0,
+    "o14": 0
+  },
+  "rodizios": {},
+  "compras": [
+    {
+      "key": "tabua|300x30x2.5",
+      "name": "Tábua",
+      "qty": 14,
+      "unit": "peça",
+      "detail": "300 × 30 × 2,5 cm"
+    },
+    {
+      "key": "caibro|300x5",
+      "name": "Caibro",
+      "qty": 5,
+      "unit": "peça",
+      "detail": "300 cm, seção 5 × 5 cm"
+    },
+    {
+      "key": "tambor|200",
+      "name": "Tambor de 200 L",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "Tambor A, Tambor B"
+    },
+    {
+      "key": "bomba|500",
+      "name": "Bomba submersível 500 L/h (sobe 1 m, 8 W)",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Bomba sem recipiente"
+    },
+    {
+      "key": "timerciclo",
+      "name": "Timer cíclico de tomada",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "digital, que liga e desliga em minutos: Timer eterno, Timer sem cano"
+    },
+    {
+      "key": "solenoide|40",
+      "name": "Válvula solenoide de 40 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "abre o cano quando o timer liga, nos canos em que a água desce sem bomba"
+    },
+    {
+      "key": "cano|40",
+      "name": "Cano 40 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "joelho|40",
+      "name": "Joelho de 90° de 40 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "flange|40",
+      "name": "Flange ou adaptador de 40 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "refletor|20",
+      "name": "Refletor LED de 20 W",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "branco frio para as plantas"
+    },
+    {
+      "key": "fio",
+      "name": "Fio extensor",
+      "qty": 4,
+      "unit": "metro",
+      "detail": "do teto ou da parede até a tomada, com folga"
+    },
+    {
+      "key": "timer",
+      "name": "Timer de tomada",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para as luzes ficarem 12 a 14 horas ligadas"
+    },
+    {
+      "key": "ferro",
+      "name": "Ferro para arco",
+      "qty": 3,
+      "unit": "metro",
+      "detail": "vergalhão ou tubo dobrado"
+    },
+    {
+      "key": "barbante",
+      "name": "Barbante ou arame",
+      "qty": 12,
+      "unit": "metro",
+      "detail": "para a trepadeira subir no arco"
+    },
+    {
+      "key": "terra",
+      "name": "Terra adubada",
+      "qty": 31,
+      "unit": "saco de 20 L",
+      "detail": "614 L, cerca de 799 kg molhada"
+    }
+  ],
+  "totais": {
+    "elb": 2,
+    "luvas": 0,
+    "lit": 614.25,
+    "isoA": 0,
+    "cable": 354,
+    "kwh": 12.96,
+    "ferro": 226.7501,
+    "fio": 1200,
+    "pets": 0,
+    "potes": 0
+  }
+}

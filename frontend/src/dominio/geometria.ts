@@ -1,0 +1,102 @@
+import { RODS, ROT } from './constantes';
+import type { Caixa3D, Contexto, Nivel, Peca } from './tipos';
+
+/** Busca uma peça pelo id (a primeira, como o `find` do protótipo). */
+export const porId = (ctx: Contexto, id: any): Peca | undefined => ctx.objs.find(o => o.id === id);
+
+export const flat = (o: Peca): boolean => o.parede === 'teto' || o.parede === 'chao';
+/** Jardim vertical preso na parede (todo jardim que não é torre de PET). */
+export const jw = (o: Peca): boolean => o.type === 'jardim' && o.tipo !== 'pet';
+/** Altura que os rodízios acrescentam. */
+export const rodH = (o: Peca): number => (ROT.includes(o.type) && !jw(o) && RODS[o.rod] ? RODS[o.rod].h : 0);
+
+export function furInfo(ctx: Contexto, o: Peca): { L: number; auto?: number; ax: string; dm: number } {
+  const pp = porId(ctx, o.cano), bb = pp && porId(ctx, pp.para);
+  if (!bb) return { L: 60, ax: 'x', dm: pp ? +pp.dm : 25 };
+  const B = box(ctx, bb), ax = B.w >= B.d ? 'x' : 'z', auto = Math.max(20, (ax === 'x' ? B.w : B.d) - 10), v = o.comp;
+  return { L: v !== '' && v !== undefined && isFinite(+v) && +v > 0 ? +v : auto, auto, ax, dm: +pp!.dm || 25 };
+}
+
+/** Pegada no piso [largura, profundidade], já considerando a rotação. */
+export function fp(ctx: Contexto, o: Peca): [number, number] {
+  let w: any, d: any;
+  if (o.type === 'tambor' || o.type === 'caixad') w = d = o.D;
+  else if (o.type === 'isopor') [w, d] = flat(o) ? [o.L, o.H] : [o.L, +o.e || 2];
+  else if (o.type === 'jardim') [w, d] = o.tipo === 'pet' ? [14, 16] : [o.L, 20];
+  else if (o.type === 'bomba') w = d = 10;
+  else if (o.type === 'suspenso') w = d = +o.D || 25;
+  else if (o.type === 'chuveiro') {
+    if (o.forma === 'furado') { const f = furInfo(ctx, o), t = f.dm / 10 + 1; [w, d] = f.ax === 'x' ? [f.L, t] : [t, f.L]; }
+    else w = d = +o.diam || 15;
+  }
+  else if (o.type === 'timer') { w = 8; d = 5; }
+  else if (o.type === 'luz') { w = 20; d = 15; }
+  else [w, d] = [o.L, o.W];
+  return +o.rot === 90 || +o.rot === 270 ? [d, w] : [w, d];
+}
+
+export function height(ctx: Contexto, o: Peca): number { return height0(ctx, o) + rodH(o); }
+
+export function height0(ctx: Contexto, o: Peca): number {
+  const c = ctx.cfg;
+  if (o.type === 'caixa') return (o.pes > 0 ? c.cs : 0) + o.H + (o.tampa ? c.tt : 0);
+  if (o.type === 'tambor' || o.type === 'caixad') return o.A;
+  if (o.type === 'isopor' && flat(o)) return +o.e || 2;
+  if (o.type === 'bomba') return 10;
+  if (o.type === 'luz') return 6;
+  if (o.type === 'suspenso') return Math.round((+o.D || 25) * 0.8);
+  if (o.type === 'chuveiro') return 4;
+  if (o.type === 'timer') return 12;
+  return o.H || 0;
+}
+
+export function box(ctx: Contexto, o: Peca): Caixa3D {
+  const [w, d] = fp(ctx, o);
+  return { x0: o.x, z0: o.z, w, d, cx: o.x + w / 2, cz: o.z + d / 2, y0: o.y, y1: o.y + height(ctx, o) };
+}
+
+export function shelvesY(ctx: Contexto, t: Peca): number[] {
+  const n = Math.min(3, Math.max(0, Math.round(+t.nprat || 0))), lh = t.H - ctx.cfg.tt;
+  return Array.from({ length: n }, (_, k) => 15 + k * (lh - 15) / n);
+}
+
+export function levels(ctx: Contexto, t: Peca): Nivel[] {
+  const h = rodH(t);
+  return levels0(ctx, t).map(l => ({ ...l, y: l.y + h }));
+}
+
+export function levels0(ctx: Contexto, t: Peca): Nivel[] {
+  const c = ctx.cfg, T = c.tt, cs = c.cs;
+  if (t.type === 'bancada') {
+    const L: Nivel[] = shelvesY(ctx, t).map((y, k, a) => ({
+      lab: a.length > 1 ? `prateleira ${k + 1}` : 'prateleira de baixo',
+      em: a.length > 1 ? `na prateleira ${k + 1}` : 'na prateleira de baixo',
+      y: y + cs / 2 + T,
+    }));
+    L.push({ lab: 'tampo', em: 'no tampo', y: t.H });
+    return L;
+  }
+  if (t.type === 'estante') {
+    const n = Math.max(1, Math.round(t.andares)), H = t.H;
+    return Array.from({ length: n }, (_, k) => ({
+      lab: 'andar ' + (k + 1), em: 'no andar ' + (k + 1),
+      y: (n === 1 ? H - T / 2 : 15 + k * (H - 15 - T / 2) / (n - 1)) + T / 2,
+    }));
+  }
+  return [{ lab: 'em cima', em: 'em cima', y: height0(ctx, t) }];
+}
+
+export const lvIdx = (ctx: Contexto, o: Peca, s: Peca): number => {
+  const n = levels(ctx, s).length;
+  const i = o.apoioN === undefined || o.apoioN === '' ? n - 1 : +o.apoioN;
+  return Math.min(Math.max(0, i), n - 1);
+};
+
+/** Apoia a peça `o` no nível escolhido da peça de apoio (muta `o`). */
+export function placeOn(ctx: Contexto, o: Peca): void {
+  const s = porId(ctx, o.apoio);
+  if (!s || s === o || s.apoio === o.id) { o.apoio = ''; return; }
+  const L = levels(ctx, s), i = lvIdx(ctx, o, s);
+  o.apoioN = i;
+  o.y = s.y + L[i].y;
+}

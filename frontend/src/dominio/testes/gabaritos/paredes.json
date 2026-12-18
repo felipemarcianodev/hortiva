@@ -1,0 +1,450 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 90,
+      "y": 100,
+      "z": 0,
+      "rot": 0,
+      "W": 6
+    },
+    {
+      "id": "o2",
+      "x": 230,
+      "y": 80,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o3",
+      "x": 20,
+      "y": 120,
+      "z": 3,
+      "rot": 0
+    },
+    {
+      "id": "o4",
+      "x": 150,
+      "y": 210,
+      "z": 0,
+      "rot": 0,
+      "W": 30
+    },
+    {
+      "id": "o5",
+      "x": 100,
+      "y": 196,
+      "z": 100,
+      "rot": 0
+    },
+    {
+      "id": "o6",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o7",
+      "x": 100,
+      "y": 0,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o8",
+      "x": 200,
+      "y": 0,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o9",
+      "x": 0,
+      "y": 50,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o10",
+      "x": 100,
+      "y": 50,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o11",
+      "x": 200,
+      "y": 50,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o12",
+      "x": 290,
+      "y": 50,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o13",
+      "x": 230,
+      "y": 50,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o14",
+      "x": 0,
+      "y": 100,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o15",
+      "x": 45,
+      "y": 100,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o16",
+      "x": 20,
+      "y": 100,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o17",
+      "x": 20,
+      "y": 140,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o18",
+      "x": 210,
+      "y": 100,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o19",
+      "x": 290,
+      "y": 100,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o20",
+      "x": 0,
+      "y": 150,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o21",
+      "x": 210,
+      "y": 150,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o22",
+      "x": 290,
+      "y": 150,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o23",
+      "x": 230,
+      "y": 180,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o24",
+      "x": 0,
+      "y": 200,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o25",
+      "x": 100,
+      "y": 200,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o26",
+      "x": 170,
+      "y": 200,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o27",
+      "x": 150,
+      "y": 200,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o28",
+      "x": 150,
+      "y": 216,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o29",
+      "x": 200,
+      "y": 200,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o30",
+      "x": 0,
+      "y": 250,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o31",
+      "x": 100,
+      "y": 250,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o32",
+      "x": 200,
+      "y": 250,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o33",
+      "x": 0,
+      "y": 258,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o34",
+      "x": 100,
+      "y": 258,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o35",
+      "x": 200,
+      "y": 258,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o36",
+      "x": 0,
+      "y": 258,
+      "z": 50,
+      "rot": 0
+    },
+    {
+      "id": "o37",
+      "x": 100,
+      "y": 258,
+      "z": 50,
+      "rot": 0
+    },
+    {
+      "id": "o38",
+      "x": 200,
+      "y": 258,
+      "z": 50,
+      "rot": 0
+    },
+    {
+      "id": "o39",
+      "x": 0,
+      "y": 258,
+      "z": 100,
+      "rot": 0
+    },
+    {
+      "id": "o40",
+      "x": 100,
+      "y": 258,
+      "z": 100,
+      "rot": 0
+    },
+    {
+      "id": "o41",
+      "x": 200,
+      "y": 258,
+      "z": 100,
+      "rot": 0
+    },
+    {
+      "id": "o42",
+      "x": 0,
+      "y": 258,
+      "z": 150,
+      "rot": 0
+    },
+    {
+      "id": "o43",
+      "x": 100,
+      "y": 258,
+      "z": 150,
+      "rot": 0
+    },
+    {
+      "id": "o44",
+      "x": 200,
+      "y": 258,
+      "z": 150,
+      "rot": 0
+    }
+  ],
+  "avisos": [],
+  "tabuas": [],
+  "caibros": [],
+  "canos": {},
+  "rotas": {},
+  "pesos": {
+    "o1": 0,
+    "o2": 4,
+    "o3": 0,
+    "o4": 0,
+    "o5": 0,
+    "o6": 0,
+    "o7": 0,
+    "o8": 0,
+    "o9": 0,
+    "o10": 0,
+    "o11": 0,
+    "o12": 0,
+    "o13": 0,
+    "o14": 0,
+    "o15": 0,
+    "o16": 0,
+    "o17": 0,
+    "o18": 0,
+    "o19": 0,
+    "o20": 0,
+    "o21": 0,
+    "o22": 0,
+    "o23": 0,
+    "o24": 0,
+    "o25": 0,
+    "o26": 0,
+    "o27": 0,
+    "o28": 0,
+    "o29": 0,
+    "o30": 0,
+    "o31": 0,
+    "o32": 0,
+    "o33": 0,
+    "o34": 0,
+    "o35": 0,
+    "o36": 0,
+    "o37": 0,
+    "o38": 0,
+    "o39": 0,
+    "o40": 0,
+    "o41": 0,
+    "o42": 0,
+    "o43": 0,
+    "o44": 0
+  },
+  "rodizios": {},
+  "compras": [
+    {
+      "key": "suspenso|25",
+      "name": "Vaso suspenso de 25 cm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Vaso na parede"
+    },
+    {
+      "key": "suspenso|30",
+      "name": "Vaso suspenso de 30 cm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Vaso no teto"
+    },
+    {
+      "key": "gancho",
+      "name": "Gancho de teto com corda",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para os vasos pendurados no teto"
+    },
+    {
+      "key": "maofrancesa",
+      "name": "Suporte de parede (mão francesa)",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para os vasos presos na parede"
+    },
+    {
+      "key": "refletor|30",
+      "name": "Refletor LED de 30 W",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "branco frio para as plantas"
+    },
+    {
+      "key": "fio",
+      "name": "Fio extensor",
+      "qty": 2,
+      "unit": "metro",
+      "detail": "do teto ou da parede até a tomada, com folga"
+    },
+    {
+      "key": "timer",
+      "name": "Timer de tomada",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para as luzes ficarem 12 a 14 horas ligadas"
+    },
+    {
+      "key": "isopor|2|100x50",
+      "name": "Placa de isopor de 2 cm",
+      "qty": 39,
+      "unit": "placa",
+      "detail": "100 × 50 cm, contando as cortadas nas bordas"
+    },
+    {
+      "key": "painelripas",
+      "name": "Painel de ripas de madeira 50 × 30 cm",
+      "qty": 4,
+      "unit": "un.",
+      "detail": "vendido pronto, para montar lado a lado"
+    },
+    {
+      "key": "terra",
+      "name": "Terra adubada",
+      "qty": 1,
+      "unit": "saco de 20 L",
+      "detail": "16 L, cerca de 21 kg molhada"
+    }
+  ],
+  "totais": {
+    "elb": 0,
+    "luvas": 0,
+    "lit": 16.0692,
+    "isoA": 11.938,
+    "cable": 200,
+    "kwh": 10.8,
+    "ferro": 0,
+    "fio": 0,
+    "pets": 0,
+    "potes": 0
+  }
+}

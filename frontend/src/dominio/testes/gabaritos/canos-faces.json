@@ -1,0 +1,913 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 20,
+      "y": 0,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o2",
+      "x": 150,
+      "y": 0,
+      "z": 20,
+      "rot": 0,
+      "W": 60
+    },
+    {
+      "id": "o3",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o4",
+      "x": 20,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o5",
+      "x": 150,
+      "y": 0,
+      "z": 120,
+      "rot": 0,
+      "W": 60
+    },
+    {
+      "id": "o6",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o7",
+      "x": 20,
+      "y": 90,
+      "z": 220,
+      "rot": 0
+    },
+    {
+      "id": "o8",
+      "x": 150,
+      "y": 0,
+      "z": 220,
+      "rot": 0,
+      "W": 60
+    },
+    {
+      "id": "o9",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o10",
+      "x": 300,
+      "y": 0,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o11",
+      "x": 420,
+      "y": 40,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o12",
+      "x": 324,
+      "y": 1,
+      "z": 44,
+      "rot": 0
+    },
+    {
+      "id": "o13",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o14",
+      "x": 300,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o15",
+      "x": 420,
+      "y": 0,
+      "z": 120,
+      "rot": 0
+    },
+    {
+      "id": "o16",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o17",
+      "x": 300,
+      "y": 100,
+      "z": 220,
+      "rot": 0
+    },
+    {
+      "id": "o18",
+      "x": 420,
+      "y": 0,
+      "z": 220,
+      "rot": 0
+    },
+    {
+      "id": "o19",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o20",
+      "x": 550,
+      "y": 0,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o21",
+      "x": 550,
+      "y": 0,
+      "z": 150,
+      "rot": 0
+    },
+    {
+      "id": "o22",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o23",
+      "x": 550,
+      "y": 0,
+      "z": 260,
+      "rot": 0
+    },
+    {
+      "id": "o24",
+      "x": 550,
+      "y": 0,
+      "z": 330,
+      "rot": 0
+    },
+    {
+      "id": "o25",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o26",
+      "x": 20,
+      "y": 60,
+      "z": 320,
+      "rot": 0
+    },
+    {
+      "id": "o27",
+      "x": 150,
+      "y": 0,
+      "z": 320,
+      "rot": 0,
+      "W": 60
+    },
+    {
+      "id": "o28",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o29",
+      "x": 160,
+      "y": 81,
+      "z": 347.5,
+      "rot": 0
+    },
+    {
+      "id": "o30",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    }
+  ],
+  "avisos": [
+    {
+      "pecaId": "o30",
+      "texto": "Chuveiro sem cano: escolha o cano em que ele fica."
+    },
+    {
+      "pecaId": "o6",
+      "texto": "Por cima para por cima: a água precisa subir nesse caminho, então adicione uma bomba submersível dentro de Origem 2."
+    },
+    {
+      "pecaId": "o16",
+      "texto": "Altura manual acima: a água precisa subir nesse caminho, então adicione uma bomba submersível dentro de Origem 5."
+    },
+    {
+      "pecaId": "o22",
+      "texto": "Curva manual wx e wz: a água precisa subir nesse caminho, então adicione uma bomba submersível dentro de Origem 7."
+    },
+    {
+      "pecaId": "o25",
+      "texto": "Deslocamentos nas pontas: a água precisa subir nesse caminho, então adicione uma bomba submersível dentro de Origem 8."
+    }
+  ],
+  "tabuas": [
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      100,
+      100,
+      55
+    ],
+    [
+      55,
+      55,
+      55,
+      55,
+      47.5
+    ],
+    [
+      47.5,
+      47.5,
+      47.5,
+      47.5,
+      47.5,
+      47.5
+    ],
+    [
+      47.5,
+      47.5,
+      47.5,
+      47.5,
+      47.5,
+      47.5
+    ],
+    [
+      47.5,
+      47.5,
+      47.5
+    ]
+  ],
+  "caibros": [
+    [
+      60,
+      60,
+      60,
+      60
+    ],
+    [
+      60,
+      60,
+      60,
+      60
+    ],
+    [
+      60,
+      60,
+      60,
+      60
+    ]
+  ],
+  "canos": {
+    "25": [
+      [
+        151,
+        55,
+        6,
+        5,
+        5
+      ]
+    ],
+    "32": [
+      [
+        161,
+        48,
+        10,
+        1
+      ]
+    ],
+    "40": [
+      [
+        212,
+        151,
+        127,
+        95,
+        10,
+        1,
+        1
+      ],
+      [
+        126,
+        125,
+        120,
+        120,
+        95,
+        6,
+        6
+      ],
+      [
+        85,
+        80,
+        80,
+        73,
+        43,
+        21,
+        19,
+        6,
+        5
+      ]
+    ],
+    "50": [
+      [
+        89,
+        59,
+        59,
+        52,
+        41,
+        33
+      ]
+    ]
+  },
+  "rotas": {
+    "o3": {
+      "pts": [
+        [
+          49,
+          30,
+          49
+        ],
+        [
+          174,
+          30,
+          49
+        ],
+        [
+          174,
+          30,
+          50
+        ],
+        [
+          174,
+          25,
+          50
+        ],
+        [
+          180,
+          25,
+          50
+        ]
+      ],
+      "needPump": false,
+      "lift": 0.3,
+      "elbows": 3,
+      "len": 137
+    },
+    "o6": {
+      "pts": [
+        [
+          49,
+          93,
+          149
+        ],
+        [
+          49,
+          103,
+          149
+        ],
+        [
+          210,
+          103,
+          149
+        ],
+        [
+          210,
+          103,
+          150
+        ],
+        [
+          210,
+          55,
+          150
+        ]
+      ],
+      "needPump": true,
+      "lift": 1.03,
+      "elbows": 3,
+      "len": 220
+    },
+    "o9": {
+      "pts": [
+        [
+          49,
+          90,
+          269
+        ],
+        [
+          49,
+          35,
+          269
+        ],
+        [
+          200,
+          35,
+          269
+        ],
+        [
+          200,
+          35,
+          264
+        ],
+        [
+          200,
+          30,
+          264
+        ],
+        [
+          200,
+          30,
+          270
+        ]
+      ],
+      "needPump": false,
+      "lift": 0,
+      "elbows": 4,
+      "len": 222
+    },
+    "o13": {
+      "pts": [
+        [
+          329,
+          8,
+          49
+        ],
+        [
+          329,
+          103,
+          49
+        ],
+        [
+          455,
+          103,
+          49
+        ],
+        [
+          455,
+          60,
+          49
+        ],
+        [
+          449,
+          60,
+          49
+        ]
+      ],
+      "needPump": true,
+      "lift": 1.03,
+      "elbows": 3,
+      "len": 270
+    },
+    "o16": {
+      "pts": [
+        [
+          329,
+          8,
+          149
+        ],
+        [
+          329,
+          220,
+          149
+        ],
+        [
+          449,
+          220,
+          149
+        ],
+        [
+          449,
+          93,
+          149
+        ]
+      ],
+      "needPump": true,
+      "lift": 2.2,
+      "elbows": 2,
+      "len": 459
+    },
+    "o19": {
+      "pts": [
+        [
+          329,
+          100,
+          249
+        ],
+        [
+          329,
+          20,
+          249
+        ],
+        [
+          449,
+          20,
+          249
+        ],
+        [
+          449,
+          93,
+          249
+        ]
+      ],
+      "needPump": false,
+      "lift": 0,
+      "elbows": 2,
+      "len": 273
+    },
+    "o22": {
+      "pts": [
+        [
+          579,
+          8,
+          49
+        ],
+        [
+          579,
+          60,
+          49
+        ],
+        [
+          520,
+          60,
+          49
+        ],
+        [
+          520,
+          60,
+          90
+        ],
+        [
+          579,
+          60,
+          90
+        ],
+        [
+          579,
+          93,
+          90
+        ],
+        [
+          579,
+          93,
+          179
+        ]
+      ],
+      "needPump": true,
+      "lift": 0.93,
+      "elbows": 5,
+      "len": 333
+    },
+    "o25": {
+      "pts": [
+        [
+          589,
+          8,
+          281
+        ],
+        [
+          589,
+          103,
+          281
+        ],
+        [
+          570,
+          103,
+          281
+        ],
+        [
+          570,
+          103,
+          366
+        ],
+        [
+          570,
+          93,
+          366
+        ]
+      ],
+      "needPump": true,
+      "lift": 1.03,
+      "elbows": 3,
+      "len": 209
+    },
+    "o28": {
+      "pts": [
+        [
+          49,
+          70,
+          349
+        ],
+        [
+          200,
+          70,
+          349
+        ],
+        [
+          200,
+          91,
+          349
+        ],
+        [
+          200,
+          91,
+          350
+        ],
+        [
+          200,
+          85,
+          350
+        ]
+      ],
+      "needPump": false,
+      "lift": 0.31,
+      "elbows": 3,
+      "len": 179
+    }
+  },
+  "pesos": {
+    "o1": 210,
+    "o2": 354.9219,
+    "o4": 210,
+    "o5": 354.9219,
+    "o7": 210,
+    "o8": 354.9219,
+    "o10": 210,
+    "o11": 210,
+    "o12": 0,
+    "o14": 210,
+    "o15": 210,
+    "o17": 210,
+    "o18": 210,
+    "o20": 210,
+    "o21": 210,
+    "o23": 210,
+    "o24": 210,
+    "o26": 210,
+    "o27": 354.9219,
+    "o29": 0,
+    "o30": 0
+  },
+  "rodizios": {},
+  "compras": [
+    {
+      "key": "tabua|300x30x2.5",
+      "name": "Tábua",
+      "qty": 16,
+      "unit": "peça",
+      "detail": "300 × 30 × 2,5 cm"
+    },
+    {
+      "key": "caibro|300x5",
+      "name": "Caibro",
+      "qty": 3,
+      "unit": "peça",
+      "detail": "300 cm, seção 5 × 5 cm"
+    },
+    {
+      "key": "tambor|200",
+      "name": "Tambor de 200 L",
+      "qty": 14,
+      "unit": "un.",
+      "detail": "Origem 1, Origem 2, Origem 3, Origem 4, Destino 4, Origem 5, Destino 5, Origem 6, Destino 6, Origem 7, Destino 7, Origem 8, Destino 8, Origem 9"
+    },
+    {
+      "key": "bomba|1500",
+      "name": "Bomba submersível 1500 L/h (sobe 2 m, 25 W)",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Bomba 4"
+    },
+    {
+      "key": "te|25",
+      "name": "Tê de 25 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde o cano chega no meio do cano com furos"
+    },
+    {
+      "key": "te|40",
+      "name": "Tê de 40 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde o cano chega no meio do cano com furos"
+    },
+    {
+      "key": "tampao|25",
+      "name": "Tampão (cap) de 25 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "nas duas pontas do cano com furos"
+    },
+    {
+      "key": "tampao|40",
+      "name": "Tampão (cap) de 40 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "nas duas pontas do cano com furos"
+    },
+    {
+      "key": "broca|3",
+      "name": "Broca de 3 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para furar o cano"
+    },
+    {
+      "key": "broca|5",
+      "name": "Broca de 5 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para furar o cano"
+    },
+    {
+      "key": "cano|25",
+      "name": "Cano 25 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "cano|32",
+      "name": "Cano 32 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "cano|40",
+      "name": "Cano 40 mm",
+      "qty": 3,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "cano|50",
+      "name": "Cano 50 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "joelho|25",
+      "name": "Joelho de 90° de 25 mm",
+      "qty": 4,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "joelho|32",
+      "name": "Joelho de 90° de 32 mm",
+      "qty": 3,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "joelho|40",
+      "name": "Joelho de 90° de 40 mm",
+      "qty": 16,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "joelho|50",
+      "name": "Joelho de 90° de 50 mm",
+      "qty": 5,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "flange|25",
+      "name": "Flange ou adaptador de 25 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "flange|32",
+      "name": "Flange ou adaptador de 32 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "flange|40",
+      "name": "Flange ou adaptador de 40 mm",
+      "qty": 6,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "flange|50",
+      "name": "Flange ou adaptador de 50 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "terra",
+      "name": "Terra adubada",
+      "qty": 50,
+      "unit": "saco de 20 L",
+      "detail": "993 L, cerca de 1.291 kg molhada"
+    }
+  ],
+  "totais": {
+    "elb": 28,
+    "luvas": 0,
+    "lit": 992.75,
+    "isoA": 0,
+    "cable": 0,
+    "kwh": 18,
+    "ferro": 0,
+    "fio": 0,
+    "pets": 0,
+    "potes": 0
+  }
+}

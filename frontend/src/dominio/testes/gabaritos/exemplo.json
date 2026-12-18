@@ -1,0 +1,327 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 20,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o2",
+      "x": 10,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "W": 60
+    },
+    {
+      "id": "o3",
+      "x": 220,
+      "y": 0,
+      "z": 20,
+      "rot": 0
+    },
+    {
+      "id": "o4",
+      "x": 235,
+      "y": 100,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o5",
+      "rot": 0
+    },
+    {
+      "id": "o6",
+      "rot": 0
+    },
+    {
+      "id": "o7",
+      "x": 244,
+      "y": 1,
+      "z": 44,
+      "rot": 0
+    },
+    {
+      "id": "o8",
+      "x": 85,
+      "y": 150,
+      "z": 22.5,
+      "rot": 0,
+      "W": 50
+    }
+  ],
+  "avisos": [],
+  "tabuas": [
+    [
+      170,
+      35,
+      35,
+      35
+    ],
+    [
+      170,
+      35,
+      32.5,
+      32.5
+    ],
+    [
+      150,
+      32.5,
+      32.5
+    ],
+    [
+      150
+    ],
+    [
+      150
+    ],
+    [
+      150
+    ],
+    [
+      150
+    ],
+    [
+      150
+    ]
+  ],
+  "caibros": [
+    [
+      160,
+      117.5
+    ],
+    [
+      160,
+      117.5
+    ],
+    [
+      117.5,
+      117.5,
+      50
+    ],
+    [
+      50,
+      40,
+      40,
+      40
+    ]
+  ],
+  "canos": {
+    "20": [
+      [
+        242,
+        39,
+        16,
+        10
+      ]
+    ],
+    "40": [
+      [
+        39,
+        16,
+        5,
+        2
+      ]
+    ]
+  },
+  "rotas": {
+    "o5": {
+      "pts": [
+        [
+          265,
+          100,
+          10
+        ],
+        [
+          265,
+          98,
+          10
+        ],
+        [
+          249,
+          98,
+          10
+        ],
+        [
+          249,
+          98,
+          49
+        ],
+        [
+          249,
+          93,
+          49
+        ]
+      ],
+      "needPump": false,
+      "lift": 0,
+      "elbows": 3,
+      "len": 62
+    },
+    "o6": {
+      "pts": [
+        [
+          249,
+          8,
+          49
+        ],
+        [
+          249,
+          250,
+          49
+        ],
+        [
+          265,
+          250,
+          49
+        ],
+        [
+          265,
+          250,
+          10
+        ],
+        [
+          265,
+          240,
+          10
+        ]
+      ],
+      "needPump": true,
+      "lift": 2.5,
+      "elbows": 3,
+      "len": 307
+    }
+  },
+  "pesos": {
+    "o1": 241.7469,
+    "o2": 26.2625,
+    "o3": 210,
+    "o4": 5.6,
+    "o7": 0,
+    "o8": 0
+  },
+  "rodizios": {},
+  "compras": [
+    {
+      "key": "tabua|300x30x2.5",
+      "name": "Tábua",
+      "qty": 8,
+      "unit": "peça",
+      "detail": "300 × 30 × 2,5 cm"
+    },
+    {
+      "key": "caibro|300x5",
+      "name": "Caibro",
+      "qty": 4,
+      "unit": "peça",
+      "detail": "300 cm, seção 5 × 5 cm"
+    },
+    {
+      "key": "tambor|200",
+      "name": "Tambor de 200 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Tambor"
+    },
+    {
+      "key": "bomba|3000",
+      "name": "Bomba submersível 3000 L/h (sobe 3 m, 45 W)",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Bomba do tambor"
+    },
+    {
+      "key": "cano|20",
+      "name": "Cano 20 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "cano|40",
+      "name": "Cano 40 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "barras de 600 cm"
+    },
+    {
+      "key": "joelho|20",
+      "name": "Joelho de 90° de 20 mm",
+      "qty": 3,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "joelho|40",
+      "name": "Joelho de 90° de 40 mm",
+      "qty": 3,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "flange|20",
+      "name": "Flange ou adaptador de 20 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "flange|40",
+      "name": "Flange ou adaptador de 40 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "refletor|50",
+      "name": "Refletor LED de 50 W",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "branco frio para as plantas"
+    },
+    {
+      "key": "fio",
+      "name": "Fio extensor",
+      "qty": 4,
+      "unit": "metro",
+      "detail": "do teto ou da parede até a tomada, com folga"
+    },
+    {
+      "key": "timer",
+      "name": "Timer de tomada",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para as luzes ficarem 12 a 14 horas ligadas"
+    },
+    {
+      "key": "painelripas",
+      "name": "Painel de ripas de madeira 50 × 30 cm",
+      "qty": 6,
+      "unit": "un.",
+      "detail": "vendido pronto, para montar lado a lado"
+    },
+    {
+      "key": "terra",
+      "name": "Terra adubada",
+      "qty": 9,
+      "unit": "saco de 20 L",
+      "detail": "165 L, cerca de 214 kg molhada"
+    }
+  ],
+  "totais": {
+    "elb": 6,
+    "luvas": 0,
+    "lit": 164.9375,
+    "isoA": 0,
+    "cable": 304,
+    "kwh": 50.4,
+    "ferro": 0,
+    "fio": 0,
+    "pets": 0,
+    "potes": 0
+  }
+}

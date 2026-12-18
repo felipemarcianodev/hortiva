@@ -1,0 +1,300 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o2",
+      "x": 200,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "W": 35
+    },
+    {
+      "id": "o3",
+      "x": 0,
+      "y": 20,
+      "z": 0,
+      "rot": 0,
+      "W": 30
+    },
+    {
+      "id": "o4",
+      "x": 0,
+      "y": 56.25,
+      "z": 0,
+      "rot": 0,
+      "W": 25
+    },
+    {
+      "id": "o5",
+      "x": 0,
+      "y": 90,
+      "z": 0,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o6",
+      "x": 0,
+      "y": 16.25,
+      "z": 0,
+      "rot": 0,
+      "W": 30
+    },
+    {
+      "id": "o7",
+      "x": 0,
+      "y": 83.125,
+      "z": 0,
+      "rot": 0,
+      "W": 25
+    },
+    {
+      "id": "o8",
+      "x": 0,
+      "y": 16.25,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o9",
+      "x": 0,
+      "y": 150,
+      "z": 0,
+      "rot": 0,
+      "W": 30
+    },
+    {
+      "id": "o10",
+      "x": 230,
+      "y": 200,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    }
+  ],
+  "avisos": [
+    {
+      "pecaId": "o3",
+      "texto": "Caixa alta na prateleira 1 (não cabe) não cabe na prateleira 1 de Bancada de 2 prateleiras: o vão é de 34 cm e a peça tem 40 cm."
+    },
+    {
+      "pecaId": "o8",
+      "texto": "Tambor no andar 1 (não cabe) não cabe no andar 1 de Estante de 3 andares: o vão é de 64 cm e a peça tem 93 cm."
+    }
+  ],
+  "tabuas": [
+    [
+      120,
+      120,
+      35,
+      17.5
+    ],
+    [
+      110,
+      110,
+      60,
+      17.5
+    ],
+    [
+      110,
+      110,
+      60,
+      17.5
+    ],
+    [
+      100,
+      100,
+      80,
+      17.5
+    ],
+    [
+      100,
+      100,
+      80,
+      17.5
+    ],
+    [
+      80,
+      80,
+      80,
+      35,
+      17.5
+    ],
+    [
+      80,
+      60,
+      60,
+      60,
+      32.5
+    ],
+    [
+      60,
+      60,
+      60,
+      60,
+      32.5,
+      25
+    ],
+    [
+      60,
+      60,
+      32.5,
+      32.5,
+      25,
+      25,
+      25,
+      25
+    ],
+    [
+      25,
+      25,
+      25,
+      17.5,
+      17.5,
+      17.5,
+      17.5,
+      17.5,
+      17.5
+    ]
+  ],
+  "caibros": [
+    [
+      150,
+      110,
+      30
+    ],
+    [
+      150,
+      110,
+      30
+    ],
+    [
+      150,
+      110,
+      30
+    ],
+    [
+      150,
+      110,
+      25
+    ],
+    [
+      110,
+      110,
+      40,
+      25
+    ],
+    [
+      87.5,
+      87.5,
+      87.5,
+      25
+    ],
+    [
+      87.5,
+      40,
+      40,
+      40,
+      40,
+      40
+    ],
+    [
+      25,
+      25,
+      25
+    ]
+  ],
+  "canos": {},
+  "rotas": {},
+  "pesos": {
+    "o1": 224.9813,
+    "o2": 334.5188,
+    "o3": 70.2969,
+    "o4": 26,
+    "o5": 88.1219,
+    "o6": 38.3281,
+    "o7": 26,
+    "o8": 210,
+    "o9": 38.3281,
+    "o10": 0
+  },
+  "rodizios": {},
+  "compras": [
+    {
+      "key": "tabua|300x30x2.5",
+      "name": "Tábua",
+      "qty": 10,
+      "unit": "peça",
+      "detail": "300 × 30 × 2,5 cm"
+    },
+    {
+      "key": "caibro|300x5",
+      "name": "Caibro",
+      "qty": 8,
+      "unit": "peça",
+      "detail": "300 cm, seção 5 × 5 cm"
+    },
+    {
+      "key": "aquario|20",
+      "name": "Aquário de 20 L",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "Aquário na prateleira 2, Aquário no andar 2"
+    },
+    {
+      "key": "tambor|200",
+      "name": "Tambor de 200 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Tambor no andar 1 (não cabe)"
+    },
+    {
+      "key": "refletor|40",
+      "name": "Refletor LED de 40 W",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "branco frio para as plantas"
+    },
+    {
+      "key": "fio",
+      "name": "Fio extensor",
+      "qty": 3,
+      "unit": "metro",
+      "detail": "do teto ou da parede até a tomada, com folga"
+    },
+    {
+      "key": "timer",
+      "name": "Timer de tomada",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para as luzes ficarem 12 a 14 horas ligadas"
+    },
+    {
+      "key": "terra",
+      "name": "Terra adubada",
+      "qty": 8,
+      "unit": "saco de 20 L",
+      "detail": "151 L, cerca de 196 kg molhada"
+    }
+  ],
+  "totais": {
+    "elb": 0,
+    "luvas": 0,
+    "lit": 151,
+    "isoA": 0,
+    "cable": 254,
+    "kwh": 14.4,
+    "ferro": 0,
+    "fio": 0,
+    "pets": 0,
+    "potes": 0
+  }
+}

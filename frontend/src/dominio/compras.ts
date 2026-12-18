@@ -1,0 +1,89 @@
+import { RODS, ROT } from './constantes';
+import { pumpOf, vol } from './calculos';
+import { route } from './canos';
+import { furInfo, porId } from './geometria';
+import type { ItemDeCompra, Resultado } from './tipos';
+import { fmt } from './util';
+
+/** Lista de compras a partir do resultado do cálculo (= buyItems do protótipo). */
+export function itensDeCompra(r: Resultado): ItemDeCompra[] {
+  const ctx = r.projeto, c = ctx.cfg, it: ItemDeCompra[] = [];
+  const add = (key: string, name: string, qty: number, unit: string, detail: string) => { if (qty > 0) it.push({ key, name, qty, unit, detail }); };
+  add(`tabua|${c.th}x${c.tw}x${c.tt}`, 'Tábua', r.tb.length, 'peça', `${fmt(c.th)} × ${fmt(c.tw)} × ${fmt(c.tt)} cm`);
+  add(`caibro|${c.ch}x${c.cs}`, 'Caibro', r.cb.length, 'peça', `${fmt(c.ch)} cm, seção ${fmt(c.cs)} × ${fmt(c.cs)} cm`);
+  const grp = (type: string, kf: (o: any) => string, nf: (o: any) => string) => {
+    const g: Record<string, { o: any; n: string[]; q: number }> = {};
+    r.objs.filter(o => o.type === type).forEach(o => { const k = kf(o); (g[k] = g[k] || { o, n: [], q: 0 }).q++; g[k].n.push(o.name); });
+    Object.entries(g).forEach(([k, v]) => add(k, nf(v.o), v.q, 'un.', v.n.join(', ')));
+  };
+  grp('aquario', o => 'aquario|' + Math.round(vol(o)), o => `Aquário de ${fmt(vol(o), 0)} L`);
+  grp('caixad', o => 'caixad|' + Math.round(vol(o)), o => `Caixa d'água de ${fmt(vol(o), 0)} L`);
+  grp('tambor', o => 'tambor|' + Math.round(vol(o)), o => `Tambor de ${fmt(vol(o), 0)} L`);
+  grp('bomba', o => 'bomba|' + o.vz, o => { const p = pumpOf(o.vz); return `Bomba submersível ${p[0]} L/h (sobe ${fmt(p[1])} m, ${p[2]} W)`; });
+  grp('suspenso', o => 'suspenso|' + (+o.D || 25), o => `Vaso suspenso de ${+o.D || 25} cm`);
+  {
+    const su = r.objs.filter(o => o.type === 'suspenso'), tt = su.filter(o => o.fix !== 'parede').length;
+    add('gancho', 'Gancho de teto com corda', tt, 'un.', 'para os vasos pendurados no teto');
+    add('maofrancesa', 'Suporte de parede (mão francesa)', su.length - tt, 'un.', 'para os vasos presos na parede');
+  }
+  {
+    const cr = r.objs.filter(o => o.type === 'chuveiro' && o.forma !== 'furado'), g: Record<string, string[]> = {};
+    cr.forEach(o => { const k = +o.diam || 15; (g[k] = g[k] || []).push(o.name); });
+    Object.entries(g).forEach(([k, n]) => add('chuveiro|' + k, `Chuveiro (crivo) de ${k} cm`, n.length, 'un.', n.join(', ')));
+    const fu = r.objs.filter(o => o.type === 'chuveiro' && o.forma === 'furado'), te: Record<string, number> = {}, tp: Record<string, number> = {}, br: Record<string, number> = {};
+    fu.forEach(o => { const f = furInfo(ctx, o); te[f.dm] = (te[f.dm] || 0) + 1; tp[f.dm] = (tp[f.dm] || 0) + 2; br[+o.furo || 3] = 1; });
+    Object.entries(te).forEach(([d, q]) => add('te|' + d, `Tê de ${d} mm`, q, 'un.', 'onde o cano chega no meio do cano com furos'));
+    Object.entries(tp).forEach(([d, q]) => add('tampao|' + d, `Tampão (cap) de ${d} mm`, q, 'un.', 'nas duas pontas do cano com furos'));
+    Object.keys(br).forEach(m => add('broca|' + m, `Broca de ${m} mm`, 1, 'un.', 'para furar o cano'));
+  }
+  {
+    const ts = r.objs.filter(o => o.type === 'timer');
+    add('timerciclo', 'Timer cíclico de tomada', ts.length, 'un.', `digital, que liga e desliga em minutos: ${ts.map(o => o.name).join(', ')}`);
+    const sol: Record<string, number> = {};
+    ts.forEach(t => { const pp = porId(ctx, t.cano), rt = pp && route(ctx, pp); if (rt && !rt.needPump) sol[pp!.dm] = (sol[pp!.dm] || 0) + 1; });
+    Object.entries(sol).forEach(([d, q]) => add('solenoide|' + d, `Válvula solenoide de ${d} mm`, q, 'un.', 'abre o cano quando o timer liga, nos canos em que a água desce sem bomba'));
+  }
+  {
+    const g: Record<string, { q: number; n: string[] }> = {};
+    r.objs.filter(o => ROT.includes(o.type) && RODS[o.rod]).forEach(o => { const k = o.rod; (g[k] = g[k] || { q: 0, n: [] }).q += RODS[k].base ? 1 : Math.max(4, +o.nrod || 4); g[k].n.push(o.name); });
+    Object.entries(g).forEach(([k, v]) => add('rod|' + k, RODS[k].buy, v.q, 'un.', v.n.join(', ')));
+  }
+  r.pb.forEach(p => add('cano|' + p.dm, `Cano ${p.dm} mm`, p.bins.length, 'barra', `barras de ${fmt(c.pb)} cm`));
+  Object.entries(r.elbD).forEach(([d, q]) => add('joelho|' + d, `Joelho de 90° de ${d} mm`, q, 'un.', 'nas curvas dos canos'));
+  Object.entries(r.luvD).forEach(([d, q]) => add('luva|' + d, `Luva de emenda de ${d} mm`, q, 'un.', 'onde um trecho passa do tamanho da barra'));
+  const fl: Record<string, number> = {};
+  r.pipes.filter(p => p.r).forEach(p => fl[p.o.dm] = (fl[p.o.dm] || 0) + 1);
+  Object.entries(fl).forEach(([d, q]) => add('flange|' + d, `Flange ou adaptador de ${d} mm`, q, 'un.', 'onde cada cano sai do recipiente'));
+  const hin: Record<string, number> = {};
+  r.hinge.forEach(p => { const k = p.o!.hl === 'dentro' ? 'por dentro' : 'por fora'; hin[k] = (hin[k] || 0) + 1; });
+  add('dobradica', 'Dobradiça', r.hinge.length, 'un.', Object.entries(hin).map(([k, q]) => `${q} ${k}`).join(', '));
+  const lw: Record<string, number> = {};
+  r.lights.forEach(o => lw[o.W] = (lw[o.W] || 0) + 1);
+  Object.entries(lw).forEach(([w, q]) => add('refletor|' + w, `Refletor LED de ${w} W`, q, 'un.', 'branco frio para as plantas'));
+  if (r.lights.length) {
+    add('fio', 'Fio extensor', Math.ceil(r.cable / 100), 'metro', 'do teto ou da parede até a tomada, com folga');
+    add('timer', 'Timer de tomada', 1, 'un.', 'para as luzes ficarem 12 a 14 horas ligadas');
+  }
+  add('ferro', 'Ferro para arco', Math.ceil(r.ferro / 100), 'metro', 'vergalhão ou tubo dobrado');
+  add('barbante', 'Barbante ou arame', Math.ceil(r.fio / 100), 'metro', 'para a trepadeira subir no arco');
+  Object.entries(r.isoBy).forEach(([e, q]) => add(`isopor|${e}|${c.ipw}x${c.iph}`, `Placa de isopor de ${e} cm`, q, 'placa', `${fmt(c.ipw)} × ${fmt(c.iph)} cm, contando as cortadas nas bordas`));
+  add('pet', 'Garrafa PET de 2 L', r.pets, 'un.', 'para a torre');
+  {
+    const js = r.objs.filter(o => o.type === 'jardim');
+    let pn = 0, cp = 0, pv = 0, rows = 0;
+    js.forEach(o => {
+      const n = Math.max(1, Math.round(o.n));
+      if (o.tipo === 'ripas' || o.tipo === 'ripasc') pn += Math.ceil(o.L / 30 - 0.01) * Math.ceil(o.H / 50 - 0.01);
+      if (o.tipo === 'ripasc') cp += n * Math.max(1, Math.round(o.col));
+      if (o.tipo === 'pvc') { pv += n * o.L; rows += n; }
+    });
+    add('painelripas', 'Painel de ripas de madeira 50 × 30 cm', pn, 'un.', 'vendido pronto, para montar lado a lado');
+    add('cachepo', 'Cachepô de madeira para painel', cp, 'un.', 'encaixa nas ripas');
+    add('cano|100', 'Cano de esgoto 100 mm', Math.ceil(pv / (+c.pb || 600)), 'barra', `${fmt(pv, 0)} cm para o jardim de PVC`);
+    add('tampao|100', 'Tampão (cap) de 100 mm', rows * 2, 'un.', 'nas pontas de cada cano do jardim');
+    add('abracadeira|100', 'Abraçadeira ou suporte para cano de 100 mm', rows * 2, 'un.', 'para prender os canos do jardim');
+  }
+  add('pote', 'Vaso pequeno', r.potes, 'un.', 'para o painel');
+  add('terra', 'Terra adubada', Math.ceil(r.lit / 20), 'saco de 20 L', `${fmt(r.lit, 0)} L, cerca de ${fmt(r.lit * 1.3, 0)} kg molhada`);
+  return it;
+}

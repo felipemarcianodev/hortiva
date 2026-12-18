@@ -1,0 +1,964 @@
+{
+  "objs": [
+    {
+      "id": "o1",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o2",
+      "x": 200,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o3",
+      "x": 320,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o4",
+      "x": 440,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o5",
+      "x": 600,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o6",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o7",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o8",
+      "x": 800,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o9",
+      "x": 900,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o10",
+      "x": 900,
+      "y": 20,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o11",
+      "x": 900,
+      "y": 40,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o12",
+      "x": 900,
+      "y": 60,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o13",
+      "x": 900,
+      "y": 80,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o14",
+      "x": 900,
+      "y": 100,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o15",
+      "x": 900,
+      "y": 120,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o16",
+      "x": 900,
+      "y": 140,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o17",
+      "x": 900,
+      "y": 160,
+      "z": 10,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o18",
+      "x": 1050,
+      "y": 0,
+      "z": 10,
+      "rot": 0,
+      "W": 30
+    },
+    {
+      "id": "o19",
+      "x": 0,
+      "y": 30,
+      "z": 0,
+      "rot": 0,
+      "W": 25
+    },
+    {
+      "id": "o20",
+      "x": 1070,
+      "y": 70,
+      "z": 17.5,
+      "rot": 0,
+      "W": 40
+    },
+    {
+      "id": "o21",
+      "x": 1070,
+      "y": 70,
+      "z": 17.5,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o22",
+      "x": 1200,
+      "y": 200,
+      "z": 100,
+      "rot": 0
+    },
+    {
+      "id": "o23",
+      "x": 100,
+      "y": 0,
+      "z": 3,
+      "rot": 0
+    },
+    {
+      "id": "o24",
+      "x": 100,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o25",
+      "x": 90,
+      "y": 0,
+      "z": 0,
+      "rot": 0,
+      "W": 6
+    },
+    {
+      "id": "o26",
+      "x": 3,
+      "y": 0,
+      "z": 100,
+      "rot": 0
+    },
+    {
+      "id": "o27",
+      "x": 0,
+      "y": 0,
+      "z": 100,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o28",
+      "x": 0,
+      "y": 0,
+      "z": 90,
+      "rot": 90,
+      "W": 6
+    },
+    {
+      "id": "o29",
+      "x": 1472,
+      "y": 0,
+      "z": 100,
+      "rot": 0
+    },
+    {
+      "id": "o30",
+      "x": 1480,
+      "y": 0,
+      "z": 100,
+      "rot": 0,
+      "W": 50
+    },
+    {
+      "id": "o31",
+      "x": 1494,
+      "y": 0,
+      "z": 90,
+      "rot": 90,
+      "W": 6
+    },
+    {
+      "id": "o32",
+      "x": 400,
+      "y": 20,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o33",
+      "x": 700,
+      "y": 0,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o34",
+      "x": 0,
+      "y": 20,
+      "z": 50,
+      "rot": 90
+    },
+    {
+      "id": "o35",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o36",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "rot": 0
+    },
+    {
+      "id": "o37",
+      "x": 10,
+      "y": 0,
+      "z": 300,
+      "rot": 0
+    },
+    {
+      "id": "o38",
+      "x": 1300,
+      "y": 0,
+      "z": 300,
+      "rot": 0
+    },
+    {
+      "id": "o39",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o40",
+      "x": 1321.5,
+      "y": 119,
+      "z": 321.5,
+      "rot": 0
+    },
+    {
+      "id": "o41",
+      "x": 10,
+      "y": 80,
+      "z": 200,
+      "rot": 0
+    },
+    {
+      "id": "o42",
+      "x": 300,
+      "y": 0,
+      "z": 200,
+      "rot": 0
+    },
+    {
+      "id": "o43",
+      "x": 10,
+      "y": 0,
+      "z": 10,
+      "rot": 0
+    },
+    {
+      "id": "o44",
+      "x": 305,
+      "y": 119,
+      "z": 226.9,
+      "rot": 0
+    },
+    {
+      "id": "o45",
+      "x": 1100,
+      "y": 0,
+      "z": 200,
+      "rot": 0,
+      "W": 40
+    }
+  ],
+  "avisos": [
+    {
+      "pecaId": "o39",
+      "texto": "Cano longo: a água precisa subir nesse caminho, então adicione uma bomba submersível dentro de Origem longa."
+    },
+    {
+      "pecaId": "o43",
+      "texto": "Cano do furado: a água precisa subir nesse caminho, então adicione uma bomba submersível dentro de Origem do furado."
+    }
+  ],
+  "tabuas": [
+    [
+      150,
+      120,
+      27.5
+    ],
+    [
+      150,
+      120,
+      27.5
+    ],
+    [
+      150,
+      100,
+      35,
+      7.5
+    ],
+    [
+      150,
+      100,
+      35,
+      7.5
+    ],
+    [
+      100,
+      100,
+      50,
+      35,
+      7.5
+    ],
+    [
+      100,
+      100,
+      50,
+      35,
+      7.5
+    ],
+    [
+      100,
+      100,
+      50,
+      35
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      27.5
+    ],
+    [
+      100,
+      100,
+      35,
+      35,
+      20
+    ],
+    [
+      100,
+      100,
+      35,
+      20,
+      17.5,
+      17.5
+    ],
+    [
+      100,
+      100,
+      17.5,
+      17.5,
+      17.5,
+      17.5,
+      17.5
+    ],
+    [
+      100,
+      100,
+      17.5,
+      17.5,
+      17.5,
+      17.5,
+      17.5
+    ],
+    [
+      100,
+      100,
+      17.5,
+      17.5,
+      17.5,
+      17.5,
+      17.5
+    ],
+    [
+      100,
+      100,
+      17.5,
+      17.5,
+      17.5,
+      17.5,
+      17.5
+    ],
+    [
+      100,
+      100,
+      17.5,
+      17.5,
+      17.5,
+      17.5,
+      17.5
+    ],
+    [
+      100,
+      100,
+      17.5,
+      17.5,
+      17.5,
+      17.5,
+      17.5
+    ],
+    [
+      100,
+      100,
+      17.5,
+      17.5,
+      17.5,
+      17.5
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ]
+  ],
+  "caibros": [
+    [
+      120,
+      120,
+      50
+    ],
+    [
+      120,
+      110,
+      40
+    ],
+    [
+      110,
+      90,
+      90
+    ],
+    [
+      87.5,
+      87.5,
+      87.5
+    ],
+    [
+      87.5,
+      40,
+      40,
+      40,
+      40,
+      40
+    ],
+    [
+      40,
+      40,
+      40,
+      40,
+      40,
+      40
+    ]
+  ],
+  "canos": {
+    "32": [
+      [
+        290
+      ],
+      [
+        95,
+        60,
+        48
+      ]
+    ],
+    "40": [
+      [
+        300
+      ],
+      [
+        300
+      ],
+      [
+        300
+      ],
+      [
+        300
+      ],
+      [
+        125,
+        90,
+        10
+      ]
+    ]
+  },
+  "rotas": {
+    "o39": {
+      "pts": [
+        [
+          39,
+          8,
+          329
+        ],
+        [
+          39,
+          133,
+          329
+        ],
+        [
+          1329,
+          133,
+          329
+        ],
+        [
+          1329,
+          123,
+          329
+        ]
+      ],
+      "needPump": true,
+      "lift": 1.33,
+      "elbows": 2,
+      "len": 1425
+    },
+    "o43": {
+      "pts": [
+        [
+          39,
+          88,
+          229
+        ],
+        [
+          39,
+          183,
+          229
+        ],
+        [
+          329,
+          183,
+          229
+        ],
+        [
+          329,
+          123,
+          229
+        ]
+      ],
+      "needPump": true,
+      "lift": 1.03,
+      "elbows": 2,
+      "len": 445
+    }
+  },
+  "pesos": {
+    "o1": 249.2688,
+    "o2": 135.3344,
+    "o3": 7.15,
+    "o4": 136.9844,
+    "o5": 17.1875,
+    "o6": 3.1625,
+    "o7": 4.95,
+    "o8": 210,
+    "o9": 616.8531,
+    "o10": 616.8531,
+    "o11": 616.8531,
+    "o12": 528.7313,
+    "o13": 440.6094,
+    "o14": 352.4875,
+    "o15": 264.3656,
+    "o16": 176.2438,
+    "o17": 88.1219,
+    "o18": 77.1438,
+    "o19": 12.1438,
+    "o20": 0,
+    "o21": 0,
+    "o22": 0,
+    "o23": 0,
+    "o24": 0,
+    "o25": 0,
+    "o26": 0,
+    "o27": 0,
+    "o28": 0,
+    "o29": 0,
+    "o30": 0,
+    "o31": 0,
+    "o32": 7.8,
+    "o33": 13.5,
+    "o34": 3.9,
+    "o35": 0,
+    "o36": 0,
+    "o37": 210,
+    "o38": 210,
+    "o40": 0,
+    "o41": 210,
+    "o42": 210,
+    "o44": 0,
+    "o45": 136.9844
+  },
+  "rodizios": {
+    "o45": {
+      "kg": 136.9844,
+      "n": 4,
+      "per": 45.6615,
+      "ok": true
+    }
+  },
+  "compras": [
+    {
+      "key": "tabua|300x30x2.5",
+      "name": "Tábua",
+      "qty": 28,
+      "unit": "peça",
+      "detail": "300 × 30 × 2,5 cm"
+    },
+    {
+      "key": "caibro|300x5",
+      "name": "Caibro",
+      "qty": 6,
+      "unit": "peça",
+      "detail": "300 cm, seção 5 × 5 cm"
+    },
+    {
+      "key": "aquario|50",
+      "name": "Aquário de 50 L",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Aquário de base"
+    },
+    {
+      "key": "tambor|200",
+      "name": "Tambor de 200 L",
+      "qty": 5,
+      "unit": "un.",
+      "detail": "Tambor de função antiga, Origem longa, Destino longo, Origem do furado, Destino do furado"
+    },
+    {
+      "key": "suspenso|25",
+      "name": "Vaso suspenso de 25 cm",
+      "qty": 4,
+      "unit": "un.",
+      "detail": "Vaso sem diâmetro, Vaso fundo sem posição, Vaso esq sem posição, Vaso dir sem posição"
+    },
+    {
+      "key": "gancho",
+      "name": "Gancho de teto com corda",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para os vasos pendurados no teto"
+    },
+    {
+      "key": "maofrancesa",
+      "name": "Suporte de parede (mão francesa)",
+      "qty": 3,
+      "unit": "un.",
+      "detail": "para os vasos presos na parede"
+    },
+    {
+      "key": "chuveiro|15",
+      "name": "Chuveiro (crivo) de 15 cm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "Chuveiro sem medidas"
+    },
+    {
+      "key": "te|32",
+      "name": "Tê de 32 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde o cano chega no meio do cano com furos"
+    },
+    {
+      "key": "tampao|32",
+      "name": "Tampão (cap) de 32 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "nas duas pontas do cano com furos"
+    },
+    {
+      "key": "broca|3",
+      "name": "Broca de 3 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para furar o cano"
+    },
+    {
+      "key": "rod|pvc75",
+      "name": "Rodízio de PVC ou borracha 75 mm com placa e trava",
+      "qty": 4,
+      "unit": "un.",
+      "detail": "Canteiro em rodízio sem quantidade"
+    },
+    {
+      "key": "cano|32",
+      "name": "Cano 32 mm",
+      "qty": 2,
+      "unit": "barra",
+      "detail": "barras de 300 cm"
+    },
+    {
+      "key": "cano|40",
+      "name": "Cano 40 mm",
+      "qty": 5,
+      "unit": "barra",
+      "detail": "barras de 300 cm"
+    },
+    {
+      "key": "joelho|32",
+      "name": "Joelho de 90° de 32 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "joelho|40",
+      "name": "Joelho de 90° de 40 mm",
+      "qty": 2,
+      "unit": "un.",
+      "detail": "nas curvas dos canos"
+    },
+    {
+      "key": "luva|40",
+      "name": "Luva de emenda de 40 mm",
+      "qty": 4,
+      "unit": "un.",
+      "detail": "onde um trecho passa do tamanho da barra"
+    },
+    {
+      "key": "flange|32",
+      "name": "Flange ou adaptador de 32 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "flange|40",
+      "name": "Flange ou adaptador de 40 mm",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "onde cada cano sai do recipiente"
+    },
+    {
+      "key": "refletor|40",
+      "name": "Refletor LED de 40 W",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "branco frio para as plantas"
+    },
+    {
+      "key": "refletor|50",
+      "name": "Refletor LED de 50 W",
+      "qty": 4,
+      "unit": "un.",
+      "detail": "branco frio para as plantas"
+    },
+    {
+      "key": "fio",
+      "name": "Fio extensor",
+      "qty": 14,
+      "unit": "metro",
+      "detail": "do teto ou da parede até a tomada, com folga"
+    },
+    {
+      "key": "timer",
+      "name": "Timer de tomada",
+      "qty": 1,
+      "unit": "un.",
+      "detail": "para as luzes ficarem 12 a 14 horas ligadas"
+    },
+    {
+      "key": "barbante",
+      "name": "Barbante ou arame",
+      "qty": 9,
+      "unit": "metro",
+      "detail": "para a trepadeira subir no arco"
+    },
+    {
+      "key": "isopor|2|x",
+      "name": "Placa de isopor de 2 cm",
+      "qty": 4,
+      "unit": "placa",
+      "detail": "0 × 0 cm, contando as cortadas nas bordas"
+    },
+    {
+      "key": "painelripas",
+      "name": "Painel de ripas de madeira 50 × 30 cm",
+      "qty": 3,
+      "unit": "un.",
+      "detail": "vendido pronto, para montar lado a lado"
+    },
+    {
+      "key": "cachepo",
+      "name": "Cachepô de madeira para painel",
+      "qty": 3,
+      "unit": "un.",
+      "detail": "encaixa nas ripas"
+    },
+    {
+      "key": "cano|100",
+      "name": "Cano de esgoto 100 mm",
+      "qty": 1,
+      "unit": "barra",
+      "detail": "150 cm para o jardim de PVC"
+    },
+    {
+      "key": "tampao|100",
+      "name": "Tampão (cap) de 100 mm",
+      "qty": 6,
+      "unit": "un.",
+      "detail": "nas pontas de cada cano do jardim"
+    },
+    {
+      "key": "abracadeira|100",
+      "name": "Abraçadeira ou suporte para cano de 100 mm",
+      "qty": 6,
+      "unit": "un.",
+      "detail": "para prender os canos do jardim"
+    },
+    {
+      "key": "terra",
+      "name": "Terra adubada",
+      "qty": 51,
+      "unit": "saco de 20 L",
+      "detail": "1.006 L, cerca de 1.308 kg molhada"
+    }
+  ],
+  "totais": {
+    "elb": 4,
+    "luvas": 4,
+    "lit": 1005.9369,
+    "isoA": 2,
+    "cable": 1368,
+    "kwh": 86.4,
+    "ferro": 0,
+    "fio": 900,
+    "pets": 0,
+    "potes": 0
+  }
+}

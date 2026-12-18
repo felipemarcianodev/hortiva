@@ -1,0 +1,332 @@
+{
+  "cfg": {
+    "rw": 600,
+    "rd": 300,
+    "rh": 260,
+    "th": 300,
+    "tw": 30,
+    "tt": 2.5,
+    "tp": 35,
+    "ch": 300,
+    "cs": 5,
+    "cp": 25,
+    "pb": 600,
+    "pp": 40,
+    "hp": 8,
+    "kerf": 3,
+    "ipw": 100,
+    "iph": 50,
+    "ipp": 15
+  },
+  "seq": 16,
+  "objs": [
+    {
+      "id": "o1",
+      "type": "caixa",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "dob": false,
+      "name": "Canteiro status 1",
+      "L": 150,
+      "W": 40,
+      "H": 35,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 3,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa"
+    },
+    {
+      "id": "o2",
+      "type": "bancada",
+      "st": 2,
+      "rot": 0,
+      "x": 200,
+      "z": 10,
+      "y": 0,
+      "dob": false,
+      "name": "Bancada status 2",
+      "L": 120,
+      "W": 50,
+      "H": 90,
+      "nprat": 1,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "esq"
+    },
+    {
+      "id": "o3",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 120,
+      "y": 80,
+      "name": "Tambor status 1",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o4",
+      "type": "tambor",
+      "st": 3,
+      "rot": 0,
+      "x": 120,
+      "z": 120,
+      "y": 0,
+      "name": "Tambor status 3",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o5",
+      "type": "tambor",
+      "st": 2,
+      "rot": 0,
+      "x": 230,
+      "z": 120,
+      "y": 0,
+      "name": "Tambor status 2",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o6",
+      "type": "bomba",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Bomba do tambor 1",
+      "em": "o3",
+      "vz": 800
+    },
+    {
+      "id": "o7",
+      "type": "bomba",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Bomba do tambor 3",
+      "em": "o4",
+      "vz": 800
+    },
+    {
+      "id": "o8",
+      "type": "arco",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Arco do canteiro",
+      "host": "o1",
+      "mat": "madeira",
+      "alt": 120,
+      "dir": "comp"
+    },
+    {
+      "id": "o9",
+      "type": "arco",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Arco da bancada",
+      "host": "o2",
+      "mat": "madeira",
+      "alt": 120,
+      "dir": "comp"
+    },
+    {
+      "id": "o10",
+      "type": "luz",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Luz do canteiro",
+      "W": 50,
+      "fix": "teto",
+      "sobre": "o1",
+      "dist": 30,
+      "parede": "fundo",
+      "pos": 100
+    },
+    {
+      "id": "o11",
+      "type": "luz",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Luz da bancada",
+      "W": 50,
+      "fix": "teto",
+      "sobre": "o2",
+      "dist": 30,
+      "parede": "fundo",
+      "pos": 100
+    },
+    {
+      "id": "o12",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Cano 1 para 2",
+      "de": "o3",
+      "saida": "fundo",
+      "para": "o4",
+      "dm": 40
+    },
+    {
+      "id": "o13",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Cano 2 para 3",
+      "de": "o4",
+      "saida": "fundo",
+      "para": "o5",
+      "dm": 40
+    },
+    {
+      "id": "o14",
+      "type": "chuveiro",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Chuveiro do cano 1",
+      "cano": "o12",
+      "forma": "crivo",
+      "alt": 30,
+      "diam": 15,
+      "comp": "",
+      "esp": 10,
+      "furo": 3
+    },
+    {
+      "id": "o15",
+      "type": "timer",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Timer do cano 2",
+      "cano": "o13",
+      "cada": 60,
+      "dura": 5
+    },
+    {
+      "id": "o16",
+      "type": "aquario",
+      "st": 1,
+      "rot": 0,
+      "x": 350,
+      "z": 10,
+      "y": 0,
+      "name": "Aquário status 1",
+      "vol": 50,
+      "L": 60,
+      "W": 30,
+      "H": 30
+    }
+  ],
+  "quotes": {
+    "stores": [
+      "Loja 1",
+      "Loja 2",
+      "Loja 3"
+    ],
+    "prices": {
+      "tabua|300x30x2.5": [
+        35,
+        "",
+        ""
+      ],
+      "caibro|300x5": [
+        25,
+        "",
+        ""
+      ],
+      "cano|20": [
+        40,
+        "",
+        ""
+      ],
+      "cano|25": [
+        40,
+        "",
+        ""
+      ],
+      "cano|32": [
+        40,
+        "",
+        ""
+      ],
+      "cano|40": [
+        40,
+        "",
+        ""
+      ],
+      "cano|50": [
+        40,
+        "",
+        ""
+      ],
+      "dobradica": [
+        8,
+        "",
+        ""
+      ],
+      "isopor|1|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|2|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|3|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|5|100x50": [
+        15,
+        "",
+        ""
+      ]
+    },
+    "mode": "all",
+    "ids": []
+  }
+}

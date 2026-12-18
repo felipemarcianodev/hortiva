@@ -1,0 +1,307 @@
+{
+  "cfg": {
+    "rw": 600,
+    "rd": 200,
+    "rh": 260,
+    "th": 300,
+    "tw": 30,
+    "tt": 2.5,
+    "tp": 35,
+    "ch": 300,
+    "cs": 5,
+    "cp": 25,
+    "pb": 600,
+    "pp": 40,
+    "hp": 8,
+    "kerf": 3,
+    "ipw": 100,
+    "iph": 50,
+    "ipp": 15
+  },
+  "seq": 14,
+  "objs": [
+    {
+      "id": "o1",
+      "type": "caixa",
+      "st": 1,
+      "rot": 0,
+      "x": 500,
+      "z": 10,
+      "y": 0,
+      "dob": false,
+      "name": "Canteiro fora do cômodo",
+      "L": 150,
+      "W": 40,
+      "H": 35,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 3,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa"
+    },
+    {
+      "id": "o2",
+      "type": "bancada",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 100,
+      "y": 0,
+      "dob": false,
+      "name": "Bancada do arco",
+      "L": 100,
+      "W": 50,
+      "H": 90,
+      "nprat": 0,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "esq"
+    },
+    {
+      "id": "o3",
+      "type": "arco",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Arco alto demais",
+      "host": "o2",
+      "mat": "madeira",
+      "alt": 200,
+      "dir": "comp"
+    },
+    {
+      "id": "o4",
+      "type": "arco",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Arco sem peça",
+      "host": "",
+      "mat": "madeira",
+      "alt": 120,
+      "dir": "comp"
+    },
+    {
+      "id": "o5",
+      "type": "arco",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Arco de ferro",
+      "host": "o2",
+      "mat": "ferro",
+      "alt": 100,
+      "dir": "larg"
+    },
+    {
+      "id": "o6",
+      "type": "caixa",
+      "st": 1,
+      "rot": 0,
+      "x": 0,
+      "z": 10,
+      "y": 0,
+      "dob": false,
+      "name": "Canteiro comprido (emenda)",
+      "L": 400,
+      "W": 40,
+      "H": 35,
+      "fundo": true,
+      "cantos": true,
+      "tampa": false,
+      "pes": 3,
+      "hq": 0,
+      "hl": "fora",
+      "hb": "tampa"
+    },
+    {
+      "id": "o7",
+      "type": "bomba",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Bomba sem recipiente",
+      "em": "",
+      "vz": 500
+    },
+    {
+      "id": "o8",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 150,
+      "z": 100,
+      "y": 100,
+      "name": "Tambor A",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o9",
+      "type": "tambor",
+      "st": 1,
+      "rot": 0,
+      "x": 220,
+      "z": 100,
+      "y": 0,
+      "name": "Tambor B",
+      "func": "agua",
+      "vol": 200,
+      "D": 58,
+      "A": 93
+    },
+    {
+      "id": "o10",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Cano do timer",
+      "de": "o8",
+      "saida": "fundo",
+      "para": "o9",
+      "dm": 40
+    },
+    {
+      "id": "o11",
+      "type": "timer",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Timer eterno",
+      "cano": "o10",
+      "cada": 10,
+      "dura": 10
+    },
+    {
+      "id": "o12",
+      "type": "cano",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Cano sem saída nem chegada",
+      "de": "",
+      "saida": "fundo",
+      "para": "",
+      "dm": 40
+    },
+    {
+      "id": "o13",
+      "type": "timer",
+      "st": 1,
+      "rot": 0,
+      "x": 10,
+      "z": 10,
+      "y": 0,
+      "name": "Timer sem cano",
+      "cano": "",
+      "cada": 60,
+      "dura": 5
+    },
+    {
+      "id": "o14",
+      "type": "luz",
+      "st": 1,
+      "rot": 0,
+      "x": 100,
+      "z": 100,
+      "y": 100,
+      "name": "Luz fraca",
+      "W": 5,
+      "fix": "teto",
+      "sobre": "",
+      "dist": 30,
+      "parede": "fundo",
+      "pos": 100
+    }
+  ],
+  "quotes": {
+    "stores": [
+      "Loja 1",
+      "Loja 2",
+      "Loja 3"
+    ],
+    "prices": {
+      "tabua|300x30x2.5": [
+        35,
+        "",
+        ""
+      ],
+      "caibro|300x5": [
+        25,
+        "",
+        ""
+      ],
+      "cano|20": [
+        40,
+        "",
+        ""
+      ],
+      "cano|25": [
+        40,
+        "",
+        ""
+      ],
+      "cano|32": [
+        40,
+        "",
+        ""
+      ],
+      "cano|40": [
+        40,
+        "",
+        ""
+      ],
+      "cano|50": [
+        40,
+        "",
+        ""
+      ],
+      "dobradica": [
+        8,
+        "",
+        ""
+      ],
+      "isopor|1|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|2|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|3|100x50": [
+        15,
+        "",
+        ""
+      ],
+      "isopor|5|100x50": [
+        15,
+        "",
+        ""
+      ]
+    },
+    "mode": "all",
+    "ids": []
+  }
+}

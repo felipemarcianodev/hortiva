@@ -1,0 +1,119 @@
+import type { Config, Peca, TipoPeca } from './tipos';
+
+/** Tambores: [litros, diâmetro, altura]. */
+export const TAMB: number[][] = [[20,28,38],[30,32,45],[50,38,55],[60,40,60],[100,46,75],[120,50,76],[150,52,85],[200,58,93],[240,60,105]];
+/** Aquários: [litros, comprimento, largura, altura]. */
+export const AQ: number[][] = [[20,40,20,25],[30,50,25,25],[40,60,25,28],[50,60,30,30],[60,60,30,35],[75,80,30,32],[100,80,35,36]];
+/** Caixas d'água: [litros, diâmetro, altura]. */
+export const CXD: number[][] = [[250,95,57],[310,103,61],[500,122,72],[1000,152,86],[1500,172,100],[2000,194,104]];
+/** Bombas: [vazão L/h, altura máxima em m, potência W]. */
+export const PUMPS: number[][] = [[300,0.8,5],[500,1,8],[800,1.5,12],[1000,1.7,15],[1500,2,25],[2000,2.5,35],[3000,3,45],[4000,3.5,60]];
+export const FUNC: Record<string, [string, string]> = { agua:['Água','#2f7fd0'], decant:['Decantador','#1d4f8a'], filtro:['Filtro biológico','#3f8f4f'], sump:['Sump (bombeamento)','#6b7680'] };
+export const STATUS: Array<[string, string]> = [['Em cotação','#8a8f98'],['Pedido feito','#3b7dd8'],['Comprado','#1f9e89'],['Aguardando montagem','#d49b1f'],['Em processo de montagem','#e0702b'],['Montado','#3f8f4f'],['Guardado','#7a6a9a'],['Em uso','#1f3b2d']];
+
+export const WOOD: TipoPeca[] = ['caixa', 'bancada', 'estante'];
+export const CONT: TipoPeca[] = ['aquario', 'caixad', 'tambor'];
+export const PLACE: TipoPeca[] = ['caixa','bancada','estante','tambor','aquario','caixad','jardim'];
+
+export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> = {
+  caixa:{label:'Canteiro ou vaso',d:{dob:false,name:'Canteiro',L:150,W:40,H:35,fundo:true,cantos:true,tampa:false,pes:3,hq:0,hl:'fora',hb:'tampa'}},
+  bancada:{label:'Bancada',d:{dob:false,name:'Bancada',L:120,W:50,H:90,nprat:1,hq:0,hl:'fora',hb:'esq'}},
+  estante:{label:'Estante',d:{dob:false,name:'Estante',L:80,W:35,H:150,andares:3,hq:0,hl:'fora',hb:'esq'}},
+  arco:{label:'Arco para trepadeira',d:{name:'Arco',host:'',mat:'madeira',alt:120,dir:'comp'}},
+  jardim:{label:'Jardim vertical',d:{name:'Jardim vertical',tipo:'ripas',L:60,H:100,n:3,col:2}},
+  aquario:{label:'Aquário',d:{name:'Aquário',vol:50,L:60,W:30,H:30}},
+  caixad:{label:"Caixa d'água",d:{name:"Caixa d'água",vol:500,D:122,A:72}},
+  tambor:{label:'Tambor',d:{name:'Tambor',func:'agua',vol:200,D:58,A:93}},
+  bomba:{label:'Bomba submersível',d:{name:'Bomba',em:'',vz:500}},
+  cano:{label:'Cano',d:{name:'Cano',de:'',saida:'fundo',para:'',dm:40}},
+  luz:{label:'Luz',d:{name:'Luz',W:50,fix:'teto',sobre:'',dist:30,parede:'fundo',pos:100}},
+  janela:{label:'Janela',d:{name:'Janela',tipo:'correr',grade:'nao',parede:'fundo',pos:90,L:120,H:100,W:6,y:100}},
+  suspenso:{label:'Vaso suspenso',d:{name:'Vaso suspenso',fix:'teto',parede:'fundo',pos:100,D:25,corda:40}},
+  chuveiro:{label:'Chuveiro',d:{name:'Chuveiro',cano:'',forma:'crivo',alt:30,diam:15,comp:'',esp:10,furo:3}},
+  timer:{label:'Timer',d:{name:'Timer',cano:'',cada:60,dura:5}},
+  isopor:{label:'Isopor (placas)',d:{name:'Isopor',parede:'fundo',L:100,H:100,e:2,pos:0,pos2:0}},
+};
+
+export type CampoDef = [chave: string, rotulo: string, tipo: string, opcoes?: any];
+
+const HINGE: CampoDef[] = [['dob','Tem dobradiças','chk'],['hq','Dobradiças (qtd)','num'],['hl','Dobradiças por','sel',[['fora','Fora'],['dentro','Dentro']]],['hb','Onde','sel',[['tampa','Tampa (borda de trás)'],['esq','Porta (frente esquerda)'],['dir','Porta (frente direita)']]]];
+const POS: CampoDef[] = [['apoio','Apoiado em','apoio'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num'],['rot','Girar','sel',[[0,'0°'],[90,'90°']]]];
+const WALL3 = [['fundo','Parede do fundo'],['esq','Parede da esquerda'],['dir','Parede da direita']];
+
+export interface DefRodizio { lab: string; kg: number; h: number; d: number; base?: boolean; buy: string; col: string }
+export const RODS: Record<string, DefRodizio> = {
+  gel50:{lab:'Silicone (gel) 50 mm, 40 kg cada',kg:40,h:6.5,d:5,buy:'Rodízio de silicone (gel) 50 mm com placa e trava',col:'#cfd8dc'},
+  pvc75:{lab:'PVC ou borracha 75 mm, 60 kg cada',kg:60,h:10,d:7.5,buy:'Rodízio de PVC ou borracha 75 mm com placa e trava',col:'#e0782f'},
+  ind50:{lab:'Industrial 50 mm com trava, 100 kg cada',kg:100,h:7.5,d:5,buy:'Rodízio industrial 50 mm com trava (kit de 400 kg)',col:'#26292c'},
+  tart:{lab:'Carrinho tartaruga para tambor, 300 kg',kg:300,h:12,d:7.5,base:true,buy:'Carrinho tartaruga para tambor de 200 L',col:'#26292c'},
+};
+/** Peças que aceitam rodízios. */
+export const ROT: TipoPeca[] = ['caixa','bancada','estante','aquario','jardim','tambor','caixad'];
+
+/** Regras de encaixe: onde cada peça fica e o que ela recebe. */
+export const ALLOW: Record<TipoPeca, { fica: string[]; recebe: string[] }> = {
+  caixa:{fica:['piso','sobre'],recebe:['luz','arco']},
+  bancada:{fica:['piso'],recebe:['caixa','aquario','tambor','caixad','luz','arco']},
+  estante:{fica:['piso'],recebe:['caixa','aquario','tambor','luz']},
+  jardim:{fica:['piso','parede'],recebe:['luz']},
+  aquario:{fica:['piso','sobre'],recebe:['bomba','luz']},
+  caixad:{fica:['piso','sobre'],recebe:['bomba','luz']},
+  tambor:{fica:['piso','sobre'],recebe:['bomba','luz']},
+  bomba:{fica:['dentro'],recebe:[]},
+  cano:{fica:['ligacao'],recebe:['chuveiro','furado','timer']},
+  chuveiro:{fica:['cano'],recebe:[]},
+  timer:{fica:['cano'],recebe:[]},
+  luz:{fica:['teto','parede','sobre'],recebe:[]},
+  janela:{fica:['parede'],recebe:[]},
+  suspenso:{fica:['teto','parede'],recebe:[]},
+  isopor:{fica:['parede','piso','teto'],recebe:[]},
+  arco:{fica:['preso'],recebe:[]},
+};
+export const ONDE: Record<string, string> = {piso:'no piso',sobre:'em cima de outra peça',parede:'na parede',teto:'pendurado no teto',dentro:'dentro de um recipiente',ligacao:'ligando duas peças',cano:'num cano',preso:'preso a um canteiro ou bancada'};
+
+export const FIELDS: Record<TipoPeca, CampoDef[]> = {
+  caixa:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['pes','Caibros por baixo','num'],['fundo','Fundo de madeira','chk'],['cantos','Sarrafos nos cantos','chk'],['tampa','Tampa','chk'],...HINGE,...POS],
+  bancada:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura do tampo (cm)','num'],['nprat','Prateleiras embaixo (0 a 3)','num'],...HINGE,...POS],
+  estante:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura (cm)','num'],['andares','Andares','num'],...HINGE,...POS],
+  arco:[['host','Preso em','host'],['mat','Material','sel',[['madeira','Madeira (caibro)'],['ferro','Ferro']]],['alt','Altura acima da peça (cm)','num'],['dir','Sentido','sel',[['comp','Ao longo do comprimento'],['larg','Ao longo da largura']]]],
+  jardim:[['tipo','Tipo','sel',[['ripas','Painel de ripas sem suporte'],['ripasc','Painel de ripas com cachepôs'],['pvc','Canos de PVC com furos'],['pet','Torre de garrafas PET']]],['L','Largura (cm)','num'],['H','Altura (cm)','num'],['n','Níveis (fileiras)','num'],['col','Cachepôs por fileira','num'],['parede','Qual parede','sel',WALL3],['pos','Posição na parede (cm)','num'],...POS],
+  aquario:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],...POS],
+  caixad:[['D','Diâmetro (cm)','num'],['A','Altura (cm)','num'],...POS],
+  tambor:[['func','Função','sel',Object.entries(FUNC).map(([k,v])=>[k,v[0]])],['D','Diâmetro (cm)','num'],['A','Altura (cm)','num'],...POS],
+  bomba:[['em','Fica dentro de','cont'],['vz','Vazão','pump']],
+  cano:[['de','Sai de','obj'],['saida','Saída','sel',[['fundo','Pelo fundo'],['topo','Pelo ladrão, perto da borda']]],['para','Chega por cima de','obj'],['dm','Diâmetro','sel',[[20,'20 mm'],[25,'25 mm'],[32,'32 mm'],[40,'40 mm'],[50,'50 mm']]],['ry','Altura da passagem (cm)','numo']],
+  luz:[['W','Potência (W, mínimo 20)','num'],['fix','Presa em','sel',[['teto','Teto, com fio extensor'],['parede','Parede']]],['sobre','Acima de','sobre'],['dist','Distância acima da peça (cm)','num'],['parede','Qual parede','sel',WALL3],['pos','Posição na parede (cm)','num'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num']],
+  janela:[['tipo','Tipo','sel',[['correr','De correr (2 folhas)'],['basculante','Basculante'],['maximar','Maxim-ar'],['fixa','Fixa']]],['grade','Grade','sel',[['nao','Sem grade'],['sim','Com grade']]],['parede','Qual parede','sel',WALL3],['L','Largura (cm)','num'],['H','Altura (cm)','num'],['pos','Posição na parede (cm)','num'],['y','Altura do peitoril (cm)','num']],
+  suspenso:[['fix','Preso em','sel',[['teto','Teto, com corda'],['parede','Parede, com suporte']]],['D','Tamanho do vaso','sel',[[20,'20 cm'],[25,'25 cm'],[30,'30 cm']]],['corda','Corda até o teto (cm)','num'],['parede','Qual parede','sel',WALL3],['pos','Posição na parede (cm)','num'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num']],
+  chuveiro:[['forma','Tipo','sel',[['crivo','Chuveiro (crivo)'],['furado','Cano com furos']]],['cano','No fim do cano','pipe'],['alt','Altura acima da peça (cm)','num'],['diam','Tamanho do crivo','sel',[[10,'10 cm'],[15,'15 cm'],[20,'20 cm']]],['comp','Comprimento do cano furado (cm)','numo'],['esp','Distância entre furos (cm)','num'],['furo','Furo','sel',[[2,'2 mm'],[3,'3 mm'],[4,'4 mm'],[5,'5 mm']]]],
+  timer:[['cano','Controla o cano','pipe'],['cada','Liga a cada (minutos)','num'],['dura','Fica ligado (minutos)','num']],
+  isopor:[['parede','Onde','sel',[...WALL3,['teto','Teto'],['chao','Chão']]],['L','Comprimento (cm)','num'],['H','Altura, ou profundidade no teto e chão (cm)','num'],['e','Espessura','sel',[[1,'1 cm'],[2,'2 cm'],[3,'3 cm'],[5,'5 cm']]],['pos','Posição ao longo (cm)','num'],['pos2','Posição Z no teto e chão (cm)','num'],['y','Altura do chão (cm)','num']],
+};
+// Rodízios acrescentados aos campos das peças que rodam, como no protótipo.
+ROT.forEach(t => {
+  if (!FIELDS[t].some(f => f[0] === 'rod')) {
+    FIELDS[t].push(
+      ['rod','Rodízios','sel',[['','Sem rodízios'],...Object.entries(RODS).filter(([k])=>k!=='tart'||t==='tambor'||t==='caixad').map(([k,v])=>[k,v.lab])]],
+      ['nrod','Quantidade de rodízios','sel',[[4,'4'],[6,'6'],[8,'8']]],
+    );
+  }
+});
+
+export const CFG: Array<[string, string]> = [['rw','Cômodo: comprimento (cm)'],['rd','Cômodo: profundidade (cm)'],['rh','Cômodo: pé-direito (cm)'],['th','Tábua: comprimento (cm)'],['tw','Tábua: largura (cm)'],['tt','Tábua: espessura (cm)'],['ch','Caibro: comprimento (cm)'],['cs','Caibro: seção (cm)'],['pb','Cano: barra (cm)'],['ipw','Isopor: largura da placa (cm)'],['iph','Isopor: altura da placa (cm)'],['kerf','Corte da serra (mm)']];
+
+/** Projeto de exemplo do protótipo. */
+export const example = (): { cfg: Config; seq: number; sel: string; objs: Peca[] } => ({
+  cfg: {rw:300,rd:200,rh:260,th:300,tw:30,tt:2.5,tp:35,ch:300,cs:5,cp:25,pb:600,pp:40,hp:8,kerf:3,ipw:100,iph:50,ipp:15} as Config,
+  seq: 8,
+  sel: 'o1',
+  objs: ([
+    {id:'o1',type:'caixa',...TYPES.caixa.d,x:20,z:10,y:0},
+    {id:'o2',type:'bancada',...TYPES.bancada.d,name:'Bancada sobre o canteiro',L:170,W:60,H:120,nprat:0,x:10,z:0,y:0},
+    {id:'o3',type:'tambor',...TYPES.tambor.d,x:220,z:20,y:0},
+    {id:'o4',type:'jardim',...TYPES.jardim.d,x:235,z:0,y:100,H:140,n:5},
+    {id:'o5',type:'cano',...TYPES.cano.d,name:'Retorno do jardim',de:'o4',para:'o3'},
+    {id:'o6',type:'cano',...TYPES.cano.d,name:'Subida para o jardim',de:'o3',para:'o4',dm:20},
+    {id:'o7',type:'bomba',...TYPES.bomba.d,name:'Bomba do tambor',em:'o3',vz:3000},
+    {id:'o8',type:'luz',...TYPES.luz.d,name:'Luz da bancada',sobre:'o2',x:0,z:0,y:0},
+  ] as Array<Record<string, any>>).map(o => ({ rot: 0, st: 1, ...o }) as unknown as Peca),
+});
