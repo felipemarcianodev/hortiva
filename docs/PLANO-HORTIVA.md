@@ -237,6 +237,8 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 ### Fase 8: qualidade e publicação
 
 > **Implementada em 18/12/2026; pronta quando o pipeline passar no GitHub Actions.** Stack `docker/docker-compose.e2e.yml` (containers `hortiva-e2e-*`, front de produção pelo `frontend/Dockerfile`), Playwright com 43 testes em 9 specs (`frontend/e2e/specs`: arrastar e empilhar por andar, peças de parede, canos, menus por mouse e toque, isopor com recorte em volta da janela, rodízios e avisos, salvamento e conflito, cotações, sem rede), gancho de teste `window.__hortivaE2E` ligado só pela chave `hortiva-e2e` no localStorage, e `.github/workflows/ci.yml` com os jobs backend, frontend e e2e. Sem publicação: o Hortiva não vai para produção.
+>
+> - [ ] **Uso (igual ao protótipo):** na vista de cima, com o traçado automático, a bolinha da curva fica em cima da bolinha de chegada e pega o arraste; para mover a chegada, é preciso antes puxar a curva ou usar outra vista. Decidir com o Felipe se vale afastar as bolinhas.
 
 > **Decisões do Felipe (18/12/2026):** pipeline no **GitHub Actions**; o Hortiva **não vai para produção**, então a fase termina nos testes de ponta a ponta e no pipeline, sem deploy na VPS.
 

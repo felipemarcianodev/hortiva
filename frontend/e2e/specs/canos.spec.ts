@@ -60,17 +60,16 @@ test.describe('canos', () => {
 
   test('arrasta a chegada do cano para outro ponto do tambor e grava o ponto de encaixe', async ({ page }) => {
     const p = doisTambores();
-    p.objs.push(peca('k1', 'cano', { name: 'Cano A para B', de: 't1', para: 't2', dm: 40 }));
+    // Sem wx/wz a curva (w) fica exatamente sobre a chegada (wx = x da chegada) e, mais alta, pega o arraste.
+    // A curva começa longe dos dois tambores, como depois de o usuário puxá-la, para a bolinha da chegada ficar livre.
+    p.objs.push(peca('k1', 'cano', { name: 'Cano A para B', de: 't1', para: 't2', dm: 40, wx: 120, wz: 40 }));
     await abrirComProjeto(page, p, 'De cima');
     await page.getByTestId('lista-de-pecas').locator('[data-id="k1"]').click();
     await esperarQuadros(page, 4);
 
-    // Vista de cima, a curva (w) fica a poucos pixels da chegada (b) e é mais alta, então o raio no centro de b acerta w primeiro
-    // (no protótipo também: vale a primeira bolinha acertada). Pega b pelo lado oposto à curva, ainda dentro da bolinha.
-    const b = await pontoDaAlca(page, 'k1', 'b');
-    const w = await pontoDaAlca(page, 'k1', 'w');
-    const dist = Math.hypot(b.x - w.x, b.y - w.y) || 1;
-    const chegada = { x: b.x + (b.x - w.x) / dist * 4, y: b.y + (b.y - w.y) / dist * 4 };
+    const chegada = await pontoDaAlca(page, 'k1', 'b');
+    const curva = await pontoDaAlca(page, 'k1', 'w');
+    expect(Math.hypot(chegada.x - curva.x, chegada.y - curva.y)).toBeGreaterThan(40);
     const alvo = await pontoDaPeca(page, 't2');
     await arrastar(page, chegada, { x: alvo.x + 18, y: alvo.y + 12 });
 
