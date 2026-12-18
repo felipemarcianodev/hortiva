@@ -1,5 +1,12 @@
 # Plano de construção do Hortiva
 
+> **EXECUTADO em 18/12/2026.** Fases 0 a 8 feitas; pipeline verde no GitHub Actions. Sem publicação: o Hortiva não vai para produção (decisão do Felipe).
+>
+> **Pendências consolidadas** (detalhe em cada fase):
+> - Olhar o 3D com os próprios olhos num navegador com WebGL (Fase 4).
+> - Abrir no celular, instalar e testar em modo avião (Fase 7); ver a aba de cotações no celular (Fase 6).
+> - Decidir com o Felipe: bolinha da curva sobre a da chegada na vista de cima (Fase 8, igual ao protótipo); rota para apagar projeto (Fase 5); nome de loja editado sem rede fora da fila e linha "Sem internet" só com o aparelho sem rede (Fase 7); item importado com a chave como nome (Fase 6).
+
 Este plano é para uma sessão do Claude Code executar, fase por fase, no computador do Felipe, com a skill `executar-plano-faseado`. Cada fase termina com um critério de pronto verificável. Não avance para a fase seguinte sem cumprir o critério da atual e sem mostrar o resultado ao Felipe.
 
 ## Contexto
@@ -126,7 +133,7 @@ Um teste de arquitetura em `Hortiva.Tests` cobra essa tabela.
 > **[x] Feita em 18/12/2026.** `docker-compose.yml` na raiz com `hortiva-postgres` (5433), `hortiva-api` (5140) e `hortiva-web` (4210), Dockerfile da API, Angular 21 com a página inicial consultando `/api/health` pelo proxy, e o `smoke.py` (8 verificações OK).
 >
 > - [x] Porta do Postgres confirmada em 5433.
-> - [ ] Os testes do front rodam pelo `ng test` (builder do Angular com Vitest). Na Fase 3, decidir se o domínio puro ganha um `vitest.config.ts` próprio para medir a cobertura de `src/dominio`.
+> - [x] Os testes do front rodam pelo `ng test` (builder do Angular com Vitest); a cobertura de `src/dominio` é medida por ele mesmo (`coverageInclude` no `angular.json`, `npm run test:cobertura`), sem `vitest.config.ts` próprio.
 
 - `docker-compose.yml` com o PostgreSQL 16 (volume nomeado), a API e o front servido pelo `ng serve`, com proxy para a API. Containers com o prefixo `hortiva-`.
 - Esqueleto do app Angular 21 em `frontend/`, com rotas vazias e uma página que consulta a saúde da API.
@@ -161,7 +168,8 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 
 > **[x] Feita em 18/12/2026, falta a validação visual do 3D.** Cena three.js (hoje em `frontend/src/app/paginas/simulador/cena`) (projeção do `Resultado`, eventos `selecionar`, `alterar`, `menuPeca`, `menuSuperficie` e `escolhida`), store com signals e desfazer por instantâneos, painel com as abas Peças, Cômodo e Material, menu de contexto, modo de escolha, avisos, kit de aquaponia, isopor nas 3 paredes, importar e exportar. Operações de edição puras em `frontend/src/dominio/edicao.ts`. 223 testes no front, cobertura do domínio de 98% em instruções e 91% em ramificações; o simulador carrega por rota lazy (three.js num chunk de 668 kB).
 >
-> - [ ] **Validar o 3D num navegador com WebGL** (o Chrome desta máquina está com WebGL desligado): projeto do protótipo aparecendo igual, arrastar e empilhar nos andares, peças de parede, bolinhas dos canos, menus por botão direito e toque longo, réguas e etiquetas.
+> - [x] **Comportamento do 3D** validado pela suíte E2E no Chromium do CI (WebGL por SwiftShader): arrastar e empilhar em cada andar, peças de parede, bolinhas dos canos, menus por botão direito e toque longo.
+> - [ ] **Olhar o 3D com os próprios olhos** num navegador com WebGL (o Chrome desta máquina perdeu a GPU depois de 4 quedas do processo de GPU; `chrome://restart` devolve): visual igual ao do protótipo, réguas e etiquetas.
 > - [x] Sem WebGL, a tela mostra o aviso do protótipo ("Não foi possível carregar o 3D. As listas continuam funcionando.") e o painel segue funcionando; antes, a exceção derrubava a página inteira.
 > - [x] Container do front com o usuário da máquina e imagem Debian, sem volume de root para o `node_modules`.
 >
@@ -236,7 +244,7 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 
 ### Fase 8: qualidade e publicação
 
-> **Implementada em 18/12/2026; pronta quando o pipeline passar no GitHub Actions.** Stack `docker/docker-compose.e2e.yml` (containers `hortiva-e2e-*`, front de produção pelo `frontend/Dockerfile`), Playwright com 43 testes em 9 specs (`frontend/e2e/specs`: arrastar e empilhar por andar, peças de parede, canos, menus por mouse e toque, isopor com recorte em volta da janela, rodízios e avisos, salvamento e conflito, cotações, sem rede), gancho de teste `window.__hortivaE2E` ligado só pela chave `hortiva-e2e` no localStorage, e `.github/workflows/ci.yml` com os jobs backend, frontend e e2e. Sem publicação: o Hortiva não vai para produção.
+> **[x] Feita em 18/12/2026.** Pipeline verde no GitHub Actions: backend (162 testes, com Testcontainers), front (320 testes, cobertura do domínio de 98,1% e 91,6%) e 43 testes de ponta a ponta, sem instáveis. Os runs anteriores acharam 9 falhas de teste e 1 defeito real do app (a caixa do projeto em texto reescrita no meio de um colar), corrigido. Stack `docker/docker-compose.e2e.yml` (containers `hortiva-e2e-*`, front de produção pelo `frontend/Dockerfile`), Playwright com 43 testes em 9 specs (`frontend/e2e/specs`: arrastar e empilhar por andar, peças de parede, canos, menus por mouse e toque, isopor com recorte em volta da janela, rodízios e avisos, salvamento e conflito, cotações, sem rede), gancho de teste `window.__hortivaE2E` ligado só pela chave `hortiva-e2e` no localStorage, e `.github/workflows/ci.yml` com os jobs backend, frontend e e2e. Sem publicação: o Hortiva não vai para produção.
 >
 > - [ ] **Uso (igual ao protótipo):** na vista de cima, com o traçado automático, a bolinha da curva fica em cima da bolinha de chegada e pega o arraste; para mover a chegada, é preciso antes puxar a curva ou usar outra vista. Decidir com o Felipe se vale afastar as bolinhas.
 
