@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { CHAVE_DO_PROJETO, ProjetoStore } from './projeto.store';
+import { CHAVE_DO_PROJETO } from './armazenamento-local.service';
+import { ProjetoStore } from './projeto.store';
 
 const tecla = (key: string, extra: Record<string, boolean> = {}) => ({ key, ctrlKey: false, metaKey: false, shiftKey: false, preventDefault: vi.fn(), ...extra });
 

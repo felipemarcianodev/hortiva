@@ -221,6 +221,14 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 
 ### Fase 7: celular e sem internet
 
+> **[x] Feita em 18/12/2026, falta conferir num celular de verdade.** PWA instalável (`@angular/service-worker`, manifest em pt-BR, ícones próprios), casca e todos os chunks em prefetch, `/api` fora do cache do service worker. Cópia local do projeto, do vínculo com o servidor e do catálogo no IndexedDB (`hortiva-local`), com migração automática do localStorage; preços digitados sem rede entram numa fila (o último valor de cada célula vence) e sobem quando a conexão volta. Aviso de versão nova com o botão "Atualizar". Front 313 testes.
+>
+> Validado no Chrome com o build de produção (`npm run servir:dist 4300`): com o servidor do front e a API desligados, a página abriu pelo service worker, o simulador mostrou a peça feita sem rede e o indicador "Sem conexão: guardado neste aparelho", e as cotações abriram com o catálogo guardado; ao religar, a peça chegou ao servidor como versão 2 e o preço da fila foi gravado no catálogo.
+>
+> - [ ] Abrir no celular, instalar e repetir o teste em modo avião.
+> - [ ] A linha "Sem internet" do cabeçalho depende do sinal de rede do aparelho; com a rede no ar e só o servidor fora, aparece apenas o indicador de salvamento.
+> - [ ] Nome de loja editado sem rede não entra na fila.
+
 - PWA instalável.
 - Cópia local do projeto no IndexedDB e sincronização quando a rede voltar, para usar na obra. O conflito de versão da Fase 5 decide o que fazer quando o servidor mudou enquanto o aparelho estava sem rede.
 

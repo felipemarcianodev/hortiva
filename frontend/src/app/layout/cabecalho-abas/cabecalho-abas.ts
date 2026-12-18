@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ConexaoService } from '../../nucleo/servicos/conexao.service';
 
 /** Cabeçalho com o título e as duas abas: Montagem 3D (`/`) e Cotações e status (`/cotacoes`). */
 @Component({
@@ -15,6 +16,13 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
           <a routerLink="/cotacoes" routerLinkActive ariaCurrentWhenActive="page" data-testid="aba-cotacoes">Cotações e status</a>
         </nav>
       </div>
+      @if (!conexao.online()) {
+        <p class="m-0 bg-[#6b4a00] px-4 py-1 text-center text-[13px] text-[#fff3d6]" role="status" data-testid="sem-internet">
+          Sem internet: o que você mudar fica guardado neste aparelho e sobe quando a conexão voltar.
+        </p>
+      }
     </header>`,
 })
-export class CabecalhoAbasComponent {}
+export class CabecalhoAbasComponent {
+  protected readonly conexao = inject(ConexaoService);
+}

@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { example } from '../../../dominio';
-import { CHAVE_DO_PROJETO, CHAVE_DO_SERVIDOR, ProjetoStore } from './projeto.store';
+import { CHAVE_DO_PROJETO, CHAVE_DO_SERVIDOR } from './armazenamento-local.service';
+import { ProjetoStore } from './projeto.store';
 
 const ID = '11111111-1111-1111-1111-111111111111';
 const OUTRO = '22222222-2222-2222-2222-222222222222';

@@ -5,16 +5,13 @@ import {
   elegiveisDaEscolha, escolherPonta, escolherModoDaCotacao, example, executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes,
   itensDeCompra, kitDeAquaponia, mudaOComodo, precosParaExportar, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
 } from '../../../dominio';
+import { ArmazenamentoLocal } from './armazenamento-local.service';
 import { CatalogoStore } from './catalogo.store';
 import { ProjetosApiService } from './projetos-api.service';
 import { ErroDaApi } from '../modelos/erro-da-api';
 import { type DadosDoProjeto, type ProjetoDoServidor, type ProjetoResumo, type VersaoResumo } from '../modelos/projeto';
 import type { EventoCena, ModoEscolha, OpcoesDaCena } from '../../paginas/simulador/cena/eventos';
 
-/** Chave do localStorage com a cópia local do projeto (a Fase 7 usa essa cópia no modo sem internet). */
-export const CHAVE_DO_PROJETO = 'hortiva-projeto';
-/** Chave do localStorage com o vínculo com o servidor: id, versão, nome e se há mudança ainda não enviada. */
-export const CHAVE_DO_SERVIDOR = 'hortiva-projeto-servidor';
 /** Espera depois da última mudança antes de salvar no servidor. */
 export const ESPERA_PARA_SALVAR_MS = 2000;
 /** Intervalo entre as novas tentativas quando o servidor não responde. */
@@ -50,6 +47,7 @@ const fotografar = (p: Projeto): string => JSON.stringify({ cfg: p.cfg, objs: p.
  */
 @Injectable({ providedIn: 'root' })
 export class ProjetoStore {
+  private readonly armazenamento = inject(ArmazenamentoLocal);
   readonly projeto = signal<Projeto>(this.carregarInicial());
   readonly selecionadaId = signal<string | null>(null);
   readonly resultado = computed(() => calcular(this.projeto()));
@@ -138,19 +136,14 @@ export class ProjetoStore {
 
   private carregarInicial(): Projeto {
     try {
-      const texto = globalThis.localStorage?.getItem(CHAVE_DO_PROJETO);
-      if (texto) {
-        const d = JSON.parse(texto);
-        if (d && Array.isArray(d.objs)) return carregarProjeto(d);
-      }
+      const d = this.armazenamento.projeto() as { objs?: unknown } | null;
+      if (d && Array.isArray(d.objs)) return carregarProjeto(d as never);
     } catch { /* projeto salvo ilegível: começa do exemplo */ }
     return carregarProjeto(example());
   }
 
   private salvar(): void {
-    try {
-      globalThis.localStorage?.setItem(CHAVE_DO_PROJETO, JSON.stringify({ ...this.projeto(), sel: this.selecionadaId() ?? undefined }));
-    } catch { /* sem espaço ou sem permissão: o projeto continua na memória */ }
+    this.armazenamento.gravarProjeto({ ...this.projeto(), sel: this.selecionadaId() ?? undefined });
   }
 
   // ---------------------------------------------------------------- histórico
@@ -413,8 +406,7 @@ export class ProjetoStore {
 
   private lerVinculo(): void {
     try {
-      const texto = globalThis.localStorage?.getItem(CHAVE_DO_SERVIDOR);
-      const v = texto ? JSON.parse(texto) : null;
+      const v = this.armazenamento.vinculo();
       if (v && typeof v.id === 'string' && Number.isFinite(+v.versao)) {
         this.vinculo = { id: v.id, versao: +v.versao };
         this.sujo = !!v.pendente;
@@ -426,10 +418,7 @@ export class ProjetoStore {
 
   private persistirVinculo(): void {
     this.projetoDoServidorId.set(this.vinculo?.id ?? null);
-    try {
-      if (!this.vinculo) { globalThis.localStorage?.removeItem(CHAVE_DO_SERVIDOR); return; }
-      globalThis.localStorage?.setItem(CHAVE_DO_SERVIDOR, JSON.stringify({ ...this.vinculo, nome: this.nomeDoProjeto(), pendente: this.sujo }));
-    } catch { /* sem espaço ou sem permissão: o vínculo vale só nesta sessão */ }
+    this.armazenamento.gravarVinculo(this.vinculo ? { ...this.vinculo, nome: this.nomeDoProjeto(), pendente: this.sujo } : null);
   }
 
   private dadosParaOServidor(): DadosDoProjeto {

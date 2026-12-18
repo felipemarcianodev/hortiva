@@ -112,7 +112,18 @@ describe('aba Cotações e status', () => {
     expect(http.expectOne('/api/precos').request.body.valor).toBeNull();
   });
 
-  it('falha ao gravar: mostra o aviso, mantém o valor digitado e tenta de novo pelo botão', async () => {
+  it('recusa do servidor ao gravar: mostra o aviso de falha e mantém o valor digitado', async () => {
+    await abrir();
+    const campo = el.querySelector<HTMLInputElement>('#qtb input')!;
+    campo.value = '3'; campo.dispatchEvent(new Event('input'));
+    await vi.advanceTimersByTimeAsync(ESPERA_PARA_GRAVAR_MS + 10);
+    http.expectOne('/api/precos').flush({ codigo: 'validacao', mensagem: 'Valor inválido.' }, { status: 400, statusText: 'Bad Request' });
+    await atualizar();
+    expect(el.querySelector('[data-testid=aviso-catalogo]')?.textContent).toContain('Não foi possível gravar o preço');
+    expect(campo.value).toBe('3');
+  });
+
+  it('sem conexão ao gravar: guarda no aparelho, mantém o valor digitado e tenta de novo pelo botão', async () => {
     await abrir();
     const campo = el.querySelector<HTMLInputElement>('#qtb input')!;
     campo.value = '12,5'.replace(',', '.'); campo.dispatchEvent(new Event('input'));
@@ -120,7 +131,7 @@ describe('aba Cotações e status', () => {
     http.expectOne('/api/precos').error(new ProgressEvent('error'));
     await atualizar();
     const aviso = el.querySelector('[data-testid=aviso-catalogo]');
-    expect(aviso?.textContent).toContain('Não foi possível gravar o preço');
+    expect(aviso?.textContent).toContain('ficou guardado neste aparelho');
     expect(campo.value).toBe('12.5');
     expect(campo.classList.contains('win')).toBe(true); // o valor digitado continua valendo na tela
     (el.querySelector('[data-testid=tentar-de-novo]') as HTMLButtonElement).click();

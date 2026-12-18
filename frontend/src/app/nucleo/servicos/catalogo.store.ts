@@ -1,11 +1,16 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { NUMERO_DE_LOJAS, type PrecosPorChave } from '../../../dominio';
+import { ArmazenamentoLocal } from './armazenamento-local.service';
 import { CatalogoApiService } from './catalogo-api.service';
 import { type Loja, type PrecoDoItem } from '../modelos/catalogo';
 import { ErroDaApi } from '../modelos/erro-da-api';
 
 /** Espera depois da última digitação em uma célula (ou no nome de uma loja) antes de gravar no servidor. */
 export const ESPERA_PARA_GRAVAR_MS = 800;
+/** Intervalo entre as novas tentativas quando há preço guardado esperando a conexão. */
+export const ESPERA_NOVA_TENTATIVA_MS = 10000;
+
+const AVISO_SEM_CONEXAO = 'Sem conexão: os preços e as lojas mostrados são os últimos guardados neste aparelho.';
 
 /** O item que o preço descreve: o catálogo guarda chave, nome e unidade da lista de compras. */
 export interface ItemDoPreco { chave: string; nome: string; unidade: string }
@@ -24,12 +29,13 @@ const numeroPositivo = (t: string): number | null => { const v = t.trim() === ''
 @Injectable({ providedIn: 'root' })
 export class CatalogoStore {
   private readonly api = inject(CatalogoApiService);
+  private readonly armazenamento = inject(ArmazenamentoLocal);
 
   readonly lojas = signal<Loja[]>([]);
   /** Preços vindos do servidor, por chave (índice = ordem da loja menos 1). */
   readonly precosDoServidor = signal<Record<string, Array<number | null>>>({});
   /** Texto digitado e ainda não confirmado pelo servidor, por célula. */
-  private readonly digitados = signal<Record<string, Pendente>>({});
+  private readonly digitados = signal<Record<string, Pendente>>(this.daFila());
   private readonly nomesDigitados = signal<Record<number, string>>({});
   readonly carregado = signal(false);
   readonly carregando = signal(false);
@@ -40,6 +46,15 @@ export class CatalogoStore {
 
   private readonly temporizadores = new Map<string, ReturnType<typeof setTimeout>>();
   private geracao = 0;
+  private ultimasChaves: readonly string[] = [];
+  private temporizadorDeNovaTentativa: ReturnType<typeof setTimeout> | null = null;
+  /** Os preços e as lojas na tela vieram da cópia guardada no aparelho, porque o servidor não respondeu. */
+  readonly daCopiaLocal = signal(false);
+
+  constructor() {
+    // Quando a conexão volta, lê o catálogo de novo; ao chegarem as lojas, o que ficou na fila sobe.
+    globalThis.addEventListener?.('online', () => { if (this.daCopiaLocal() || this.temPendencia()) this.carregar(this.ultimasChaves); });
+  }
 
   /** Nomes das três lojas na tela: o que está sendo digitado, senão o do servidor, senão "Loja N". */
   readonly nomes = computed(() => {
@@ -74,10 +89,16 @@ export class CatalogoStore {
   /** Pede ao servidor as lojas e os preços das chaves (a tela chama ao abrir a aba e quando as chaves mudam). */
   carregar(chaves: readonly string[]): void {
     const g = ++this.geracao;
+    this.ultimasChaves = chaves;
     this.carregando.set(true);
     this.api.listarLojas().subscribe({
-      next: lojas => { if (g === this.geracao) this.lojas.set([...lojas].sort((a, b) => a.ordem - b.ordem)); },
-      error: e => { if (g === this.geracao) this.falhar('Não foi possível ler as lojas do servidor.', e); },
+      next: lojas => {
+        if (g !== this.geracao) return;
+        this.lojas.set([...lojas].sort((a, b) => a.ordem - b.ordem));
+        this.guardarCopia();
+        if (this.temPendencia()) this.tentarDeNovo();
+      },
+      error: e => { if (g === this.geracao && !this.usarCopiaLocal(e)) this.falhar('Não foi possível ler as lojas do servidor.', e); },
     });
     if (!chaves.length) { this.carregando.set(false); this.carregado.set(true); return; }
     this.api.consultarPrecos([...chaves]).subscribe({
@@ -88,9 +109,11 @@ export class CatalogoStore {
         this.precosDoServidor.set(novo);
         this.carregando.set(false);
         this.carregado.set(true);
-        if (this.aviso().startsWith('Não foi possível ler')) this.aviso.set('');
+        this.daCopiaLocal.set(false);
+        this.guardarCopia();
+        if (this.aviso().startsWith('Não foi possível ler') || (this.aviso() === AVISO_SEM_CONEXAO)) this.aviso.set('');
       },
-      error: e => { if (g === this.geracao) { this.carregando.set(false); this.falhar('Não foi possível ler os preços do servidor. Os valores aparecem vazios até a conexão voltar.', e); } },
+      error: e => { if (g === this.geracao) { this.carregando.set(false); if (!this.usarCopiaLocal(e)) this.falhar('Não foi possível ler os preços do servidor. Os valores aparecem vazios até a conexão voltar.', e); } },
     });
   }
 
@@ -132,10 +155,19 @@ export class CatalogoStore {
         const atual = this.digitados()[k];
         // se a pessoa digitou outra coisa no meio do envio, o texto novo segue pendente (e já tem o próprio temporizador)
         if (atual && atual.texto === p.texto) this.digitados.update(d => { const { [k]: _, ...resto } = d; return resto; });
+        this.armazenamento.removerDaFila(k, p.texto);
         this.precosDoServidor.update(d => ({ ...d, [r.chave]: this.tres(r) }));
-        if (this.aviso().startsWith('Não foi possível gravar')) this.aviso.set('');
+        this.guardarCopia();
+        if (this.aviso().startsWith('Não foi possível gravar') || (!this.temPendencia() && this.aviso().startsWith('Sem conexão: o preço'))) this.aviso.set('');
       },
-      error: e => this.falhar(`Não foi possível gravar o preço de ${p.item.nome}. O valor continua na tela.`, e),
+      error: e => {
+        if (e instanceof ErroDaApi && e.transitorio) {
+          // Sem rede: o último valor digitado da célula vai para a fila do aparelho e sobe quando a conexão voltar.
+          this.armazenamento.enfileirarPreco({ celula: k, item: p.item, loja: p.loja, texto: p.texto });
+          this.aviso.set(`Sem conexão: o preço de ${p.item.nome} ficou guardado neste aparelho e sobe quando a conexão voltar.`);
+          this.agendarNovaTentativa();
+        } else this.falhar(`Não foi possível gravar o preço de ${p.item.nome}. O valor continua na tela.`, e);
+      },
     });
   }
 
@@ -152,6 +184,38 @@ export class CatalogoStore {
       },
       error: e => this.falhar(`Não foi possível gravar o nome da loja ${j + 1}. O nome continua na tela.`, e),
     });
+  }
+
+  private daFila(): Record<string, Pendente> {
+    return Object.fromEntries(this.armazenamento.fila().map(f => [f.celula, { item: f.item, loja: f.loja, texto: f.texto }]));
+  }
+
+  /** Guarda no aparelho as lojas e os últimos preços lidos, para a aba abrir sem rede. */
+  private guardarCopia(): void {
+    if (!this.lojas().length && !Object.keys(this.precosDoServidor()).length) return;
+    this.armazenamento.gravarCatalogo({ lojas: this.lojas(), precos: this.precosDoServidor() });
+  }
+
+  /** Sem resposta do servidor: mostra o que o aparelho guardou. Devolve false se não deu (erro de outro tipo ou nada guardado). */
+  private usarCopiaLocal(e: unknown): boolean {
+    const copia = this.armazenamento.catalogo();
+    if (!copia || !(e instanceof ErroDaApi && e.transitorio)) return false;
+    if (!this.lojas().length) this.lojas.set(copia.lojas);
+    this.precosDoServidor.update(d => ({ ...copia.precos, ...d }));
+    this.carregando.set(false);
+    this.carregado.set(true);
+    this.daCopiaLocal.set(true);
+    if (!this.aviso().startsWith('Sem conexão: o preço')) this.aviso.set(AVISO_SEM_CONEXAO);
+    this.agendarNovaTentativa();
+    return true;
+  }
+
+  private agendarNovaTentativa(): void {
+    if (this.temporizadorDeNovaTentativa) clearTimeout(this.temporizadorDeNovaTentativa);
+    this.temporizadorDeNovaTentativa = setTimeout(() => {
+      this.temporizadorDeNovaTentativa = null;
+      if (this.daCopiaLocal() || this.temPendencia()) this.carregar(this.ultimasChaves);
+    }, ESPERA_NOVA_TENTATIVA_MS);
   }
 
   private falhar(texto: string, e: unknown): void {
