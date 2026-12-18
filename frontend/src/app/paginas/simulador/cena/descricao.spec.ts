@@ -41,6 +41,19 @@ describe('descrição das malhas', () => {
     expect(e.linhas).toEqual([]);
   });
 
+  it('vaso: redondo vira cilindro com terra redonda e planta; quadrado vira caixa; PET fica transparente', () => {
+    const r = calcular(projetoCom(peca('v1', 'vaso', { mat: 'ceramica' }), peca('v2', 'vaso', { formato: 'quadrado', mat: 'cimento' }), peca('v3', 'vaso', { formato: 'pet' })));
+    const grupos = agruparPartes(r);
+    const red = descreverPeca(r.projeto, r.projeto.objs[0], grupos.get('v1')!, opc);
+    expect(red.malhas.map(m => m.geo.t)).toEqual(['cilindro', 'esfera', 'cilindro']);
+    expect(red.malhas[0].mat.cor).toBe('#c46a3c');
+    const qua = descreverPeca(r.projeto, r.projeto.objs[1], grupos.get('v2')!, opc);
+    expect(qua.malhas.map(m => m.geo.t)).toEqual(['caixa', 'esfera', 'caixa']);
+    expect(qua.malhas[0].mat.cor).toBe('#9a9c98');
+    const pet = descreverPeca(r.projeto, r.projeto.objs[2], grupos.get('v3')!, opc);
+    expect(pet.malhas[0].mat).toMatchObject({ cor: '#a9dcec', op: 0.7 });
+  });
+
   it('cano selecionado ganha três bolinhas arrastáveis e cor de destaque', () => {
     const r = calcular(projetoCom(peca('t1', 'tambor', { x: 10, z: 10 }), peca('t2', 'tambor', { x: 200, z: 10 }), peca('p1', 'cano', { de: 't1', para: 't2' })));
     const cano = r.projeto.objs[2];

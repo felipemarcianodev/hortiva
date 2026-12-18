@@ -1,5 +1,5 @@
 import { FUNC, RODS, WOOD } from './constantes';
-import { flat, furInfo, height, porId, rodH, shelvesY } from './geometria';
+import { flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
 import type { Contexto, Parte, Peca, Ponto } from './tipos';
 
 /** Peças físicas (tábuas, caibros, visuais) que compõem uma peça do projeto. */
@@ -66,6 +66,11 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
   }
   if (o.type === 'tambor') vis('tambor', [o.D, o.A, o.D], [0, o.A / 2, 0], { col: (FUNC[o.func] || FUNC['agua'])[1] });
   if (o.type === 'caixad') vis('caixad', [o.D, o.A, o.D], [0, o.A / 2, 0]);
+  if (o.type === 'vaso') {
+    const [D, A] = medidasDoVaso(o);
+    vis('vaso', [D, A, D], [0, A / 2, 0], { formato: o.formato, mat: o.mat });
+    vis('terra', [D * 0.86, 1, D * 0.86], [0, A * 0.85, 0], { formato: o.formato });
+  }
   if (o.type === 'aquario') { vis('vidro', [o.L, o.H, o.W], [0, o.H / 2, 0]); vis('agua', [o.L - 1, o.H * 0.85, o.W - 1], [0, o.H * 0.425 + 0.5, 0]); }
   if (o.type === 'bomba') vis('bomba', [10, 10, 8], [0, 5, 0]);
   if (o.type === 'janela') {

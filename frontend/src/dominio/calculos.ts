@@ -1,4 +1,5 @@
-import { PUMPS, RODS } from './constantes';
+import { PUMPS, RODS, VASO_MAT, VASO_PET } from './constantes';
+import { medidasDoVaso } from './geometria';
 import { parts } from './partes';
 import type { Barra, Contexto, Corte, InfoRodizio, Peca } from './tipos';
 
@@ -14,11 +15,26 @@ export const minFlow = (o: Peca): number => Math.ceil(vol(o) * (o.type === 'aqua
 
 export const pumpOf = (v: any): number[] => PUMPS.find(p => p[0] === +v) || PUMPS[0];
 
+/** Litros de terra de um vaso (85% do volume, como no canteiro). */
+export function litrosDoVaso(o: Peca): number {
+  if (o.formato === 'pet') return VASO_PET.litros;
+  const [D, A] = medidasDoVaso(o), area = o.formato === 'quadrado' ? D * D : Math.PI * (D / 2) ** 2;
+  return area * A * 0.85 / 1000;
+}
+
+/** Peso do vaso vazio, pelo material e pelo volume do vaso. */
+export function pesoDoVasoVazio(o: Peca): number {
+  if (o.formato === 'pet') return VASO_PET.kg;
+  const [D, A] = medidasDoVaso(o), area = o.formato === 'quadrado' ? D * D : Math.PI * (D / 2) ** 2;
+  return area * A / 1000 * (VASO_MAT[o.mat] || VASO_MAT['plastico'])[1];
+}
+
 export function pesoProprio(ctx: Contexto, o: Peca): number {
   let kg = 0;
   try { parts(ctx, o).forEach(p => { if (p.k === 'tabua' || p.k === 'caibro') kg += p.size![0] * p.size![1] * p.size![2] * 0.00055; }); } catch { /* como no protótipo */ }
   const T = ctx.cfg.tt;
   if (o.type === 'caixa') kg += Math.max(0, (o.L - 2 * T) * (o.W - 2 * T) * (o.H - (o.fundo ? T : 0))) / 1000 * 1.3;
+  if (o.type === 'vaso') kg += litrosDoVaso(o) * 1.3 + pesoDoVasoVazio(o);
   if (o.type === 'tambor') kg += vol(o) + 10;
   if (o.type === 'caixad') kg += vol(o) + 20;
   if (o.type === 'aquario') kg += vol(o) * 1.3;

@@ -42,8 +42,8 @@
 - **Garrafa PET:** medidas fixas de uma garrafa de 2 L cortada (10 cm de diâmetro, 18 cm de altura); os campos de medida ficam sem efeito, como no jardim de PET.
 - **Litros de terra:** redondo `π (D/2)² A × 0,85 / 1000`; quadrado `D² A × 0,85 / 1000`; PET 1,2 L. Somam no total de terra da lista de compras.
 - **Peso:** terra a 1,3 kg/L (a mesma do canteiro) mais o vaso vazio: plástico 0,03 kg/L, cerâmica 0,5 kg/L e cimento 1,2 kg/L de volume do vaso; PET 0,05 kg.
-- **Fica** no piso ou sobre canteiro, bancada, estante e andar de bancada. **Recebe** luz e arco.
-- **Compras:** agrupado por formato, medida e material: "Vaso redondo de plástico de 30 cm". O PET usa a chave `pet` da garrafa que já existe ("Garrafa PET de 2 L").
+- **Fica** no piso ou sobre canteiro, bancada, estante e andar de bancada. **Recebe** luz (o arco continua só em canteiro e bancada, como no protótipo).
+- **Compras:** agrupado por formato, medida e material: "Vaso redondo de plástico de 30 cm". O PET vira "Garrafa PET de 2 L para vaso" (chave `vaso|pet`), separado da garrafa da torre de PET, porque a lista e a cotação não aceitam duas linhas com a mesma chave.
 - **Sem rodízios** e sem plano de corte.
 - **Migração:** a peça `caixa` continua sendo o canteiro. O menu da peça ganha "Transformar em vaso" (`D` = menor entre `L` e `W`, `A` = `H`, mantém nome, posição, apoio e status).
 
@@ -103,11 +103,12 @@
 ## Fases
 
 ### Fase 1 — Vaso separado do canteiro
-- [ ] Tipo `vaso` no domínio: `TYPES`, `FIELDS`, `ALLOW`, pegada e altura, partes (peça visual), peso, litros de terra, compras e cotação.
-- [ ] "Canteiro ou vaso" vira "Canteiro"; botão de adicionar vaso no painel.
-- [ ] Menu da peça: "Transformar em vaso", com teste da migração dos campos.
-- [ ] Cena: o vaso desenhado como cilindro ou caixa, com terra, e a garrafa PET.
-- [ ] Testes Vitest das regras; gabaritos existentes sem divergência.
+- [x] Tipo `vaso` no domínio: `TYPES`, `FIELDS`, `ALLOW`, pegada e altura, partes (peça visual), peso, litros de terra, compras e cotação.
+- [x] "Canteiro ou vaso" vira "Canteiro"; botão de adicionar vaso no painel e no menu do piso.
+- [x] Menu da peça: "Transformar em vaso", com teste da migração dos campos (o arco preso ao canteiro sai junto, porque vaso não recebe arco).
+- [x] Cena: o vaso desenhado como cilindro ou caixa, com terra e planta, e a garrafa PET transparente.
+- [x] Testes Vitest das regras (`vaso.spec.ts` e cena); gabaritos existentes sem divergência.
+- [ ] Conferência na tela: fica para a Fase 6, na pilha isolada dos E2E (o Chrome do dia a dia abre o projeto real do Felipe, e mexer nele grava no servidor).
 - **Pronto quando:** dá para adicionar um vaso, apoiá-lo numa bancada ou estante, ver o peso entrar nos rodízios, o vaso e a terra na lista de compras, e transformar um canteiro antigo em vaso; os gabaritos continuam batendo.
 
 ### Fase 2 — Andares e estacas

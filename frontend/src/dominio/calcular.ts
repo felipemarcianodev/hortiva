@@ -1,6 +1,6 @@
 import { PLACE } from './constantes';
 import { avisoDeEmenda, avisosDaPeca, avisosDeVao, avisosDoCano } from './avisos';
-import { pack, pumpOf } from './calculos';
+import { litrosDoVaso, pack, pumpOf } from './calculos';
 import { route } from './canos';
 import { furInfo, height, jw, placeOn, porId } from './geometria';
 import { parts } from './partes';
@@ -75,7 +75,8 @@ export function calcular(projeto: Projeto, ids?: string[]): Resultado {
   const pb = Object.entries(byDm).map(([dm, l]) => ({ dm, bins: pack(l, c.pb, K) }));
   const hinge = all.filter(p => p.k === 'metal');
   const lit = objs.filter(o => o.type === 'suspenso').reduce((s, o) => s + Math.PI * ((+o.D || 25) / 2) ** 2 * height(ctx, o) * 0.6 / 1000, 0)
-    + objs.filter(o => o.type === 'caixa').reduce((s, o) => s + Math.max(0, (o.L - 2 * c.tt) * (o.W - 2 * c.tt) * (o.H - (o.fundo ? c.tt : 0))) / 1000, 0);
+    + objs.filter(o => o.type === 'caixa').reduce((s, o) => s + Math.max(0, (o.L - 2 * c.tt) * (o.W - 2 * c.tt) * (o.H - (o.fundo ? c.tt : 0))) / 1000, 0)
+    + objs.filter(o => o.type === 'vaso').reduce((s, o) => s + litrosDoVaso(o), 0);
   const iso = all.filter(p => p.k === 'isopor'), isoA = iso.reduce((s, p) => s + p.w! * p.h!, 0) / 1e4, isoBy: Record<string, number> = {};
   iso.forEach(p => { const e = +p.o!.e || 2; isoBy[e] = (isoBy[e] || 0) + 1; });
   const lights = objs.filter(o => o.type === 'luz'), pumps = objs.filter(o => o.type === 'bomba');

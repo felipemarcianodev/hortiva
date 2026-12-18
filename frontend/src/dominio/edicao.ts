@@ -237,6 +237,18 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string): Resul
     else o.y = Math.max(0, (+o.y || 0) + (m[0] === '+' ? 5 : -5));
     return { projeto: S };
   }
+  if (m === 'vaso' && o.type === 'caixa') {
+    // Canteiro que na verdade é um vaso (projetos do tempo do "Canteiro ou vaso"): vira a peça própria.
+    const v: any = { ...TYPES.vaso.d, id: o.id, type: 'vaso', name: o.name, st: o.st, rot: 0, x: o.x, y: o.y, z: o.z };
+    v.D = Math.max(5, Math.round(Math.min(+o.L || 30, +o.W || 30)));
+    v.A = Math.max(5, Math.round(+o.H || 25));
+    if (o.apoio) { v.apoio = o.apoio; v.apoioN = o.apoioN; }
+    S.objs[S.objs.indexOf(o)] = v;
+    S.objs.forEach((x: any) => { if (x.type === 'arco' && x.host === o.id) x.host = ''; });
+    S.objs = S.objs.filter((x: any) => !(x.type === 'arco' && !x.host));
+    S.sel = v.id;
+    return { projeto: S };
+  }
   if (m === 'rot') { o.rot = +o.rot === 90 ? 0 : 90; return { projeto: S }; }
   if (/^[+-][xyz]$/.test(m)) {
     const ax = m[1], d = m[0] === '+' ? 5 : -5;
@@ -401,7 +413,7 @@ export function escolherModoDaCotacao(projeto: Projeto, modo: 'all' | 'st1' | 'n
 const PUTL: Record<string, string> = {
   luz: 'Luz em cima', arco: 'Arco para trepadeira', bomba: 'Bomba dentro', chuveiro: 'Chuveiro na chegada',
   furado: 'Cano com furos na chegada', timer: 'Timer', caixa: 'Canteiro em cima', aquario: 'Aquário em cima',
-  tambor: 'Tambor em cima', caixad: 'Caixa d\'água em cima',
+  tambor: 'Tambor em cima', caixad: 'Caixa d\'água em cima', vaso: 'Vaso em cima',
 };
 const NOME_DA_PAREDE: Record<string, string> = { fundo: 'Parede do fundo', esq: 'Parede da esquerda', dir: 'Parede da direita' };
 
@@ -424,7 +436,7 @@ export function opcoesDoMenuDaSuperficie(projeto: Projeto, sf: SuperficieTocada,
     return {
       titulo: 'Piso: colocar aqui',
       itens: [
-        ...['caixa', 'bancada', 'estante', 'aquario', 'caixad', 'tambor', 'jardim'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
+        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'caixad', 'tambor', 'jardim'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
         sep(), btn('Placa de isopor aqui', 'new:iso1'), btn('Isopor no piso inteiro', 'new:isofull'),
         sep(), tit('No teto, acima daqui'),
         btn('Luz', 'new:luzteto'), btn('Vaso suspenso', 'new:susteto'), btn('Placa de isopor no teto', 'new:isoteto1'), btn('Isopor no teto inteiro', 'new:isotetofull'),
@@ -472,7 +484,11 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     main.push(['Tamanho', 'sub:pre', c ? `${fmt(c[0], 0)} L` : 'Personalizado']);
   };
   switch (o.type) {
-    case 'caixa': chk('fundo', 'Fundo de madeira'); chk('cantos', 'Sarrafos nos cantos'); chk('tampa', 'Tampa'); break;
+    case 'caixa': chk('fundo', 'Fundo de madeira'); chk('cantos', 'Sarrafos nos cantos'); chk('tampa', 'Tampa'); main.push(['Transformar em vaso', 'm:vaso']); break;
+    case 'vaso':
+      fsel('formato');
+      if (o.formato !== 'pet') { sel('D', 'Diâmetro ou lado', [15, 20, 25, 30, 40, 50, 60].map(v => [v, v + ' cm'])); fsel('mat'); }
+      break;
     case 'bancada': nums('nprat', 'Prateleiras embaixo', 0, 3); break;
     case 'estante': nums('andares', 'Andares', 1, 6); break;
     case 'tambor': fsel('func'); pre(); break;

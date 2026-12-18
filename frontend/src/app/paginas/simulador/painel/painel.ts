@@ -28,7 +28,7 @@ export class PainelComponent {
 
   protected readonly grupos: GrupoDeBotoes[] = [
     { titulo: 'Madeira', botoes: [
-      { t: 'caixa', rotulo: 'Canteiro ou vaso' }, { t: 'bancada', rotulo: 'Bancada' }, { t: 'estante', rotulo: 'Estante de andares' },
+      { t: 'caixa', rotulo: 'Canteiro' }, { t: 'vaso', rotulo: 'Vaso' }, { t: 'bancada', rotulo: 'Bancada' }, { t: 'estante', rotulo: 'Estante de andares' },
       { t: 'arco', rotulo: 'Arco para trepadeira' }, { t: 'jardim', rotulo: 'Jardim vertical' } ] },
     { titulo: 'Água', kit: true, botoes: [
       { t: 'aquario', rotulo: 'Aquário' }, { t: 'caixad', rotulo: 'Caixa d\'água' }, { t: 'tambor', rotulo: 'Tambor' },

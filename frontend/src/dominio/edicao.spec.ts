@@ -326,11 +326,11 @@ describe('cotação', () => {
 });
 
 describe('menu de contexto da superfície', () => {
-  it('piso: sete peças, isopor e itens do teto', () => {
+  it('piso: oito peças, isopor e itens do teto', () => {
     const m = opcoesDoMenuDaSuperficie(projetoCom(), { kind: 'piso', p: [0, 0, 0] });
     expect(m.titulo).toBe('Piso: colocar aqui');
     const rot = m.itens.filter(i => i.tipo === 'item').map(i => i.rotulo);
-    expect(rot.slice(0, 7)).toEqual(['Canteiro ou vaso', 'Bancada', 'Estante', 'Aquário', 'Caixa d\'água', 'Tambor', 'Jardim vertical']);
+    expect(rot.slice(0, 8)).toEqual(['Canteiro', 'Vaso', 'Bancada', 'Estante', 'Aquário', 'Caixa d\'água', 'Tambor', 'Jardim vertical']);
     expect(rot).toContain('Isopor no teto inteiro');
     expect(m.itens.some(i => i.tipo === 'titulo' && i.rotulo === 'No teto, acima daqui')).toBe(true);
   });
@@ -371,7 +371,7 @@ describe('menu de contexto da peça', () => {
     expect(m.titulo).toBe('Canteiro');
     expect(m.itens[0]).toMatchObject({ rotulo: 'Status', direita: 'Em cotação', submenu: true });
     const rot = m.itens.filter(i => i.tipo === 'item').map(i => i.rotulo);
-    expect(rot).toEqual(['Status', 'Colocar aqui', 'Fundo de madeira', 'Sarrafos nos cantos', 'Tampa', 'Rodízios', 'Dobradiças', 'Ligar um cano daqui', 'Girar',
+    expect(rot).toEqual(['Status', 'Colocar aqui', 'Fundo de madeira', 'Sarrafos nos cantos', 'Tampa', 'Transformar em vaso', 'Rodízios', 'Dobradiças', 'Ligar um cano daqui', 'Girar',
       'Tirar da cotação', 'Cotar só esta peça', 'Cotar todas as peças', 'Duplicar', 'Excluir']);
     expect(m.itens.find(i => i.rotulo === 'Fundo de madeira')).toMatchObject({ acao: 'tog:fundo', direita: 'Sim' });
     expect(m.itens.find(i => i.rotulo === 'Excluir')?.perigo).toBe(true);
@@ -385,7 +385,7 @@ describe('menu de contexto da peça', () => {
     expect(st.itens[0]).toMatchObject({ rotulo: '1. Em cotação', acao: 'st:1', marcado: true });
     expect(st.itens.at(-1)?.acao).toBe('back');
     const put = opcoesDoMenuDaPeca(p, 'o3', 'put')!;
-    expect(put.itens.map(i => i.rotulo).slice(0, 2)).toEqual(['Luz em cima', 'Arco para trepadeira']);
+    expect(put.itens.map(i => i.rotulo).slice(0, 3)).toEqual(['Vaso em cima', 'Luz em cima', 'Arco para trepadeira']);
     const pre = opcoesDoMenuDaPeca(p, 'o1', 'pre')!;
     expect(pre.itens.find(i => i.marcado)).toBeUndefined();
     const vz = opcoesDoMenuDaPeca(p, 'o2', 'vz')!;

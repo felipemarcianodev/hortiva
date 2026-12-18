@@ -1,4 +1,4 @@
-import { RODS, ROT } from './constantes';
+import { RODS, ROT, VASO_MAT } from './constantes';
 import { pumpOf, vol } from './calculos';
 import { route } from './canos';
 import { furInfo, porId } from './geometria';
@@ -20,6 +20,8 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   grp('caixad', o => 'caixad|' + Math.round(vol(o)), o => `Caixa d'água de ${fmt(vol(o), 0)} L`);
   grp('tambor', o => 'tambor|' + Math.round(vol(o)), o => `Tambor de ${fmt(vol(o), 0)} L`);
   grp('bomba', o => 'bomba|' + o.vz, o => { const p = pumpOf(o.vz); return `Bomba submersível ${p[0]} L/h (sobe ${fmt(p[1])} m, ${p[2]} W)`; });
+  grp('vaso', o => o.formato === 'pet' ? 'vaso|pet' : `vaso|${o.formato === 'quadrado' ? 'quadrado' : 'redondo'}|${Math.round(+o.D || 30)}|${VASO_MAT[o.mat] ? o.mat : 'plastico'}`,
+    o => o.formato === 'pet' ? 'Garrafa PET de 2 L para vaso' : `Vaso ${o.formato === 'quadrado' ? 'quadrado' : 'redondo'} de ${(VASO_MAT[o.mat] || VASO_MAT['plastico'])[0]} de ${Math.round(+o.D || 30)} cm`);
   grp('suspenso', o => 'suspenso|' + (+o.D || 25), o => `Vaso suspenso de ${+o.D || 25} cm`);
   {
     const su = r.objs.filter(o => o.type === 'suspenso'), tt = su.filter(o => o.fix !== 'parede').length;

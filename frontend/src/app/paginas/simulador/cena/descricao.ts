@@ -199,6 +199,14 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
     } else if (p.k === 'chuveiro') {
       geo = { t: 'cilindro', rs: size[0] / 2, ri: size[0] / 2 * 0.6, h: size[1], seg: 24 };
       mat = { cor: '#c9ced3' };
+    } else if (p.k === 'vaso') {
+      const cor = p['mat'] === 'ceramica' ? '#c46a3c' : p['mat'] === 'cimento' ? '#9a9c98' : '#3d4a3f';
+      if (p['formato'] === 'pet') { geo = { t: 'cilindro', rs: size[0] / 2, ri: size[0] / 2, h: size[1], seg: 16 }; mat = { cor: '#a9dcec', op: 0.7 }; }
+      else if (p['formato'] === 'quadrado') { geo = { t: 'caixa', s: vet(size) }; mat = { cor }; }
+      else { geo = { t: 'cilindro', rs: size[0] / 2, ri: size[0] / 2 * 0.78, h: size[1], seg: 24 }; mat = { cor }; }
+    } else if (p.k === 'terra' && o.type === 'vaso' && p['formato'] !== 'quadrado') {
+      geo = { t: 'cilindro', rs: size[0] / 2, ri: size[0] / 2, h: size[1], seg: 20 };
+      mat = { cor: '#5b3a22' };
     } else if (p.k === 'pet') {
       geo = { t: 'cilindro', rs: 5, ri: 5, h: 18, seg: 16 };
       mat = { cor: '#a9dcec', op: 0.7 };
@@ -222,6 +230,10 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
         const topo = c.rh - o.y;
         d.linhas.push({ pts: [[0, topo, 0], [0, H, 0]], cor: 0x3a3a3a, op: 0.9 });
       }
+    }
+    if (p.k === 'vaso') {
+      const D = size[0], H = size[1];
+      d.malhas.push({ id, geo: { t: 'esfera', r: D * 0.42, ws: 16, hs: 10 }, mat: { cor: '#4f8f45' }, pos: [0, H + D * 0.15, 0], esc: [1, 0.7, 1] });
     }
     if (p.k === 'chuveiro' || p.k === 'furado') {
       const s = p.k === 'furado'

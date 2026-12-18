@@ -13,10 +13,10 @@ export const STATUS: Array<[string, string]> = [['Em cotação','#8a8f98'],['Ped
 
 export const WOOD: TipoPeca[] = ['caixa', 'bancada', 'estante'];
 export const CONT: TipoPeca[] = ['aquario', 'caixad', 'tambor'];
-export const PLACE: TipoPeca[] = ['caixa','bancada','estante','tambor','aquario','caixad','jardim'];
+export const PLACE: TipoPeca[] = ['caixa','bancada','estante','tambor','aquario','caixad','jardim','vaso'];
 
 export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> = {
-  caixa:{label:'Canteiro ou vaso',d:{dob:false,name:'Canteiro',L:150,W:40,H:35,fundo:true,cantos:true,tampa:false,pes:3,hq:0,hl:'fora',hb:'tampa'}},
+  caixa:{label:'Canteiro',d:{dob:false,name:'Canteiro',L:150,W:40,H:35,fundo:true,cantos:true,tampa:false,pes:3,hq:0,hl:'fora',hb:'tampa'}},
   bancada:{label:'Bancada',d:{dob:false,name:'Bancada',L:120,W:50,H:90,nprat:1,hq:0,hl:'fora',hb:'esq'}},
   estante:{label:'Estante',d:{dob:false,name:'Estante',L:80,W:35,H:150,andares:3,hq:0,hl:'fora',hb:'esq'}},
   arco:{label:'Arco para trepadeira',d:{name:'Arco',host:'',mat:'madeira',alt:120,dir:'comp'}},
@@ -32,7 +32,15 @@ export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> 
   chuveiro:{label:'Chuveiro',d:{name:'Chuveiro',cano:'',forma:'crivo',alt:30,diam:15,comp:'',esp:10,furo:3}},
   timer:{label:'Timer',d:{name:'Timer',cano:'',cada:60,dura:5}},
   isopor:{label:'Isopor (placas)',d:{name:'Isopor',parede:'fundo',L:100,H:100,e:2,pos:0,pos2:0}},
+  vaso:{label:'Vaso',d:{name:'Vaso',formato:'redondo',D:30,A:25,mat:'plastico'}},
 };
+
+/** Vaso: material do vaso vazio, em kg por litro de volume do vaso (Hortiva, não existe no protótipo). */
+export const VASO_MAT: Record<string, [rotulo: string, kgPorLitro: number]> = {
+  plastico: ['plástico', 0.03], ceramica: ['cerâmica', 0.5], cimento: ['cimento', 1.2],
+};
+/** Garrafa PET de 2 L cortada, usada como vaso: [diâmetro, altura] em cm, litros de terra e peso vazio. */
+export const VASO_PET = { D: 10, A: 18, litros: 1.2, kg: 0.05 };
 
 export type CampoDef = [chave: string, rotulo: string, tipo: string, opcoes?: any];
 
@@ -52,9 +60,9 @@ export const ROT: TipoPeca[] = ['caixa','bancada','estante','aquario','jardim','
 
 /** Regras de encaixe: onde cada peça fica e o que ela recebe. */
 export const ALLOW: Record<TipoPeca, { fica: string[]; recebe: string[] }> = {
-  caixa:{fica:['piso','sobre'],recebe:['luz','arco']},
-  bancada:{fica:['piso'],recebe:['caixa','aquario','tambor','caixad','luz','arco']},
-  estante:{fica:['piso'],recebe:['caixa','aquario','tambor','luz']},
+  caixa:{fica:['piso','sobre'],recebe:['vaso','luz','arco']},
+  bancada:{fica:['piso'],recebe:['caixa','vaso','aquario','tambor','caixad','luz','arco']},
+  estante:{fica:['piso'],recebe:['caixa','vaso','aquario','tambor','luz']},
   jardim:{fica:['piso','parede'],recebe:['luz']},
   aquario:{fica:['piso','sobre'],recebe:['bomba','luz']},
   caixad:{fica:['piso','sobre'],recebe:['bomba','luz']},
@@ -68,6 +76,7 @@ export const ALLOW: Record<TipoPeca, { fica: string[]; recebe: string[] }> = {
   suspenso:{fica:['teto','parede'],recebe:[]},
   isopor:{fica:['parede','piso','teto'],recebe:[]},
   arco:{fica:['preso'],recebe:[]},
+  vaso:{fica:['piso','sobre'],recebe:['luz']},
 };
 export const ONDE: Record<string, string> = {piso:'no piso',sobre:'em cima de outra peça',parede:'na parede',teto:'pendurado no teto',dentro:'dentro de um recipiente',ligacao:'ligando duas peças',cano:'num cano',preso:'preso a um canteiro ou bancada'};
 
@@ -87,6 +96,7 @@ export const FIELDS: Record<TipoPeca, CampoDef[]> = {
   suspenso:[['fix','Preso em','sel',[['teto','Teto, com corda'],['parede','Parede, com suporte']]],['D','Tamanho do vaso','sel',[[20,'20 cm'],[25,'25 cm'],[30,'30 cm']]],['corda','Corda até o teto (cm)','num'],['parede','Qual parede','sel',WALL3],['pos','Posição na parede (cm)','num'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num']],
   chuveiro:[['forma','Tipo','sel',[['crivo','Chuveiro (crivo)'],['furado','Cano com furos']]],['cano','No fim do cano','pipe'],['alt','Altura acima da peça (cm)','num'],['diam','Tamanho do crivo','sel',[[10,'10 cm'],[15,'15 cm'],[20,'20 cm']]],['comp','Comprimento do cano furado (cm)','numo'],['esp','Distância entre furos (cm)','num'],['furo','Furo','sel',[[2,'2 mm'],[3,'3 mm'],[4,'4 mm'],[5,'5 mm']]]],
   timer:[['cano','Controla o cano','pipe'],['cada','Liga a cada (minutos)','num'],['dura','Fica ligado (minutos)','num']],
+  vaso:[['formato','Formato','sel',[['redondo','Redondo'],['quadrado','Quadrado'],['pet','Garrafa PET cortada']]],['D','Diâmetro ou lado (cm)','num'],['A','Altura (cm)','num'],['mat','Material','sel',Object.entries(VASO_MAT).map(([k,v])=>[k,v[0][0].toUpperCase()+v[0].slice(1)])],...POS],
   isopor:[['parede','Onde','sel',[...WALL3,['teto','Teto'],['chao','Chão']]],['L','Comprimento (cm)','num'],['H','Altura, ou profundidade no teto e chão (cm)','num'],['e','Espessura','sel',[[1,'1 cm'],[2,'2 cm'],[3,'3 cm'],[5,'5 cm']]],['pos','Posição ao longo (cm)','num'],['pos2','Posição Z no teto e chão (cm)','num'],['y','Altura do chão (cm)','num']],
 };
 // Rodízios acrescentados aos campos das peças que rodam, como no protótipo.

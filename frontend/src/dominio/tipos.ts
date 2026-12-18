@@ -9,7 +9,7 @@
 
 export type TipoPeca =
   | 'caixa' | 'bancada' | 'estante' | 'arco' | 'jardim' | 'aquario' | 'caixad' | 'tambor'
-  | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor';
+  | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor' | 'vaso';
 
 /** Ponto 3D [x, y, z] em centímetros. */
 export type Ponto = number[];
@@ -46,6 +46,8 @@ export interface PecaBase {
   tipo?: any; n?: any; col?: any;
   // parede
   parede?: any; pos?: any; pos2?: any; grade?: any; e?: any;
+  // vaso
+  formato?: any;
   // tambor, bomba
   func?: any; em?: any; vz?: any;
   // cano
@@ -75,12 +77,13 @@ export interface PecaSuspenso extends PecaBase { type: 'suspenso' }
 export interface PecaChuveiro extends PecaBase { type: 'chuveiro' }
 export interface PecaTimer extends PecaBase { type: 'timer' }
 export interface PecaIsopor extends PecaBase { type: 'isopor' }
+export interface PecaVaso extends PecaBase { type: 'vaso' }
 
 /** União discriminada por `type`. */
 export type Peca =
   | PecaCaixa | PecaBancada | PecaEstante | PecaArco | PecaJardim | PecaAquario | PecaCaixaD
   | PecaTambor | PecaBomba | PecaCano | PecaLuz | PecaJanela | PecaSuspenso | PecaChuveiro
-  | PecaTimer | PecaIsopor;
+  | PecaTimer | PecaIsopor | PecaVaso;
 
 /** Preços por chave: [loja 1, loja 2, loja 3] (texto vazio = sem preço). */
 export type PrecosDaCotacao = Record<string, Array<number | string | null>>;

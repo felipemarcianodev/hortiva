@@ -1,4 +1,4 @@
-import { RODS, ROT } from './constantes';
+import { RODS, ROT, VASO_PET } from './constantes';
 import type { Caixa3D, Contexto, Nivel, Peca } from './tipos';
 
 /** Busca uma peça pelo id (a primeira, como o `find` do protótipo). */
@@ -17,6 +17,10 @@ export function furInfo(ctx: Contexto, o: Peca): { L: number; auto?: number; ax:
   return { L: v !== '' && v !== undefined && isFinite(+v) && +v > 0 ? +v : auto, auto, ax, dm: +pp!.dm || 25 };
 }
 
+/** Medidas do vaso [diâmetro ou lado, altura]: a garrafa PET tem medidas fixas. */
+export const medidasDoVaso = (o: Peca): [number, number] =>
+  o.formato === 'pet' ? [VASO_PET.D, VASO_PET.A] : [Math.max(5, +o.D || 30), Math.max(5, +o.A || 25)];
+
 /** Pegada no piso [largura, profundidade], já considerando a rotação. */
 export function fp(ctx: Contexto, o: Peca): [number, number] {
   let w: any, d: any;
@@ -24,6 +28,7 @@ export function fp(ctx: Contexto, o: Peca): [number, number] {
   else if (o.type === 'isopor') [w, d] = flat(o) ? [o.L, o.H] : [o.L, +o.e || 2];
   else if (o.type === 'jardim') [w, d] = o.tipo === 'pet' ? [14, 16] : [o.L, 20];
   else if (o.type === 'bomba') w = d = 10;
+  else if (o.type === 'vaso') w = d = medidasDoVaso(o)[0];
   else if (o.type === 'suspenso') w = d = +o.D || 25;
   else if (o.type === 'chuveiro') {
     if (o.forma === 'furado') { const f = furInfo(ctx, o), t = f.dm / 10 + 1; [w, d] = f.ax === 'x' ? [f.L, t] : [t, f.L]; }
@@ -43,6 +48,7 @@ export function height0(ctx: Contexto, o: Peca): number {
   if (o.type === 'tambor' || o.type === 'caixad') return o.A;
   if (o.type === 'isopor' && flat(o)) return +o.e || 2;
   if (o.type === 'bomba') return 10;
+  if (o.type === 'vaso') return medidasDoVaso(o)[1];
   if (o.type === 'luz') return 6;
   if (o.type === 'suspenso') return Math.round((+o.D || 25) * 0.8);
   if (o.type === 'chuveiro') return 4;

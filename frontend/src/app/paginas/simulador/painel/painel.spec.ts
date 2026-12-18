@@ -41,7 +41,7 @@ describe('painel', () => {
       const chaves = [...el.querySelectorAll('[data-k]')].map(e => e.getAttribute('data-k'));
       const esperadas = FIELDS['caixa'].map(f => f[0]).filter(k => !['nrod', 'hq', 'hl', 'hb'].includes(k));
       expect(chaves).toEqual(['st', 'name', ...esperadas]);
-      expect(el.querySelector('h3')?.textContent).toContain('Canteiro ou vaso');
+      expect(el.querySelector('h3')?.textContent).toContain('Canteiro');
       expect(el.querySelector<HTMLInputElement>('[data-k=L]')?.value).toBe('150');
       expect(el.querySelector<HTMLInputElement>('[data-k=fundo]')?.checked).toBe(true);
       expect(el.querySelector<HTMLSelectElement>('[data-k=rot]')?.value).toBe('0');
