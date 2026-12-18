@@ -78,6 +78,8 @@ export class EditorPecaComponent {
         ? !['cantos', 'tampa'].includes(f[0]) && (o.meio || !['mea', 'meb'].includes(f[0]))
         : !['vao', 'esa', 'esb', 'meio', 'mea', 'meb'].includes(f[0])))
       .filter(f => o.type !== 'vaso' || o.formato !== 'pet' || !['D', 'A', 'mat'].includes(f[0]))
+      .filter(f => o.type !== 'luz' || ((o.fix === 'andar' || !['nivel', 'afast'].includes(f[0])) && (o.fix === 'estaca' || f[0] !== 'estaca')))
+      .filter(f => o.type !== 'arco' || f[0] !== 'nivel' || andaresDoCanteiro(S, objs.find(x => x.id === o.host) ?? o).n > 0)
       .filter(f => o.type !== 'chuveiro' || (o.forma === 'furado' ? f[0] !== 'diam' : !['comp', 'esp', 'furo'].includes(f[0])))
       .map(([k, l, t, opts]): CampoDoEditor => {
         const v = o[k];

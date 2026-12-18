@@ -153,3 +153,22 @@ export function completarAndares(o: Peca): void {
   o.nband = Math.min(MAX_ANDARES, Math.round(+o.nband));
   for (const [k, v] of Object.entries(ANDARES_PADRAO)) if (o[k] === undefined || o[k] === '') o[k] = v;
 }
+
+/** Ponto local (no giro da peça) para o mundo, como o grupo da cena gira: 90° leva (x, z) a (z, −x). */
+export function localParaMundo(ctx: Contexto, h: Peca, lx: number, lz: number): [number, number] {
+  const B = box(ctx, h), r = +h.rot;
+  return r === 90 ? [B.cx + lz, B.cz - lx] : r === 270 ? [B.cx - lz, B.cz + lx] : [B.cx + lx, B.cz + lz];
+}
+
+/**
+ * Arco preso num canteiro com andares (Hortiva): `base` é a altura de onde ele sai, no grupo da peça
+ * hospedeira (já com os rodízios); `fora` diz se há andar acima e o arco passa por fora das estacas;
+ * `a` é a altura do arco, que por fora sobe até 15 cm acima do último andar. Sem andares, o arco é o do protótipo.
+ */
+export function arcoNoCanteiro(ctx: Contexto, o: Peca, h: Peca): { base: number; a: number; fora: boolean; nivel: number } {
+  const a0 = Math.max(20, +o.alt || 0), an = andaresDoCanteiro(ctx, h);
+  if (!an.n) return { base: height(ctx, h), a: a0, fora: false, nivel: 0 };
+  const v = o.nivel === undefined || o.nivel === '' ? an.n : Math.min(an.n, Math.max(0, Math.round(+o.nivel)));
+  const base = (v === 0 ? an.borda : an.tampos[v - 1]) + rodH(h), topo = an.tampos[an.n - 1] + rodH(h), fora = v < an.n;
+  return { base, a: fora ? Math.max(a0, topo - base + 15) : a0, fora, nivel: v };
+}

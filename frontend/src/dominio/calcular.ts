@@ -88,7 +88,8 @@ export function calcular(projeto: Projeto, ids?: string[]): Resultado {
   const iso = all.filter(p => p.k === 'isopor'), isoA = iso.reduce((s, p) => s + p.w! * p.h!, 0) / 1e4, isoBy: Record<string, number> = {};
   iso.forEach(p => { const e = +p.o!.e || 2; isoBy[e] = (isoBy[e] || 0) + 1; });
   const lights = objs.filter(o => o.type === 'luz'), pumps = objs.filter(o => o.type === 'bomba');
-  const cable = lights.reduce((s, o) => s + (o.fix === 'parede' ? 200 : Math.max(0, c.rh - (o.y + 6)) + 200), 0);
+  // Luz no canteiro com andares (Hortiva): o fio desce pela estaca até o chão e segue para a tomada.
+  const cable = lights.reduce((s, o) => s + (o.fix === 'parede' ? 200 : o.fix === 'andar' || o.fix === 'estaca' ? Math.max(0, o.y) + 200 : Math.max(0, c.rh - (o.y + 6)) + 200), 0);
   const kwh = (lights.reduce((s, o) => s + o.W, 0) * 12 + pumps.reduce((s, o) => {
     const t = proj.objs.find(x => x.type === 'timer' && porId(ctx, x.cano)?.de === o.em), f = t && +t.cada > 0 ? Math.min(1, Math.max(0, +t.dura) / +t.cada) : 1;
     return s + pumpOf(o.vz)[2] * f;

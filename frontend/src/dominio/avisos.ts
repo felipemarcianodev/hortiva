@@ -1,5 +1,5 @@
 import { WOOD } from './constantes';
-import { andaresDoCanteiro, box, height, levels, lvIdx, porId } from './geometria';
+import { andaresDoCanteiro, arcoNoCanteiro, box, height, levels, lvIdx, porId } from './geometria';
 import { cargasDosAndares, minFlow, pumpOf, rodInfo } from './calculos';
 import { route } from './canos';
 import type { Aviso, Contexto, Peca, Rota } from './tipos';
@@ -28,8 +28,12 @@ export function avisosDaPeca(ctx: Contexto, o: Peca): Aviso[] {
   if (o.type === 'arco') {
     const h = porId(ctx, o.host);
     if (!h || !WOOD.slice(0, 2).includes(h.type)) w.push(aviso(o.id, `${o.name}: escolha o canteiro ou a bancada onde ele fica preso.`));
-    else if (height(ctx, h) + o.alt + h.y > c.rh) w.push(aviso(o.id, `${o.name} passa do teto.`));
+    else { const ac = arcoNoCanteiro(ctx, o, h); if (ac.base + (ac.fora ? ac.a : o.alt) + h.y > c.rh) w.push(aviso(o.id, `${o.name} passa do teto.`)); }
     return w;
+  }
+  if (o.type === 'luz' && (o.fix === 'andar' || o.fix === 'estaca')) {
+    const h = porId(ctx, o.sobre);
+    if (!h || !andaresDoCanteiro(ctx, h).n) w.push(aviso(o.id, `${o.name}: em "Acima de", escolha um canteiro com andares de bancada.`));
   }
   if (o.type === 'janela') return w;
   if (o.type === 'chuveiro' || o.type === 'timer') {

@@ -41,6 +41,17 @@ describe('descrição das malhas', () => {
     expect(e.linhas).toEqual([]);
   });
 
+  it('luz embaixo do andar 2 do canteiro: o cone vai até o tampo do andar 1 e não há cabo até o teto', () => {
+    const r = calcular(projetoCom(peca('c1', 'caixa', { nband: 2, vao: 40, esa: 7, esb: 7, mea: 3.5, meb: 7 }),
+      peca('l1', 'luz', { fix: 'andar', sobre: 'c1', nivel: 2 })));
+    const l = r.projeto.objs[1], d = descreverPeca(r.projeto, l, agruparPartes(r).get('l1')!, opc);
+    const cone = d.malhas.find(m => m.geo.t === 'cone')!;
+    expect(cone.geo).toMatchObject({ h: 106.5 - 80 });
+    const teto = calcular(projetoCom(peca('l1', 'luz', { fix: 'teto', y: 100 })));
+    const dt = descreverPeca(teto.projeto, teto.projeto.objs[0], agruparPartes(teto).get('l1')!, opc);
+    expect(d.malhas.length + d.linhas.length).toBeLessThan(dt.malhas.length + dt.linhas.length);
+  });
+
   it('vaso: redondo vira cilindro com terra redonda e planta; quadrado vira caixa; PET fica transparente', () => {
     const r = calcular(projetoCom(peca('v1', 'vaso', { mat: 'ceramica' }), peca('v2', 'vaso', { formato: 'quadrado', mat: 'cimento' }), peca('v3', 'vaso', { formato: 'pet' })));
     const grupos = agruparPartes(r);

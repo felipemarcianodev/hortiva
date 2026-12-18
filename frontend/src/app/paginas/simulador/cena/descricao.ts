@@ -4,7 +4,7 @@
  * descrições em objetos do three.js. Mantê-las separadas permite testar sem WebGL.
  * A fonte da verdade do visual é o bloco de render de `docs/referencia/simulador.html` (função build3d).
  */
-import { box, FUNC, porId } from '../../../../dominio';
+import { andaresDoCanteiro, box, FUNC, levels, porId } from '../../../../dominio';
 import type { Contexto, Parte, Peca, Resultado, Rota } from '../../../../dominio';
 
 export type Vet = [number, number, number];
@@ -260,10 +260,12 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
     }
     if (p.k === 'luz') {
       d.malhas.push({ geo: { t: 'plano', w: 18, h: 13 }, mat: { cor: '#fff3c4', em: 0xffd86b }, pos: [0, 0.4, 0], rot: [Math.PI / 2, 0, 0] });
-      const sobre = porId(ctx, o.sobre);
-      const len = Math.max(15, Math.min(o.y - (sobre && o.fix !== 'parede' ? box(ctx, sobre).y1 : 0), 140));
+      const sobre = porId(ctx, o.sobre), noCanteiro = !!sobre && (o.fix === 'andar' || o.fix === 'estaca') && andaresDoCanteiro(ctx, sobre).n > 0;
+      // Embaixo de um andar ou numa estaca, o cone vai até a superfície logo abaixo da luz (terra ou tampo de baixo).
+      const chao = noCanteiro ? Math.max(0, ...levels(ctx, sobre!).map(l => sobre!.y + l.y).filter(y => y < o.y)) : sobre && o.fix !== 'parede' ? box(ctx, sobre).y1 : 0;
+      const len = Math.max(15, Math.min(o.y - chao, 140));
       d.malhas.push({ id, geo: { t: 'cone', r: len * 0.55, h: len, seg: 24, aberto: true }, mat: { cor: '#ffe9a8', op: 0.13 }, pos: [0, -len / 2, 0], fantasma: true });
-      if (o.fix !== 'parede') {
+      if (o.fix !== 'parede' && !noCanteiro) {
         const cl = c.rh - o.y - 6;
         if (cl > 0) d.malhas.push({ geo: { t: 'cilindro', rs: 0.35, ri: 0.35, h: cl, seg: 6 }, mat: { cor: '#1b1d1f' }, pos: [0, 6 + cl / 2, 0] });
       }

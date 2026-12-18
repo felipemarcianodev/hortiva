@@ -1,4 +1,4 @@
-import { box, fp, height, jw, porId, rodH } from './geometria';
+import { andaresDoCanteiro, box, fp, height, jw, localParaMundo, porId, rodH } from './geometria';
 import { route } from './canos';
 import type { Contexto, Peca } from './tipos';
 
@@ -54,7 +54,24 @@ export function place(ctx: Contexto, o: Peca): void {
   }
   if (o.type === 'luz') {
     o.rot = 0;
-    const h = porId(ctx, o.sobre);
+    const h = porId(ctx, o.sobre), an = h && andaresDoCanteiro(ctx, h);
+    if (h && an && an.n && (o.fix === 'andar' || o.fix === 'estaca')) {
+      // Luz presa no canteiro com andares (Hortiva): embaixo de um tampo, afastada do centro, ou numa estaca.
+      const T = c.tt, base = h.y + rodH(h);
+      if (o.fix === 'andar') {
+        const k = Math.min(an.n, Math.max(1, Math.round(+o.nivel || 1)));
+        o.nivel = k;
+        const dx = Math.min(Math.max(-(h.L / 2 - 10), +o.afast || 0), h.L / 2 - 10), [x, z] = localParaMundo(ctx, h, dx, 0);
+        o.x = x - 10; o.z = z - 7.5; o.y = base + an.tampos[k - 1] - T - c.cs - 6;
+      } else {
+        const e = Math.min(4, Math.max(1, Math.round(+o.estaca || 1))), sx = e % 2 ? -1 : 1, sz = e <= 2 ? -1 : 1;
+        o.estaca = e;
+        const xe = h.L / 2 - T - an.esa - 10, ze = h.W / 2 - T - an.esb - 7.5, [x, z] = localParaMundo(ctx, h, sx * Math.max(0, xe), sz * Math.max(0, ze));
+        o.x = x - 10; o.z = z - 7.5;
+        o.y = Math.min(Math.max(base + an.borda + 5, +o.y || 0), base + an.tampos[an.n - 1] - T - c.cs - 6);
+      }
+      return;
+    }
     if (h && o.fix !== 'parede') {
       const B = box(ctx, h), top = Math.max(B.y1, ...ctx.objs.filter(x => x.apoio === h.id).map(x => box(ctx, x).y1));
       o.x = B.cx - 10; o.z = B.cz - 7.5; o.y = top + Math.max(0, +o.dist || 0);

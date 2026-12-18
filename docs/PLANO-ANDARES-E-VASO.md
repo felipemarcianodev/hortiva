@@ -130,8 +130,9 @@
 - **Pronto quando:** um andar de 150 cm com aquário de 100 L passa do limite sem reforço e fica dentro com reforço, com os números conferidos à mão no teste.
 
 ### Fase 4 — Arco e luzes nos andares
-- [ ] Campo `nivel` do arco e o arco por fora quando há andar acima.
-- [ ] Luz embaixo do andar e na estaca (`fix: 'andar'` e `fix: 'estaca'`), na cena e no cálculo de fio.
+- [x] Campo `nivel` do arco e o arco por fora quando há andar acima: os postes ficam um caibro para fora de cada lado e o arco passa 15 cm acima do último andar (`arcoNoCanteiro`). O aviso de teto usa a altura nova.
+- [x] Luz embaixo do andar e na estaca (`fix: 'andar'` e `fix: 'estaca'`), na cena e no cálculo de fio. Embaixo do andar, a luz fica logo abaixo do quadro do tampo, com o afastamento do centro limitado ao canteiro; na estaca, por dentro do canto escolhido, entre a terra e o último andar. O fio desce pela estaca até o chão e segue 2 m até a tomada; não há cabo até o teto. O cone de luz vai até a superfície logo abaixo.
+- [x] Aviso quando a luz presa no canteiro aponta para uma peça sem andares.
 - **Pronto quando:** o arco no andar 1 de um canteiro com 2 andares aparece por fora das estacas, e uma luz embaixo do andar 2 ilumina o andar 1, com o fio na lista de compras.
 
 ### Fase 5 — Furo, pingadeira, travamento e avisos de segurança

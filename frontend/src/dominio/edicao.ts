@@ -534,7 +534,13 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
       if (DESFAZ_CANO.some(k => o[k] !== undefined && o[k] !== '')) main.push(['Voltar ao traçado automático', 'rauto']);
       break;
     }
-    case 'luz': sel('W', 'Potência', [[20, '20 W'], [30, '30 W'], [40, '40 W'], [50, '50 W'], [100, '100 W']]); fsel('fix'); break;
+    case 'luz': {
+      sel('W', 'Potência', [[20, '20 W'], [30, '30 W'], [40, '40 W'], [50, '50 W'], [100, '100 W']]); fsel('fix');
+      const h = achar(S, o.sobre), n = h ? andaresDoCanteiro(S, h).n : 0;
+      if (o.fix === 'andar' && n) nums('nivel', 'Embaixo do andar', 1, n);
+      if (o.fix === 'estaca' && n) fsel('estaca');
+      break;
+    }
     case 'isopor':
       fsel('parede'); fsel('e');
       if (!flat(o)) main.push(['Recortar em volta das peças', 'm:isocut']);

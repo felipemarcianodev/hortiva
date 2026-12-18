@@ -1,5 +1,5 @@
 import { FUNC, RODS, WOOD } from './constantes';
-import { andaresDoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
+import { andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
 import type { Contexto, Parte, Peca, Ponto } from './tipos';
 
 /** Peças físicas (tábuas, caibros, visuais) que compõem uma peça do projeto. */
@@ -71,7 +71,9 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
   if (o.type === 'arco') {
     const h = porId(ctx, o.host);
     if (h && WOOD.slice(0, 2).includes(h.type)) {
-      const top = height(ctx, h), along = o.dir === 'larg', span = along ? h.W : h.L, a = Math.max(20, +o.alt || 0);
+      const ac = arcoNoCanteiro(ctx, o, h), top = ac.base, along = o.dir === 'larg', a = ac.a;
+      // Por fora (há andar acima): os postes ficam do lado de fora do canteiro.
+      const span = (along ? h.W : h.L) + (ac.fora ? 2 * cs : 0);
       const pt = (u: number, y: number): Ponto => along ? [0, y, u] : [u, y, 0];
       if (o.mat === 'ferro') {
         const len = 2 * a * 0.7 + Math.PI * Math.sqrt(((span / 2) ** 2 + (a * 0.3) ** 2) / 2);
