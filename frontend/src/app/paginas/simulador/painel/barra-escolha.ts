@@ -8,7 +8,7 @@ import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
   template: `
     @if (store.escolha(); as e) {
       <div class="pickbar" role="status">
-        <span>{{ e.texto }}</span>
+        <span>{{ e.texto }} <small class="esc">(Esc cancela)</small></span>
         <button type="button" (click)="store.encerrarEscolha()">Cancelar</button>
       </div>
     }`,

@@ -49,9 +49,16 @@
       <p class="hint full" [class.erro]="d.erro">{{ d.texto }}</p>
     }
   </div>
-  <div class="act">
-    @for (b of botoes().acoes; track b.m) {
-      <button type="button" [attr.data-m]="b.m" [attr.aria-label]="b.aria" [class.del]="b.perigo" (click)="acao(b.m)">{{ b.rotulo }}</button>
+  @if (botoes().acoes.length) {
+    <div class="act">
+      @for (b of botoes().acoes; track b.m) {
+        <button type="button" [attr.data-m]="b.m" [attr.aria-label]="b.aria" (click)="acao(b.m)">{{ b.rotulo }}</button>
+      }
+    </div>
+  }
+  <div class="act rodape">
+    @for (b of botoes().rodape; track b.m) {
+      <button type="button" [attr.data-m]="b.m" [class.del]="b.perigo" [title]="b.atalho ? b.rotulo + ' (' + b.atalho + ')' : ''" (click)="acao(b.m)">{{ b.rotulo }}</button>
     }
   </div>
 } @else {

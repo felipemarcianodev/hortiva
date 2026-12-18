@@ -8,6 +8,7 @@
     <app-indicador-salvamento />
     <app-menu-contexto />
     <app-barra-escolha />
+    <p class="aviso3d" role="status" aria-live="polite" data-testid="aviso-3d" [class.visivel]="!!store.aviso3d()">{{ store.aviso3d()?.texto }}</p>
     <div class="over">
       <div class="views">
         <app-ajustes-selecao />

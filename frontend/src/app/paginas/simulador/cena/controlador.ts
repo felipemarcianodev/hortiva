@@ -114,6 +114,7 @@ export class ControladorCena {
     if (!e) return;
     const estado: EstadoDeCena = {
       resultado: this.resultadoAtual, selId: e.selId, opcoes: e.opcoes, viz: this.viz, escolha: e.escolha, elevacao: this.elevacao,
+      arrastando: !!this.arraste?.iniciado,
     };
     const enquadrar = this.precisaEnquadrar;
     this.precisaEnquadrar = false;
@@ -339,7 +340,7 @@ export class ControladorCena {
     const viz = this.viz;
     this.viz = null;
     if (viz) this.soltar(viz.id);
-    this.dentro(() => this.emitir({ tipo: 'alterar', pecaId: a.peca.id, patch }));
+    this.dentro(() => this.emitir({ tipo: 'alterar', pecaId: a.peca.id, patch, ...(viz ? { sobre: viz.target } : {}) }));
     // Se a store não trouxer resultado novo (alteração recusada), volta ao estado salvo.
     this.recuo = setTimeout(() => {
       this.recuo = null;

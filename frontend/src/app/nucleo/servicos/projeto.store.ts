@@ -42,6 +42,9 @@ export interface Confirmacao {
 /** O que o prototipo guarda no desfazer, no JSON exportado e na cópia. */
 const fotografar = (p: Projeto): string => JSON.stringify({ cfg: p.cfg, objs: p.objs, seq: p.seq, quotes: p.quotes });
 
+/** Tempo do aviso curto sobre o 3D. */
+export const AVISO_3D_MS = 4000;
+
 /**
  * Estado do simulador: o projeto, a seleção, o desfazer e o refazer (por instantâneos) e a persistência.
  * A cena 3D é só uma projeção deste estado (ADR-004).
@@ -63,6 +66,9 @@ export class ProjetoStore {
   readonly enquadrar = signal(0);
   readonly aba = signal<AbaDoPainel>('pecas');
   readonly mensagem = signal('');
+  /** Aviso curto sobre o 3D (recusa, peça adicionada, peça empilhada); some sozinho. */
+  readonly aviso3d = signal<{ texto: string; n: number } | null>(null);
+  private contadorDeAvisos = 0;
   readonly menu = signal<MenuAberto | null>(null);
   readonly escolha = signal<{ pecaId: string; campo: 'de' | 'para'; texto: string } | null>(null);
   readonly confirmacao = signal<Confirmacao | null>(null);
@@ -215,7 +221,7 @@ export class ProjetoStore {
 
   /** Aplica o resultado de uma operação de edição (mensagem, modo de escolha e confirmações incluídos). */
   aplicar(r: ResultadoEdicao, chave?: string): void {
-    if (r.aviso) { this.mensagem.set(r.aviso); return; }
+    if (r.aviso) { this.mensagem.set(r.aviso); this.avisar(r.aviso); return; }
     if (!r.confirmar) this.registrar(r.projeto, chave);
     if (r.escolha) this.iniciarEscolha(r.escolha.pecaId, r.escolha.campo);
   }
@@ -225,7 +231,25 @@ export class ProjetoStore {
     this.salvar();
   }
 
-  adicionar(botao: string): void { this.aplicar(adicionarPeloBotao(this.base(), botao)); }
+  adicionar(botao: string): void {
+    const antes = new Set(this.base().objs.map(o => o.id));
+    this.aplicar(adicionarPeloBotao(this.base(), botao));
+    const novas = this.base().objs.filter(o => !antes.has(o.id));
+    if (novas.length === 1) this.avisar(`${this.nomeDe(novas[0].id)} adicionado`);
+    else if (novas.length > 1) this.avisar(`${novas.length} peças adicionadas`);
+  }
+
+  /** Mostra um aviso curto sobre o 3D por `ms` milissegundos (o último aviso substitui o anterior). */
+  avisar(texto: string, ms = AVISO_3D_MS): void {
+    const n = ++this.contadorDeAvisos;
+    this.aviso3d.set({ texto, n });
+    setTimeout(() => { if (this.aviso3d()?.n === n) this.aviso3d.set(null); }, ms);
+  }
+
+  private nomeDe(id: string): string {
+    const o = this.base().objs.find(x => x.id === id) as { name?: string; type?: string } | undefined;
+    return (o?.name || o?.type || 'Peça').trim();
+  }
 
   /** Handler `input` do editor: um passo por campo, agrupando a digitação seguida. */
   alterarCampo(pecaId: string, campo: string, valor: string | boolean, tipo: 'number' | 'checkbox' | 'texto'): void {
@@ -346,7 +370,10 @@ export class ProjetoStore {
   aplicarEvento(ev: EventoCena): void {
     switch (ev.tipo) {
       case 'selecionar': this.selecionar(ev.pecaId); break;
-      case 'alterar': this.registrar(aplicarPatch(this.base(), ev.pecaId, ev.patch)); break;
+      case 'alterar':
+        this.registrar(aplicarPatch(this.base(), ev.pecaId, ev.patch));
+        if (ev.sobre) this.avisar(`Em cima de ${this.nomeDe(ev.sobre)}`);
+        break;
       case 'menuPeca':
         this.selecionadaId.set(ev.pecaId);
         this.abrirMenu({ tipo: 'peca', pecaId: ev.pecaId, x: ev.clienteX, y: ev.clienteY });

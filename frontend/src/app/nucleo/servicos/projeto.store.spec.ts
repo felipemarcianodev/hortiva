@@ -20,6 +20,30 @@ describe('ProjetoStore', () => {
     expect(store.resultado().objs).toHaveLength(8);
   });
 
+  it('aviso curto sobre o 3D: peça adicionada, peça empilhada e recusa; some sozinho e o último vence', () => {
+    vi.useFakeTimers();
+    try {
+      store.adicionar('caixa');
+      expect(store.aviso3d()?.texto).toMatch(/ adicionado$/);
+      const nome = (store.projeto().objs.find(o => o.id === 'o1') as { name: string }).name;
+      store.aplicarEvento({ tipo: 'alterar', pecaId: 'o9', patch: { x: 10 }, sobre: 'o1' });
+      expect(store.aviso3d()?.texto).toBe(`Em cima de ${nome}`);
+      vi.advanceTimersByTime(2000);
+      store.avisar('outro');
+      vi.advanceTimersByTime(2500);
+      expect(store.aviso3d()?.texto).toBe('outro');
+      vi.advanceTimersByTime(1600);
+      expect(store.aviso3d()).toBeNull();
+      store.aplicarEvento({ tipo: 'alterar', pecaId: 'o9', patch: { x: 20 }, sobre: '' });
+      expect(store.aviso3d()).toBeNull();
+      store.aplicar({ projeto: store.projeto(), aviso: 'Não cabe aqui' });
+      expect(store.aviso3d()?.texto).toBe('Não cabe aqui');
+      expect(store.mensagem()).toBe('Não cabe aqui');
+      store.aplicarEvento({ tipo: 'alterar', pecaId: 'o9', patch: { x: 30 }, sobre: 'xx' });
+      expect(store.aviso3d()?.texto).toBe('Em cima de Peça');
+    } finally { vi.useRealTimers(); }
+  });
+
   it('cada ação vira um passo; desfazer e refazer andam pelos instantâneos', () => {
     store.adicionar('caixa');
     expect(store.projeto().objs).toHaveLength(9);

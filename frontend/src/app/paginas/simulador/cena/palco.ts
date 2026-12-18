@@ -38,6 +38,8 @@ export interface EstadoDeCena {
   escolha: ModoEscolha | null;
   /** Peça recém-solta, ainda descendo (animação de soltar). */
   elevacao: { id: string; lift: number } | null;
+  /** Arraste em andamento: as réguas da peça aparecem mesmo desligadas, como rótulo da posição. */
+  arrastando?: boolean;
 }
 
 export class Palco {
@@ -150,7 +152,7 @@ export class Palco {
     const mats = this.mats;
 
     this.montarComodo(c.rw, c.rd, c.rh);
-    if (e.opcoes.guias) adicionarGuias(this.sala, descreverGuias(ctx, e.selId ? porId(ctx, e.selId) : undefined), mats);
+    if (e.opcoes.guias || e.arrastando) adicionarGuias(this.sala, descreverGuias(ctx, e.selId ? porId(ctx, e.selId) : undefined), mats);
 
     const partes = agruparPartes(r);
     const sel = e.opcoes.selecao ?? SELECAO_PADRAO, corSel = corEmNumero(sel.cor), esp = ESPESSURAS[sel.contorno];

@@ -17,6 +17,7 @@
   button[aria-pressed=true] .dot { box-shadow: 0 0 0 2px #fff; }
   button[aria-pressed=true]:focus-visible { outline-color: var(--ink); outline-offset: 4px; }
   button.bad { border-color: #c0392b; border-width: 2px; }
+  button.eleg { border-color: #2ecc71; border-width: 2px; box-shadow: 0 0 0 2px rgba(46, 204, 113, .35); }
   button.excluir-projeto { min-width: 40px; padding: 0; color: var(--mut); }
   button.excluir-projeto:hover { color: #c0392b; border-color: #c0392b; }
   .via { font-size: 12px; opacity: .75; margin-left: 4px; } }
@@ -33,7 +34,9 @@
   p.erro { color: #c0392b; font-weight: 600; } }
 .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;
   button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; min-height: 44px; min-width: 44px; padding: 0 12px; }
-  .del { color: var(--acc); border-color: var(--acc); } }
+  .del { color: #c0392b; border-color: #c0392b; } }
+.act.rodape { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); justify-content: space-between; }
+.act.rodape .del { margin-left: auto; }
 .hint { color: var(--mut); font-size: 15px; }
 .wl { margin: 0; padding-left: 18px; li { margin: 4px 0; } button { border: 1px solid currentColor; background: none; color: inherit; border-radius: 8px; padding: 2px 10px; font-size: 13px; margin-left: 4px; min-height: 28px; } }
 .warn { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: light-dark(#fde9e1, #3a1d12); color: light-dark(#7a2a0c, #ffc2a8); font-size: 15px; .msg { margin: 0; } }
@@ -55,3 +58,4 @@
   hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; } }
 .pickbar { position: absolute; top: 34px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--acc); color: #fff; border-radius: 12px; padding: 8px 8px 8px 14px; font-weight: 600; z-index: 2;
   button { background: #fff; color: #7a2a0c; border: 0; border-radius: 10px; min-height: 40px; padding: 0 14px; font-weight: 700; } }
+.pickbar .esc { font-weight: 400; opacity: .85; }

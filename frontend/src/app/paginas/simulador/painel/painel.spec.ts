@@ -97,6 +97,7 @@ describe('painel', () => {
       expect(el.querySelector<HTMLSelectElement>('[data-k=para]')?.value).toBe('o3');
       expect(el.querySelector<HTMLInputElement>('[data-k=ry]')?.placeholder).toContain('automático');
       expect(el.querySelector('[data-m=pick-de]')).not.toBeNull();
+      expect(el.textContent).toContain('azul é a saída, amarela é a curva e verde é a chegada');
     });
 
     it('tamanho pronto do tambor troca as medidas', async () => {
@@ -108,9 +109,13 @@ describe('painel', () => {
       expect((store.projeto().objs.find(o => o.id === 'o3') as any)).toMatchObject({ vol: 20, D: 28 });
     });
 
-    it('excluir pelo botão tira a peça', async () => {
+    it('excluir pelo botão tira a peça; Duplicar e Excluir ficam na linha do rodapé', async () => {
       store.selecionar('o8');
       const { el } = await montar(EditorPecaComponent);
+      expect([...el.querySelectorAll('.act.rodape button')].map(b => b.getAttribute('data-m'))).toEqual(['dup', 'del']);
+      expect(el.querySelector('.act.rodape [data-m=del]')!.classList.contains('del')).toBe(true);
+      expect(el.querySelector('.act.rodape [data-m=del]')!.getAttribute('title')).toBe('Excluir (Delete)');
+      expect(el.querySelector('.act:not(.rodape) [data-m=dup]')).toBeNull();
       el.querySelector<HTMLButtonElement>('[data-m=del]')!.click();
       expect(store.projeto().objs.some(o => o.id === 'o8')).toBe(false);
     });
@@ -166,6 +171,13 @@ describe('painel', () => {
       const { fx, el } = await montar(PainelComponent);
       const desfazer = el.querySelector<HTMLButtonElement>('#undo')!;
       expect(desfazer.disabled).toBe(true);
+      expect(desfazer.getAttribute('aria-keyshortcuts')).toBe('Control+Z');
+      // fixo acima das abas: continua lá na aba Cômodo
+      el.querySelector<HTMLButtonElement>('[data-st=comodo]')!.click();
+      fx.detectChanges();
+      expect(el.querySelector('#undo')).toBe(desfazer);
+      el.querySelector<HTMLButtonElement>('[data-st=pecas]')!.click();
+      fx.detectChanges();
       el.querySelector<HTMLButtonElement>('[data-t=caixa]')!.click();
       fx.detectChanges();
       expect(store.projeto().objs).toHaveLength(9);
@@ -255,7 +267,9 @@ describe('painel', () => {
       expect(el.querySelector('.pickbar')).toBeNull();
       store.iniciarEscolha('o5', 'de');
       fx.detectChanges();
-      expect(el.querySelector('.pickbar span')?.textContent).toBe('Toque na peça de onde o cano sai');
+      expect(el.querySelector('.pickbar span')?.textContent?.trim()).toBe('Toque na peça de onde o cano sai (Esc cancela)');
+      const lista = await montar(PainelComponent);
+      expect(lista.el.querySelectorAll('#objs button.eleg').length).toBe(store.modoEscolha()!.elegiveis.length);
       el.querySelector<HTMLButtonElement>('.pickbar button')!.click();
       fx.detectChanges();
       expect(el.querySelector('.pickbar')).toBeNull();

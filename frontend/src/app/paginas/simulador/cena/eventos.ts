@@ -25,7 +25,7 @@ export interface Superficie {
 export type EventoCena =
   | { tipo: 'selecionar'; pecaId: string | null }
   /** Fim do arraste: campos novos da peça, como o drop() do protótipo grava. */
-  | { tipo: 'alterar'; pecaId: string; patch: Record<string, unknown> }
+  | { tipo: 'alterar'; pecaId: string; patch: Record<string, unknown>; /** Peça em que a arrastada foi empilhada ('' = chão). */ sobre?: string }
   | { tipo: 'menuPeca'; pecaId: string; clienteX: number; clienteY: number }
   | { tipo: 'menuSuperficie'; superficie: Superficie; clienteX: number; clienteY: number; vista?: 'conf' | 'confteto' }
   | { tipo: 'escolhida'; pecaId: string };

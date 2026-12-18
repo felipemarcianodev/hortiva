@@ -19,7 +19,7 @@ export interface CampoDoEditor {
   dica?: string;
 }
 
-export interface BotaoDoEditor { m: string; rotulo: string; aria?: string; perigo?: boolean }
+export interface BotaoDoEditor { m: string; rotulo: string; aria?: string; perigo?: boolean; atalho?: string }
 export interface DicaDoEditor { texto: string; erro?: boolean }
 
 /** Texto do timer (timerInfo do protótipo). */
@@ -127,6 +127,9 @@ export class EditorPecaComponent {
       const f = furInfo(S, o), n = Math.max(1, Math.floor(f.L / Math.max(2, +o.esp || 10)));
       out.push({ texto: `Cano de ${f.dm} mm com ${fmt(f.L, 0)} cm, fechado nas duas pontas, com ${n} furos de ${+o.furo || 3} mm, um a cada ${+o.esp || 10} cm. A água chega pelo meio, num tê.` });
     }
+    if (o.type === 'cano' && route(S, o)) {
+      out.push({ texto: 'No 3D, arraste as bolinhas do cano: azul é a saída, amarela é a curva e verde é a chegada.' });
+    }
     if (o.type === 'cano' && !route(S, o)) {
       out.push({
         erro: true,
@@ -163,9 +166,9 @@ export class EditorPecaComponent {
     return out;
   });
 
-  protected readonly botoes = computed<{ acoes: BotaoDoEditor[] }>(() => {
+  protected readonly botoes = computed<{ acoes: BotaoDoEditor[]; rodape: BotaoDoEditor[] }>(() => {
     const o: any = this.peca();
-    if (!o) return { acoes: [] };
+    if (!o) return { acoes: [], rodape: [] };
     const S = this.store.normalizado(), b: BotaoDoEditor[] = [];
     if (o.type === 'cano') b.push({ m: 'pick-de', rotulo: 'Tocar na saída no 3D' }, { m: 'pick-para', rotulo: 'Tocar na chegada no 3D' });
     else if (PLACE.includes(o.type)) b.push({ m: 'pipe', rotulo: 'Ligar um cano daqui' });
@@ -181,8 +184,7 @@ export class EditorPecaComponent {
         { m: '+y', rotulo: 'Subir' }, { m: '-y', rotulo: 'Descer' });
       if (o.type !== 'luz') b.push({ m: 'rot', rotulo: 'Girar' });
     }
-    b.push({ m: 'dup', rotulo: 'Duplicar' }, { m: 'del', rotulo: 'Excluir', perigo: true });
-    return { acoes: b };
+    return { acoes: b, rodape: [{ m: 'dup', rotulo: 'Duplicar' }, { m: 'del', rotulo: 'Excluir', perigo: true, atalho: 'Delete' }] };
   });
 
   /** Valor mostrado: enquanto a pessoa digita, mantém o texto dela (o protótipo não redesenha o campo). */

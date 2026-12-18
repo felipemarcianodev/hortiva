@@ -19,3 +19,13 @@ test.describe('aparência da seleção', () => {
     expect(await page.locator('#json').inputValue().catch(() => '')).not.toContain('00c2ff');
   });
 });
+
+test.describe('retorno de cada ação', () => {
+  test('adicionar mostra o aviso curto sobre o 3D, que some sozinho', async ({ page }) => {
+    await abrirComProjeto(page, projeto(peca('b1', 'bancada', { name: 'Bancada', x: 60, z: 40 })));
+    await page.locator('.add [data-t=tambor]').click();
+    await expect(page.getByTestId('aviso-3d')).toHaveText(/adicionado$/);
+    await expect(page.getByTestId('aviso-3d')).toHaveText('', { timeout: 8000 });
+    await expect(page.locator('#undo')).toHaveAttribute('aria-keyshortcuts', 'Control+Z');
+  });
+});

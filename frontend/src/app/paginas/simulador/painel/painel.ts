@@ -22,6 +22,8 @@ export class PainelComponent {
   protected readonly store = inject(ProjetoStore);
   protected readonly texto = signal('');
   private readonly el = inject(ElementRef<HTMLElement>);
+  /** No modo de escolha, as peças que podem ser a ponta do cano também ficam marcadas na lista. */
+  protected readonly elegiveis = computed(() => new Set(this.store.modoEscolha()?.elegiveis ?? []));
 
   constructor() {
     // A peça selecionada (no 3D, pelo aviso ou recém-adicionada) fica visível na lista, que tem rolagem própria.
