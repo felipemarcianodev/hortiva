@@ -67,11 +67,54 @@ export function adicionarDescricao(grupo: Object3D, d: DescCena, mats: Materiais
 }
 
 /** Libera as geometrias de um grupo e esvazia (os materiais ficam no cache). */
+/**
+ * Contorno de seleção (Hortiva), com véu translúcido opcional (`veu` = opacidade): para cada malha visível da peça, uma casca um pouco maior, desenhada pelo lado
+ * de trás. Só a borda em volta da peça aparece, com `espessura` cm de cada lado. Malhas achatadas (planos),
+ * fantasmas e as que não ficam centradas na origem (tubos) não ganham casca.
+ */
+export function adicionarContorno(grupo: Object3D, cor: number, espessura: number, mats: Materiais, op = 1, veu = 0): number {
+  const malhas: Mesh[] = [];
+  grupo.traverse(x => { if ((x as Mesh).isMesh && x.visible && !x.userData['ghost'] && !x.userData['contorno']) malhas.push(x as Mesh); });
+  const mat = mats.contorno(cor, op);
+  let n = 0;
+  for (const m of malhas) {
+    const g = m.geometry;
+    if (!g.boundingBox) g.computeBoundingBox();
+    const b = g.boundingBox!, tam = new Vector3(), centro = new Vector3();
+    b.getSize(tam); b.getCenter(centro);
+    if (centro.length() > 0.5 || Math.min(tam.x, tam.y, tam.z) < 0.05) continue;
+    const f = (s: number, e: number): number => 1 + 2 * espessura / Math.max(0.05, s * Math.abs(e));
+    const f2 = (s: number, e: number): number => 1 + 0.3 / Math.max(0.05, s * Math.abs(e));
+    const casca = new Mesh(g, mat);
+    casca.position.copy(m.position);
+    casca.rotation.copy(m.rotation);
+    casca.scale.set(m.scale.x * f(tam.x, m.scale.x), m.scale.y * f(tam.y, m.scale.y), m.scale.z * f(tam.z, m.scale.z));
+    casca.userData['contorno'] = 1;
+    casca.userData['ghost'] = 1;
+    casca.renderOrder = m.renderOrder;
+    m.parent!.add(casca);
+    if (veu > 0) {
+      // Véu um fio maior que a peça (0,15 cm de cada lado), para não brigar com a superfície dela.
+      const v = new Mesh(g, mats.veu(cor, veu));
+      v.position.copy(m.position);
+      v.rotation.copy(m.rotation);
+      v.scale.set(m.scale.x * f2(tam.x, m.scale.x), m.scale.y * f2(tam.y, m.scale.y), m.scale.z * f2(tam.z, m.scale.z));
+      v.userData['contorno'] = 1;
+      v.userData['ghost'] = 1;
+      v.renderOrder = m.renderOrder + 1;
+      m.parent!.add(v);
+    }
+    n++;
+  }
+  return n;
+}
+
 export function limpar(g: Object3D): void {
   while (g.children.length) {
     const m = g.children.pop()!;
     m.traverse(x => {
-      (x as Mesh).geometry?.dispose();
+      // A casca do contorno usa a geometria da própria peça: quem libera é a peça.
+      if (!x.userData['contorno']) (x as Mesh).geometry?.dispose();
       // Ajudantes do three (grade, caixa de seleção) criam o próprio material: só eles são liberados aqui.
       if (x.userData['proprio']) ((x as Mesh).material as { dispose(): void }).dispose();
     });

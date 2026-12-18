@@ -26,6 +26,22 @@ describe('Simulador (página)', () => {
     TestBed.overrideComponent(Simulador, { remove: { imports: [CenaComponent] }, add: { imports: [CenaFalsa] } });
   });
 
+  it('o botão "Peça" fica desativado sem seleção, e a barra do 3D tem o ⚙ da seleção', async () => {
+    const fx = TestBed.createComponent(Simulador);
+    await fx.whenStable();
+    fx.detectChanges();
+    const el = fx.nativeElement as HTMLElement, store = TestBed.inject(ProjetoStore);
+    expect(el.querySelector('.over [data-testid=abrir-ajustes]')).not.toBeNull();
+    store.selecionar(null);
+    fx.detectChanges();
+    expect(el.querySelector<HTMLButtonElement>('button[data-v=sel]')!.disabled).toBe(true);
+    store.selecionar('o1');
+    fx.detectChanges();
+    expect(el.querySelector<HTMLButtonElement>('button[data-v=sel]')!.disabled).toBe(false);
+    const cena = fx.debugElement.query((d) => d.componentInstance instanceof CenaFalsa).componentInstance as CenaFalsa;
+    expect(cena.opcoes().selecao).toEqual({ cor: '#ff2bd6', contorno: 'medio' });
+  });
+
   it('monta o painel e o 3D, e leva os eventos da cena ao estado', async () => {
     const fx = TestBed.createComponent(Simulador);
     await fx.whenStable();

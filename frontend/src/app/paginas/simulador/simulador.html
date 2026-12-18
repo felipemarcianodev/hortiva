@@ -2,7 +2,7 @@
 <main class="work">
   <app-painel />
   <div id="stage" class="palco" aria-label="Modelo 3D do espaço">
-    <app-cena [resultado]="store.resultado()" [selecionadaId]="store.selecionadaId()" [opcoes]="store.opcoes()"
+    <app-cena [resultado]="store.resultado()" [selecionadaId]="store.selecionadaId()" [opcoes]="store.opcoesDaCena()"
       [enquadrar]="store.enquadrar()" [modoEscolha]="store.modoEscolha()" (evento)="store.aplicarEvento($event)" />
     @if (store.exemploVisivel()) { <div class="tag" id="extag">Exemplo inicial para você editar ou apagar</div> }
     <app-indicador-salvamento />
@@ -10,11 +10,12 @@
     <app-barra-escolha />
     <div class="over">
       <div class="views">
+        <app-ajustes-selecao />
         <label class="chip"><input id="guides" type="checkbox" [checked]="store.opcoes().guias" (change)="store.alternarOpcao('guias')" style="width:20px;height:20px"> <span>Réguas</span></label>
         <label class="chip"><input id="onlyq" type="checkbox" [checked]="store.opcoes().soEmCotacao" (change)="store.alternarOpcao('soEmCotacao')" style="width:20px;height:20px"> <span>Só<span class="lg"> em</span> cotação</span></label>
       </div>
       <div class="views">
-        @for (v of vistas; track v.v) { <button type="button" [attr.data-v]="v.v" (click)="vista(v.v)">{{ v.rotulo }}</button> }
+        @for (v of vistas; track v.v) { <button type="button" [attr.data-v]="v.v" [disabled]="v.v === 'sel' && !store.selecionadaId()" [title]="v.v === 'sel' && !store.selecionadaId() ? 'Selecione uma peça para enquadrar' : ''" (click)="vista(v.v)">{{ v.rotulo }}</button> }
       </div>
     </div>
   </div>

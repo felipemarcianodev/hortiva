@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { calcular } from '../../../../dominio';
+import { box, calcular, route } from '../../../../dominio';
 import { peca, projetoCom } from '../../../../dominio/auxiliar';
 import {
-  agruparPartes, descreverCano, descreverMarcador, descreverPeca, descreverRotulo, esmaecer, posicaoDaAlcaDaCurva, TONES,
+  agruparPartes, caixaParaVista, corDoCano, descreverCano, descreverMarcador, descreverPeca, descreverRotulo, esmaecer, posicaoDaAlcaDaCurva, TONES,
   textoDoRotulo, transformacaoDoGrupo,
 } from './descricao';
 import { descreverGuias, paredeDaPeca } from './guias';
@@ -61,6 +61,29 @@ describe('descrição das malhas', () => {
     expect(giradas[0].rot![2]).toBeCloseTo(-giradas[1].rot![2], 9);
   });
 
+  it('cano selecionado usa a cor de seleção escolhida pelo usuário', () => {
+    const r = calcular(projetoCom(peca('t1', 'tambor', { x: 10, z: 10 }), peca('c1', 'caixa', { x: 150, z: 10 }), peca('p1', 'cano', { de: 't1', para: 'c1' })));
+    const p = r.projeto.objs[2];
+    const d = descreverCano(r.projeto, p, route(r.projeto, p), { selId: 'p1', soEmCotacao: false, corSelecao: '#00c2ff' });
+    expect(d.malhas.filter(m => !m.alca).every(m => m.mat.cor === '#00c2ff')).toBe(true);
+    expect(corDoCano(p, false, false, '#00c2ff')).toBe('#b0734a');
+    expect(corDoCano(p, true, true, '#00c2ff')).toBe('#9aa3a8');
+  });
+
+  it('vista "Peça": enquadra a peça, a rota do cano e a peça que segura o arco', () => {
+    const r = calcular(projetoCom(peca('t1', 'tambor', { x: 10, z: 10 }), peca('c1', 'caixa', { x: 150, z: 10 }),
+      peca('p1', 'cano', { de: 't1', para: 'c1' }), peca('a1', 'arco', { host: 'c1' })));
+    const ctx = r.projeto, [, c1, p1, a1] = ctx.objs;
+    expect(caixaParaVista(ctx, undefined)).toBeNull();
+    expect(caixaParaVista(ctx, c1)).toEqual(box(ctx, c1));
+    expect(caixaParaVista(ctx, a1)).toEqual(box(ctx, c1));
+    const cx = caixaParaVista(ctx, p1)!, rt = route(ctx, p1)!;
+    expect(cx.x0).toBe(Math.min(...rt.pts.map(q => q[0])));
+    expect(cx.y1).toBe(Math.max(...rt.pts.map(q => q[1])));
+    expect(caixaParaVista(ctx, { ...a1, host: 'x' } as never)).toBeNull();
+    expect(caixaParaVista(ctx, { ...p1, para: '' } as never)).toBeNull();
+  });
+
   it('vaso: redondo vira cilindro com terra redonda e planta; quadrado vira caixa; PET fica transparente', () => {
     const r = calcular(projetoCom(peca('v1', 'vaso', { mat: 'ceramica' }), peca('v2', 'vaso', { formato: 'quadrado', mat: 'cimento' }), peca('v3', 'vaso', { formato: 'pet' })));
     const grupos = agruparPartes(r);
@@ -80,7 +103,7 @@ describe('descrição das malhas', () => {
     const rt = r.pipes[0].r;
     const d = descreverCano(r.projeto, cano, rt, { selId: 'p1', soEmCotacao: false });
     expect(d.malhas.filter(m => m.alca).map(m => m.alca)).toEqual(['a', 'w', 'b']);
-    expect(d.malhas.filter(m => !m.alca).every(m => m.mat.cor === '#ffd23f')).toBe(true);
+    expect(d.malhas.filter(m => !m.alca).every(m => m.mat.cor === '#ff2bd6')).toBe(true);
     const sem = descreverCano(r.projeto, cano, rt, opc);
     expect(sem.malhas.some(m => m.alca)).toBe(false);
   });

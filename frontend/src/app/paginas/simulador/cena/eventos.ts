@@ -1,8 +1,11 @@
+import type { PreferenciasDeSelecao } from './estados';
 // Contrato entre a cena 3D e o resto do app (ADR-004): a cena recebe o Resultado e devolve eventos.
 
 export interface OpcoesDaCena {
   guias: boolean;
   soEmCotacao: boolean;
+  /** Aparência da seleção (preferência do usuário); sem ela, vale o padrão. */
+  selecao?: PreferenciasDeSelecao;
 }
 
 /** Modo de escolha (startPick do protótipo): a cena aceita só as peças elegíveis. */

@@ -13,7 +13,9 @@
 #kit { background: var(--acc) !important; }
 .objs { display: flex; flex-wrap: wrap; gap: 8px; max-height: 230px; overflow-y: auto; padding: 6px 2px;
   button { flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; min-height: 40px; padding: 0 14px; font-size: 14px; }
-  button[aria-pressed=true] { background: var(--acc); border-color: var(--acc); color: #fff; }
+  button[aria-pressed=true] { background: var(--acc); border-color: var(--ink); color: #fff; box-shadow: 0 0 0 2px var(--ink); font-weight: 700; }
+  button[aria-pressed=true] .dot { box-shadow: 0 0 0 2px #fff; }
+  button[aria-pressed=true]:focus-visible { outline-color: var(--ink); outline-offset: 4px; }
   button.bad { border-color: #c0392b; border-width: 2px; }
   button.excluir-projeto { min-width: 40px; padding: 0; color: var(--mut); }
   button.excluir-projeto:hover { color: #c0392b; border-color: #c0392b; }
@@ -43,13 +45,13 @@
 
 /* menu de contexto */
 .cmenu { position: absolute; z-index: 5; min-width: 210px; max-width: min(280px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow: auto; background: light-dark(#fff, #1d2b25); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px #0006; padding: 6px;
-  h4 { margin: 4px 10px 6px; font-size: 13px; color: var(--mute); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  h4 { margin: 4px 10px 6px; font-size: 13px; color: var(--mut); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dica { margin: 2px 10px 8px; max-width: 240px; }
   button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 42px; padding: 0 10px; border: 0; background: none; color: inherit; text-align: left; border-radius: 8px; font: inherit; font-size: 15px; }
   button:hover:not(:disabled), button:focus-visible { background: light-dark(#eef2ee, #2a3b33); }
   button:disabled { opacity: .45; cursor: default; }
   button.del { color: #c0392b; }
-  button .r { margin-left: auto; color: var(--mute); font-size: 13px; }
+  button .r { margin-left: auto; color: var(--mut); font-size: 13px; }
   hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; } }
 .pickbar { position: absolute; top: 34px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--acc); color: #fff; border-radius: 12px; padding: 8px 8px 8px 14px; font-weight: 600; z-index: 2;
   button { background: #fff; color: #7a2a0c; border: 0; border-radius: 10px; min-height: 40px; padding: 0 14px; font-weight: 700; } }

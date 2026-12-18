@@ -6,6 +6,7 @@ import {
   itensDeCompra, kitDeAquaponia, mudaOComodo, precosParaExportar, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
 } from '../../../dominio';
 import { ArmazenamentoLocal } from './armazenamento-local.service';
+import { PreferenciasService } from './preferencias.service';
 import { CatalogoStore } from './catalogo.store';
 import { ProjetosApiService } from './projetos-api.service';
 import { ErroDaApi } from '../modelos/erro-da-api';
@@ -56,6 +57,9 @@ export class ProjetoStore {
   readonly normalizado = computed(() => this.resultado().projeto);
 
   readonly opcoes = signal<OpcoesDaCena>({ guias: true, soEmCotacao: false });
+  private readonly preferencias = inject(PreferenciasService);
+  /** Opções que a cena recebe: as do projeto mais a aparência da seleção escolhida pelo usuário. */
+  readonly opcoesDaCena = computed<OpcoesDaCena>(() => ({ ...this.opcoes(), selecao: this.preferencias.selecao() }));
   readonly enquadrar = signal(0);
   readonly aba = signal<AbaDoPainel>('pecas');
   readonly mensagem = signal('');

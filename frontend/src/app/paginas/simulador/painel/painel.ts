@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, inject, signal } from '@angular/core';
 import { STATUS, type Aviso } from '../../../../dominio';
 import { type AbaDoPainel, ProjetoStore } from '../../../nucleo/servicos/projeto.store';
 import { AvisoConflitoComponent } from './aviso-conflito';
@@ -21,6 +21,17 @@ interface GrupoDeBotoes { titulo: string; botoes: BotaoDeTipo[]; kit?: boolean; 
 export class PainelComponent {
   protected readonly store = inject(ProjetoStore);
   protected readonly texto = signal('');
+  private readonly el = inject(ElementRef<HTMLElement>);
+
+  constructor() {
+    // A peça selecionada (no 3D, pelo aviso ou recém-adicionada) fica visível na lista, que tem rolagem própria.
+    afterRenderEffect(() => {
+      const id = this.store.selecionadaId();
+      if (!id) return;
+      const b = this.el.nativeElement.querySelector(`#objs button[data-id="${CSS.escape(id)}"]`) as HTMLElement | null;
+      b?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    });
+  }
 
   protected readonly abas: Array<{ id: AbaDoPainel; rotulo: string }> = [
     { id: 'pecas', rotulo: 'Peças' }, { id: 'comodo', rotulo: 'Cômodo' }, { id: 'mat', rotulo: 'Material' },

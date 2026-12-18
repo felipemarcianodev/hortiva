@@ -4,8 +4,9 @@
  * descrições em objetos do three.js. Mantê-las separadas permite testar sem WebGL.
  * A fonte da verdade do visual é o bloco de render de `docs/referencia/simulador.html` (função build3d).
  */
-import { andaresDoCanteiro, box, FUNC, levels, porId } from '../../../../dominio';
-import type { Contexto, Parte, Peca, Resultado, Rota } from '../../../../dominio';
+import { andaresDoCanteiro, box, FUNC, levels, porId, route } from '../../../../dominio';
+import { corEmNumero, SELECAO_PADRAO } from './estados';
+import type { Caixa3D, Contexto, Parte, Peca, Resultado, Rota } from '../../../../dominio';
 
 export type Vet = [number, number, number];
 
@@ -84,6 +85,8 @@ export const descVazia = (): DescCena => ({ malhas: [], linhas: [], sprites: [],
 export interface OpcoesDescricao {
   selId: string | null;
   soEmCotacao: boolean;
+  /** Cor da seleção (#rrggbb); sem ela, a do padrão. */
+  corSelecao?: string;
 }
 
 /** Estado visual do arraste: a peça flutuando e o marcador de onde ela cai. */
@@ -304,9 +307,9 @@ export function materialDaCaixa(p: Parte, o: Peca): MatDesc {
 }
 
 /** Cor do cano: esmaecido, selecionado ou pelo diâmetro. */
-export function corDoCano(o: Peca, selecionado: boolean, esmaecido: boolean): string {
+export function corDoCano(o: Peca, selecionado: boolean, esmaecido: boolean, corSelecao = SELECAO_PADRAO.cor): string {
   if (esmaecido) return '#9aa3a8';
-  if (selecionado) return '#ffd23f';
+  if (selecionado) return corSelecao;
   return +o.dm <= 25 ? '#e9ecef' : '#b0734a';
 }
 
@@ -331,8 +334,8 @@ export function descreverCano(ctx: Contexto, o: Peca, rt: Rota | null, opc: Opco
   const rad = +o.dm / 20;
   const dim = opc.soEmCotacao && +o.st !== 1;
   const selP = o.id === opc.selId && !dim;
-  const col = corDoCano(o, o.id === opc.selId, dim);
-  const mat: MatDesc = selP ? { cor: col, op: 1, em: 0x8a6a00 } : { cor: col, op: dim ? 0.12 : 1 };
+  const col = corDoCano(o, o.id === opc.selId, dim, opc.corSelecao);
+  const mat: MatDesc = selP ? { cor: col, op: 1, em: corEmNumero(col) & 0x3f3f3f } : { cor: col, op: dim ? 0.12 : 1 };
 
   rt.segs.forEach(([u, v]) => {
     const L = Math.hypot(v[0] - u[0], v[1] - u[1], v[2] - u[2]);
@@ -439,3 +442,18 @@ export function agruparPartes(r: Resultado): Map<string, Parte[]> {
 
 /** Tipos de peça que ganham etiqueta de nome. */
 export const COM_ROTULO = ['tambor', 'aquario', 'caixad'];
+
+/**
+ * Caixa que a vista "Peça" enquadra: a da peça; para o cano, a das pontas e curvas da rota; para o arco, a da peça
+ * em que ele está preso (o protótipo não enquadrava cano nem arco).
+ */
+export function caixaParaVista(ctx: Contexto, o: Peca | undefined): Caixa3D | null {
+  if (!o) return null;
+  if (o.type === 'arco') { const h = porId(ctx, o.host); return h ? box(ctx, h) : null; }
+  if (o.type !== 'cano') return box(ctx, o);
+  const rt = route(ctx, o);
+  if (!rt) return null;
+  const xs = rt.pts.map(p => p[0]), ys = rt.pts.map(p => p[1]), zs = rt.pts.map(p => p[2]);
+  const x0 = Math.min(...xs), z0 = Math.min(...zs), w = Math.max(1, Math.max(...xs) - x0), d = Math.max(1, Math.max(...zs) - z0);
+  return { x0, z0, w, d, cx: x0 + w / 2, cz: z0 + d / 2, y0: Math.min(...ys), y1: Math.max(...ys) };
+}

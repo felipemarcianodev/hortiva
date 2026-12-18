@@ -17,13 +17,14 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
  */
 ColorManagement.enabled = false;
 const LUZ_DO_R128 = Math.PI;
-import { box, porId, type Resultado } from '../../../../dominio';
+import { porId, type Resultado } from '../../../../dominio';
 import {
-  agruparPartes, COM_ROTULO, descreverCano, descreverMarcador, descreverPeca, descreverRotulo, esmaecer,
+  agruparPartes, caixaParaVista, COM_ROTULO, descreverCano, descreverMarcador, descreverPeca, descreverRotulo, esmaecer,
   peçaEsmaecida, transformacaoDoGrupo,
 } from './descricao';
 import type { VisualArraste } from './descricao';
-import { adicionarDescricao, adicionarGuias, limpar } from './construtor';
+import { adicionarContorno, adicionarDescricao, adicionarGuias, limpar } from './construtor';
+import { corEmNumero, ESPESSURAS, ESTADOS, SELECAO_PADRAO, VEU } from './estados';
 import type { ModoEscolha, OpcoesDaCena } from './eventos';
 import { descreverGuias } from './guias';
 import { Materiais } from './materiais';
@@ -122,7 +123,7 @@ export class Palco {
     if (!e) return;
     const proj = e.resultado.projeto;
     const o = e.selId ? porId(proj, e.selId) : undefined;
-    const caixa = o && o.type !== 'cano' && o.type !== 'arco' ? box(proj, o) : null;
+    const caixa = caixaParaVista(proj, o);
     const { alvo, posicao } = calcularVista(v, proj.cfg, this.camera.aspect, caixa);
     this.controles.target.set(...alvo);
     this.camera.position.set(...posicao);
@@ -152,7 +153,9 @@ export class Palco {
     if (e.opcoes.guias) adicionarGuias(this.sala, descreverGuias(ctx, e.selId ? porId(ctx, e.selId) : undefined), mats);
 
     const partes = agruparPartes(r);
-    const opc = { selId: e.selId, soEmCotacao: e.opcoes.soEmCotacao };
+    const sel = e.opcoes.selecao ?? SELECAO_PADRAO, corSel = corEmNumero(sel.cor), esp = ESPESSURAS[sel.contorno];
+    const opc = { selId: e.selId, soEmCotacao: e.opcoes.soEmCotacao, corSelecao: sel.cor };
+    const realcar = (id: string, g: Object3D): void => { adicionarContorno(g, corSel, esp, mats, 1, VEU[sel.contorno]); this.ajudar(id, g, corSel); };
     const levantar = (id: string): number => e.viz && e.viz.id === id ? e.viz.lift : e.elevacao && e.elevacao.id === id ? e.elevacao.lift : 0;
 
     for (const o of ctx.objs) {
@@ -165,18 +168,18 @@ export class Palco {
       g.userData['y0'] = t.pos[1];
       let d = descreverPeca(ctx, o, partes.get(o.id) ?? [], opc);
       adicionarDescricao(g, peçaEsmaecida(ctx, o, opc.soEmCotacao) ? esmaecer(d) : d, mats);
-      const sel = o.id === e.selId;
+      const selecionada = o.id === e.selId;
       if (o.type === 'arco') {
         this.grp.add(g);
-        if (sel) this.ajudar(o.id, g, 0xf08a5d);
+        if (selecionada) realcar(o.id, g);
         continue;
       }
       g.position.y += levantar(o.id);
       this.grp.add(g);
       this.grupos.set(o.id, g);
-      if (e.viz && e.viz.lift > 0 && e.viz.target === o.id) this.ajudar(o.id, g, 0x7ee08a);
-      else if (sel) this.ajudar(o.id, g, 0xf08a5d);
-      else if (e.escolha?.elegiveis.includes(o.id)) this.ajudar(o.id, g, 0x7ee08a);
+      if (e.viz && e.viz.lift > 0 && e.viz.target === o.id) { adicionarContorno(g, ESTADOS.alvo, 1, mats, 0.85); this.ajudar(o.id, g, ESTADOS.alvo); }
+      else if (selecionada) realcar(o.id, g);
+      else if (e.escolha?.elegiveis.includes(o.id)) this.ajudar(o.id, g, ESTADOS.elegivel);
     }
 
     if (e.viz && e.viz.lift > 0) adicionarDescricao(this.grp, descreverMarcador(e.viz), mats);

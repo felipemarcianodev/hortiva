@@ -1,6 +1,6 @@
 /** Materiais, linhas e texturas de texto do three.js, em cache e liberados juntos (port de mat, dashM, txt e label do protótipo). */
 import {
-  CanvasTexture, LineBasicMaterial, LineDashedMaterial, Material, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  BackSide, CanvasTexture, LineBasicMaterial, LineDashedMaterial, Material, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   PlaneGeometry, Sprite, SpriteMaterial, Texture,
 } from 'three';
 import type { MatDesc } from './descricao';
@@ -32,6 +32,22 @@ export class Materiais {
       });
       this.materiais.set(k, m);
     }
+    return m;
+  }
+
+  /** Casca do contorno de seleção: só as faces de trás, numa cor chapada, para virar uma borda em volta da peça. */
+  contorno(cor: number, op = 1): MeshBasicMaterial {
+    const k = `c${cor}|${op}`;
+    let m = this.materiais.get(k) as MeshBasicMaterial | undefined;
+    if (!m) { m = new MeshBasicMaterial({ color: cor, side: BackSide, transparent: op < 1, opacity: op, depthWrite: op >= 1 }); this.materiais.set(k, m); }
+    return m;
+  }
+
+  /** Véu translúcido da cor de seleção sobre a peça: ajuda onde a borda fica fina (lados de um tambor, por exemplo). */
+  veu(cor: number, op: number): MeshBasicMaterial {
+    const k = `v${cor}|${op}`;
+    let m = this.materiais.get(k) as MeshBasicMaterial | undefined;
+    if (!m) { m = new MeshBasicMaterial({ color: cor, transparent: true, opacity: op, depthWrite: false }); this.materiais.set(k, m); }
     return m;
   }
 
