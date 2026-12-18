@@ -23,8 +23,10 @@ export class ResultadosComponent {
   protected readonly itens = computed(() => itensDeCompra(this.r()));
 
   protected readonly chamada = computed(() => {
-    const r = this.r(), n = r.tb.length, m = r.cb.length + r.cbs.reduce((s, x) => s + x.bins.length, 0);
-    return n || m ? `${n} ${n === 1 ? 'tábua' : 'tábuas'} e ${m} ${m === 1 ? 'caibro' : 'caibros'} montam o seu espaço` : 'Adicione peças para ver o material';
+    const r = this.r(), n = r.tb.length, m = r.cb.length, e = r.cbs.reduce((s, x) => s + x.bins.length, 0);
+    const tc = `${n} ${n === 1 ? 'tábua' : 'tábuas'}`, cc = `${m} ${m === 1 ? 'caibro' : 'caibros'}`;
+    // Barras de outras seções (estacas e pingadeiras dos andares) entram à parte, para não somar com o caibro.
+    return n || m || e ? (e ? `${tc}, ${cc} e ${e} ${e === 1 ? 'barra' : 'barras'} de outras seções montam o seu espaço` : `${tc} e ${cc} montam o seu espaço`) : 'Adicione peças para ver o material';
   });
 
   protected readonly subtitulo = computed(() => {
@@ -40,7 +42,7 @@ export class ResultadosComponent {
     return [
       { cl: 'main', b: fmt(n, 0), s: 'tábuas' },
       { cl: '', b: fmt(m, 0), s: 'caibros' },
-      ...(est ? [{ cl: '', b: fmt(est, 0), s: est === 1 ? 'barra para as estacas' : 'barras para as estacas' }] : []),
+      ...(est ? [{ cl: '', b: fmt(est, 0), s: est === 1 ? 'barra de outras seções' : 'barras de outras seções' }] : []),
       { cl: '', b: fmt(pbars, 0), s: 'barras de cano' },
       { cl: '', b: fmt(r.lit, 0) + ' L', s: 'de terra nos canteiros' },
       { cl: '', b: fmt(r.kwh, 0) + ' kWh', s: 'de energia por mês' },

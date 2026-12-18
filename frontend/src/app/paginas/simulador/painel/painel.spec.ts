@@ -142,7 +142,8 @@ describe('painel', () => {
       store.aba.set('mat');
       const { el } = await montar(PainelComponent);
       expect(el.querySelector('[data-testid=planos]')?.textContent).toContain('Madeira 7 × 7 cm, barras de 300 cm');
-      expect(el.querySelector('[data-testid=kpis]')?.textContent).toMatch(/barras? para as estacas/);
+      expect(el.querySelector('[data-testid=kpis]')?.textContent).toMatch(/barras? de outras seções/);
+      expect(el.querySelector('[data-testid=chamada]')?.textContent).toMatch(/\d+ tábuas?, \d+ caibros? e \d+ barras? de outras seções montam o seu espaço/);
       expect(el.querySelector('[data-testid=compras]')?.textContent).toContain('Madeira 7 × 7 cm');
       expect(el.textContent).toContain('madeira de 7 × 7 cm');
     });

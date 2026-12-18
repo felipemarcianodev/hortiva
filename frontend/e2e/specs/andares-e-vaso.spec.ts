@@ -9,14 +9,12 @@ const andares = { nband: 2, vao: 40, esa: 7, esb: 7, meio: false, mea: 3.5, meb:
 test.describe('vaso', () => {
   test('adicionar pelo painel, apoiar no canteiro e mudar o formato pelo menu', async ({ page }) => {
     await abrirComProjeto(page, projeto(
-      peca('c1', 'caixa', { name: 'Canteiro', x: 60, z: 60, L: 150, W: 40, H: 35 }),
+      peca('c1', 'caixa', { name: 'Canteiro', x: 60, z: 40, L: 150, W: 40, H: 35 }),
+      peca('v0', 'vaso', { name: 'Vaso solto', x: 120, z: 140, D: 30, A: 25 }),
     ));
 
-    await page.locator('button[data-t="vaso"]').click();
-    await expect.poll(async () => (await estado(page))?.objs.filter(o => o.type === 'vaso').length).toBe(1);
-    const vaso = (await estado(page))!.objs.find(o => o.type === 'vaso')!;
-
-    await arrastar(page, await pontoDaPeca(page, vaso.id), await pontoDaPeca(page, 'c1'));
+    const vaso = { id: 'v0' };
+    await arrastar(page, await pontoDaPeca(page, vaso.id), await pontoDoNivel(page, 'c1', 0));
     await expect.poll(async () => (await pecaDe(page, vaso.id)).apoio).toBe('c1');
 
     await abrirMenuComMouse(page, await pontoDaPeca(page, vaso.id));
@@ -25,6 +23,10 @@ test.describe('vaso', () => {
     await expect.poll(async () => (await pecaDe(page, vaso.id)).formato).toBe('pet');
     await page.locator('[data-st=mat]').click();
     await expect(page.getByTestId('compras')).toContainText('Garrafa PET de 2 L para vaso');
+
+    await page.locator('[data-st=pecas]').click();
+    await page.locator('button[data-t="vaso"]').click();
+    await expect.poll(async () => (await estado(page))?.objs.filter(o => o.type === 'vaso').length).toBe(2);
   });
 
   test('"Transformar em vaso" troca o canteiro por um vaso no mesmo lugar', async ({ page }) => {
@@ -93,6 +95,6 @@ test.describe('canteiro com andares de bancada', () => {
     await expect(planos).toContainText('Madeira 3,5 × 7 cm, barras de 300 cm');
     await expect(planos).toContainText('Madeira 2 × 2 cm, barras de 300 cm');
     await expect(page.getByTestId('compras')).toContainText('Madeira 7 × 7 cm');
-    await expect(page.getByTestId('kpis')).toContainText('para as estacas');
+    await expect(page.getByTestId('kpis')).toContainText('de outras seções');
   });
 });
