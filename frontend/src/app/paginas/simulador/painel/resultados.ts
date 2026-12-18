@@ -23,7 +23,7 @@ export class ResultadosComponent {
   protected readonly itens = computed(() => itensDeCompra(this.r()));
 
   protected readonly chamada = computed(() => {
-    const r = this.r(), n = r.tb.length, m = r.cb.length;
+    const r = this.r(), n = r.tb.length, m = r.cb.length + r.cbs.reduce((s, x) => s + x.bins.length, 0);
     return n || m ? `${n} ${n === 1 ? 'tábua' : 'tábuas'} e ${m} ${m === 1 ? 'caibro' : 'caibros'} montam o seu espaço` : 'Adicione peças para ver o material';
   });
 
@@ -34,12 +34,13 @@ export class ResultadosComponent {
 
   protected readonly kpis = computed(() => {
     const r = this.r(), c = this.c(), p = r.projeto, itens = this.itens();
-    const n = r.tb.length, m = r.cb.length, pbars = r.pb.reduce((s, x) => s + x.bins.length, 0);
+    const n = r.tb.length, m = r.cb.length, est = r.cbs.reduce((s, x) => s + x.bins.length, 0), pbars = r.pb.reduce((s, x) => s + x.bins.length, 0);
     const custo = itens.reduce((t, i) => t + (best(p, i.key) || 0) * i.qty, 0), faltam = itens.filter(i => best(p, i.key) == null).length;
     const total = r.tb.length * c.th, usado = r.tabs.reduce((s, x) => s + x.len!, 0);
     return [
       { cl: 'main', b: fmt(n, 0), s: 'tábuas' },
       { cl: '', b: fmt(m, 0), s: 'caibros' },
+      ...(est ? [{ cl: '', b: fmt(est, 0), s: est === 1 ? 'barra para as estacas' : 'barras para as estacas' }] : []),
       { cl: '', b: fmt(pbars, 0), s: 'barras de cano' },
       { cl: '', b: fmt(r.lit, 0) + ' L', s: 'de terra nos canteiros' },
       { cl: '', b: fmt(r.kwh, 0) + ' kWh', s: 'de energia por mês' },
@@ -62,6 +63,7 @@ export class ResultadosComponent {
     const nomeDaParte = (x: Corte): string => `${x.p!.o!.name}: ${x.p!.name}`;
     if (r.tb.length) g.push({ titulo: `Tábuas de ${fmt(c.th)} cm`, barras: this.barras(r.tb, c.th, i => TONS[i % TONS.length], nomeDaParte, 'Tábua') });
     if (r.cb.length) g.push({ titulo: `Caibros de ${fmt(c.ch)} cm`, barras: this.barras(r.cb, c.ch, () => '#c48a4c', nomeDaParte, 'Caibro') });
+    r.cbs.forEach(s => g.push({ titulo: `Madeira ${fmt(s.a)} × ${fmt(s.b)} cm, barras de ${fmt(c.ch)} cm`, barras: this.barras(s.bins, c.ch, () => '#a8733f', nomeDaParte, 'Barra') }));
     r.pb.forEach(p => g.push({ titulo: `Cano de ${p.dm} mm, barras de ${fmt(c.pb)} cm`, barras: this.barras(p.bins, c.pb, () => '#d8c3a5', x => x.o!.name, 'Barra') }));
     return g;
   });
@@ -70,12 +72,12 @@ export class ResultadosComponent {
 
   protected readonly cortes = computed(() => {
     const r = this.r(), c = this.c(), g: Record<string, { p: any; q: number }> = {};
-    [...r.tabs, ...r.cais].forEach(p => { const k = [p.o!.id, p.name, p.len, p.wid].join('|'); (g[k] = g[k] || { p, q: 0 }).q++; });
+    [...r.tabs, ...r.cais, ...r.cbs.flatMap(s => s.partes)].forEach(p => { const k = [p.o!.id, p.name, p.len, p.wid].join('|'); (g[k] = g[k] || { p, q: 0 }).q++; });
     return Object.values(g).map(({ p, q }) => {
       const o: string[] = [];
       if (p.k === 'tabua' && p.wid < c.tw - 1e-6) o.push(`serrar na largura para ${fmt(p.wid)} cm`);
       if (p.split) o.push(`emendar ${p.split} pedaços`);
-      return { peca: p.name as string, de: p.o.name as string, qtd: q, medida: `${fmt(p.len)} cm`, obs: o.join('; ') || (p.k === 'caibro' ? 'caibro' : 'tábua inteira na largura') };
+      return { peca: p.name as string, de: p.o.name as string, qtd: q, medida: `${fmt(p.len)} cm`, obs: o.join('; ') || (p.sec ? `madeira de ${fmt(p.sec[0])} × ${fmt(p.sec[1])} cm` : p.k === 'caibro' ? 'caibro' : 'tábua inteira na largura') };
     });
   });
 }

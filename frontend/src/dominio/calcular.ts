@@ -46,8 +46,16 @@ export function calcular(projeto: Projeto, ids?: string[]): Resultado {
     });
     return cuts;
   };
-  const tabs = all.filter(p => p.k === 'tabua' && p.len! > 0), cais = all.filter(p => p.k === 'caibro' && p.len! > 0);
+  const tabs = all.filter(p => p.k === 'tabua' && p.len! > 0), cais = all.filter(p => p.k === 'caibro' && p.len! > 0 && !p.sec);
   const tb = pack(split(tabs, c.th, 'comprimento da tábua'), c.th, K), cb = pack(split(cais, c.ch, 'comprimento do caibro'), c.ch, K);
+  // Estacas de seção própria (andares do canteiro, Hortiva): um plano de corte por seção, em barras do comprimento do caibro.
+  const secoes = new Map<string, { a: number; b: number; partes: Parte[] }>();
+  all.filter(p => p.k === 'caibro' && p.len! > 0 && p.sec).forEach(p => {
+    const [a, b] = p.sec!, k = `${a}x${b}`;
+    if (!secoes.has(k)) secoes.set(k, { a, b, partes: [] });
+    secoes.get(k)!.partes.push(p);
+  });
+  const cbs = [...secoes.values()].map(s => ({ ...s, bins: pack(split(s.partes, c.ch, `comprimento da madeira de ${s.a} × ${s.b} cm`), c.ch, K) }));
   tb.forEach((b, i) => b.cuts.forEach(x => x.p!.b = i));
 
   const pipes = objs.filter(o => o.type === 'cano').map(o => ({ o, r: route(ctx, o) }));
@@ -87,7 +95,7 @@ export function calcular(projeto: Projeto, ids?: string[]): Resultado {
   }, 0) * 24) * 30 / 1000;
   const ferro = all.filter(p => p.k === 'ferro').reduce((s, p) => s + p.len!, 0), fio = all.filter(p => p.k === 'fio').reduce((s, p) => s + p.len!, 0);
   return {
-    projeto: proj, objs, elbD, luvD, all, tabs, cais, tb, cb, pipes, pb, elb, luvas, hinge, lit, iso, isoA, isoBy, lights, pumps, cable, kwh, ferro, fio, avisos,
+    projeto: proj, objs, elbD, luvD, all, tabs, cais, tb, cb, cbs, pipes, pb, elb, luvas, hinge, lit, iso, isoA, isoBy, lights, pumps, cable, kwh, ferro, fio, avisos,
     pets: all.filter(p => p.k === 'pet').length, potes: all.filter(p => p.k === 'pote').length,
   };
 }

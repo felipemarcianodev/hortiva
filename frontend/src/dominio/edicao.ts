@@ -9,12 +9,12 @@
  * que é o estado em que o protótipo guarda `S` depois de cada `compute()`.
  */
 import { adicionarPeca as adicionarPecaNoProjeto, isoCut, isoTile, wallObs } from './isopor';
-import { ALLOW, CONT, FIELDS, PLACE, PUMPS, ROT, STATUS, TAMB, TYPES, AQ, CXD } from './constantes';
+import { CONT, FIELDS, MAX_ANDARES, PLACE, PUMPS, ROT, STATUS, TAMB, TYPES, AQ, CXD } from './constantes';
 import { pecasDaCotacao } from './cotacao';
 import { cobrirComIsopor } from './isopor';
 import { route } from './canos';
 import { minFlow } from './calculos';
-import { box, flat, fp, levels, lvIdx, placeOn } from './geometria';
+import { andaresDoCanteiro, box, completarAndares, flat, fp, levels, lvIdx, oQueRecebe, placeOn } from './geometria';
 import { fmt } from './util';
 import type { Peca, Projeto, TipoPeca } from './tipos';
 
@@ -292,6 +292,8 @@ export function alterarCampo(projeto: Projeto, pecaId: string, campo: string, va
   o[k] = tipo === 'checkbox' ? valor === true : tipo === 'number' ? (parseFloat(txt) || 0) : txt;
   if (['L', 'W', 'H', 'D', 'A', 'andares', 'n', 'col', 'pes', 'alt', 'cada'].includes(k)) o[k] = Math.max(k === 'pes' ? 0 : 1, o[k]);
   if (k === 'nprat') o[k] = Math.min(3, Math.max(0, Math.round(o[k])));
+  if (k === 'nband') { o[k] = Math.max(0, Math.round(o[k])); completarAndares(o); }
+  if (['vao', 'esa', 'esb', 'mea', 'meb'].includes(k)) o[k] = Math.max(1, o[k]);
   if (PREDEFINIDOS[o.type as TipoPeca] && ['L', 'W', 'H', 'D', 'A'].includes(k)) o.vol = '';
   if (k === 'y') o.apoio = '';
   if (k === 'em') {
@@ -484,7 +486,15 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     main.push(['Tamanho', 'sub:pre', c ? `${fmt(c[0], 0)} L` : 'Personalizado']);
   };
   switch (o.type) {
-    case 'caixa': chk('fundo', 'Fundo de madeira'); chk('cantos', 'Sarrafos nos cantos'); chk('tampa', 'Tampa'); main.push(['Transformar em vaso', 'm:vaso']); break;
+    case 'caixa': {
+      const an = andaresDoCanteiro(S, o);
+      chk('fundo', 'Fundo de madeira');
+      if (!an.n) { chk('cantos', 'Sarrafos nos cantos'); chk('tampa', 'Tampa'); }
+      nums('nband', 'Andares de bancada', 0, MAX_ANDARES);
+      if (an.n) { sel('vao', 'Vão entre os andares', [25, 30, 35, 40, 50, 60, 80].map(v => [v, v + ' cm'])); chk('meio', 'Reforço no meio'); }
+      main.push(['Transformar em vaso', 'm:vaso']);
+      break;
+    }
     case 'vaso':
       fsel('formato');
       if (o.formato !== 'pet') { sel('D', 'Diâmetro ou lado', [15, 20, 25, 30, 40, 50, 60].map(v => [v, v + ' cm'])); fsel('mat'); }
@@ -532,7 +542,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
       break;
     case 'arco': fsel('mat'); fsel('dir'); break;
   }
-  const rc = (ALLOW[o.type as TipoPeca]?.recebe || []).filter(t =>
+  const rc = oQueRecebe(S, o).filter(t =>
     t === 'bomba' ? !S.objs.some(x => x.type === 'bomba' && x.em === o.id)
       : t === 'furado' ? !S.objs.some(x => x.type === 'chuveiro' && x.cano === o.id)
         : ['chuveiro', 'timer'].includes(t) ? !S.objs.some(x => x.type === t && x.cano === o.id) : true);
@@ -611,6 +621,7 @@ export function executarAcaoDoMenuDaPeca(projeto: Projeto, pecaId: string, acao:
     const f = (FIELDS[p.type as TipoPeca] || []).find(x => x[0] === k1);
     const num = (f && (f[2] === 'num' || f[2] === 'pump')) || (/^-?\d+(\.\d+)?$/.test(k2) && typeof p[k1] === 'number');
     p[k1] = num ? +k2 : k2;
+    if (k1 === 'nband') { p.nband = +k2; completarAndares(p); }
     if (PREDEFINIDOS[p.type as TipoPeca] && ['L', 'W', 'H', 'D', 'A'].includes(k1)) p.vol = '';
     if (k1 === 'fix' && k2 === 'parede' && !p.parede) p.parede = 'fundo';
   }

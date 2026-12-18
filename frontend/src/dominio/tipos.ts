@@ -48,6 +48,8 @@ export interface PecaBase {
   parede?: any; pos?: any; pos2?: any; grade?: any; e?: any;
   // vaso
   formato?: any;
+  // andares de bancada no canteiro
+  nband?: any; vao?: any; esa?: any; esb?: any; meio?: any; mea?: any; meb?: any;
   // tambor, bomba
   func?: any; em?: any; vz?: any;
   // cano
@@ -128,6 +130,8 @@ export interface Parte {
   h?: number;
   col?: string;
   ax?: string;
+  /** Seção própria [largura, espessura] da madeira (estacas dos andares); sem ela, é caibro do cômodo. */
+  sec?: number[];
   o?: Peca;
   split?: number;
   b?: number;
@@ -190,6 +194,8 @@ export interface Resultado {
   cais: Parte[];
   tb: Barra[];
   cb: Barra[];
+  /** Barras de madeira de outras seções (estacas dos andares), uma lista por seção. */
+  cbs: Array<{ a: number; b: number; partes: Parte[]; bins: Barra[] }>;
   pipes: Array<{ o: Peca; r: Rota | null }>;
   pb: Array<{ dm: string; bins: Barra[] }>;
   elb: number;
@@ -223,6 +229,8 @@ export interface Resumo {
   avisos: Array<{ pecaId: string | null; texto: string }>;
   tabuas: number[][];
   caibros: number[][];
+  /** Só existe com estacas de seção própria (Hortiva). */
+  madeiras?: Record<string, number[][]>;
   canos: Record<string, number[][]>;
   rotas: Record<string, { pts: number[][]; needPump: boolean; lift: number; elbows: number; len: number } | null>;
   pesos: Record<string, number>;

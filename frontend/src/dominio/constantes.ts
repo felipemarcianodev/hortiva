@@ -35,6 +35,10 @@ export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> 
   vaso:{label:'Vaso',d:{name:'Vaso',formato:'redondo',D:30,A:25,mat:'plastico'}},
 };
 
+/** Padrões dos andares de bancada do canteiro (Hortiva). Só entram na peça quando ela ganha andares. */
+export const ANDARES_PADRAO = { vao: 40, esa: 7, esb: 7, meio: false, mea: 3.5, meb: 7 };
+export const MAX_ANDARES = 4;
+
 /** Vaso: material do vaso vazio, em kg por litro de volume do vaso (Hortiva, não existe no protótipo). */
 export const VASO_MAT: Record<string, [rotulo: string, kgPorLitro: number]> = {
   plastico: ['plástico', 0.03], ceramica: ['cerâmica', 0.5], cimento: ['cimento', 1.2],
@@ -81,7 +85,7 @@ export const ALLOW: Record<TipoPeca, { fica: string[]; recebe: string[] }> = {
 export const ONDE: Record<string, string> = {piso:'no piso',sobre:'em cima de outra peça',parede:'na parede',teto:'pendurado no teto',dentro:'dentro de um recipiente',ligacao:'ligando duas peças',cano:'num cano',preso:'preso a um canteiro ou bancada'};
 
 export const FIELDS: Record<TipoPeca, CampoDef[]> = {
-  caixa:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['pes','Caibros por baixo','num'],['fundo','Fundo de madeira','chk'],['cantos','Sarrafos nos cantos','chk'],['tampa','Tampa','chk'],...HINGE,...POS],
+  caixa:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['pes','Caibros por baixo','num'],['fundo','Fundo de madeira','chk'],['cantos','Sarrafos nos cantos','chk'],['tampa','Tampa','chk'],['nband','Andares de bancada (0 a 4)','num'],['vao','Vão entre os andares (cm)','num'],['esa','Estacas: largura (cm)','num'],['esb','Estacas: espessura (cm)','num'],['meio','Reforço no meio','chk'],['mea','Reforço: largura (cm)','num'],['meb','Reforço: espessura (cm)','num'],...HINGE,...POS],
   bancada:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura do tampo (cm)','num'],['nprat','Prateleiras embaixo (0 a 3)','num'],...HINGE,...POS],
   estante:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura (cm)','num'],['andares','Andares','num'],...HINGE,...POS],
   arco:[['host','Preso em','host'],['mat','Material','sel',[['madeira','Madeira (caibro)'],['ferro','Ferro']]],['alt','Altura acima da peça (cm)','num'],['dir','Sentido','sel',[['comp','Ao longo do comprimento'],['larg','Ao longo da largura']]]],

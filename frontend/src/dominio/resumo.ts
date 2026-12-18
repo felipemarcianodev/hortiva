@@ -37,6 +37,7 @@ export function resumir(r: Resultado): Resumo {
     avisos: r.avisos.map(a => ({ pecaId: a.pecaId, texto: a.texto })),
     tabuas: r.tb.map(b => b.cuts.map(x => arred(x.len))),
     caibros: r.cb.map(b => b.cuts.map(x => arred(x.len))),
+    ...(r.cbs.length ? { madeiras: Object.fromEntries(r.cbs.map(s => [`${s.a}x${s.b}`, s.bins.map(b => b.cuts.map(x => arred(x.len)))])) } : {}),
     canos, rotas, pesos, rodizios,
     compras: itensDeCompra(r).map(i => ({ ...i, qty: arred(i.qty) })),
     totais: { elb: r.elb, luvas: r.luvas, lit: arred(r.lit), isoA: arred(r.isoA), cable: arred(r.cable), kwh: arred(r.kwh), ferro: arred(r.ferro), fio: arred(r.fio), pets: r.pets, potes: r.potes },

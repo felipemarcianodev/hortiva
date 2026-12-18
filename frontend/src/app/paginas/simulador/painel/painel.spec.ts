@@ -39,7 +39,7 @@ describe('painel', () => {
       store.selecionar('o1');
       const { el } = await montar(EditorPecaComponent);
       const chaves = [...el.querySelectorAll('[data-k]')].map(e => e.getAttribute('data-k'));
-      const esperadas = FIELDS['caixa'].map(f => f[0]).filter(k => !['nrod', 'hq', 'hl', 'hb'].includes(k));
+      const esperadas = FIELDS['caixa'].map(f => f[0]).filter(k => !['nrod', 'hq', 'hl', 'hb', 'vao', 'esa', 'esb', 'meio', 'mea', 'meb'].includes(k));
       expect(chaves).toEqual(['st', 'name', ...esperadas]);
       expect(el.querySelector('h3')?.textContent).toContain('Canteiro');
       expect(el.querySelector<HTMLInputElement>('[data-k=L]')?.value).toBe('150');
@@ -125,6 +125,16 @@ describe('painel', () => {
       expect(el.querySelector('[data-testid=planos]')?.textContent).toContain('Tábua 1');
       expect(el.querySelector('[data-testid=compras] tbody tr')).not.toBeNull();
       expect(el.querySelector('[data-testid=chamada]')?.textContent).toMatch(/tábuas? e \d+ caibros? montam o seu espaço/);
+    });
+
+    it('aba Material: canteiro com andares mostra o plano de corte e a linha de compra da madeira das estacas', async () => {
+      store.alterarCampo('o1', 'nband', '2', 'number');
+      store.aba.set('mat');
+      const { el } = await montar(PainelComponent);
+      expect(el.querySelector('[data-testid=planos]')?.textContent).toContain('Madeira 7 × 7 cm, barras de 300 cm');
+      expect(el.querySelector('[data-testid=kpis]')?.textContent).toMatch(/barras? para as estacas/);
+      expect(el.querySelector('[data-testid=compras]')?.textContent).toContain('Madeira 7 × 7 cm');
+      expect(el.textContent).toContain('madeira de 7 × 7 cm');
     });
 
     it('a lista de avisos mostra o botão que seleciona a peça e volta para a aba Peças', async () => {

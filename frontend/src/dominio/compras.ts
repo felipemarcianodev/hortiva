@@ -11,6 +11,7 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   const add = (key: string, name: string, qty: number, unit: string, detail: string) => { if (qty > 0) it.push({ key, name, qty, unit, detail }); };
   add(`tabua|${c.th}x${c.tw}x${c.tt}`, 'Tábua', r.tb.length, 'peça', `${fmt(c.th)} × ${fmt(c.tw)} × ${fmt(c.tt)} cm`);
   add(`caibro|${c.ch}x${c.cs}`, 'Caibro', r.cb.length, 'peça', `${fmt(c.ch)} cm, seção ${fmt(c.cs)} × ${fmt(c.cs)} cm`);
+  r.cbs.forEach(s => add(`madeira|${c.ch}|${s.a}x${s.b}`, `Madeira ${fmt(s.a)} × ${fmt(s.b)} cm`, s.bins.length, 'peça', `${fmt(c.ch)} cm, para as estacas dos andares`));
   const grp = (type: string, kf: (o: any) => string, nf: (o: any) => string) => {
     const g: Record<string, { o: any; n: string[]; q: number }> = {};
     r.objs.filter(o => o.type === type).forEach(o => { const k = kf(o); (g[k] = g[k] || { o, n: [], q: 0 }).q++; g[k].n.push(o.name); });

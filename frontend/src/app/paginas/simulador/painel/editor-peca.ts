@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
-  ALLOW, FIELDS, ONDE, PLACE, PREDEFINIDOS, PUMPS, RODS, ROT, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, minFlow, peso, pumpOf, rodInfo,
+  ALLOW, FIELDS, ONDE, PLACE, andaresDoCanteiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, minFlow, peso, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -74,6 +74,10 @@ export class EditorPecaComponent {
       .filter(f => o.dob || !['hq', 'hl', 'hb'].includes(f[0]))
       .filter(f => o.type !== 'jardim' || ((f[0] !== 'col' || o.tipo === 'ripasc') && (f[0] !== 'n' || o.tipo !== 'ripas')
         && (jw(o) ? !['apoio', 'x', 'z', 'rot', 'rod', 'nrod'].includes(f[0]) : !['parede', 'pos'].includes(f[0]))))
+      .filter(f => o.type !== 'caixa' || (andaresDoCanteiro(S, o).n
+        ? !['cantos', 'tampa'].includes(f[0]) && (o.meio || !['mea', 'meb'].includes(f[0]))
+        : !['vao', 'esa', 'esb', 'meio', 'mea', 'meb'].includes(f[0])))
+      .filter(f => o.type !== 'vaso' || o.formato !== 'pet' || !['D', 'A', 'mat'].includes(f[0]))
       .filter(f => o.type !== 'chuveiro' || (o.forma === 'furado' ? f[0] !== 'diam' : !['comp', 'esp', 'furo'].includes(f[0])))
       .map(([k, l, t, opts]): CampoDoEditor => {
         const v = o[k];
@@ -141,7 +145,7 @@ export class EditorPecaComponent {
     if (al) {
       out.push({
         texto: `Pode ficar ${lista(al.fica.map(k => ONDE[k]))}.`
-          + (al.recebe.length ? ' Recebe: ' + lista(al.recebe.map(t => ((TYPES as any)[t]?.label || 'cano com furos').toLowerCase())) + '.' : ''),
+          + (oQueRecebe(S, o).length ? ' Recebe: ' + lista(oQueRecebe(S, o).map(t => ((TYPES as any)[t]?.label || 'cano com furos').toLowerCase())) + '.' : ''),
       });
     }
     return out;

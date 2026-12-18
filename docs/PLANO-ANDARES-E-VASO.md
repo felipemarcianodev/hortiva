@@ -112,11 +112,13 @@
 - **Pronto quando:** dá para adicionar um vaso, apoiá-lo numa bancada ou estante, ver o peso entrar nos rodízios, o vaso e a terra na lista de compras, e transformar um canteiro antigo em vaso; os gabaritos continuam batendo.
 
 ### Fase 2 — Andares e estacas
-- [ ] Campos `nband`, `vao`, `esa`, `esb`, `meio`, `mea`, `meb` no canteiro.
-- [ ] Partes: estacas, reforço, travessas e tampos; sarrafos de canto saem quando há andares.
-- [ ] Altura, níveis de apoio e `ALLOW` do canteiro com andares.
-- [ ] Plano de corte e compras separados por seção de madeira; aba Material mostrando cada seção.
-- [ ] Cena: estacas, quadros e tampos desenhados; peças apoiadas nos andares.
+- [x] Campos `nband`, `vao`, `esa`, `esb`, `meio`, `mea`, `meb` no canteiro. Os padrões só entram na peça quando ela ganha andares, para o canteiro antigo continuar idêntico (inclusive no gabarito da migração).
+- [x] Partes: estacas, reforço, travessas e tampos; sarrafos de canto e tampa saem quando há andares.
+- [x] Altura, níveis de apoio ("na terra do canteiro", "no andar 1"...) e o que o canteiro recebe com andares (`oQueRecebe`, no lugar do `ALLOW` fixo).
+- [x] Plano de corte e compras separados por seção de madeira ("Madeira 7 × 7 cm"); estaca com a seção do caibro do cômodo vai para o plano dos caibros. Aba Material com o plano de cada seção e o total de barras para as estacas.
+- [x] Cena: estacas, quadros e tampos saem das partes de madeira, desenhados como os caibros e as tábuas.
+- [x] Menu e editor: andares de 0 a 4; com andares, vão e reforço aparecem e sarrafos e tampa somem.
+- O **vão** é medido de superfície a superfície (da borda do canteiro ao tampo do andar 1, e de tampo a tampo), como os andares da estante; a regra de vão que já existe avisa quando a peça apoiada não cabe.
 - **Pronto quando:** um canteiro com 2 andares e estacas de 7 × 7 mostra as estacas no 3D, recebe um aquário no andar 1, e a lista de compras traz "Madeira 7 × 7 cm" com o plano de corte próprio; canteiro sem andares fica idêntico ao de antes (gabaritos).
 
 ### Fase 3 — Peso e capacidade

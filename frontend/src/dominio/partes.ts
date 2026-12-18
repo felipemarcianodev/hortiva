@@ -1,5 +1,5 @@
 import { FUNC, RODS, WOOD } from './constantes';
-import { flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
+import { andaresDoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
 import type { Contexto, Parte, Peca, Ponto } from './tipos';
 
 /** Peças físicas (tábuas, caibros, visuais) que compõem uma peça do projeto. */
@@ -7,6 +7,9 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
   const c = ctx.cfg, T = c.tt, Wb = c.tw, cs = c.cs, P: Parte[] = [];
   const tab = (name: string, len: number, wid: number, size: number[], pos: Ponto) => P.push({ k: 'tabua', name, len, wid, size, pos });
   const cai = (name: string, len: number, size: number[], pos: Ponto) => P.push({ k: 'caibro', name, len, wid: cs, size, pos });
+  /** Madeira de seção própria (estacas): cortada de barras do comprimento do caibro, separada por seção. */
+  const est = (name: string, len: number, a: number, b: number, pos: Ponto) =>
+    P.push(a === cs && b === cs ? { k: 'caibro', name, len, wid: cs, size: [a, len, b], pos } : { k: 'caibro', name, len, wid: a, sec: [a, b], size: [a, len, b], pos });
   const vis = (k: string, size: number[], pos: Ponto, extra?: Record<string, unknown>) => P.push({ k, size, pos, ...extra });
   const boards = (name: string, L: number, W: number, y: number) => {
     const n = Math.ceil(W / Wb - 1e-9);
@@ -22,10 +25,27 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
       for (const s of [-1, 1]) tab('Lateral comprida', L, w, [L, w, T], [0, y, s * (W / 2 - T / 2)]);
       for (const s of [-1, 1]) tab('Lateral curta', W - 2 * T, w, [T, w, W - 2 * T], [s * (L / 2 - T / 2), y, 0]);
     }
-    if (o.cantos && hw > 0) for (const sx of [-1, 1]) for (const sz of [-1, 1]) tab('Sarrafo de canto', hw, 5, [T, hw, 5], [sx * (L / 2 - 1.5 * T), b0 + hw / 2, sz * (W / 2 - T - 2.5)]);
+    const an = andaresDoCanteiro(ctx, o);
+    if (o.cantos && hw > 0 && !an.n) for (const sx of [-1, 1]) for (const sz of [-1, 1]) tab('Sarrafo de canto', hw, 5, [T, hw, 5], [sx * (L / 2 - 1.5 * T), b0 + hw / 2, sz * (W / 2 - T - 2.5)]);
     if (hw > 0) vis('terra', [L - 2 * T, hw * 0.85, W - 2 * T], [0, b0 + hw * 0.425, 0]);
-    if (o.tampa) boards('Tampa', L, W, yb + H + T / 2);
-    hinges(o, P, L, yb + H + (o.tampa ? T : 0), W, T);
+    if (an.n) {
+      // Andares de bancada (Hortiva): estacas nos cantos, por dentro das laterais, em pé sobre os caibros de baixo.
+      const topo = an.tampos[an.n - 1] - T, len = topo - yb, xe = L / 2 - T - an.esa / 2, ze = W / 2 - T - an.esb / 2;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) est('Estaca', len, an.esa, an.esb, [sx * xe, yb + len / 2, sz * ze]);
+      const zm = W / 2 - T - an.meb / 2;
+      if (an.meio) for (const sz of [-1, 1]) est('Estaca do meio', len, an.mea, an.meb, [0, yb + len / 2, sz * zm]);
+      an.tampos.forEach((y, k) => {
+        const yt = y - T - cs / 2, lx = Math.max(0, L - 2 * T - 2 * an.esa), lz = Math.max(0, W - 2 * T - 2 * an.esb);
+        for (const s of [-1, 1]) cai(`Travessa do andar ${k + 1}`, lx, [lx, cs, cs], [0, yt, s * ze]);
+        for (const s of [-1, 1]) cai(`Travessa do andar ${k + 1}`, lz, [cs, cs, lz], [s * xe, yt, 0]);
+        if (an.meio) { const lm = Math.max(0, W - 2 * T - 2 * an.meb); cai(`Travessa do meio do andar ${k + 1}`, lm, [cs, cs, lm], [0, yt, 0]); }
+        boards(`Tampo do andar ${k + 1}`, L, W, y - T / 2);
+      });
+      hinges(o, P, L, an.tampos[an.n - 1], W, T);
+    } else {
+      if (o.tampa) boards('Tampa', L, W, yb + H + T / 2);
+      hinges(o, P, L, yb + H + (o.tampa ? T : 0), W, T);
+    }
   }
   if (o.type === 'bancada') {
     const L = o.L, W = o.W, H = o.H, lh = H - T;

@@ -371,7 +371,7 @@ describe('menu de contexto da peça', () => {
     expect(m.titulo).toBe('Canteiro');
     expect(m.itens[0]).toMatchObject({ rotulo: 'Status', direita: 'Em cotação', submenu: true });
     const rot = m.itens.filter(i => i.tipo === 'item').map(i => i.rotulo);
-    expect(rot).toEqual(['Status', 'Colocar aqui', 'Fundo de madeira', 'Sarrafos nos cantos', 'Tampa', 'Transformar em vaso', 'Rodízios', 'Dobradiças', 'Ligar um cano daqui', 'Girar',
+    expect(rot).toEqual(['Status', 'Colocar aqui', 'Fundo de madeira', 'Sarrafos nos cantos', 'Tampa', 'Andares de bancada', 'Transformar em vaso', 'Rodízios', 'Dobradiças', 'Ligar um cano daqui', 'Girar',
       'Tirar da cotação', 'Cotar só esta peça', 'Cotar todas as peças', 'Duplicar', 'Excluir']);
     expect(m.itens.find(i => i.rotulo === 'Fundo de madeira')).toMatchObject({ acao: 'tog:fundo', direita: 'Sim' });
     expect(m.itens.find(i => i.rotulo === 'Excluir')?.perigo).toBe(true);

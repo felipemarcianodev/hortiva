@@ -1,4 +1,4 @@
-import { RODS, ROT, VASO_PET } from './constantes';
+import { ALLOW, ANDARES_PADRAO, MAX_ANDARES, RODS, ROT, VASO_PET } from './constantes';
 import type { Caixa3D, Contexto, Nivel, Peca } from './tipos';
 
 /** Busca uma peça pelo id (a primeira, como o `find` do protótipo). */
@@ -15,6 +15,29 @@ export function furInfo(ctx: Contexto, o: Peca): { L: number; auto?: number; ax:
   if (!bb) return { L: 60, ax: 'x', dm: pp ? +pp.dm : 25 };
   const B = box(ctx, bb), ax = B.w >= B.d ? 'x' : 'z', auto = Math.max(20, (ax === 'x' ? B.w : B.d) - 10), v = o.comp;
   return { L: v !== '' && v !== undefined && isFinite(+v) && +v > 0 ? +v : auto, auto, ax, dm: +pp!.dm || 25 };
+}
+
+/** Andares de bancada de um canteiro (Hortiva): medidas lidas da peça, com os padrões quando faltam. */
+export interface Andares {
+  n: number; vao: number; esa: number; esb: number; meio: boolean; mea: number; meb: number;
+  /** Base da caixa (topo dos caibros de baixo) e borda do canteiro. */
+  yb: number; borda: number;
+  /** Altura da superfície de cada tampo (andar 1 primeiro). */
+  tampos: number[];
+}
+
+const medida = (v: unknown, padrao: number, minimo: number): number => { const n = +(v as number); return isFinite(n) && n > 0 ? Math.max(minimo, n) : padrao; };
+
+export function andaresDoCanteiro(ctx: Contexto, o: Peca): Andares {
+  const c = ctx.cfg, n = o.type === 'caixa' ? Math.min(MAX_ANDARES, Math.max(0, Math.round(+o.nband || 0))) : 0;
+  const yb = o.pes > 0 ? c.cs : 0, borda = yb + o.H;
+  const vao = medida(o.vao, ANDARES_PADRAO.vao, c.tt + c.cs + 5);
+  return {
+    n, vao, yb, borda,
+    esa: medida(o.esa, ANDARES_PADRAO.esa, 1), esb: medida(o.esb, ANDARES_PADRAO.esb, 1),
+    meio: !!o.meio, mea: medida(o.mea, ANDARES_PADRAO.mea, 1), meb: medida(o.meb, ANDARES_PADRAO.meb, 1),
+    tampos: Array.from({ length: n }, (_, k) => borda + (k + 1) * vao),
+  };
 }
 
 /** Medidas do vaso [diâmetro ou lado, altura]: a garrafa PET tem medidas fixas. */
@@ -44,7 +67,10 @@ export function height(ctx: Contexto, o: Peca): number { return height0(ctx, o) 
 
 export function height0(ctx: Contexto, o: Peca): number {
   const c = ctx.cfg;
-  if (o.type === 'caixa') return (o.pes > 0 ? c.cs : 0) + o.H + (o.tampa ? c.tt : 0);
+  if (o.type === 'caixa') {
+    const a = andaresDoCanteiro(ctx, o);
+    return a.n ? a.tampos[a.n - 1] : (o.pes > 0 ? c.cs : 0) + o.H + (o.tampa ? c.tt : 0);
+  }
   if (o.type === 'tambor' || o.type === 'caixad') return o.A;
   if (o.type === 'isopor' && flat(o)) return +o.e || 2;
   if (o.type === 'bomba') return 10;
@@ -89,6 +115,13 @@ export function levels0(ctx: Contexto, t: Peca): Nivel[] {
       y: (n === 1 ? H - T / 2 : 15 + k * (H - 15 - T / 2) / (n - 1)) + T / 2,
     }));
   }
+  if (t.type === 'caixa') {
+    const a = andaresDoCanteiro(ctx, t);
+    if (a.n) return [
+      { lab: 'terra do canteiro', em: 'na terra do canteiro', y: a.borda },
+      ...a.tampos.map((y, k) => ({ lab: 'andar ' + (k + 1), em: 'no andar ' + (k + 1), y })),
+    ];
+  }
   return [{ lab: 'em cima', em: 'em cima', y: height0(ctx, t) }];
 }
 
@@ -105,4 +138,18 @@ export function placeOn(ctx: Contexto, o: Peca): void {
   const L = levels(ctx, s), i = lvIdx(ctx, o, s);
   o.apoioN = i;
   o.y = s.y + L[i].y;
+}
+
+/** O que a peça recebe: as regras de encaixe, mais o que os andares de bancada do canteiro aguentam (Hortiva). */
+export function oQueRecebe(ctx: Contexto, o: Peca): string[] {
+  const base = ALLOW[o.type]?.recebe ?? [];
+  if (o.type !== 'caixa' || !andaresDoCanteiro(ctx, o).n) return base;
+  return ['vaso', 'aquario', 'tambor', 'caixad', 'luz', 'arco'];
+}
+
+/** Ao ganhar andares, o canteiro recebe os padrões das medidas que ainda não tem (muta `o`). */
+export function completarAndares(o: Peca): void {
+  if (o.type !== 'caixa' || !(+o.nband > 0)) return;
+  o.nband = Math.min(MAX_ANDARES, Math.round(+o.nband));
+  for (const [k, v] of Object.entries(ANDARES_PADRAO)) if (o[k] === undefined || o[k] === '') o[k] = v;
 }
