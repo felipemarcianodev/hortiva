@@ -3,7 +3,7 @@
 > **EXECUTADO em 18/12/2026.** Fases 0 a 8 feitas; pipeline verde no GitHub Actions. Sem publicação: o Hortiva não vai para produção (decisão do Felipe).
 >
 > **Pendências consolidadas** (detalhe em cada fase):
-> - Olhar o 3D com os próprios olhos num navegador com WebGL (Fase 4).
+> - Decidir as diferenças de layout em relação ao protótipo: resultados abaixo do palco e parágrafo de apresentação (Fase 4).
 > - Abrir no celular, instalar e testar em modo avião (Fase 7); ver a aba de cotações no celular (Fase 6).
 > - Decidir com o Felipe: bolinha da curva sobre a da chegada na vista de cima (Fase 8, igual ao protótipo); rota para apagar projeto (Fase 5); nome de loja editado sem rede fora da fila e linha "Sem internet" só com o aparelho sem rede (Fase 7); item importado com a chave como nome (Fase 6).
 
@@ -169,7 +169,8 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 > **[x] Feita em 18/12/2026, falta a validação visual do 3D.** Cena three.js (hoje em `frontend/src/app/paginas/simulador/cena`) (projeção do `Resultado`, eventos `selecionar`, `alterar`, `menuPeca`, `menuSuperficie` e `escolhida`), store com signals e desfazer por instantâneos, painel com as abas Peças, Cômodo e Material, menu de contexto, modo de escolha, avisos, kit de aquaponia, isopor nas 3 paredes, importar e exportar. Operações de edição puras em `frontend/src/dominio/edicao.ts`. 223 testes no front, cobertura do domínio de 98% em instruções e 91% em ramificações; o simulador carrega por rota lazy (three.js num chunk de 668 kB).
 >
 > - [x] **Comportamento do 3D** validado pela suíte E2E no Chromium do CI (WebGL por SwiftShader): arrastar e empilhar em cada andar, peças de parede, bolinhas dos canos, menus por botão direito e toque longo.
-> - [ ] **Olhar o 3D com os próprios olhos** num navegador com WebGL (o Chrome desta máquina perdeu a GPU depois de 4 quedas do processo de GPU; `chrome://restart` devolve): visual igual ao do protótipo, réguas e etiquetas.
+> - [x] **3D conferido a olho em 18/12/2026**, lado a lado com o protótipo no mesmo exemplo, com a GPU de verdade (AMD Radeon, OpenGL 4.6): mesmas peças, posições, réguas e etiquetas. As cores saíam mais escuras porque o protótipo usa o three.js r128 (sem gerenciamento de cor e com luzes "legadas") e o app usa o r180; o palco agora desliga o gerenciamento de cor, usa saída linear e multiplica as luzes por π, e a madeira e o piso ficaram iguais.
+> - [ ] **Diferenças de layout em relação ao protótipo, a decidir com o Felipe:** o protótipo mostra o resumo, os KPIs, o plano de corte, a lista de compras e as dicas abaixo do palco, e o app os pôs na aba Material; o cabeçalho do protótipo tem um parágrafo de apresentação que o app não tem.
 > - [x] Sem WebGL, a tela mostra o aviso do protótipo ("Não foi possível carregar o 3D. As listas continuam funcionando.") e o painel segue funcionando; antes, a exceção derrubava a página inteira.
 > - [x] Container do front com o usuário da máquina e imagem Debian, sem volume de root para o `node_modules`.
 >

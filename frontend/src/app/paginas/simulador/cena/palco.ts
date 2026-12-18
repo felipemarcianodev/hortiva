@@ -4,10 +4,19 @@
  * (amortecimento da câmera, animação de soltar a peça).
  */
 import {
-  BoxHelper, Color, DirectionalLight, EdgesGeometry, BoxGeometry, GridHelper, Group, HemisphereLight, LineSegments,
+  BoxHelper, Color, ColorManagement, DirectionalLight, LinearSRGBColorSpace, EdgesGeometry, BoxGeometry, GridHelper, Group, HemisphereLight, LineSegments,
   Mesh, Object3D, PerspectiveCamera, PlaneGeometry, Scene, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+
+/*
+ * O protótipo usa o three.js r128, que não tinha gerenciamento de cor nem luzes em unidades físicas.
+ * Para as mesmas cores hex e as mesmas intensidades darem o mesmo visual no three.js atual:
+ * cores sem conversão sRGB → linear, saída linear e intensidades das luzes multiplicadas por π
+ * (o fator que o r155 deixou de aplicar). Sem isso a madeira e o piso saem bem mais escuros.
+ */
+ColorManagement.enabled = false;
+const LUZ_DO_R128 = Math.PI;
 import { box, porId, type Resultado } from '../../../../dominio';
 import {
   agruparPartes, COM_ROTULO, descreverCano, descreverMarcador, descreverPeca, descreverRotulo, esmaecer,
@@ -49,6 +58,7 @@ export class Palco {
 
   constructor(private readonly host: HTMLElement, private readonly fora: <T>(fn: () => T) => T) {
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer.outputColorSpace = LinearSRGBColorSpace;
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     const cv = this.renderer.domElement;
     cv.style.display = 'block';
@@ -61,8 +71,8 @@ export class Palco {
     this.controles.enableDamping = true;
     this.controles.addEventListener('change', () => this.pedir());
 
-    this.cena.add(new HemisphereLight(0xffffff, 0x334433, 0.85));
-    const dl = new DirectionalLight(0xffffff, 0.75);
+    this.cena.add(new HemisphereLight(0xffffff, 0x334433, 0.85 * LUZ_DO_R128));
+    const dl = new DirectionalLight(0xffffff, 0.75 * LUZ_DO_R128);
     dl.position.set(1, 2, 1.5);
     this.cena.add(dl);
     this.cena.add(this.grp, this.sala);
