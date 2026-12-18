@@ -170,7 +170,7 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 >
 > - [x] **Comportamento do 3D** validado pela suíte E2E no Chromium do CI (WebGL por SwiftShader): arrastar e empilhar em cada andar, peças de parede, bolinhas dos canos, menus por botão direito e toque longo.
 > - [x] **3D conferido a olho em 18/12/2026**, lado a lado com o protótipo no mesmo exemplo, com a GPU de verdade (AMD Radeon, OpenGL 4.6): mesmas peças, posições, réguas e etiquetas. As cores saíam mais escuras porque o protótipo usa o three.js r128 (sem gerenciamento de cor e com luzes "legadas") e o app usa o r180; o palco agora desliga o gerenciamento de cor, usa saída linear e multiplica as luzes por π, e a madeira e o piso ficaram iguais.
-> - [ ] **Diferenças de layout em relação ao protótipo, a decidir com o Felipe:** o protótipo mostra o resumo, os KPIs, o plano de corte, a lista de compras e as dicas abaixo do palco, e o app os pôs na aba Material; o cabeçalho do protótipo tem um parágrafo de apresentação que o app não tem.
+> - [x] **Diferenças de layout em relação ao protótipo (decidido pelo Felipe em 18/12/2026: fica como está, organizado em abas, porque montar e cotar raramente acontecem ao mesmo tempo):** o protótipo mostra o resumo, os KPIs, o plano de corte, a lista de compras e as dicas abaixo do palco, e o app os pôs na aba Material; o cabeçalho do protótipo tem um parágrafo de apresentação que o app não tem.
 > - [x] Sem WebGL, a tela mostra o aviso do protótipo ("Não foi possível carregar o 3D. As listas continuam funcionando.") e o painel segue funcionando; antes, a exceção derrubava a página inteira.
 > - [x] Container do front com o usuário da máquina e imagem Debian, sem volume de root para o `node_modules`.
 >
