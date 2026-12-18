@@ -78,6 +78,11 @@ hortiva/
 
 O `frontend/src/app` segue o molde do Planuz e do gestao-comercio-exterior (`core`, `layout`, `pages`, `shared`, `theme`), com os nomes em português: `nucleo/servicos`, `nucleo/modelos`, `layout`, `paginas/<tela>`, `compartilhado/componentes` e `tema`. Tela nova ganha a própria pasta em `paginas/`; subcomponente de uma tela só fica numa subpasta dela; componente usado por mais de uma tela vai para `compartilhado/componentes/<nome>/`. Nenhuma pasta nova na raiz de `app` sem decisão do dono. O `src/dominio` fica fora de `app` de propósito (ADR-003).
 
+**Estilos (molde do Planuz em três camadas):**
+1. `app/tema/`: parciais SCSS com o visual do protótipo, sem camada (`@layer`), reunidos pelo `src/styles.scss`.
+2. Tailwind v4 nos templates (`src/tailwind.css`), **sem o preflight**, para não mudar a base do protótipo. Os utilitários ficam em `@layer utilities` e por isso nunca sobrescrevem o `tema/`; use-os para layout, espaçamento e ajustes pontuais em telas novas.
+3. Estilo do componente só para `:host`, pseudo-elementos e `@keyframes`.
+
 ## Arquitetura do backend — BLOQUEANTE
 
 Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bounded contexts**: um contexto só.

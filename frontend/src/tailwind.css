@@ -1,0 +1,9 @@
+/*
+ * Tailwind v4 sem o preflight: o visual vem do protótipo (app/tema/), e o reset de base do
+ * Tailwind mudaria títulos, botões e listas. Só entram as variáveis do tema e os utilitários
+ * usados nos templates (camada 2 do molde do Planuz).
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./app";
