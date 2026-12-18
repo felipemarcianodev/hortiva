@@ -52,6 +52,15 @@ describe('descrição das malhas', () => {
     expect(d.malhas.length + d.linhas.length).toBeLessThan(dt.malhas.length + dt.linhas.length);
   });
 
+  it('canteiro com furo e travamento: o furo vira cilindro escuro e as diagonais giram no plano do fundo', () => {
+    const r = calcular(projetoCom(peca('c1', 'caixa', { nband: 2, vao: 40, esa: 7, esb: 7, mea: 3.5, meb: 7, furo: true, trava: true })));
+    const d = descreverPeca(r.projeto, r.projeto.objs[0], agruparPartes(r).get('c1')!, opc);
+    expect(d.malhas.filter(m => m.geo.t === 'cilindro' && m.mat.cor === '#1b1d1f')).toHaveLength(2);
+    const giradas = d.malhas.filter(m => m.rot && m.rot[2] !== 0 && m.geo.t === 'caixa');
+    expect(giradas).toHaveLength(2);
+    expect(giradas[0].rot![2]).toBeCloseTo(-giradas[1].rot![2], 9);
+  });
+
   it('vaso: redondo vira cilindro com terra redonda e planta; quadrado vira caixa; PET fica transparente', () => {
     const r = calcular(projetoCom(peca('v1', 'vaso', { mat: 'ceramica' }), peca('v2', 'vaso', { formato: 'quadrado', mat: 'cimento' }), peca('v3', 'vaso', { formato: 'pet' })));
     const grupos = agruparPartes(r);

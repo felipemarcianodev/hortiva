@@ -491,7 +491,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
       chk('fundo', 'Fundo de madeira');
       if (!an.n) { chk('cantos', 'Sarrafos nos cantos'); chk('tampa', 'Tampa'); }
       nums('nband', 'Andares de bancada', 0, MAX_ANDARES);
-      if (an.n) { sel('vao', 'Vão entre os andares', [25, 30, 35, 40, 50, 60, 80].map(v => [v, v + ' cm'])); chk('meio', 'Reforço no meio'); }
+      if (an.n) { sel('vao', 'Vão entre os andares', [25, 30, 35, 40, 50, 60, 80].map(v => [v, v + ' cm'])); chk('meio', 'Reforço no meio'); chk('furo', 'Furo de drenagem'); chk('trava', 'Travamento em X'); }
       main.push(['Transformar em vaso', 'm:vaso']);
       break;
     }
@@ -538,7 +538,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
       sel('W', 'Potência', [[20, '20 W'], [30, '30 W'], [40, '40 W'], [50, '50 W'], [100, '100 W']]); fsel('fix');
       const h = achar(S, o.sobre), n = h ? andaresDoCanteiro(S, h).n : 0;
       if (o.fix === 'andar' && n) nums('nivel', 'Embaixo do andar', 1, n);
-      if (o.fix === 'estaca' && n) fsel('estaca');
+      if (o.fix === 'estaca' && n) sel('estaca', 'Estaca', (F['estaca'][3] as any[][]).slice(0, andaresDoCanteiro(S, h!).meio ? 6 : 4));
       break;
     }
     case 'isopor':

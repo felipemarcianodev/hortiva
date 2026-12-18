@@ -1,4 +1,4 @@
-import { andaresDoCanteiro, box, fp, height, jw, localParaMundo, porId, rodH } from './geometria';
+import { afastamentoDaLuz, andaresDoCanteiro, box, fp, height, jw, localParaMundo, porId, rodH } from './geometria';
 import { route } from './canos';
 import type { Contexto, Peca } from './tipos';
 
@@ -61,12 +61,14 @@ export function place(ctx: Contexto, o: Peca): void {
       if (o.fix === 'andar') {
         const k = Math.min(an.n, Math.max(1, Math.round(+o.nivel || 1)));
         o.nivel = k;
-        const dx = Math.min(Math.max(-(h.L / 2 - 10), +o.afast || 0), h.L / 2 - 10), [x, z] = localParaMundo(ctx, h, dx, 0);
+        const [x, z] = localParaMundo(ctx, h, afastamentoDaLuz(o, h), 0);
         o.x = x - 10; o.z = z - 7.5; o.y = base + an.tampos[k - 1] - T - c.cs - 6;
       } else {
-        const e = Math.min(4, Math.max(1, Math.round(+o.estaca || 1))), sx = e % 2 ? -1 : 1, sz = e <= 2 ? -1 : 1;
+        // Estacas 1 a 4 nos cantos; 5 (fundo) e 6 (frente) no meio, quando há reforço.
+        const e = Math.min(an.meio ? 6 : 4, Math.max(1, Math.round(+o.estaca || 1))), meio = e > 4;
         o.estaca = e;
-        const xe = h.L / 2 - T - an.esa - 10, ze = h.W / 2 - T - an.esb - 7.5, [x, z] = localParaMundo(ctx, h, sx * Math.max(0, xe), sz * Math.max(0, ze));
+        const sx = meio ? 0 : e % 2 ? -1 : 1, sz = meio ? (e === 5 ? -1 : 1) : e <= 2 ? -1 : 1;
+        const xe = h.L / 2 - T - an.esa - 10, ze = h.W / 2 - T - (meio ? an.meb : an.esb) - 7.5, [x, z] = localParaMundo(ctx, h, sx * Math.max(0, xe), sz * Math.max(0, ze));
         o.x = x - 10; o.z = z - 7.5;
         o.y = Math.min(Math.max(base + an.borda + 5, +o.y || 0), base + an.tampos[an.n - 1] - T - c.cs - 6);
       }

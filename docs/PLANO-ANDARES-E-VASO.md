@@ -136,9 +136,10 @@
 - **Pronto quando:** o arco no andar 1 de um canteiro com 2 andares aparece por fora das estacas, e uma luz embaixo do andar 2 ilumina o andar 1, com o fio na lista de compras.
 
 ### Fase 5 — Furo, pingadeira, travamento e avisos de segurança
-- [ ] Furo e pingadeira nas partes, na cena e nas compras.
-- [ ] Travamento lateral (`trava`) nas partes e no plano de corte.
-- [ ] Avisos 1, 2, 5, 6 e 7.
+- [x] Furo e pingadeira nas partes, na cena e nas compras. Com reforço no meio, o furo sai do centro e fica ao lado da travessa do meio, para não cair em cima dela. As pingadeiras correm na largura, uma de cada lado do furo, e entram como "Madeira 2 × 2 cm" (ou somam na seção das estacas, se for a mesma).
+- [x] Travamento (`trava`) nas partes e no plano de corte: duas diagonais de caibro presas por trás das estacas do fundo, da borda do canteiro até o quadro do último andar. Ligado por padrão a partir de 2 andares.
+- [x] Avisos 1, 2, 5, 6 e 7, cada um com o caso que dispara e o que não dispara. No aviso 7, conta a peça do andar de baixo que fica embaixo da luz.
+- [x] Afastamento padrão da luz embaixo do andar: 1/4 do comprimento (`afastamentoDaLuz`); estacas 5 e 6 para a luz, só com o reforço no meio.
 - **Pronto quando:** cada aviso novo tem teste com o caso que dispara e o que não dispara, e o 3D mostra o furo, as pingadeiras e o travamento.
 
 ### Fase 6 — Testes de ponta a ponta e fechamento

@@ -207,12 +207,16 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
     } else if (p.k === 'terra' && o.type === 'vaso' && p['formato'] !== 'quadrado') {
       geo = { t: 'cilindro', rs: size[0] / 2, ri: size[0] / 2, h: size[1], seg: 20 };
       mat = { cor: '#5b3a22' };
+    } else if (p.k === 'furo') {
+      geo = { t: 'cilindro', rs: size[0] / 2, ri: size[0] / 2, h: size[1], seg: 16 };
+      mat = { cor: '#1b1d1f' };
     } else if (p.k === 'pet') {
       geo = { t: 'cilindro', rs: 5, ri: 5, h: 18, seg: 16 };
       mat = { cor: '#a9dcec', op: 0.7 };
     } else {
       geo = { t: 'caixa', s: vet(size) };
       mat = materialDaCaixa(p, o);
+      if (typeof p['rz'] === 'number') rot = [0, 0, p['rz']];
     }
     const bordas = ['tabua', 'caibro', 'isopor', 'vidro'].includes(p.k) ? { cor: p.k === 'vidro' ? 0x8fc3d6 : 0x5a3d12, op: 0.6 } : undefined;
     d.malhas.push({ id, geo, mat, pos, rot, esc, bordas });

@@ -1,4 +1,4 @@
-import { FUNC, RODS, WOOD } from './constantes';
+import { FURO, FUNC, RODS, WOOD } from './constantes';
 import { andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
 import type { Contexto, Parte, Peca, Ponto } from './tipos';
 
@@ -40,7 +40,18 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
         for (const s of [-1, 1]) cai(`Travessa do andar ${k + 1}`, lz, [cs, cs, lz], [s * xe, yt, 0]);
         if (an.meio) { const lm = Math.max(0, W - 2 * T - 2 * an.meb); cai(`Travessa do meio do andar ${k + 1}`, lm, [cs, cs, lm], [0, yt, 0]); }
         boards(`Tampo do andar ${k + 1}`, L, W, y - T / 2);
+        if (an.furo) {
+          // Furo de drenagem e duas pingadeiras embaixo do tampo, para a água pingar antes de correr até a luz.
+          vis('furo', [FURO.d, T + 0.2, FURO.d], [an.xFuro, y - T / 2, 0]);
+          const lp = FURO.d + 2 * FURO.sobra;
+          for (const s of [-1, 1]) est(`Pingadeira do andar ${k + 1}`, lp, FURO.ping, FURO.ping, [an.xFuro + s * (FURO.d / 2 + 3), y - T - FURO.ping / 2, 0]);
+        }
       });
+      if (an.trava) {
+        // Travamento em X no fundo, preso por trás das estacas, da borda do canteiro até o quadro do último andar.
+        const dx = 2 * xe, dy = Math.max(0, topo - cs - an.borda), lt = Math.hypot(dx, dy), rz = Math.atan2(dy, dx), zt = -(W / 2 - T + cs / 2);
+        for (const s of [-1, 1]) P.push({ k: 'caibro', name: 'Travamento em X', len: lt, wid: cs, size: [lt, cs, cs], pos: [0, an.borda + dy / 2, zt], rz: s * rz });
+      }
       hinges(o, P, L, an.tampos[an.n - 1], W, T);
     } else {
       if (o.tampa) boards('Tampa', L, W, yb + H + T / 2);

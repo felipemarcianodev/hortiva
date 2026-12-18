@@ -1,5 +1,5 @@
-import { WOOD } from './constantes';
-import { andaresDoCanteiro, arcoNoCanteiro, box, height, levels, lvIdx, porId } from './geometria';
+import { RODS, WOOD } from './constantes';
+import { afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, height, levels, lvIdx, porId } from './geometria';
 import { cargasDosAndares, minFlow, pumpOf, rodInfo } from './calculos';
 import { route } from './canos';
 import type { Aviso, Contexto, Peca, Rota } from './tipos';
@@ -55,6 +55,7 @@ export function avisosDaPeca(ctx: Contexto, o: Peca): Aviso[] {
       : `${o.name}: cheio pesa uns ${fmt(ri.kg, 0)} kg, então cada rodízio precisa aguentar ${fmt(ri.per, 0)} kg (contando que um fica meio no ar), e o escolhido aguenta ${ri.r.kg} kg.`));
   }
   if (o.type === 'caixa') w.push(...avisosDosAndares(ctx, o));
+  if (o.type === 'luz') w.push(...avisosDaLuzNoAndar(ctx, o));
   const B = box(ctx, o);
   if (B.x0 < 0 || B.z0 < 0 || B.x0 + B.w > c.rw + 0.1 || B.z0 + B.d > c.rd + 0.1 || B.y1 > c.rh + 0.1) w.push(aviso(o.id, `${o.name} passa dos limites do cômodo.`));
   return w;
@@ -69,6 +70,34 @@ export function avisosDosAndares(ctx: Contexto, o: Peca): Aviso[] {
     `${o.name}: o andar ${c.andar} leva uns ${fmt(c.kg, 0)} kg e aguenta uns ${fmt(c.capacidade, 0)} kg com tábuas de ${fmt(ctx.cfg.tt)} cm num vão de ${fmt(c.vao, 0)} cm. `
     + (a.meio ? 'Tire peso desse andar ou use tábuas mais grossas.' : 'Ligue o reforço no meio ou tire peso desse andar.')
     + ' A conta considera a carga espalhada: confira na montagem.')));
+  const H = height(ctx, o), base = Math.min(+o.L, +o.W);
+  if (H > 3 * base) w.push(aviso(o.id, `${o.name} pode tombar: a altura (${fmt(H, 0)} cm) passa de 3 vezes a menor medida da base (${fmt(base, 0)} cm). Prenda na parede ou alargue a base.`));
+  const agua = ctx.objs.some(x => x.apoio === o.id && AGUA.includes(x.type) && lvIdx(ctx, x, o) >= 1);
+  if (RODS[o.rod] && agua) w.push(aviso(o.id, `${o.name} tem rodízios e água nos andares: trave as rodas e não mova o canteiro com água em cima.`));
+  if (H > 120 && !a.trava) w.push(aviso(o.id, `${o.name}: com ${fmt(H, 0)} cm de altura, ligue o travamento em X no fundo para a estrutura não balançar.`));
+  return w;
+}
+
+const AGUA = ['aquario', 'tambor', 'caixad'];
+
+/** Luz embaixo de um andar do canteiro (Hortiva): perto do furo, com água em cima ou muito perto da peça de baixo. */
+export function avisosDaLuzNoAndar(ctx: Contexto, o: Peca): Aviso[] {
+  const h = porId(ctx, o.sobre), w: Aviso[] = [];
+  if (o.fix !== 'andar' || !h) return w;
+  const a = andaresDoCanteiro(ctx, h);
+  if (!a.n) return w;
+  const k = Math.min(a.n, Math.max(1, Math.round(+o.nivel || 1)));
+  if (a.furo && Math.abs(afastamentoDaLuz(o, h) - a.xFuro) < 15)
+    w.push(aviso(o.id, `${o.name} está a menos de 15 cm do furo de drenagem do andar ${k}: afaste a luz do centro.`));
+  const emCima = ctx.objs.filter(x => x.apoio === h.id && lvIdx(ctx, x, h) === k);
+  if (emCima.some(x => AGUA.includes(x.type) || x.type === 'vaso'))
+    w.push(aviso(o.id, `${o.name} fica embaixo de um andar com água ou terra: use fio e luminária protegidos contra água.`));
+  const L = box(ctx, o);
+  const baixo = ctx.objs.filter(x => x.apoio === h.id && x !== o && lvIdx(ctx, x, h) === k - 1).find(x => {
+    const B = box(ctx, x);
+    return B.x0 < L.x0 + L.w && B.x0 + B.w > L.x0 && B.z0 < L.z0 + L.d && B.z0 + B.d > L.z0 && B.y1 > o.y - 15;
+  });
+  if (baixo) w.push(aviso(o.id, `${o.name} fica a menos de 15 cm do topo de ${baixo.name}: a planta não tem espaço e a luz esquenta as folhas.`));
   return w;
 }
 

@@ -39,7 +39,7 @@ describe('painel', () => {
       store.selecionar('o1');
       const { el } = await montar(EditorPecaComponent);
       const chaves = [...el.querySelectorAll('[data-k]')].map(e => e.getAttribute('data-k'));
-      const esperadas = FIELDS['caixa'].map(f => f[0]).filter(k => !['nrod', 'hq', 'hl', 'hb', 'vao', 'esa', 'esb', 'meio', 'mea', 'meb'].includes(k));
+      const esperadas = FIELDS['caixa'].map(f => f[0]).filter(k => !['nrod', 'hq', 'hl', 'hb', 'vao', 'esa', 'esb', 'meio', 'mea', 'meb', 'furo', 'trava'].includes(k));
       expect(chaves).toEqual(['st', 'name', ...esperadas]);
       expect(el.querySelector('h3')?.textContent).toContain('Canteiro');
       expect(el.querySelector<HTMLInputElement>('[data-k=L]')?.value).toBe('150');

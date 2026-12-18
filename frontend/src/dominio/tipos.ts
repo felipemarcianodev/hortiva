@@ -52,6 +52,7 @@ export interface PecaBase {
   nband?: any; vao?: any; esa?: any; esb?: any; meio?: any; mea?: any; meb?: any;
   // arco e luz nos andares
   nivel?: any; afast?: any; estaca?: any;
+  trava?: any;
   // tambor, bomba
   func?: any; em?: any; vz?: any;
   // cano

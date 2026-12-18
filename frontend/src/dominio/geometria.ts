@@ -1,4 +1,4 @@
-import { ALLOW, ANDARES_PADRAO, MAX_ANDARES, RODS, ROT, VASO_PET } from './constantes';
+import { ALLOW, ANDARES_PADRAO, FURO, MAX_ANDARES, RODS, ROT, VASO_PET } from './constantes';
 import type { Caixa3D, Contexto, Nivel, Peca } from './tipos';
 
 /** Busca uma peça pelo id (a primeira, como o `find` do protótipo). */
@@ -24,6 +24,10 @@ export interface Andares {
   yb: number; borda: number;
   /** Altura da superfície de cada tampo (andar 1 primeiro). */
   tampos: number[];
+  /** Furo de drenagem com pingadeiras em cada andar e a posição dele no comprimento (ao lado da travessa do meio, quando há reforço). */
+  furo: boolean; xFuro: number;
+  /** Travamento em X no fundo: ligado por padrão a partir de 2 andares. */
+  trava: boolean;
 }
 
 const medida = (v: unknown, padrao: number, minimo: number): number => { const n = +(v as number); return isFinite(n) && n > 0 ? Math.max(minimo, n) : padrao; };
@@ -37,6 +41,8 @@ export function andaresDoCanteiro(ctx: Contexto, o: Peca): Andares {
     esa: medida(o.esa, ANDARES_PADRAO.esa, 1), esb: medida(o.esb, ANDARES_PADRAO.esb, 1),
     meio: !!o.meio, mea: medida(o.mea, ANDARES_PADRAO.mea, 1), meb: medida(o.meb, ANDARES_PADRAO.meb, 1),
     tampos: Array.from({ length: n }, (_, k) => borda + (k + 1) * vao),
+    furo: !!o.furo, xFuro: o.meio ? c.cs / 2 + FURO.d / 2 + 6 : 0,
+    trava: o.trava === undefined || o.trava === '' ? n >= 2 : !!o.trava,
   };
 }
 
@@ -152,6 +158,7 @@ export function completarAndares(o: Peca): void {
   if (o.type !== 'caixa' || !(+o.nband > 0)) return;
   o.nband = Math.min(MAX_ANDARES, Math.round(+o.nband));
   for (const [k, v] of Object.entries(ANDARES_PADRAO)) if (o[k] === undefined || o[k] === '') o[k] = v;
+  if ((o.trava === undefined || o.trava === '') && o.nband >= 2) o.trava = true;
 }
 
 /** Ponto local (no giro da peça) para o mundo, como o grupo da cena gira: 90° leva (x, z) a (z, −x). */
@@ -171,4 +178,10 @@ export function arcoNoCanteiro(ctx: Contexto, o: Peca, h: Peca): { base: number;
   const v = o.nivel === undefined || o.nivel === '' ? an.n : Math.min(an.n, Math.max(0, Math.round(+o.nivel)));
   const base = (v === 0 ? an.borda : an.tampos[v - 1]) + rodH(h), topo = an.tampos[an.n - 1] + rodH(h), fora = v < an.n;
   return { base, a: fora ? Math.max(a0, topo - base + 15) : a0, fora, nivel: v };
+}
+
+/** Afastamento da luz embaixo do andar a partir do centro do canteiro, no comprimento: padrão 1/4 do comprimento, sempre dentro dele. */
+export function afastamentoDaLuz(o: Peca, h: Peca): number {
+  const lim = Math.max(0, h.L / 2 - 10), v = o.afast === undefined || o.afast === '' ? h.L / 4 : +o.afast || 0;
+  return Math.min(Math.max(-lim, v), lim);
 }

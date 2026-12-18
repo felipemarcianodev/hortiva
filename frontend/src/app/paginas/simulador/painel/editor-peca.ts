@@ -76,7 +76,7 @@ export class EditorPecaComponent {
         && (jw(o) ? !['apoio', 'x', 'z', 'rot', 'rod', 'nrod'].includes(f[0]) : !['parede', 'pos'].includes(f[0]))))
       .filter(f => o.type !== 'caixa' || (andaresDoCanteiro(S, o).n
         ? !['cantos', 'tampa'].includes(f[0]) && (o.meio || !['mea', 'meb'].includes(f[0]))
-        : !['vao', 'esa', 'esb', 'meio', 'mea', 'meb'].includes(f[0])))
+        : !['vao', 'esa', 'esb', 'meio', 'mea', 'meb', 'furo', 'trava'].includes(f[0])))
       .filter(f => o.type !== 'vaso' || o.formato !== 'pet' || !['D', 'A', 'mat'].includes(f[0]))
       .filter(f => o.type !== 'luz' || ((o.fix === 'andar' || !['nivel', 'afast'].includes(f[0])) && (o.fix === 'estaca' || f[0] !== 'estaca')))
       .filter(f => o.type !== 'arco' || f[0] !== 'nivel' || andaresDoCanteiro(S, objs.find(x => x.id === o.host) ?? o).n > 0)
