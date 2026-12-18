@@ -13,11 +13,17 @@ O projeto nasce de um protótipo em HTML e three.js, que continua sendo a especi
 
 ## Como rodar
 
-O ambiente local é montado nas Fases 1 e 2 do plano. Quando estiver pronto:
-
 ```bash
 docker compose up
 ```
+
+- Front: http://localhost:4210
+- API: http://localhost:5140/api/health
+- PostgreSQL: localhost:5433 (usuário e banco `hortiva`)
+
+Sem Docker para a API e o front: `dotnet run --project backend/src/Hortiva.API` e `npm start` em `frontend/`, com o Postgres do compose no ar.
+
+Testes: `dotnet test backend/hortiva.slnx` (precisa do Docker, por causa do Testcontainers) e `npx ng test --watch=false` em `frontend/`.
 
 ## Documentação
 

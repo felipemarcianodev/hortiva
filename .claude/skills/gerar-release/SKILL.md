@@ -58,7 +58,7 @@ Consolidar os achados por severidade:
 2. **Builds:** `dotnet build backend/hortiva.slnx`; `npm run build` em `frontend/`;
    `npx tsc -p e2e/tsconfig.json --noEmit` em `frontend/`.
 3. **Testes:** backend (unidade e integração) com `TestContainers=true dotnet test backend/tests/Hortiva.Tests/Hortiva.Tests.csproj`
-   e domínio TypeScript com `npx vitest run` em `frontend/`.
+   e domínio TypeScript com `npx ng test --watch=false` em `frontend/`.
 4. **E2E: só quando o dono pedir**. Por padrão a release NÃO roda a suíte E2E;
    registrar no relatório que ficou de fora. Quando o dono pedir: suíte inteira pela skill `rodar-e2e`
    (local `--workers=3`, stack derrubada no fim), sem build pesado

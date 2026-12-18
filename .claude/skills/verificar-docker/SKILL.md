@@ -10,10 +10,7 @@ argument-hint: "[--rebuild]"
 Build e `dotnet test` verdes **não** garantem que o app abre: os testes de integração não passam pelo
 proxy do front nem pelo compose. Esta skill cobre esse vão.
 
-> O Docker do Hortiva nasce na Fase 2 do `docs/PLANO-HORTIVA.md`. Nessa fase, escrever
-> `.claude/skills/verificar-docker/scripts/smoke.py` (Python, só a biblioteca padrão, saída de uma
-> linha por verificação e código 1 se algo falhar) e preencher o mapa abaixo com as portas reais.
-> Enquanto o script não existir, fazer as verificações com `docker compose ps` e `curl`.
+> O compose fica na raiz (`docker-compose.yml`, projeto `hortiva`). O script é `.claude/skills/verificar-docker/scripts/smoke.py` (só a biblioteca padrão).
 
 ## Antes de começar
 
@@ -21,13 +18,15 @@ proxy do front nem pelo compose. Esta skill cobre esse vão.
   consomem memória e CPU, e ele pode ter fechado o Docker de propósito.
 - Nunca imprimir nem copiar valores de segredo do `.env`.
 
-## Mapa do ambiente local (completar na Fase 2)
+## Mapa do ambiente local
 
 | Peça | Container | Porta no host | Observação |
 |---|---|---|---|
-| Front | `hortiva-web` | a definir | `ng serve` com proxy `/api` para a API |
-| API | `hortiva-api` | a definir | `/api/health` confere a conexão com o banco |
-| Postgres | `hortiva-postgres` | a definir | volume nomeado; projetos como JSONB |
+| Front | `hortiva-web` | `4210` | `ng serve` (Node 22) com proxy `/api` para a API (`proxy.conf.js`, variável `API_URL`) |
+| API | `hortiva-api` | `5140` | `/api/health` confere a conexão com o banco; aplica as migrations ao iniciar |
+| Postgres | `hortiva-postgres` | `5433` | volume `hortiva-postgres`; projetos como JSONB |
+
+As portas só escutam em `127.0.0.1` e não colidem com as do Planuz. Fora do Docker, a API roda com `dotnet run` na mesma `5140` e o front com `npm start` na `4210`, usando o Postgres do compose.
 
 ## Verificações
 
@@ -47,7 +46,7 @@ proxy do front nem pelo compose. Esta skill cobre esse vão.
    - o front abre e o 3D aparece;
    - o console não mostra erros 404 nem de CORS;
    - abrir, mudar e salvar um projeto, e ver o "salvo" (a partir da Fase 5).
-4. **Ao terminar**, se o usuário não for continuar testando, ofereça `docker compose stop` para liberar a máquina.
+4. **Ao terminar**, se o usuário não for continuar testando, ofereça `docker compose stop` (na raiz) para liberar a máquina.
 
 ## Lembretes
 

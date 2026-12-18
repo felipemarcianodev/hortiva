@@ -110,7 +110,7 @@ Um teste de arquitetura em `Hortiva.Tests` cobra essa tabela.
 >
 > **Nota (diferença do plano):** a migration foi para a `Hortiva.Infra.Data`, não para a API. Na API, o atributo `[DbContext]` das migrations fazia a API depender da `Infra.Data`, e o teste de arquitetura recusou.
 >
-> - [ ] Porta local do Postgres fixada em 5433 (o Planuz usa a 5432); confirmar no `docker-compose.yml` da Fase 2.
+> - [x] Porta local do Postgres fixada em 5433 (o Planuz usa a 5432), confirmada na Fase 2.
 
 - `backend/hortiva.slnx`, `Directory.Build.props` e os cinco projetos (`Hortiva.API`, `Hortiva.Application`, `Hortiva.Domain`, `Hortiva.Infra.Data`, `Hortiva.Infra.Ioc`), com as referências da tabela de dependências.
 - `Hortiva.Tests` com xUnit e Testcontainers, mais o teste de arquitetura que cobra as dependências.
@@ -121,6 +121,11 @@ Um teste de arquitetura em `Hortiva.Tests` cobra essa tabela.
 **Pronto quando:** `dotnet build backend/hortiva.slnx` dá 0 erros e `TestContainers=true dotnet test` fica verde, com o teste de arquitetura e um teste de integração do `/api/health` contra o Postgres real.
 
 ### Fase 2: infraestrutura local
+
+> **[x] Feita em 18/12/2026.** `docker-compose.yml` na raiz com `hortiva-postgres` (5433), `hortiva-api` (5140) e `hortiva-web` (4210), Dockerfile da API, Angular 21 com a página inicial consultando `/api/health` pelo proxy, e o `smoke.py` (8 verificações OK).
+>
+> - [x] Porta do Postgres confirmada em 5433.
+> - [ ] Os testes do front rodam pelo `ng test` (builder do Angular com Vitest). Na Fase 3, decidir se o domínio puro ganha um `vitest.config.ts` próprio para medir a cobertura de `src/dominio`.
 
 - `docker-compose.yml` com o PostgreSQL 16 (volume nomeado), a API e o front servido pelo `ng serve`, com proxy para a API. Containers com o prefixo `hortiva-`.
 - Esqueleto do app Angular 21 em `frontend/`, com rotas vazias e uma página que consulta a saúde da API.

@@ -1,0 +1,64 @@
+# Ambiente local do Hortiva (ADR-006). Sobe com: docker compose up
+# Portas escolhidas para não colidir com o Planuz: Postgres 5433, API 5140, front 4210.
+name: hortiva
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hortiva-postgres
+    environment:
+      POSTGRES_DB: hortiva
+      POSTGRES_USER: hortiva
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hortiva}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - hortiva-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hortiva -d hortiva"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: src/Hortiva.API/Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-0.0.0}
+    container_name: hortiva-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Hortiva: Host=postgres;Port=5432;Database=hortiva;Username=hortiva;Password=${POSTGRES_PASSWORD:-hortiva}
+      Banco__AplicarMigracoesAoIniciar: "true"
+    ports:
+      - "127.0.0.1:5140:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    image: node:22-alpine
+    container_name: hortiva-web
+    working_dir: /app
+    command: sh -c "npm ci && npx ng serve --host 0.0.0.0 --port 4210 --poll 2000"
+    environment:
+      API_URL: http://api:8080
+      NG_CLI_ANALYTICS: "false"
+    ports:
+      - "127.0.0.1:4210:4210"
+    volumes:
+      - ./frontend:/app
+      - hortiva-web-node-modules:/app/node_modules
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  hortiva-postgres:
+  hortiva-web-node-modules:

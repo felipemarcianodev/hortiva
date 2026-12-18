@@ -1,6 +1,6 @@
 ---
 name: executar-plano-faseado
-description: Executa um plano faseado em markdown do Hortiva (docs/PLANO-HORTIVA.md, docs/ux/plano-*.md, docs/architecture/plano-*.md etc.) fase a fase, com os portões combinados — build do backend e do frontend, testes do backend (Testcontainers) e do domínio TypeScript (Vitest), correção até verde, plano atualizado, commit + push na main — e só então a próxima fase. Usa até 3 agentes Sonnet por fase com posse exclusiva de arquivos e o Opus coordenando. Use quando o usuário disser "execute o plano", "pode seguir com as fases", "faça fase a fase", ou apontar um arquivo de plano faseado para implementar.
+description: Executa um plano faseado em markdown do Hortiva (docs/PLANO-HORTIVA.md, docs/ux/plano-*.md, docs/architecture/plano-*.md etc.) fase a fase, com os portões combinados — build do backend e do frontend, testes do backend (Testcontainers) e do domínio TypeScript (Vitest via `ng test`), correção até verde, plano atualizado, commit + push na main — e só então a próxima fase. Usa até 3 agentes Sonnet por fase com posse exclusiva de arquivos e o Opus coordenando. Use quando o usuário disser "execute o plano", "pode seguir com as fases", "faça fase a fase", ou apontar um arquivo de plano faseado para implementar.
 ---
 
 # Executar plano faseado
@@ -9,7 +9,7 @@ description: Executa um plano faseado em markdown do Hortiva (docs/PLANO-HORTIVA
 - **Uma fase por vez.** Antes da próxima, rodar os portões que já existem no repositório (nas primeiras fases, parte deles ainda não existe; pular o que não existe e dizer isso no resumo):
   - backend: `dotnet build backend/hortiva.slnx` com 0 erros e `TestContainers=true dotnet test backend/tests/Hortiva.Tests/Hortiva.Tests.csproj` com 0 falhas;
   - frontend: `cd frontend && npm run build`, sem erros nem warnings novos;
-  - domínio TypeScript: `cd frontend && npx vitest run`, com 0 falhas e a cobertura combinada no plano;
+  - domínio TypeScript: `cd frontend && npx ng test --watch=false` (o Angular 21 roda o Vitest), com 0 falhas e a cobertura combinada no plano;
   - E2E: `npx tsc -p frontend/e2e/tsconfig.json --noEmit` limpo, quando a pasta `e2e/` existir.
   - Erro → corrigir até verde. Só então commit + push.
 - **Critério de pronto da fase:** cada fase do plano tem um "Pronto quando". Mostrar ao Felipe o critério cumprido antes de seguir.
