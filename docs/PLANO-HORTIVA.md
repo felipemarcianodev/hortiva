@@ -236,6 +236,8 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 
 ### Fase 8: qualidade e publicação
 
+> **Implementada em 18/12/2026; pronta quando o pipeline passar no GitHub Actions.** Stack `docker/docker-compose.e2e.yml` (containers `hortiva-e2e-*`, front de produção pelo `frontend/Dockerfile`), Playwright com 43 testes em 9 specs (`frontend/e2e/specs`: arrastar e empilhar por andar, peças de parede, canos, menus por mouse e toque, isopor com recorte em volta da janela, rodízios e avisos, salvamento e conflito, cotações, sem rede), gancho de teste `window.__hortivaE2E` ligado só pela chave `hortiva-e2e` no localStorage, e `.github/workflows/ci.yml` com os jobs backend, frontend e e2e. Sem publicação: o Hortiva não vai para produção.
+
 > **Decisões do Felipe (18/12/2026):** pipeline no **GitHub Actions**; o Hortiva **não vai para produção**, então a fase termina nos testes de ponta a ponta e no pipeline, sem deploy na VPS.
 
 - Testes de ponta a ponta com Playwright, portando os cenários que validaram o protótipo:
@@ -249,7 +251,7 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 - Pipeline (decidir entre GitHub Actions, por ser repositório público, e Azure DevOps, como os irmãos) rodando os testes do backend, do domínio TypeScript e de ponta a ponta.
 - Publicação na VPS em Docker, atrás do nginx que já serve o Planuz e o portfólio, seguindo as práticas de segurança do servidor. Antes da primeira publicação, rodar os agentes `seguranca-owasp-dotnet` e `seguranca-angular`.
 
-**Pronto quando:** o pipeline passa e o Hortiva está acessível pela VPS com HTTPS.
+**Pronto quando:** o pipeline passa no GitHub Actions (sem publicação, por decisão do Felipe).
 
 ## Como trabalhar
 

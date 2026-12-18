@@ -8,7 +8,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "servir:dist": "node ferramentas/servir-dist.mjs",
-    "test:cobertura": "ng test --watch=false --coverage"
+    "test:cobertura": "ng test --watch=false --coverage",
+    "e2e": "playwright test --config=e2e/playwright.config.ts",
+    "e2e:listar": "playwright test --list --config=e2e/playwright.config.ts"
   },
   "private": true,
   "packageManager": "npm@10.8.2",
@@ -28,6 +30,7 @@
     "@angular/build": "^21.2.34",
     "@angular/cli": "^21.2.34",
     "@angular/compiler-cli": "^21.2.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^20.19.43",
     "@types/three": "^0.180.0",

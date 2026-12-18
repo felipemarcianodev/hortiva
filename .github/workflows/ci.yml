@@ -1,0 +1,137 @@
+# Pipeline do Hortiva: backend, frontend e testes de ponta a ponta. O Hortiva não vai para produção,
+# então não há etapa de publicação (decisão do dono, Fase 8 do plano).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Uma execução por ref: um push novo cancela a anterior ainda em andamento.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  NG_CLI_ANALYTICS: "false"
+
+jobs:
+  backend:
+    name: Backend (.NET 10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # Cache da pasta de pacotes do NuGet pela lista de csproj (o projeto não usa packages.lock.json).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/**/*.csproj', 'backend/Directory.Build.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restaurar e compilar
+        run: dotnet build backend/hortiva.slnx --configuration Release
+
+      # Os testes de integração sobem um PostgreSQL de verdade pelo Docker do runner (Testcontainers).
+      - name: Testes do backend
+        env:
+          TestContainers: "true"
+        run: dotnet test backend/tests/Hortiva.Tests/Hortiva.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=backend.trx" --results-directory backend-resultados
+
+      - name: Publicar o resultado dos testes
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-resultados
+          path: backend-resultados
+          retention-days: 7
+
+  frontend:
+    name: Frontend (Node 22)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Testes do domínio e da cena (com cobertura)
+        run: npm run test:cobertura
+
+      - name: Build de produção
+        run: npm run build
+
+      - name: Conferir os tipos dos testes de ponta a ponta
+        run: npx tsc -p e2e/tsconfig.json --noEmit
+
+  e2e:
+    name: Ponta a ponta (Playwright)
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências do frontend
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Instalar o Chromium do Playwright
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Subir a stack E2E (Postgres, API e front de produção)
+        run: |
+          export APP_VERSION="$(tr -d '[:space:]' < VERSION)"
+          docker compose -f docker/docker-compose.e2e.yml up -d --build --wait --wait-timeout 300
+
+      - name: Rodar os testes de ponta a ponta
+        working-directory: frontend
+        env:
+          CI: "true"
+        run: npx playwright test --config=e2e/playwright.config.ts
+
+      - name: Publicar o relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-playwright
+          path: |
+            frontend/e2e/results/html
+            frontend/e2e/results/artefatos
+          retention-days: 7
+
+      - name: Logs da stack E2E
+        if: failure()
+        run: docker compose -f docker/docker-compose.e2e.yml logs --no-color --tail=200
+
+      - name: Derrubar a stack E2E
+        if: always()
+        run: docker compose -f docker/docker-compose.e2e.yml down -v

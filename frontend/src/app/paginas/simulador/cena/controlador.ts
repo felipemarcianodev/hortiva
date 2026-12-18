@@ -13,6 +13,7 @@ import {
 } from './arraste';
 import type { VisualArraste, Vet } from './descricao';
 import type { EventoCena, ModoEscolha, OpcoesDaCena } from './eventos';
+import { instalarGanchoSeAtivo } from './gancho-e2e';
 import { Palco, type EstadoDeCena } from './palco';
 import { superficieNoRaio, type NomeDaVista } from './superficie';
 
@@ -51,6 +52,7 @@ export class ControladorCena {
   private pendente: { x: number; y: number } | null = null;
   private recuo: ReturnType<typeof setTimeout> | null = null;
   private precisaEnquadrar = true;
+  private removerGancho: (() => void) | null = null;
 
   constructor(
     host: HTMLElement,
@@ -66,6 +68,10 @@ export class ControladorCena {
     cv.addEventListener('pointerup', this.aoSoltar);
     cv.addEventListener('pointercancel', this.aoCancelar);
     cv.addEventListener('contextmenu', this.aoMenuDoNavegador);
+    // Só publica algo quando o Playwright liga a chave de teste (ver gancho-e2e.ts).
+    this.removerGancho = instalarGanchoSeAtivo(globalThis, {
+      camera: this.palco.camera, tela: cv, raiz: this.palco.grp, resultado: () => this.entradas?.resultado ?? null,
+    });
   }
 
   // ---- entradas --------------------------------------------------------------------------------
@@ -91,6 +97,7 @@ export class ControladorCena {
     cv.removeEventListener('pointerup', this.aoSoltar);
     cv.removeEventListener('pointercancel', this.aoCancelar);
     cv.removeEventListener('contextmenu', this.aoMenuDoNavegador);
+    this.removerGancho?.();
     this.pararToqueLongo();
     if (this.recuo) clearTimeout(this.recuo);
     this.palco.destruir();

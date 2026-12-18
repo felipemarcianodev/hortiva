@@ -42,3 +42,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Playwright (relatórios e rastros dos testes de ponta a ponta)
+/e2e/results
+/test-results

@@ -1,0 +1,64 @@
+# Stack isolada dos testes de ponta a ponta (Playwright). Nada aqui conversa com o ambiente de desenvolvimento:
+# outro nome de projeto, outros containers (hortiva-e2e-*), outras portas e banco em memória.
+#   Web  http://localhost:4310  (build de produção do front, com o /api levado para a API)
+#   API  http://localhost:5150
+#   Postgres sem porta publicada, com os dados em tmpfs (somem quando o container para).
+# Uso: veja .claude/skills/rodar-e2e/SKILL.md. Rodar a partir da raiz do repositório:
+#   docker compose -f docker/docker-compose.e2e.yml up -d --build --wait
+name: hortiva-e2e
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hortiva-e2e-postgres
+    environment:
+      POSTGRES_DB: hortiva
+      POSTGRES_USER: hortiva
+      POSTGRES_PASSWORD: hortiva-e2e
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hortiva -d hortiva"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: src/Hortiva.API/Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-0.0.0}
+    container_name: hortiva-e2e-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Hortiva: Host=postgres;Port=5432;Database=hortiva;Username=hortiva;Password=hortiva-e2e
+      Banco__AplicarMigracoesAoIniciar: "true"
+    ports:
+      - "127.0.0.1:5150:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/api/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: hortiva-e2e-web
+    environment:
+      API_URL: http://api:8080
+    ports:
+      - "127.0.0.1:4310:4310"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:4310/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
