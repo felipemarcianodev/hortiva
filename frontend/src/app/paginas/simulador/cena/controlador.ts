@@ -8,7 +8,7 @@ import type { Intersection } from 'three';
 import { calcular, CONT, flat, PLACE, porId } from '../../../../dominio';
 import type { Peca, Projeto, Resultado } from '../../../../dominio';
 import {
-  ehMovivel, iniciarArrasteCano, iniciarArrastePeca, moverCano, moverPeca, patchDoArraste,
+  ehMovivel, gradeDasTeclas, iniciarArrasteCano, iniciarArrastePeca, moverCano, moverPeca, patchDoArraste,
   type EstadoArraste, type Raio,
 } from './arraste';
 import type { VisualArraste, Vet } from './descricao';
@@ -36,6 +36,7 @@ const ANEL_APOS_MS = 200;
 const LIMITE_TOQUE_PX = 5;
 /** Com o dedo, o limite entre toque e arraste é maior. */
 const LIMITE_DEDO_PX = 10;
+const DUPLO_CLIQUE_MS = 350;
 const LIMITE_TOQUE_LONGO_PX = 8;
 const QUADROS_DE_QUEDA = 6;
 const ALTURA_FLUTUANDO = 20;
@@ -66,6 +67,9 @@ export class ControladorCena {
   private selAntes: string | null = null;
   private idPressionado: string | null = null;
   private passagemPendente: { x: number; y: number } | null = null;
+  /** Último toque sem arraste, para reconhecer o duplo clique (que foca a peça em vez de passar para a de trás). */
+  private ultimoToque: { t: number; x: number; y: number } | null = null;
+  private troca: ReturnType<typeof setTimeout> | null = null;
   private readonly anel: HTMLDivElement;
   private anelT: ReturnType<typeof setTimeout> | null = null;
 
@@ -126,6 +130,7 @@ export class ControladorCena {
     this.removerGancho?.();
     this.pararToqueLongo();
     if (this.recuo) clearTimeout(this.recuo);
+    if (this.troca) clearTimeout(this.troca);
     this.palco.destruir();
   }
 
@@ -275,6 +280,7 @@ export class ControladorCena {
 
   private readonly aoPressionar = (e: PointerEvent): void => {
     if (!this.entradas || e.button === 2) return;
+    if (this.troca) { clearTimeout(this.troca); this.troca = null; }
     this.abaixo = [e.clientX, e.clientY];
     this.limite = e.pointerType === 'mouse' ? LIMITE_TOQUE_PX : LIMITE_DEDO_PX;
     this.selAntes = this.entradas.selId;
@@ -362,6 +368,7 @@ export class ControladorCena {
       if (Math.hypot(e.clientX - this.abaixo[0], e.clientY - this.abaixo[1]) < this.limite) return;
       a.iniciado = true;
     }
+    a.st.grade = gradeDasTeclas(e);
     const novo = !this.pendente;
     this.pendente = { x: e.clientX, y: e.clientY };
     if (novo) this.palco.noProximoQuadro(() => this.processarMovimento());
@@ -387,6 +394,7 @@ export class ControladorCena {
     const longo = !!tl?.disparou;
     if (tl && !longo) this.pararToqueLongo();
 
+    let focou = false;
     const toque = !longo && !this.entradas?.escolha && !!this.abaixo && !!this.entradas
       && Math.hypot(e.clientX - this.abaixo[0], e.clientY - this.abaixo[1]) < this.limite;
     if (toque && this.toqueNoVazio) {
@@ -406,10 +414,22 @@ export class ControladorCena {
         }
       }
     } else if (toque && this.idPressionado && this.idPressionado === this.selAntes) {
-      // Novo clique numa peça já selecionada: passa para a peça seguinte sob o cursor (a de trás ou a de dentro).
-      const seguinte = this.pecaSeguinte(e.clientX, e.clientY, this.idPressionado);
-      if (seguinte) { this.terminarArraste(false); this.selecionar(seguinte); }
+      const u = this.ultimoToque;
+      if (this.troca) { clearTimeout(this.troca); this.troca = null; }
+      if (u && e.timeStamp - u.t < DUPLO_CLIQUE_MS && Math.hypot(e.clientX - u.x, e.clientY - u.y) < this.limite * 2) {
+        // Duplo clique: leva a câmera até a peça.
+        this.terminarArraste(false);
+        this.focar(this.idPressionado);
+        this.ultimoToque = null;
+        focou = true;
+      } else {
+        // Novo clique numa peça já selecionada: passa para a peça seguinte sob o cursor (a de trás ou a de dentro).
+        // Espera o tempo do duplo clique: se vier o segundo clique, foca a peça em vez de trocar.
+        const seguinte = this.pecaSeguinte(e.clientX, e.clientY, this.idPressionado);
+        if (seguinte) this.troca = setTimeout(() => { this.troca = null; this.selecionar(seguinte); }, DUPLO_CLIQUE_MS);
+      }
     }
+    if (toque && !focou) this.ultimoToque = { t: e.timeStamp, x: e.clientX, y: e.clientY };
     this.toqueNoVazio = false;
     this.terminarArraste(true);
   };

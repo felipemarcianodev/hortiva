@@ -24,7 +24,7 @@ describe('ProjetoStore', () => {
     vi.useFakeTimers();
     try {
       store.adicionar('caixa');
-      expect(store.aviso3d()?.texto).toMatch(/ adicionado$/);
+      expect(store.aviso3d()?.texto).toMatch(/^Peça adicionada: /);
       const nome = (store.projeto().objs.find(o => o.id === 'o1') as { name: string }).name;
       store.aplicarEvento({ tipo: 'alterar', pecaId: 'o9', patch: { x: 10 }, sobre: 'o1' });
       expect(store.aviso3d()?.texto).toBe(`Em cima de ${nome}`);
@@ -170,6 +170,54 @@ describe('ProjetoStore', () => {
     expect(store.aoTeclar(tecla('Escape'))).toBe(true);
     expect(store.selecionadaId()).toBeNull();
     expect(store.aoTeclar(tecla('Escape'))).toBe(false);
+  });
+
+  it('atalhos sem Ctrl: setas (5, Shift 1, Alt 25), Page Up, R, F, ? e Ctrl+D; setas seguidas são um passo só', () => {
+    const x0 = (store.projeto().objs[2] as any).x, z0 = (store.projeto().objs[2] as any).z;
+    store.selecionar('o3');
+    expect(store.aoTeclar(tecla('ArrowRight'))).toBe(true);
+    expect(store.aoTeclar(tecla('ArrowRight', { shiftKey: true }))).toBe(true);
+    expect(store.aoTeclar({ ...tecla('ArrowDown'), altKey: true })).toBe(true);
+    const t = store.projeto().objs[2] as any;
+    expect([t.x, t.z]).toEqual([x0 + 6, z0 + 25]);
+    store.desfazer();
+    expect((store.projeto().objs[2] as any).x).toBe(x0);
+    expect(store.aoTeclar(tecla('PageUp'))).toBe(true);
+    expect((store.projeto().objs[2] as any).y).toBe(5);
+    expect(store.aoTeclar(tecla('r'))).toBe(true);
+    expect((store.projeto().objs[2] as any).rot).toBe(90);
+    expect(store.aoTeclar(tecla('f'))).toBe(true);
+    expect(store.foco()?.id).toBe('o3');
+    expect(store.aoTeclar(tecla('d', { ctrlKey: true }))).toBe(true);
+    expect(store.projeto().objs).toHaveLength(9);
+    // cano não anda pelas setas nem gira; texto digitado não vira atalho
+    store.selecionar('o5');
+    expect(store.aoTeclar(tecla('ArrowLeft'))).toBe(false);
+    expect(store.aoTeclar(tecla('r'))).toBe(false);
+    expect(store.aoTeclar(tecla('ArrowLeft'), true)).toBe(false);
+    expect(store.aoTeclar(tecla('?'))).toBe(true);
+    expect(store.ajudaDeAtalhos()).toBe(true);
+    expect(store.aoTeclar(tecla('Escape'))).toBe(true);
+    expect(store.ajudaDeAtalhos()).toBe(false);
+    store.selecionar(null);
+    expect(store.aoTeclar(tecla('f'))).toBe(false);
+  });
+
+  it('excluir avisa o que saiu, oferece Desfazer e seleciona a vizinha na lista', () => {
+    store.selecionar('o3');
+    store.excluirSelecionada();
+    // o tambor leva junto a bomba de dentro dele; os canos ficam sem a ponta
+    expect(store.aviso3d()).toMatchObject({ desfazer: true });
+    expect(store.aviso3d()!.texto).toMatch(/^Peça excluída: .+ \(e 1 peça ligada\)$/);
+    expect(store.selecionadaId()).toBe('o4');
+    store.desfazerPeloAviso();
+    expect(store.projeto().objs.some(o => o.id === 'o3')).toBe(true);
+    expect(store.aviso3d()).toBeNull();
+    store.selecionar('o8');
+    store.acaoDoEditor('o8', 'del');
+    expect(store.selecionadaId()).toBe('o7');
+    expect(store.aviso3d()!.texto).toMatch(/^Peça excluída: [^(]+$/);
+    store.acaoDoEditor('xx', 'del');
   });
 
   it('selecionar pela lista, por um aviso ou peça nova pede a câmera na peça', () => {

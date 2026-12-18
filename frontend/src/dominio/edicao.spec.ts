@@ -2,7 +2,7 @@ import { peca, projetoCom } from './auxiliar';
 import type { SuperficieTocada } from './edicao';
 import {
   acaoDoEditor, adicionarPeca, adicionarPeloBotao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, alternarNaCotacao,
-  aplicarPatch, colocarEm, criarNaSuperficie, duplicarPeca, elegiveisDaEscolha, escolherModoDaCotacao, escolherPonta, excluirPeca,
+  aplicarPatch, colocarEm, giravel, movivelPorPasso, criarNaSuperficie, duplicarPeca, elegiveisDaEscolha, escolherModoDaCotacao, escolherPonta, excluirPeca,
   executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes, kitDeAquaponia, mudaOComodo, opcoesDoMenuDaPeca,
   opcoesDoMenuDaSuperficie, placasNasParedes, textoDaEscolha,
 } from './edicao';
@@ -469,5 +469,27 @@ describe('menu de contexto da peça', () => {
     expect(executarAcaoDoMenuDaPeca(p, 'o1', 'q1').projeto.quotes.ids).toEqual(['o1']);
     expect(executarAcaoDoMenuDaPeca(p, 'o1', 'qa').projeto.quotes.mode).toBe('all');
     expect(executarAcaoDoMenuDaPeca(p, 'nada', 'q').projeto).toBe(p);
+  });
+});
+
+describe('mover com passo (botões e setas do Hortiva)', () => {
+  it('o passo vale para as peças e para o isopor; sem passo continua 5 cm', () => {
+    const p = projetoCom(peca('t1', 'tambor', { x: 50, z: 50 }), peca('i1', 'isopor', { parede: 'fundo', pos: 20, y: 10 }));
+    expect(get(acaoDoEditor(p, 't1', '+x', 1).projeto, 't1').x).toBe(51);
+    expect(get(acaoDoEditor(p, 't1', '-z', 25).projeto, 't1').z).toBe(25);
+    expect(get(acaoDoEditor(p, 't1', '+x').projeto, 't1').x).toBe(55);
+    expect(get(acaoDoEditor(p, 'i1', '+x', 10).projeto, 'i1').pos).toBe(30);
+    expect(get(acaoDoEditor(p, 'i1', '-y', 25).projeto, 'i1').y).toBe(0);
+  });
+
+  it('quem anda pelas setas e quem gira', () => {
+    expect(movivelPorPasso(peca('a', 'tambor') as any)).toBe(true);
+    expect(movivelPorPasso(peca('a', 'isopor') as any)).toBe(true);
+    expect(movivelPorPasso(peca('a', 'luz') as any)).toBe(true);
+    expect(movivelPorPasso(peca('a', 'luz', { fix: 'parede' }) as any)).toBe(false);
+    expect(movivelPorPasso(peca('a', 'luz', { sobre: 'c1' }) as any)).toBe(false);
+    expect(movivelPorPasso(peca('a', 'cano') as any)).toBe(false);
+    expect(giravel(peca('a', 'bancada') as any)).toBe(true);
+    expect(giravel(peca('a', 'luz') as any)).toBe(false);
   });
 });

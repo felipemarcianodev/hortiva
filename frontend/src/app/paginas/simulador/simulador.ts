@@ -24,6 +24,19 @@ export class Simulador {
     { v: 'iso', rotulo: '3D' }, { v: 'top', rotulo: 'De cima' }, { v: 'front', rotulo: 'De frente' }, { v: 'sel', rotulo: 'Peça' },
   ];
 
+  protected readonly atalhos: Array<{ tecla: string; faz: string }> = [
+    { tecla: 'Setas', faz: 'Movem a peça 5 cm (Shift: 1 cm, Alt: 25 cm)' },
+    { tecla: 'Page Up / Page Down', faz: 'Sobem e descem a peça' },
+    { tecla: 'R', faz: 'Gira a peça' },
+    { tecla: 'F', faz: 'Leva a câmera até a peça' },
+    { tecla: 'Ctrl+D', faz: 'Duplica a peça' },
+    { tecla: 'Delete', faz: 'Exclui a peça (o aviso tem Desfazer)' },
+    { tecla: 'Ctrl+Z / Ctrl+Y', faz: 'Desfaz e refaz' },
+    { tecla: 'Esc', faz: 'Fecha o menu ou tira a seleção' },
+    { tecla: 'Arrastar + Alt / Shift', faz: 'Grade de 1 cm / 10 cm no arraste' },
+    { tecla: 'Duplo clique', faz: 'Leva a câmera até a peça' },
+  ];
+
   protected vista(v: 'iso' | 'top' | 'front' | 'sel'): void { this.cena()?.definirVista(v); }
 
   constructor() { this.store.iniciarSincronizacao(); }
@@ -33,6 +46,9 @@ export class Simulador {
     const alvo = (e.target as HTMLElement | null)?.tagName ?? '';
     // Com os ajustes da seleção abertos, o Esc só fecha os ajustes.
     if (e.key === 'Escape' && document.querySelector('[data-testid=ajustes-selecao]')) return;
+    // Botões e links tratam as setas e o Enter do próprio jeito; o resto dos atalhos vale com eles focados.
+    const emBotao = /^(BUTTON|A)$/.test(alvo) && /^(Enter| )$/.test(e.key);
+    if (emBotao) return;
     this.store.aoTeclar(e, /INPUT|TEXTAREA|SELECT/.test(alvo));
   }
 }

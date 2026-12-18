@@ -86,8 +86,13 @@ describe('painel', () => {
       nome.dispatchEvent(new Event('input'));
       expect(store.projeto().objs[0].name).toBe('Horta');
       fx.detectChanges();
+      el.querySelector<HTMLButtonElement>('[data-passo="25"]')!.click();
+      fx.detectChanges();
+      expect(el.querySelector('[data-passo="25"]')!.getAttribute('aria-checked')).toBe('true');
       el.querySelector<HTMLButtonElement>('[data-m="+x"]')!.click();
-      expect((store.projeto().objs[0] as any).x).toBe(25);
+      el.querySelector<HTMLButtonElement>('[data-passo="5"]')!.click();
+      fx.detectChanges();
+      expect((store.projeto().objs[0] as any).x).toBe(45);
     });
 
     it('cano mostra "Sai de", "Chega por cima de" e o campo de altura automático', async () => {

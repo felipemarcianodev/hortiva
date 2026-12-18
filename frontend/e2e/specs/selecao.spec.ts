@@ -1,5 +1,5 @@
 import { test, expect } from '../apoio/base';
-import { abrirComProjeto, clicarNaCena, esperarQuadros, peca, pontoDaPeca, pontoNoComodo, projeto } from '../apoio/cena';
+import { abrirComProjeto, clicarNaCena, esperarQuadros, peca, pecaDe, pontoDaPeca, pontoNoComodo, projeto } from '../apoio/cena';
 
 test.describe('aparência da seleção', () => {
   test('a cor e o contorno escolhidos no ⚙ ficam guardados no navegador e não entram no projeto', async ({ page }) => {
@@ -24,7 +24,7 @@ test.describe('retorno de cada ação', () => {
   test('adicionar mostra o aviso curto sobre o 3D, que some sozinho', async ({ page }) => {
     await abrirComProjeto(page, projeto(peca('b1', 'bancada', { name: 'Bancada', x: 60, z: 40 })));
     await page.locator('.add [data-t=tambor]').click();
-    await expect(page.getByTestId('aviso-3d')).toHaveText(/adicionado$/);
+    await expect(page.getByTestId('aviso-3d')).toHaveText(/^Peça adicionada: /);
     await expect(page.getByTestId('aviso-3d')).toHaveText('', { timeout: 8000 });
     await expect(page.locator('#undo')).toHaveAttribute('aria-keyshortcuts', 'Control+Z');
   });
@@ -48,5 +48,23 @@ test.describe('selecionar e desselecionar', () => {
     await page.keyboard.press('Escape');
     await expect(sel(page)).toHaveCount(0);
     await esperarQuadros(page);
+  });
+});
+
+test.describe('mover, girar e excluir pelo teclado', () => {
+  test('setas movem, R gira, Delete exclui com aviso e o Desfazer do aviso traz a peça de volta', async ({ page }) => {
+    await abrirComProjeto(page, projeto(peca('b1', 'bancada', { name: 'Bancada', x: 60, z: 40 }), peca('t1', 'tambor', { name: 'Tambor', x: 200, z: 40 })));
+    await page.locator('#objs button[data-id=b1]').click();
+    await page.locator('#objs button[data-id=b1]').blur();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Shift+ArrowRight');
+    await expect.poll(async () => (await pecaDe(page, 'b1')).x).toBe(66);
+    await page.keyboard.press('r');
+    await expect.poll(async () => (await pecaDe(page, 'b1')).rot).toBe(90);
+    await page.keyboard.press('Delete');
+    await expect(page.getByTestId('aviso-3d')).toHaveText('Peça excluída: Bancada');
+    await expect(page.locator('#objs button[aria-pressed=true]')).toHaveAttribute('data-id', 't1');
+    await page.getByTestId('desfazer-aviso').click();
+    await expect(page.locator('#objs button[data-id=b1]')).toBeVisible();
   });
 });

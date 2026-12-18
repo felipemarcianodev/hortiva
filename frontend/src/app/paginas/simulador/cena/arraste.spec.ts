@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calcular } from '../../../../dominio';
 import { peca, projetoCom } from '../../../../dominio/auxiliar';
-import { iniciarArrasteCano, iniciarArrastePeca, moverCano, moverPeca, patchDoArraste, snap5, type Raio } from './arraste';
+import { iniciarArrasteCano, iniciarArrastePeca, gradeDasTeclas, moverCano, moverPeca, naGrade, patchDoArraste, snap5, type Raio } from './arraste';
 
 /** Raio falso: o ponteiro "acerta" um ponto fixo do plano horizontal e uma lista de peças. */
 function raioFalso(opc: { x?: number; y?: number; z?: number; acertos?: Array<{ id: string; ponto: [number, number, number] }>; clienteY?: number }): Raio {
@@ -19,6 +19,15 @@ function raioFalso(opc: { x?: number; y?: number; z?: number; acertos?: Array<{ 
 }
 
 describe('arraste', () => {
+  it('grade do arraste: Alt = 1 cm, Shift = 10 cm, senão 5 cm', () => {
+    expect(gradeDasTeclas({ altKey: true, shiftKey: true })).toBe(1);
+    expect(gradeDasTeclas({ altKey: false, shiftKey: true })).toBe(10);
+    expect(gradeDasTeclas({ altKey: false, shiftKey: false })).toBe(5);
+    expect(naGrade(13, 1)).toBe(13);
+    expect(naGrade(13, 10)).toBe(10);
+    expect(naGrade(13)).toBe(15);
+  });
+
   it('snap5 arredonda para múltiplos de 5', () => {
     expect(snap5(12)).toBe(10);
     expect(snap5(13)).toBe(15);

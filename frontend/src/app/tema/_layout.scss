@@ -38,9 +38,15 @@
 .ajustes .restaurar { min-height: 40px; border-radius: 8px; border: 1px solid var(--line, #d5ddd6); background: transparent; color: var(--ink); }
 
 // Aviso curto sobre o 3D (recusa, peça adicionada, peça empilhada)
-.aviso3d { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -8px); max-width: min(92%, 460px); margin: 0; padding: 9px 14px; border-radius: 10px; background: rgba(10, 20, 14, .9); color: #fff; font-size: 14px; font-weight: 600; text-align: center; pointer-events: none; opacity: 0; transition: opacity .18s, transform .18s; z-index: 2; }
-.aviso3d.visivel { opacity: 1; transform: translate(-50%, 0); }
-.aviso3d:empty { padding: 0; }
+.aviso3d { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -8px); max-width: min(92%, 480px); display: flex; gap: 12px; align-items: center; padding: 8px 10px 8px 14px; border-radius: 10px; background: rgba(10, 20, 14, .92); color: #fff; font-size: 14px; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity .18s, transform .18s; z-index: 2; }
+.aviso3d.visivel { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.aviso3d button { min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .5); background: transparent; color: #fff; font-weight: 700; }
+.atalhos { position: absolute; right: 12px; bottom: 64px; width: min(92%, 380px); padding: 12px 14px; border-radius: 12px; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); z-index: 3; }
+.atalhos h4 { margin: 0 0 8px; }
+.atalhos dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 10px; font-size: 14px; }
+.atalhos dd { margin: 0; }
+.atalhos kbd { font: inherit; font-size: 13px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; white-space: nowrap; }
+.atalhos button { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); }
 
 // Anel de progresso do toque longo (abre o menu da peça ao completar)
 .anel-toque { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; opacity: 0; z-index: 2;

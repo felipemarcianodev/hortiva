@@ -39,6 +39,23 @@ describe('Simulador (página)', () => {
     store.selecionar('o1');
     fx.detectChanges();
     expect(el.querySelector<HTMLButtonElement>('button[data-v=sel]')!.disabled).toBe(false);
+    // atalhos: o botão abre a lista e o Fechar fecha; Enter num botão não vira atalho
+    el.querySelector<HTMLButtonElement>('[data-testid=abrir-atalhos]')!.click();
+    fx.detectChanges();
+    expect(el.querySelectorAll('[data-testid=atalhos] dt').length).toBeGreaterThan(5);
+    el.querySelector<HTMLButtonElement>('[data-testid=atalhos] button')!.click();
+    fx.detectChanges();
+    expect(el.querySelector('[data-testid=atalhos]')).toBeNull();
+    const btn = el.querySelector<HTMLButtonElement>('[data-testid=abrir-atalhos]')!;
+    btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(store.selecionadaId()).toBeNull();
+    // aviso com Desfazer
+    store.selecionar('o8');
+    store.excluirSelecionada();
+    fx.detectChanges();
+    el.querySelector<HTMLButtonElement>('[data-testid=desfazer-aviso]')!.click();
+    expect(store.projeto().objs.some(o => o.id === 'o8')).toBe(true);
     const cena = fx.debugElement.query((d) => d.componentInstance instanceof CenaFalsa).componentInstance as CenaFalsa;
     expect(cena.opcoes().selecao).toEqual({ cor: '#ff2bd6', contorno: 'medio' });
   });

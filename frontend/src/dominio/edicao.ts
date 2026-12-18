@@ -199,7 +199,7 @@ export function criarNaSuperficie(projeto: Projeto, k: string, sf: SuperficieToc
 }
 
 /** Excluir/duplicar/mover/girar/ligar cano e demais botões do editor (os `data-m` do protótipo). */
-export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string): ResultadoEdicao {
+export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo = 5): ResultadoEdicao {
   const S = clonar(projeto), o = achar(S, pecaId);
   if (!o) return { projeto };
   if (m === 'del') {
@@ -233,8 +233,8 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string): Resul
   if (o.type === 'isopor' && m !== 'rot') {
     if (m === 'full') { const l = isoTile(S, o.parede); if (l) S.sel = l.id; }
     else if (m === 'isocut') { const l = isoCut(S, o); if (l) S.sel = l.id; }
-    else if (m[1] === 'x') o.pos = Math.max(0, (+o.pos || 0) + (m[0] === '+' ? 5 : -5));
-    else o.y = Math.max(0, (+o.y || 0) + (m[0] === '+' ? 5 : -5));
+    else if (m[1] === 'x') o.pos = Math.max(0, (+o.pos || 0) + (m[0] === '+' ? passo : -passo));
+    else o.y = Math.max(0, (+o.y || 0) + (m[0] === '+' ? passo : -passo));
     return { projeto: S };
   }
   if (m === 'vaso' && o.type === 'caixa') {
@@ -251,13 +251,20 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string): Resul
   }
   if (m === 'rot') { o.rot = +o.rot === 90 ? 0 : 90; return { projeto: S }; }
   if (/^[+-][xyz]$/.test(m)) {
-    const ax = m[1], d = m[0] === '+' ? 5 : -5;
+    const ax = m[1], d = m[0] === '+' ? passo : -passo;
     if (ax === 'y') o.apoio = '';
     o[ax] = Math.max(0, (+o[ax] || 0) + d);
     return { projeto: S };
   }
   return { projeto };
 }
+
+/** Peça que os botões de mover (e as setas do teclado) deslocam: as posicionáveis, o isopor e a luz solta. */
+export const movivelPorPasso = (o: Peca): boolean =>
+  o.type === 'isopor' || PLACE.includes(o.type) || (o.type === 'luz' && !o.sobre && o.fix !== 'parede');
+
+/** Peça que o botão Girar (e a tecla R) gira. */
+export const giravel = (o: Peca): boolean => PLACE.includes(o.type);
 
 /** Excluir a peça (e o que dependia dela), como o botão Excluir do protótipo. */
 export const excluirPeca = (projeto: Projeto, pecaId: string): Projeto => acaoDoEditor(projeto, pecaId, 'del').projeto;

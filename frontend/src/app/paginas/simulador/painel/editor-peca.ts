@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
   ALLOW, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, minFlow, peso, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
@@ -176,12 +176,12 @@ export class EditorPecaComponent {
     if (sup && levels(S, sup).length > 1) b.push({ m: 'lv+', rotulo: 'Nível acima' }, { m: 'lv-', rotulo: 'Nível abaixo' });
     if (o.type === 'isopor') {
       b.push({ m: '-x', rotulo: '←', aria: 'Mover para trás ao longo' }, { m: '+x', rotulo: '→', aria: 'Mover para a frente ao longo' },
-        { m: '+y', rotulo: 'Subir' }, { m: '-y', rotulo: 'Descer' }, { m: 'full', rotulo: 'Cobrir tudo' });
+        { m: '+y', rotulo: 'Subir', aria: 'Subir a placa' }, { m: '-y', rotulo: 'Descer', aria: 'Descer a placa' }, { m: 'full', rotulo: 'Cobrir tudo' });
       if (!flat(o)) b.push({ m: 'isocut', rotulo: 'Recortar em volta das peças' });
     } else if (PLACE.includes(o.type) || (o.type === 'luz' && !o.sobre && o.fix !== 'parede')) {
       b.push({ m: '-x', rotulo: '←', aria: 'Mover para a esquerda' }, { m: '+x', rotulo: '→', aria: 'Mover para a direita' },
         { m: '-z', rotulo: '↑', aria: 'Mover para o fundo' }, { m: '+z', rotulo: '↓', aria: 'Mover para a frente' },
-        { m: '+y', rotulo: 'Subir' }, { m: '-y', rotulo: 'Descer' });
+        { m: '+y', rotulo: 'Subir', aria: 'Subir a peça' }, { m: '-y', rotulo: 'Descer', aria: 'Descer a peça' });
       if (o.type !== 'luz') b.push({ m: 'rot', rotulo: 'Girar' });
     }
     return { acoes: b, rodape: [{ m: 'dup', rotulo: 'Duplicar' }, { m: 'del', rotulo: 'Excluir', perigo: true, atalho: 'Delete' }] };
@@ -234,8 +234,13 @@ export class EditorPecaComponent {
     if (id) this.store.alterarStatus(id, (ev.target as HTMLSelectElement).value);
   }
 
+  /** Passo dos botões de mover, em cm. */
+  protected readonly passo = signal(5);
+  protected readonly passos = [1, 5, 10, 25];
+  protected readonly temMover = computed(() => this.botoes().acoes.some(b => /^[+-][xyz]$/.test(b.m)));
+
   protected acao(m: string): void {
     const id = this.store.selecionadaId();
-    if (id) this.store.acaoDoEditor(id, m);
+    if (id) this.store.acaoDoEditor(id, m, /^[+-][xyz]$/.test(m) ? this.passo() : 5);
   }
 }

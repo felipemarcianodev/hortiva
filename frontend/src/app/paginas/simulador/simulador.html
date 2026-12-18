@@ -8,10 +8,23 @@
     <app-indicador-salvamento />
     <app-menu-contexto />
     <app-barra-escolha />
-    <p class="aviso3d" role="status" aria-live="polite" data-testid="aviso-3d" [class.visivel]="!!store.aviso3d()">{{ store.aviso3d()?.texto }}</p>
+    <div class="aviso3d" role="status" aria-live="polite" [class.visivel]="!!store.aviso3d()">
+      <span data-testid="aviso-3d">{{ store.aviso3d()?.texto }}</span>
+      @if (store.aviso3d()?.desfazer) { <button type="button" data-testid="desfazer-aviso" (click)="store.desfazerPeloAviso()">Desfazer</button> }
+    </div>
+    @if (store.ajudaDeAtalhos()) {
+      <div class="atalhos" role="dialog" aria-label="Atalhos do teclado" data-testid="atalhos">
+        <h4>Atalhos do teclado</h4>
+        <dl>
+          @for (a of atalhos; track a.tecla) { <dt><kbd>{{ a.tecla }}</kbd></dt><dd>{{ a.faz }}</dd> }
+        </dl>
+        <button type="button" (click)="store.ajudaDeAtalhos.set(false)">Fechar</button>
+      </div>
+    }
     <div class="over">
       <div class="views">
         <app-ajustes-selecao />
+        <button type="button" class="chip" data-testid="abrir-atalhos" title="Atalhos do teclado (?)" aria-keyshortcuts="?" (click)="store.ajudaDeAtalhos.set(!store.ajudaDeAtalhos())"><span aria-hidden="true">⌨</span><span class="lg">Atalhos</span></button>
         <label class="chip"><input id="guides" type="checkbox" [checked]="store.opcoes().guias" (change)="store.alternarOpcao('guias')" style="width:20px;height:20px"> <span>Réguas</span></label>
         <label class="chip"><input id="onlyq" type="checkbox" [checked]="store.opcoes().soEmCotacao" (change)="store.alternarOpcao('soEmCotacao')" style="width:20px;height:20px"> <span>Só<span class="lg"> em</span> cotação</span></label>
       </div>

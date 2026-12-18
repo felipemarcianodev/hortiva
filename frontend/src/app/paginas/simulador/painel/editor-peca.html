@@ -49,6 +49,14 @@
       <p class="hint full" [class.erro]="d.erro">{{ d.texto }}</p>
     }
   </div>
+  @if (temMover()) {
+    <div class="passo" role="radiogroup" aria-label="Passo dos botões de mover">
+      <span>Passo</span>
+      @for (p of passos; track p) {
+        <button type="button" role="radio" [attr.aria-checked]="passo() === p" [attr.data-passo]="p" (click)="passo.set(p)">{{ p }} cm</button>
+      }
+    </div>
+  }
   @if (botoes().acoes.length) {
     <div class="act">
       @for (b of botoes().acoes; track b.m) {

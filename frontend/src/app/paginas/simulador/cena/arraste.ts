@@ -34,9 +34,15 @@ export interface EstadoArraste {
   /** Deslocamento do ponteiro em relação à peça de parede (definido no primeiro movimento). */
   jo?: [number, number];
   moved: boolean;
+  /** Grade do arraste em cm: 5 por padrão, 1 com Alt e 10 com Shift (o controlador atualiza a cada movimento). */
+  grade?: number;
 }
 
 export const snap5 = (v: number): number => Math.round(v / 5) * 5;
+/** Arredonda para a grade do arraste atual. */
+export const naGrade = (v: number, grade = 5): number => Math.round(v / grade) * grade;
+/** Grade conforme as teclas: Alt = 1 cm (ajuste fino), Shift = 10 cm, senão 5 cm. */
+export const gradeDasTeclas = (e: { altKey: boolean; shiftKey: boolean }): number => e.altKey ? 1 : e.shiftKey ? 10 : 5;
 export const limitar = (v: number, mn: number, mx: number): number => Math.min(Math.max(mn, v), mx);
 
 /** Peças que o usuário pode arrastar pelo 3D. */
@@ -72,6 +78,7 @@ export interface PassoArraste {
 
 /** Move a cópia de trabalho `o` (que está dentro de `ctx`) segundo o ponteiro. Port de `pointermove` do protótipo. */
 export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio, empilhar = true): PassoArraste {
+  const snap = (v: number): number => naGrade(v, st.grade);
   const c = ctx.cfg;
   const nada: PassoArraste = { moveu: false, viz: null };
   const feito: PassoArraste = { moveu: true, viz: null };
@@ -82,8 +89,8 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
     const al0 = o.parede === 'fundo' ? q[0] : q[2];
     if (!st.jo) st.jo = [(+o.pos || 0) - al0, o.y - q[1]];
     const len = o.parede === 'fundo' ? c.rw : c.rd;
-    o.pos = Math.min(Math.max(0, snap5(al0 + st.jo[0])), Math.max(0, len - o.L));
-    o.y = Math.min(Math.max(0, snap5(q[1] + st.jo[1])), Math.max(0, c.rh - o.H));
+    o.pos = Math.min(Math.max(0, snap(al0 + st.jo[0])), Math.max(0, len - o.L));
+    o.y = Math.min(Math.max(0, snap(q[1] + st.jo[1])), Math.max(0, c.rh - o.H));
     return feito;
   }
   if (o.type === 'janela') {
@@ -93,8 +100,8 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
     const fundo = o.parede === 'fundo';
     if (!st.jo) st.jo = [(fundo ? o.x : o.z) - (fundo ? q[0] : q[2]), o.y - q[1]];
     const al = (fundo ? q[0] : q[2]) + st.jo[0], len = fundo ? c.rw : c.rd;
-    o.pos = Math.min(Math.max(0, snap5(al)), Math.max(0, len - L));
-    o.y = Math.min(Math.max(0, snap5(q[1] + st.jo[1])), c.rh - H);
+    o.pos = Math.min(Math.max(0, snap(al)), Math.max(0, len - L));
+    o.y = Math.min(Math.max(0, snap(q[1] + st.jo[1])), c.rh - H);
     return feito;
   }
   if (o.type === 'suspenso') {
@@ -103,21 +110,21 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
       const q = posNaParede(c, o.parede, 3, raio);
       if (!q) return nada;
       const al = o.parede === 'fundo' ? q[0] : q[2], len = o.parede === 'fundo' ? c.rw : c.rd;
-      o.pos = Math.min(Math.max(0, snap5(al - D / 2)), len - D);
-      o.y = Math.min(Math.max(0, snap5(q[1] - H / 2)), c.rh - H);
+      o.pos = Math.min(Math.max(0, snap(al - D / 2)), len - D);
+      o.y = Math.min(Math.max(0, snap(q[1] - H / 2)), c.rh - H);
     } else {
       const q = raio.plano('y', o.y);
       if (!q) return nada;
-      o.x = Math.min(Math.max(0, snap5(q[0] - D / 2)), c.rw - D);
-      o.z = Math.min(Math.max(0, snap5(q[2] - D / 2)), c.rd - D);
+      o.x = Math.min(Math.max(0, snap(q[0] - D / 2)), c.rw - D);
+      o.z = Math.min(Math.max(0, snap(q[2] - D / 2)), c.rd - D);
     }
     return feito;
   }
 
   const [w, d] = fp(ctx, o);
   const encaixar = (cx: number, cz: number): [number, number] => [
-    Math.min(Math.max(0, snap5(cx - w / 2)), Math.max(0, c.rw - w)),
-    Math.min(Math.max(0, snap5(cz - d / 2)), Math.max(0, c.rd - d)),
+    Math.min(Math.max(0, snap(cx - w / 2)), Math.max(0, c.rw - w)),
+    Math.min(Math.max(0, snap(cz - d / 2)), Math.max(0, c.rd - d)),
   ];
 
   if ((PLACE as string[]).includes(o.type)) {
@@ -176,7 +183,7 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
     if (o.fix === 'parede') {
       const q = raio.plano('y', o.y);
       if (!q) return nada;
-      o.pos = Math.max(0, snap5(o.parede === 'fundo' ? Math.min(q[0] - 10, c.rw - 20) : Math.min(q[2] - 7.5, c.rd - 15)));
+      o.pos = Math.max(0, snap(o.parede === 'fundo' ? Math.min(q[0] - 10, c.rw - 20) : Math.min(q[2] - 7.5, c.rd - 15)));
     } else {
       let t: Peca | null = null;
       for (const h of raio.acertos()) {
@@ -203,8 +210,8 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
     const al = o.parede === 'fundo' ? q[0] : q[2];
     if (!st.jo) st.jo = [(+o.pos || 0) - al, (+o.y || 0) - q[1]];
     const len = o.parede === 'fundo' ? c.rw : c.rd;
-    o.pos = Math.min(Math.max(0, snap5(al + st.jo[0])), Math.max(0, len - o.L));
-    o.y = Math.min(Math.max(0, snap5(q[1] + st.jo[1])), Math.max(0, c.rh - o.H));
+    o.pos = Math.min(Math.max(0, snap(al + st.jo[0])), Math.max(0, len - o.L));
+    o.y = Math.min(Math.max(0, snap(q[1] + st.jo[1])), Math.max(0, c.rh - o.H));
     return feito;
   }
 
@@ -218,13 +225,14 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
 
 /** Move uma bolinha do cano (curva em `wx`/`wz`, saída em `ap`, chegada em `bp`). */
 export function moverCano(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio): boolean {
+  const snap = (v: number): number => naGrade(v, st.grade);
   const c = ctx.cfg;
   if (!st.cano) return false;
   if (st.cano === 'w') {
     const q = raio.plano('y', st.hy ?? 0);
     if (!q) return false;
-    o.wx = Math.min(Math.max(0, snap5(q[0] + st.dx)), c.rw);
-    o.wz = Math.min(Math.max(0, snap5(q[2] + st.dz)), c.rd);
+    o.wx = Math.min(Math.max(0, snap(q[0] + st.dx)), c.rw);
+    o.wz = Math.min(Math.max(0, snap(q[2] + st.dz)), c.rd);
   } else {
     const t = porId(ctx, st.cano === 'a' ? o.de : o.para);
     if (!t) return false;

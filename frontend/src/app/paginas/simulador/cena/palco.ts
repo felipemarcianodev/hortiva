@@ -83,6 +83,11 @@ export class Palco {
 
     this.controles = new OrbitControls(this.camera, cv);
     this.controles.enableDamping = true;
+    // Limites: a câmera não passa por baixo do piso nem se afasta até sumir o cômodo; o zoom vai para o cursor.
+    this.controles.maxPolarAngle = Math.PI / 2 - 0.03;
+    this.controles.minDistance = 25;
+    this.controles.maxDistance = 2500;
+    this.controles.zoomToCursor = true;
     this.controles.addEventListener('change', () => this.pedir());
 
     this.cena.add(new HemisphereLight(0xffffff, 0x334433, 0.85 * LUZ_DO_R128));

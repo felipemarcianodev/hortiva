@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Observable } from 'rxjs';
 import {
   acaoDoEditor, adicionarPeloBotao, alternarNaCotacao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, aplicarPatch, calcular, carregarProjeto,
-  elegiveisDaEscolha, escolherPonta, escolherModoDaCotacao, example, executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes,
+  elegiveisDaEscolha, giravel, movivelPorPasso, escolherPonta, escolherModoDaCotacao, example, executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes,
   itensDeCompra, kitDeAquaponia, mudaOComodo, precosParaExportar, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
 } from '../../../dominio';
 import { ArmazenamentoLocal } from './armazenamento-local.service';
@@ -44,6 +44,8 @@ const fotografar = (p: Projeto): string => JSON.stringify({ cfg: p.cfg, objs: p.
 
 /** Tempo do aviso curto sobre o 3D. */
 export const AVISO_3D_MS = 4000;
+/** O aviso de peça excluída fica mais tempo, porque tem o botão Desfazer. */
+export const AVISO_COM_DESFAZER_MS = 7000;
 
 /**
  * Estado do simulador: o projeto, a seleção, o desfazer e o refazer (por instantâneos) e a persistência.
@@ -67,7 +69,9 @@ export class ProjetoStore {
   readonly aba = signal<AbaDoPainel>('pecas');
   readonly mensagem = signal('');
   /** Aviso curto sobre o 3D (recusa, peça adicionada, peça empilhada); some sozinho. */
-  readonly aviso3d = signal<{ texto: string; n: number } | null>(null);
+  readonly aviso3d = signal<{ texto: string; n: number; desfazer?: boolean } | null>(null);
+  /** Lista de atalhos do teclado (tecla "?"). */
+  readonly ajudaDeAtalhos = signal(false);
   /** Pedido para a câmera ir até uma peça (seleção pela lista, por um aviso ou peça nova). */
   readonly foco = signal<{ id: string; n: number } | null>(null);
   private contadorDeAvisos = 0;
@@ -243,14 +247,14 @@ export class ProjetoStore {
     const antes = new Set(this.base().objs.map(o => o.id));
     this.aplicar(adicionarPeloBotao(this.base(), botao));
     const novas = this.base().objs.filter(o => !antes.has(o.id));
-    if (novas.length === 1) { this.avisar(`${this.nomeDe(novas[0].id)} adicionado`); this.selecionarEFocar(this.selecionadaId() ?? novas[0].id); }
+    if (novas.length === 1) { this.avisar(`Peça adicionada: ${this.nomeDe(novas[0].id)}`); this.selecionarEFocar(this.selecionadaId() ?? novas[0].id); }
     else if (novas.length > 1) this.avisar(`${novas.length} peças adicionadas`);
   }
 
   /** Mostra um aviso curto sobre o 3D por `ms` milissegundos (o último aviso substitui o anterior). */
-  avisar(texto: string, ms = AVISO_3D_MS): void {
+  avisar(texto: string, ms = AVISO_3D_MS, desfazer = false): void {
     const n = ++this.contadorDeAvisos;
-    this.aviso3d.set({ texto, n });
+    this.aviso3d.set(desfazer ? { texto, n, desfazer } : { texto, n });
     setTimeout(() => { if (this.aviso3d()?.n === n) this.aviso3d.set(null); }, ms);
   }
 
@@ -276,11 +280,34 @@ export class ProjetoStore {
     if (mudaOComodo(chave)) this.enquadrar.update(n => n + 1);
   }
 
-  acaoDoEditor(pecaId: string, m: string): void { this.aplicar(acaoDoEditor(this.base(), pecaId, m)); }
+  /** Botão do editor (ou atalho). Mover usa o `passo` em cm; Excluir avisa o que saiu e seleciona a vizinha. */
+  acaoDoEditor(pecaId: string, m: string, passo = 5, chave?: string): void {
+    if (m === 'del') { this.excluir(pecaId); return; }
+    this.aplicar(acaoDoEditor(this.base(), pecaId, m, passo), chave);
+  }
 
   excluirSelecionada(): void {
     const id = this.selecionadaId();
-    if (id) this.acaoDoEditor(id, 'del');
+    if (id) this.excluir(id);
+  }
+
+  private excluir(pecaId: string): void {
+    const antes = this.base().objs, i = antes.findIndex(o => o.id === pecaId);
+    if (i < 0) return;
+    const nome = this.nomeDe(pecaId);
+    this.aplicar(acaoDoEditor(this.base(), pecaId, 'del'));
+    const depois = this.base().objs, ligadas = antes.length - depois.length - 1;
+    // A vizinha na lista (a seguinte, ou a anterior se era a última) em vez da primeira peça do projeto.
+    const vizinha = antes.slice(i + 1).find(o => depois.some(d => d.id === o.id)) ?? [...antes.slice(0, i)].reverse().find(o => depois.some(d => d.id === o.id));
+    this.selecionar(vizinha?.id ?? null);
+    const extra = ligadas === 1 ? ' (e 1 peça ligada)' : ligadas > 1 ? ` (e ${ligadas} peças ligadas)` : '';
+    this.avisar(`Peça excluída: ${nome}${extra}`, AVISO_COM_DESFAZER_MS, true);
+  }
+
+  /** Botão Desfazer do aviso: desfaz e some com o aviso. */
+  desfazerPeloAviso(): void {
+    this.desfazer();
+    this.aviso3d.set(null);
   }
 
   kit(): void { this.registrar(kitDeAquaponia(this.base(), this.selecionadaId())); }
@@ -760,10 +787,12 @@ export class ProjetoStore {
   // ---------------------------------------------------------------- teclado
 
   /** Atalhos do protótipo: Esc, Delete e Backspace, Ctrl+Z, Ctrl+Y e Ctrl+Shift+Z. Devolve true se tratou a tecla. */
-  aoTeclar(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'preventDefault'>, alvoEditavel = false): boolean {
+  aoTeclar(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'preventDefault'> & { altKey?: boolean }, alvoEditavel = false): boolean {
     if (e.key === 'Escape' && this.menu()) { this.fecharMenu(); return true; }
     if (e.key === 'Escape' && this.escolha()) { this.encerrarEscolha(); return true; }
+    if (e.key === 'Escape' && this.ajudaDeAtalhos()) { this.ajudaDeAtalhos.set(false); return true; }
     if (e.key === 'Escape' && !alvoEditavel && this.selecionadaId()) { this.selecionar(null); return true; }
+    if (!alvoEditavel && !e.ctrlKey && !e.metaKey && this.atalhoSemCtrl(e)) return true;
     if ((e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey && !e.metaKey && !alvoEditavel && this.selecionadaId()) {
       e.preventDefault();
       this.excluirSelecionada();
@@ -773,6 +802,30 @@ export class ProjetoStore {
     const k = e.key.toLowerCase();
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); this.desfazer(); return true; }
     if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); this.refazer(); return true; }
+    if (k === 'd' && this.selecionadaId()) { e.preventDefault(); this.acaoDoEditor(this.selecionadaId()!, 'dup'); return true; }
     return false;
+  }
+
+  /**
+   * Atalhos sem Ctrl: setas movem a peça (Shift = 1 cm, Alt = 25 cm, senão 5 cm), Page Up e Page Down sobem e
+   * descem, R gira, F leva a câmera até a peça e "?" abre a lista de atalhos.
+   */
+  private atalhoSemCtrl(e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'> & { altKey?: boolean }): boolean {
+    if (e.key === '?') { e.preventDefault(); this.ajudaDeAtalhos.set(!this.ajudaDeAtalhos()); return true; }
+    const id = this.selecionadaId(), o = id ? this.base().objs.find(x => x.id === id) : undefined;
+    if (!o) return false;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === 'f') { this.selecionarEFocar(o.id); return true; }
+    if (k === 'r') { if (!giravel(o)) return false; this.acaoDoEditor(o.id, 'rot'); return true; }
+    const iso = o.type === 'isopor';
+    const SETAS: Record<string, string> = {
+      ArrowLeft: '-x', ArrowRight: '+x', ArrowUp: iso ? '+y' : '-z', ArrowDown: iso ? '-y' : '+z', PageUp: '+y', PageDown: '-y',
+    };
+    const m = SETAS[e.key];
+    if (!m || !movivelPorPasso(o)) return false;
+    e.preventDefault();
+    // Setas seguidas (tecla segurada) viram um passo só no desfazer.
+    this.acaoDoEditor(o.id, m, e.shiftKey ? 1 : e.altKey ? 25 : 5, `setas:${o.id}`);
+    return true;
   }
 }
