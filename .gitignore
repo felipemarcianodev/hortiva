@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Node e Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Python
+__pycache__/
+
+# Ambiente e segredos
+.env
+*.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Playwright
+frontend/e2e/results/
+playwright-report/
+test-results/

@@ -94,6 +94,8 @@ Um teste de arquitetura em `Hortiva.Tests` cobra essa tabela.
 
 ### Fase 0: repositório e governança
 
+> **[x] Feita em 18/12/2026.** Governança, `CLAUDE.md`, as 6 ADRs em `docs/adr/`, README, `VERSION` (0.1.0) e `.gitignore`.
+
 - O repositório público `hortiva` já existe no GitHub (felipemarcianodev), vazio.
 - Governança de IA trazida do Planuz e adaptada ao Hortiva: `.claude/` (hooks, skills e agentes de segurança) e o `CLAUDE.md`. O hook e a skill de pt-BR vêm sem alteração do meu-portfolio, que é a fonte.
 - `.githooks/commit-msg` ligado com `git config core.hooksPath .githooks`.
