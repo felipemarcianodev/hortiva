@@ -1,0 +1,203 @@
+# Plano de construção do Hortiva
+
+Este plano é para uma sessão do Claude Code executar, fase por fase, no computador do Felipe, com a skill `executar-plano-faseado`. Cada fase termina com um critério de pronto verificável. Não avance para a fase seguinte sem cumprir o critério da atual e sem mostrar o resultado ao Felipe.
+
+## Contexto
+
+O Hortiva nasce de um protótipo que já funciona: um simulador 3D de espaço de cultivo, feito em um único arquivo HTML com JavaScript puro e three.js r128. O arquivo de referência está em `docs/referencia/simulador.html`. Ele é a especificação viva do produto: quando houver dúvida sobre um comportamento, abra o arquivo, procure a função correspondente e reproduza a regra, sem inventar outra.
+
+O que o protótipo faz:
+
+- monta um cômodo (comprimento, profundidade e pé-direito) e coloca nele canteiros, bancadas, estantes, arcos, jardins verticais, aquários, caixas d'água, tambores, bombas, canos, chuveiros, canos com furos, timers, luzes, janelas, vasos suspensos e placas de isopor;
+- arrasta as peças no 3D, empilha uma em cima da outra (inclusive nos andares de bancadas e estantes), desliza as peças de parede ao longo da parede e liga canos entre peças com caminho ajustável;
+- calcula o plano de corte de tábuas e caibros (empacotamento com desconto do corte da serra), os canos em barras, joelhos e luvas, o peso das peças cheias, a carga nos rodízios, a vazão e a altura que cada bomba precisa vencer e a lista de compras;
+- valida o projeto e mostra avisos (cano sem saída ou chegada, água subindo sem bomba, bomba fraca, rodízio que não aguenta, peça fora do cômodo), cada aviso ligado à peça;
+- tem uma aba de cotações com três lojas, seleção das peças cotadas e oito status por peça (em cotação, pedido feito, comprado, aguardando montagem, em montagem, montado, guardado, em uso);
+- guarda o projeto inteiro como um JSON único no navegador, com exportar e importar.
+
+### Formato do projeto (contrato que precisa continuar valendo)
+
+```json
+{
+  "cfg": { "rw": 300, "rd": 200, "rh": 260, "th": 300, "tw": 30, "tt": 2.5, "ch": 300, "cs": 5, "pb": 600, "ipw": 100, "iph": 50, "kerf": 3 },
+  "seq": 8,
+  "objs": [ { "id": "o1", "type": "caixa", "name": "Canteiro", "x": 20, "z": 10, "y": 0, "L": 150, "W": 40, "H": 35, "st": 1 } ],
+  "quotes": { "stores": ["Loja 1", "Loja 2", "Loja 3"], "prices": { "tabua|300x30x2.5": [35, "", ""] }, "mode": "all", "ids": [] }
+}
+```
+
+Medidas em centímetros, exceto `kerf` (milímetros) e diâmetros de cano (milímetros). Os tipos de peça e os campos de cada um estão em `TYPES` e `FIELDS` no arquivo de referência. A regra de onde cada peça pode ficar e o que ela recebe está em `ALLOW`. Qualquer JSON exportado pelo protótipo precisa abrir no Hortiva sem perder nada (as migrações de campos antigos estão na função de carga do protótipo).
+
+## Decisões de arquitetura
+
+Registre cada uma como ADR em `docs/adr/` na Fase 0.
+
+1. **Angular 21** no front, embora os repositórios irmãos estejam em Angular 20. Motivo: projeto novo, sem legado para migrar, aproveitando os signals e o controle de fluxo estáveis.
+2. **Backend em camadas simples**, no molde dos projetos do Planuz, mas **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bounded contexts**: API (apresentação), Application (orquestração), Domain (entidades e serviços de domínio) e Infra.Data (persistência), mais o Infra.Ioc para a injeção de dependência. Motivo: um contexto só, com regras de negócio no servidor que cabem em poucas entidades; as camadas a mais do Planuz não pagariam o custo aqui.
+3. **Cálculos do simulador em TypeScript no front**, em `frontend/src/dominio`, sem nenhuma importação de Angular nem de three.js. O domínio C# cuida do que é do servidor: projeto, versões, catálogo, lojas e preços. Motivo: o 3D precisa recalcular avisos e lista de compras a cada arraste, sem ir ao servidor.
+4. **three.js isolado numa camada de cena**: o 3D é uma projeção do estado, nunca a fonte dele. O componente Angular só entrega o estado e recebe eventos (peça clicada, arrastada, solta).
+5. **ASP.NET Core 10 com PostgreSQL 16**, a mesma versão de .NET dos irmãos, guardando cada projeto como JSONB. Catálogo e preços ficam em tabelas normais.
+6. **Docker Compose** para subir banco, API e front localmente com um comando.
+
+## Estrutura
+
+```
+hortiva/
+  backend/
+    hortiva.slnx
+    Directory.Build.props          net10.0, Nullable, ImplicitUsings, versão lida de VERSION
+    src/
+      Hortiva.API/                 apresentação: controllers, Program.cs, middleware, migrations
+      Hortiva.Application/         orquestração: AppServices, DTOs, validadores
+      Hortiva.Domain/              entidades, enums, serviços de domínio, interfaces de repositório
+      Hortiva.Infra.Data/          EF Core + Npgsql, DbContext, configurações, repositórios
+      Hortiva.Infra.Ioc/           registro de DI (AddHortiva)
+    tests/
+      Hortiva.Tests/               xUnit + Testcontainers
+  frontend/                        Angular 21
+    src/dominio/                   TypeScript puro: tipos, regras, cálculos e validações
+    src/app/cena/                  camada three.js
+  docker/
+  docs/
+    adr/
+    referencia/simulador.html
+  docker-compose.yml
+  VERSION
+  CLAUDE.md
+```
+
+### Dependências entre os projetos .NET
+
+| Projeto | Referencia |
+|---|---|
+| `Hortiva.Domain` | nada |
+| `Hortiva.Application` | `Domain` |
+| `Hortiva.Infra.Data` | `Domain` |
+| `Hortiva.Infra.Ioc` | `Application`, `Infra.Data` |
+| `Hortiva.API` | `Application`, `Infra.Ioc` (nunca a `Infra.Data` direto) |
+
+Um teste de arquitetura em `Hortiva.Tests` cobra essa tabela.
+
+### Domínio C#
+
+- **Entidades:**
+  - `Projeto`: id, nome, dados (JSONB), versão, dono (previsto para o login), criado_em, atualizado_em;
+  - `ProjetoVersao`: id, projeto, dados (JSONB), criado_em;
+  - `Loja`, `ItemCatalogo` e `Preco` (item, loja, valor, data).
+- **Serviços de domínio:**
+  - versionamento: concorrência otimista pela versão e instantâneo gravado a cada salvamento;
+  - importação: valida o contrato do JSON do protótipo (`cfg`, `objs`, `seq`, `quotes`) sem recalcular as regras do simulador;
+  - cotação: menor preço por item e total por loja.
+- **Interfaces de repositório** no `Domain`, implementadas na `Infra.Data`.
+
+## Fases
+
+### Fase 0: repositório e governança
+
+- O repositório público `hortiva` já existe no GitHub (felipemarcianodev), vazio.
+- Governança de IA trazida do Planuz e adaptada ao Hortiva: `.claude/` (hooks, skills e agentes de segurança) e o `CLAUDE.md`. O hook e a skill de pt-BR vêm sem alteração do meu-portfolio, que é a fonte.
+- `.githooks/commit-msg` ligado com `git config core.hooksPath .githooks`.
+- Registrar as ADRs da seção "Decisões de arquitetura".
+- `README.md` com o objetivo do projeto e como rodar, `VERSION` e `.gitignore` (.NET, Node, Angular).
+
+**Pronto quando:** o primeiro commit passa pelos hooks da governança, sobe para a `main` e as ADRs estão escritas.
+
+### Fase 1: esqueleto do backend
+
+- `backend/hortiva.slnx`, `Directory.Build.props` e os cinco projetos (`Hortiva.API`, `Hortiva.Application`, `Hortiva.Domain`, `Hortiva.Infra.Data`, `Hortiva.Infra.Ioc`), com as referências da tabela de dependências.
+- `Hortiva.Tests` com xUnit e Testcontainers, mais o teste de arquitetura que cobra as dependências.
+- `HortivaDbContext` com EFCore.NamingConventions (snake_case), a entidade `Projeto` com a coluna JSONB e a migration inicial.
+- `GET /api/health`, que confere a conexão com o banco.
+- `AddHortiva` no `Infra.Ioc`, chamado pelo `Program.cs`.
+
+**Pronto quando:** `dotnet build backend/hortiva.slnx` dá 0 erros e `TestContainers=true dotnet test` fica verde, com o teste de arquitetura e um teste de integração do `/api/health` contra o Postgres real.
+
+### Fase 2: infraestrutura local
+
+- `docker-compose.yml` com o PostgreSQL 16 (volume nomeado), a API e o front servido pelo `ng serve`, com proxy para a API. Containers com o prefixo `hortiva-`.
+- Esqueleto do app Angular 21 em `frontend/`, com rotas vazias e uma página que consulta a saúde da API.
+- Script `.claude/skills/verificar-docker/scripts/smoke.py` e o mapa de portas na skill `verificar-docker`.
+
+**Pronto quando:** `docker compose up` sobe os três serviços, o front mostra a saúde da API e o smoke passa.
+
+### Fase 3: domínio em TypeScript (a fase mais importante)
+
+Portar do protótipo, função por função, para `frontend/src/dominio`, com tipos fortes:
+
+- tipos `Projeto`, `Config`, `Peca` (união discriminada por `type`) e `Cotacao`;
+- tabela `ALLOW` (onde cada peça fica e o que recebe);
+- geometria: dimensões, altura, níveis de apoio de bancadas e estantes (`levels`), posicionamento das peças de parede (`place`);
+- canos: caminho com saída e chegada em qualquer face, curva ajustável, altura da passagem e detecção de necessidade de bomba (`route`);
+- cálculos: plano de corte com empacotamento e desconto da serra, canos em barras, joelhos e luvas, peso, rodízios, bombas (vazão mínima e altura), isopor recortado em volta das peças de parede, lista de compras (`compute` e `buyItems`);
+- validações: cada aviso como uma regra separada que devolve `{ pecaId, nivel, texto }`;
+- carga com migração de projetos antigos.
+
+Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como casos de teste os números que o protótipo produz: monte o mesmo projeto nos dois e compare a lista de compras, o plano de corte e os avisos. Um caso obrigatório é o projeto real do Felipe, que ele vai entregar como JSON exportado.
+
+**Pronto quando:** a pasta não importa nada de Angular nem de three.js (regra cobrada por lint), a cobertura das regras e dos cálculos passa de 90% e, para o projeto real do Felipe, a lista de compras e os avisos batem com os do protótipo.
+
+### Fase 4: front com o 3D
+
+- Store com signals: o projeto, a peça selecionada, `avisos = computed(() => validar(projeto()))`, desfazer e refazer por instantâneos.
+- Layout igual ao do protótipo: painel lateral com as abas Peças, Cômodo e Material, e o 3D ocupando o resto da tela. No celular, o 3D em cima e o painel embaixo.
+- Camada de cena three.js: desenha a partir do estado, faz o raycast e devolve eventos. Reproduzir os comportamentos do protótipo:
+  - arrastar com a peça flutuando e um marcador de onde vai cair, empilhando em peças e andares;
+  - peças de parede (janela, jardim de painel, isopor, vaso suspenso, luz de parede) deslizando no plano da parede;
+  - bolinhas de saída, curva e chegada nos canos;
+  - menu de contexto por peça (botão direito e dedo segurado), com as opções vindas de `ALLOW`;
+  - menu ao tocar em parede vazia e no piso, com as peças que cabem ali;
+  - réguas pontilhadas e cotas da peça selecionada;
+  - etiquetas de nome na frente de tambores, aquários e caixas d'água.
+- Lista de avisos com o botão que seleciona a peça.
+- Importar e exportar o JSON do protótipo, ainda sem servidor.
+
+**Pronto quando:** um projeto importado do protótipo aparece igual no Hortiva, e os cenários de interação da Fase 8 funcionam à mão (validados com a skill `modo-frontend`).
+
+### Fase 5: API e persistência
+
+- Entidades `ProjetoVersao`, com a migration da fase.
+- **Domain:** serviços de domínio de versionamento e de importação.
+- **Application:** `ProjetoAppService` com listar, criar, abrir, salvar (com controle de concorrência pela versão), importar o JSON do protótipo, listar versões e restaurar uma versão, mais DTOs e validadores.
+- **Infra.Data:** repositórios EF e mapeamento do JSONB.
+- **API:** `ProjetosController` em `/api/projetos`. Salvar com versão velha devolve 409.
+- Testes de integração com Testcontainers para cada caso de uso, inclusive o conflito de versão e a importação do projeto real do Felipe.
+- No front: salvamento automático alguns segundos depois de cada mudança e a indicação de "salvo" ou "salvando".
+- Login fica para depois. Nesta fase, um usuário só, mas com a coluna de dono já prevista.
+
+**Pronto quando:** abrir o mesmo projeto em dois navegadores mostra o mesmo conteúdo, salvar com versão velha mostra o conflito e uma versão antiga pode ser restaurada.
+
+### Fase 6: cotações e status
+
+- Backend: entidades `Loja`, `ItemCatalogo` e `Preco`, migration, serviço de domínio de cotação, AppService e endpoints (`/api/lojas`, `/api/precos`).
+- Aba de cotações: três lojas com nome editável, preço por item, destaque do menor preço, seleção das peças cotadas (todas, só as em cotação ou escolhidas uma a uma) e os oito status por peça. Os status continuam no JSON do projeto (`st`).
+- Opção do 3D "Só em cotação", que apaga as peças que já passaram dessa etapa.
+
+**Pronto quando:** os totais por loja e o menor preço batem com o protótipo para o mesmo projeto.
+
+### Fase 7: celular e sem internet
+
+- PWA instalável.
+- Cópia local do projeto no IndexedDB e sincronização quando a rede voltar, para usar na obra. O conflito de versão da Fase 5 decide o que fazer quando o servidor mudou enquanto o aparelho estava sem rede.
+
+**Pronto quando:** o projeto abre no celular sem internet e as mudanças feitas sem rede sobem quando a conexão volta.
+
+### Fase 8: qualidade e publicação
+
+- Testes de ponta a ponta com Playwright, portando os cenários que validaram o protótipo:
+  - arrastar e empilhar em cada andar de bancada e estante;
+  - deslizar peças de parede;
+  - ligar canos e ajustar o caminho;
+  - menus de contexto por mouse e por toque;
+  - isopor em parede inteira, com recorte em volta da janela;
+  - rodízios e avisos.
+- Stack `docker/docker-compose.e2e.yml` e a skill `rodar-e2e` ajustada a ela.
+- Pipeline (decidir entre GitHub Actions, por ser repositório público, e Azure DevOps, como os irmãos) rodando os testes do backend, do domínio TypeScript e de ponta a ponta.
+- Publicação na VPS em Docker, atrás do nginx que já serve o Planuz e o portfólio, seguindo as práticas de segurança do servidor. Antes da primeira publicação, rodar os agentes `seguranca-owasp-dotnet` e `seguranca-angular`.
+
+**Pronto quando:** o pipeline passa e o Hortiva está acessível pela VPS com HTTPS.
+
+## Como trabalhar
+
+- Uma fase por vez, com a skill `executar-plano-faseado`. No fim de cada uma, mostre ao Felipe o que mudou e o critério de pronto cumprido antes de seguir.
+- Quando o protótipo e este plano discordarem num comportamento, o protótipo vale, e a diferença vira nota no plano.
+- Commits pequenos, com mensagens em pt-BR seguindo o `CLAUDE.md`, sem assinatura de IA.

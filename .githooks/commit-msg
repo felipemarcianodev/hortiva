@@ -1,0 +1,4 @@
+#!/bin/sh
+# Mesma checagem de texto do Claude para o commit feito à mão: padrão tipo(escopo) e acentuação.
+# Ligado por: git config core.hooksPath .githooks
+exec node "$(git rev-parse --show-toplevel)/.claude/hooks/revisao-ptbr.mjs" mensagem-git "$1"

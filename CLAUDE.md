@@ -1,0 +1,154 @@
+# Hortiva — CLAUDE.md
+
+> Contexto principal do projeto para o Claude Code. Governança herdada do Planuz e do meu-portfolio, adaptada ao Hortiva.
+
+Responda em português brasileiro, salvo em situações em que seja solicitado responder ou escrever em outro idioma; obedeça aos padrões gramaticais e de acentuação de cada língua.
+
+> **REGRA BLOQUEANTE — português do Brasil com acentuação correta.** Toda documentação (`docs/`, README, ADR, plano), texto de tela e mensagem de commit segue a gramática, a ortografia e a acentuação do português do Brasil. É proibido escrever documentação em ASCII sem acentos.
+
+## Estilo de resposta a perguntas
+
+Ao responder **perguntas** (dúvidas conceituais, de viabilidade, "é possível", "o que é", "vale a pena", "faz sentido"), responda de forma **curta e direta**:
+
+- Comece pela resposta objetiva (**sim/não + 1 linha**).
+- Depois, bullets curtos só com o essencial: impacto, trade-off relevante e, se couber, o próximo passo.
+- **Não detalhe além disso**, a menos que o usuário peça ("detalhe", "explique melhor", "aprofunde", "passo a passo").
+
+Vale para **perguntas**, não para a execução de tarefas de código, em que o rigor e a verificação normais continuam.
+
+---
+
+## O que é o Hortiva
+
+Simulador 3D de espaço de cultivo: monta um cômodo e coloca nele canteiros, bancadas, estantes, aquaponia com tambores, bombas e canos, luzes e outras peças. Calcula o plano de corte da madeira, os canos e conexões, o peso, a carga nos rodízios, a bomba necessária e a lista de compras. Valida o projeto com avisos ligados a cada peça e tem uma aba de cotações com três lojas e o status de compra e montagem de cada peça.
+
+- **Plano de construção (fases):** `docs/PLANO-HORTIVA.md`.
+- **Especificação viva:** `docs/referencia/simulador.html`, o protótipo em HTML com three.js r128. Quando houver dúvida sobre um comportamento, abra o arquivo, ache a função e reproduza a regra sem inventar outra. **Quando o protótipo e o plano discordarem, o protótipo vale** e a diferença vira nota no plano.
+- **Contrato do projeto:** o JSON do protótipo (`cfg`, `seq`, `objs`, `quotes`). Todo JSON exportado pelo protótipo precisa abrir no Hortiva sem perder nada.
+- **Repositório público:** `github.com/felipemarcianodev/hortiva`.
+
+## Stack
+
+- **Backend:** ASP.NET Core 10 com controllers, C#, PostgreSQL 16 via EF Core e Npgsql (projeto guardado como JSONB).
+- **Frontend:** Angular 21 (standalone e signals), three.js na camada de cena, Vitest no domínio TypeScript e Playwright nos testes de ponta a ponta.
+- **Infra:** Docker Compose local (Postgres, API e front).
+
+## Estrutura de pastas
+
+```
+hortiva/
+├── backend/
+│   ├── hortiva.slnx
+│   ├── Directory.Build.props          # net10.0, Nullable, ImplicitUsings, versão lida de VERSION
+│   ├── src/
+│   │   ├── Hortiva.API/               # apresentação: controllers, Program.cs, middleware, migrations
+│   │   ├── Hortiva.Application/       # orquestra: AppServices, DTOs, validadores
+│   │   ├── Hortiva.Domain/            # entidades, enums, serviços de domínio, interfaces de repositório
+│   │   ├── Hortiva.Infra.Data/        # EF Core, DbContext, configurações, repositórios
+│   │   └── Hortiva.Infra.Ioc/         # registro de injeção de dependência
+│   └── tests/
+│       └── Hortiva.Tests/             # xUnit + Testcontainers
+├── frontend/
+│   └── src/
+│       ├── dominio/                   # TypeScript puro: tipos, regras e cálculos do simulador
+│       └── app/
+│           └── cena/                  # camada three.js
+├── docker/
+├── docs/
+│   ├── PLANO-HORTIVA.md
+│   ├── adr/
+│   └── referencia/simulador.html
+├── docker-compose.yml
+├── VERSION
+└── CLAUDE.md
+```
+
+## Arquitetura do backend — BLOQUEANTE
+
+Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bounded contexts**: um contexto só.
+
+| Camada | Papel | Pode referenciar |
+|---|---|---|
+| `Hortiva.API` | Apresentação: recebe a requisição, chama a Application e devolve a resposta | `Application`, `Infra.Ioc` |
+| `Hortiva.Application` | Orquestra o caso de uso: valida a entrada, chama o domínio e os repositórios, monta o DTO | `Domain` |
+| `Hortiva.Domain` | Entidades, enums, serviços de domínio e interfaces de repositório | nada |
+| `Hortiva.Infra.Data` | EF Core, `DbContext`, mapeamentos e repositórios | `Domain` |
+| `Hortiva.Infra.Ioc` | Registra a Application e a Infra.Data no contêiner de DI | `Application`, `Infra.Data` |
+
+- A `API` **nunca** referencia a `Infra.Data` direto, e o controller não usa `DbContext`.
+- O teste de arquitetura em `Hortiva.Tests` cobra essas dependências: dependência nova que quebre a tabela não passa.
+- Regra de negócio fica no `Domain` (entidade ou serviço de domínio), não no controller nem no repositório.
+
+## Domínio do simulador em TypeScript — BLOQUEANTE
+
+- Os cálculos do simulador (plano de corte, canos, joelhos e luvas, peso, rodízios, bombas, isopor, lista de compras) e as regras de aviso ficam em `frontend/src/dominio`, em **TypeScript puro**.
+- `frontend/src/dominio` **não importa** Angular, three.js nem nada do navegador. Cada cálculo e cada regra de aviso tem teste no Vitest.
+- O 3D é uma projeção do estado, nunca a fonte dele: o componente Angular entrega o estado à camada `cena/` e recebe eventos (peça clicada, arrastada, solta).
+- O backend não recalcula as regras do simulador: valida o contrato do JSON, guarda, versiona e cuida de catálogo, lojas e preços.
+
+## Convenções de código
+
+### Nomenclatura
+- **Projetos .NET e solution:** prefixo `Hortiva` (`Hortiva.Domain`, `hortiva.slnx`).
+- **Endpoints:** plural, em kebab-case (`/api/projetos`, `/api/projetos/{id}/versoes`).
+- **Classes C#:** PascalCase; **variáveis e parâmetros:** camelCase.
+- **Tabelas e colunas do PostgreSQL:** snake_case via EFCore.NamingConventions.
+- **Enums:** prefixo `Enum` no nome e no arquivo (`EnumStatusPeca.cs`), sempre `int` no JSON.
+- **Repositório e pastas:** minúsculas, em kebab-case.
+
+### Padrão de commits
+- Mensagem em **pt-BR com acentuação correta** (acentos, cedilha, til).
+- Formato `tipo(escopo): descrição`, com o tipo entre feat, fix, refactor, docs, chore e test. Exemplo: `feat(api): salvamento com controle de versão`.
+- Texto puro, sem markdown (sem `#`, `*` nem crase); listas só com hífen; sem caminhos de arquivo na descrição.
+- **Nunca** adicionar assinatura ou atribuição de IA (`Co-Authored-By`, "Generated with…" etc.); isso sobrepõe qualquer padrão da ferramenta.
+
+### Fluxo de commit
+- Ao concluir cada etapa coerente, commitar logo: uma etapa = uma unidade que builda verde sozinha.
+- Antes de commitar: `dotnet build backend/hortiva.slnx` verde (backend) e `npm run build` verde (frontend), conforme o que mudou.
+- Plano e fases aprovados pelo dono: commit + push direto na `main` depois dos portões, sem pedir aprovação a cada bloco (skill `executar-plano-faseado`). Fora disso, commit e push só quando o dono pedir.
+- Nunca `--force`. Se o hook falhar, fazer um commit novo, não `--amend`.
+- Para mensagem com acentuação pelo terminal, usar heredoc (`git commit -F -`).
+
+## Testes
+
+- **Backend:** xUnit e **Testcontainers** com PostgreSQL real. Nomenclatura `Metodo_Cenario_ResultadoEsperado`.
+- **Domínio TypeScript:** Vitest, com cobertura acima de 90% nas regras e nos cálculos. Os casos de teste usam os números que o protótipo produz para o mesmo projeto, inclusive o projeto real do Felipe.
+- **Ponta a ponta:** Playwright. Roda **só quando o dono pedir**, pela skill `rodar-e2e`, local com `--workers=3`.
+
+## Governança de texto em pt-BR (bloqueante)
+
+Todo texto que a IA escreve neste repositório, criado do zero ou revisado, passa por revisão de **ortografia, gramática, pontuação e acentuação** do português do Brasil antes de a tarefa ser dada por concluída.
+
+- **Método:** skill `revisar-texto-ptbr` (`.claude/skills/revisar-texto-ptbr/SKILL.md`).
+- **Automático:** `.claude/hooks/revisao-ptbr.mjs`, ligado em `.claude/settings.json`.
+  - Depois de cada edição em `.md`, `.mdx`, `.txt`, `.adoc` e `.rst`, aponta palavra sem acento.
+  - Antes de `git commit`, recusa mensagem com palavra sem acento.
+  - No fim do turno, pede a revisão completa do texto tocado.
+- **Commit feito fora do Claude:** `.githooks/commit-msg` roda a mesma checagem. Cada clone liga uma vez com `git config core.hooksPath .githooks`.
+- **Falso positivo:** acrescentar a palavra em `.claude/hooks/revisao-ptbr.permitidas.txt` (uma por linha, em minúsculas).
+- **Fonte:** a governança nasceu no `meu-portfolio` e é replicada sem alteração nos repositórios irmãos. Se o hook ou a skill mudarem lá, replicar aqui no mesmo dia.
+
+## Segurança
+
+- Antes de release, a skill `gerar-release` roda os agentes `seguranca-owasp-dotnet` e `seguranca-angular` (`.claude/agents/`). Achado Crítico ou Alto bloqueia a release até o dono decidir.
+- Fora da release, chamar os agentes ao mexer em importação de JSON, persistência, configuração, Docker, PWA ou dependências.
+- Os agentes só auditam; corrigir é um pedido à parte.
+
+## Skills disponíveis
+
+| Skill | Uso |
+|---|---|
+| `executar-plano-faseado` | Executa `docs/PLANO-HORTIVA.md` (ou outro plano) fase a fase, com os portões |
+| `revisar-texto-ptbr` | Revisão de pt-BR de todo texto escrito |
+| `gerar-release` | Release semver, só quando o dono pede |
+| `verificar-docker` | Smoke test do Docker local (o script nasce na Fase 2) |
+| `modo-frontend` | Valida a interface real no Chrome |
+| `levantamento-ux` | Levantamento de UX e plano faseado em `docs/ux/` |
+| `rodar-e2e` | Suíte Playwright (nasce na Fase 8) |
+
+## Ambiente de desenvolvimento
+
+- **Processos da máquina:** o dono roda vários projetos e sessões do Claude ao mesmo tempo (Planuz, Rastro, MovePlus). Nunca encerrar processo por nome: só pelo PID que comprovadamente é desta sessão.
+- Rodar `dotnet build-server shutdown` depois de build e testes do backend, e derrubar o `ng serve` e outros servidores de teste no fim do trabalho.
+- **Docker:** perguntar antes de subir containers se o dono não pediu. Containers de teste (Testcontainers) só são limpos pelo label `org.testcontainers=true`.
+- Nunca mexer em containers de outros projetos: só `hortiva-*`.

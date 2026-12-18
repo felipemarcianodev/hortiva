@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de vaso de madeira</title>
+<meta name="claude:search" content="Simulador 3D livre para montar um espaço de cultivo em casa: canteiros, vasos, bancadas, estantes de vários andares, tambores, canos ligando as peças, aquário, caixa d'água, tambores de decantador, filtro e sump, bomba submersível, luzes, arcos para trepadeira, jardim vertical e placas de isopor nas paredes, com dobradiças por dentro ou por fora. A pessoa define as medidas do cômodo e do material, como tábua de obra de 3 metros, posiciona cada peça e gira o modelo. A página calcula quantas tábuas, caibros e barras de cano comprar, o plano de corte, as conexões, o volume de terra e o custo, como um planejador de marcenaria e horta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#0f1612);--ink:light-dark(#18221b,#e6ece6);--mut:light-dark(#57655b,#9fb0a3);--deep:light-dark(#1f3b2d,#16291f);--pine:#e3b86a;--acc:light-dark(#b4441c,#f08a5d);--card:light-dark(#ffffff,#18231c);--line:light-dark(#d9dfd6,#2b3a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+input,select,button,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.stack tfoot tr{display:grid}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#eef3ee;padding:20px 0 0}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+header p{margin:6px 0 14px;color:#c7d6cb;max-width:66ch}
+.tabs{display:flex;gap:4px}
+.tabs a{color:#c7d6cb;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700;min-height:44px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+[data-tab][hidden]{display:none!important}
+.cmenu{position:absolute;z-index:5;min-width:210px;max-width:min(280px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;background:light-dark(#fff,#1d2b25);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0006;padding:6px}
+.cmenu h4{margin:4px 10px 6px;font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmenu button{display:flex;align-items:center;gap:6px;width:100%;min-height:42px;padding:0 10px;border:0;background:none;color:inherit;text-align:left;border-radius:8px;font:inherit;font-size:15px}
+.cmenu button:hover,.cmenu button:focus-visible{background:light-dark(#eef2ee,#2a3b33)}
+.cmenu button.del{color:#c0392b}
+.cmenu button .r{margin-left:auto;color:var(--mute);font-size:13px}
+.cmenu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+#stage{position:relative;height:min(60vh,600px);min-height:340px;background:linear-gradient(#2a4a3e,#1a3228);border-radius:14px;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#c7d6cb}
+.over{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none}
+.over>*{pointer-events:auto}
+.views{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:560px){.chip .lg{display:none}.chip{padding:0 9px!important;gap:6px!important}.chip input[type=range]{width:64px}}
+.views button,.chip{background:rgba(10,20,14,.75);color:#eef3ee;border:1px solid rgba(255,255,255,.2);border-radius:10px;min-height:44px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:14px}
+.chip input{width:110px;accent-color:var(--pine)}
+.tag{position:absolute;top:10px;left:12px;color:#c7d6cb;font-size:13px}
+.pickbar{position:absolute;top:34px;left:12px;right:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--acc);color:#fff;border-radius:12px;padding:8px 8px 8px 14px;font-weight:600}
+.pickbar[hidden]{display:none}
+.pickbar button{background:#fff;color:#7a2a0c;border:0;border-radius:10px;min-height:40px;padding:0 14px;font-weight:700}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Simulador do espaço de cultivo</h1>
+    <p>Monte o seu cômodo com canteiros, bancadas, estantes, arcos, aquário, caixa d'água, tambores, bombas, canos com chuveiro e timer, luzes, jardim vertical e isopor. Arraste uma peça no 3D para mudar de lugar (num cano, arraste as bolinhas da saída, da curva e da chegada), segure o dedo nela (ou clique com o botão direito) para ver as opções dela.</p>
+    <nav class="tabs" aria-label="Abas"><a href="#montagem" id="tabM">Montagem 3D</a><a href="#cotacoes" id="tabQ">Cotações e status</a></nav>
+  </div>
+</header>
+
+<style>
+.work{max-width:none;display:grid;gap:16px;padding-top:16px}
+.side{order:2;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+#stage{order:1}
+@media(min-width:960px){.work{grid-template-columns:minmax(320px,400px) minmax(0,1fr);align-items:start}.side{order:0;position:sticky;top:8px;max-height:calc(100vh - 120px);overflow:auto}#stage{order:0;position:sticky;top:8px;height:calc(100vh - 120px);min-height:480px}}
+.stabs{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:14px;position:sticky;top:-14px;z-index:2}
+.stabs button{flex:1;border:0;background:none;color:var(--ink);border-radius:9px;min-height:42px;font-weight:700;font-size:15px}
+.stabs button[aria-selected=true]{background:var(--deep);color:#eef3ee}
+.spane .hint{margin:0 0 12px}
+.side #editor{margin-top:14px}
+.side .add{gap:6px;margin-bottom:10px}
+.side .add button{min-height:38px;padding:0 10px;font-size:14px;border-radius:9px}
+.side .add b{font-size:13px}
+.side .objs{padding-top:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:16px}
+.add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.add b{min-width:100%;font-size:14px;color:var(--mut)}
+#kit{background:var(--acc)!important}
+
+.hist{display:flex;gap:8px;margin-bottom:12px}
+.hist button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+.hist button:disabled{opacity:.4;cursor:default}
+.add button{border:0;background:var(--deep);color:#eef3ee;border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+.objs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.objs button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.objs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.objs .via{font-size:12px;opacity:.75;margin-left:4px}
+.objs button.bad{border-color:#c0392b;border-width:2px}
+.side .objs{flex-wrap:wrap;overflow-x:visible;max-height:230px;overflow-y:auto;padding:6px 2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;margin-top:14px}
+.box h3{font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.f label{display:grid;gap:4px;font-size:13px;color:var(--mut);align-content:end}
+.f input:not([type=checkbox]),.f select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.f .ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink)}
+.f .ck input{width:20px;height:20px;accent-color:var(--acc)}
+.act{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.act button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px}
+.act .del{color:var(--acc);border-color:var(--acc)}
+.hint{color:var(--mut);font-size:15px}
+.wl{margin:0;padding-left:18px}.wl li{margin:4px 0}.wl button{border:1px solid currentColor;background:none;color:inherit;border-radius:8px;padding:2px 10px;font-size:13px;margin-left:4px;min-height:28px}
+.warn{margin-top:14px;padding:10px 12px;border-radius:10px;background:light-dark(#fde9e1,#3a1d12);color:light-dark(#7a2a0c,#ffc2a8);font-size:15px}
+.warn:empty{display:none}
+</style>
+<section class="wrap work" data-tab="montagem">
+  <aside class="side" aria-label="Painel de montagem">
+    <div class="stabs" role="tablist">
+      <button type="button" role="tab" data-st="pecas" aria-selected="true">Peças</button>
+      <button type="button" role="tab" data-st="comodo" aria-selected="false">Cômodo</button>
+      <button type="button" role="tab" data-st="mat" aria-selected="false">Material</button>
+    </div>
+    <div class="spane" data-sp="pecas">
+    <div class="hist"><button type="button" id="undo" disabled>← Desfazer</button><button type="button" id="redo" disabled>Refazer →</button></div>
+    <div class="add"><b>Madeira</b>
+      <button type="button" data-t="caixa">Canteiro ou vaso</button>
+      <button type="button" data-t="bancada">Bancada</button>
+      <button type="button" data-t="estante">Estante de andares</button>
+      <button type="button" data-t="arco">Arco para trepadeira</button>
+      <button type="button" data-t="jardim">Jardim vertical</button>
+    </div>
+    <div class="add"><b>Água</b>
+      <button type="button" data-t="aquario">Aquário</button>
+      <button type="button" data-t="caixad">Caixa d'água</button>
+      <button type="button" data-t="tambor">Tambor</button>
+      <button type="button" data-t="bomba">Bomba submersível</button>
+      <button type="button" data-t="cano">Cano</button>
+      <button type="button" data-t="chuveiro">Chuveiro</button>
+      <button type="button" data-t="furado">Cano com furos</button>
+      <button type="button" data-t="timer">Timer</button>
+      <button type="button" id="kit">Sistema de recirculação (Embrapa)</button>
+    </div>
+    <div class="add"><b>Luz, janela e isolamento</b>
+      <button type="button" data-t="luz">Luz</button>
+      <button type="button" data-t="isopor">Placa de isopor</button>
+      <button type="button" data-t="suspenso">Vaso suspenso</button>
+      <button type="button" data-t="janela">Janela</button>
+      <button type="button" id="isoAll">Isopor nas 3 paredes</button>
+    </div>
+    <div class="objs" id="objs"></div>
+      <div class="box" id="editor"></div>
+    </div>
+    <div class="spane" data-sp="comodo" hidden>
+      <p class="hint">Medidas internas do cômodo onde você vai montar tudo.</p>
+      <div class="f" id="cfgR"></div>
+    </div>
+    <div class="spane" data-sp="mat" hidden>
+      <p class="hint">Tamanhos do material que você compra. O plano de corte e a lista de compras usam essas medidas.</p>
+      <div class="f" id="cfgM"></div>
+    </div>
+    <div class="warn" id="warn" role="status"></div>
+  </aside>
+    <div id="stage" aria-label="Modelo 3D do espaço">
+      <div id="load">Carregando o modelo 3D…</div>
+      <div class="tag" id="extag">Exemplo inicial para você editar ou apagar</div>
+      <div class="cmenu" id="cmenu" role="menu" hidden></div>
+      <div class="pickbar" id="pickbar" hidden><span id="picktxt"></span><button type="button" id="pickx">Cancelar</button></div>
+      <div class="over">
+        <div class="views"><label class="chip"><span>Separar<span class="lg"> peças</span></span> <input id="expl" type="range" min="0" max="100" value="0"></label><label class="chip"><input id="stack" type="checkbox" checked style="width:20px;height:20px"> <span>Empilhar<span class="lg"> ao arrastar</span></span></label><label class="chip"><input id="guides" type="checkbox" checked style="width:20px;height:20px"> <span>Réguas</span></label><label class="chip"><input id="onlyq" type="checkbox" style="width:20px;height:20px"> <span>Só<span class="lg"> em</span> cotação</span></label></div>
+        <div class="views">
+          <button type="button" data-v="iso">3D</button>
+          <button type="button" data-v="top">De cima</button>
+          <button type="button" data-v="front">De frente</button>
+          <button type="button" data-v="sel">Peça</button>
+        </div>
+      </div>
+    </div>
+</section>
+
+<style>
+.res{padding-block:30px 6px}
+.res h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+.res .sub{color:var(--mut);margin:0 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.kpi span{font-size:14px;color:var(--mut)}
+.kpi.main{background:var(--deep);color:#eef3ee;border-color:var(--deep)}
+.kpi.main span{color:#c7d6cb}
+</style>
+<section class="wrap res" data-tab="montagem">
+  <h2 id="headline">Calculando…</h2>
+  <p class="sub" id="subline"></p>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<style>
+.plan{padding-block:24px 6px}
+.plan h2{font-size:26px;margin-bottom:4px}
+.plan p{color:var(--mut);margin:0 0 14px}
+.plan h3{font-size:18px;margin:18px 0 8px}
+.board{margin-bottom:12px}
+.board .t{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:4px}
+.bar{display:flex;height:40px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:repeating-linear-gradient(135deg,transparent 0 6px,light-dark(#e2e6df,#223027) 6px 12px)}
+.seg{display:grid;place-items:center;font-size:12px;font-weight:600;color:#2a1d08;border-right:2px solid var(--card);overflow:hidden;white-space:nowrap}
+</style>
+<section class="wrap plan" data-tab="montagem">
+  <h2>Plano de corte</h2>
+  <p>Cada barra é uma peça do material. As tábuas têm a mesma cor no 3D, e a área listrada é sobra.</p>
+  <div id="plans"></div>
+</section>
+
+<style>
+.cuts{padding-block:16px 20px}
+.cuts h2{font-size:26px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.n{white-space:nowrap}
+.notes{margin-top:18px;color:var(--mut);font-size:15px;max-width:72ch}
+.notes li{margin-bottom:6px}
+</style>
+<section class="wrap cuts" data-tab="montagem">
+  <h2>Lista de compras</h2>
+  <table class="stack"><thead><tr><th>Item</th><th>Qtd</th><th>Detalhe</th></tr></thead><tbody id="buy"></tbody></table>
+  <h2 style="margin-top:28px">Lista de cortes</h2>
+  <table class="stack"><thead><tr><th>Peça</th><th>De onde</th><th>Qtd</th><th>Medida</th><th>Observação</th></tr></thead><tbody id="tb"></tbody></table>
+  <ul class="notes">
+    <li>Para colocar uma peça em cima de outra (um tambor sobre a bancada, um vaso na estante), escolha a peça de baixo em "Apoiado em". Ela vai para o centro e fica na altura certa. A bancada pode ter até 3 prateleiras embaixo, e na bancada e na estante cada nível aparece separado (prateleira 1, prateleira 2, tampo, andar 1, andar 2), e os botões "Nível acima" e "Nível abaixo" trocam de nível. Enquanto você arrasta, a peça flutua um pouco acima e uma marca verde mostra onde ela vai pousar, com a peça de baixo contornada em verde; ao soltar, ela desce até lá. Com "Empilhar ao arrastar" ligado, basta arrastar uma peça menor sobre outra maior e subir ou descer o dedo: ela vai para o nível que estiver mais perto do dedo na tela, e abaixo do primeiro nível ela fica no chão, embaixo da peça, e arrastar para fora para ela voltar ao chão. Desligue essa opção para passar uma peça por baixo de outra, como um canteiro embaixo da bancada.</li>
+    <li>Os botões Desfazer e Refazer guardam até 150 passos, e no computador também funcionam Ctrl+Z e Ctrl+Y. A tecla Delete apaga a peça selecionada. Ao arrastar, a peça anda de 5 em 5 cm pelo chão na altura em que está, sem sair do cômodo. Para girar a vista, arraste num espaço vazio. Posição X é a distância da parede da esquerda, Z da parede do fundo, e a altura do chão serve para colocar uma peça em cima de outra.</li>
+    <li>Para ligar um cano, selecione uma peça e toque em "Ligar um cano daqui", depois toque no 3D na peça onde ele chega. Num cano já existente, "Tocar na saída no 3D" e "Tocar na chegada no 3D" trocam as pontas.</li>
+    <li>O cano sai pelo fundo ou pelo ladrão (perto da borda) da primeira peça e chega por cima da segunda. Se a saída fica mais baixa que a chegada, a água precisa de uma bomba submersível dentro da peça de onde sai, e o simulador confere se a altura máxima da bomba vence a subida.</li>
+    <li>A bomba só aceita vazões a partir de um mínimo: 4 vezes o volume por hora no aquário (para a filtragem) e 1 vez o volume por hora na caixa d'água e nos tambores. As vazões, alturas e potências das bombas e as medidas de tambores e caixas d'água são valores típicos de mercado, então confira na embalagem.</li>
+    <li>O sistema de recirculação segue o esquema da Embrapa: o tanque transborda para o decantador, que transborda para o filtro biológico, que cai no sump, de onde a bomba devolve a água ao tanque. Cada etapa fica um pouco mais baixa que a anterior.</li>
+    <li>O consumo de energia considera as luzes ligadas 12 horas e as bombas 24 horas por dia, ou só o tempo ligado quando há um timer controlando o cano delas.</li>
+    <li>O isopor pode ir na parede do fundo, nas laterais, no teto ou no chão (a parede da frente fica livre para você enxergar o espaço): escolha em "Onde", e "Cobrir tudo" estica a placa até ocupar a superfície inteira. A contagem de placas inclui as que são cortadas nas bordas.</li>
+    <li>Medidas de canteiro e vaso são externas. O peso de terra é uma estimativa com terra molhada a cerca de 1,3 kg por litro.</li>
+  </ul>
+</section>
+
+<style>
+.qt{padding-block:24px 30px}
+.qt h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+.qt .sub{color:var(--mut);margin:0 0 16px;max-width:70ch}
+.qt h3{font-size:22px;margin:28px 0 10px}
+.qsel{margin-bottom:16px}
+.qsel b{display:block;margin-bottom:8px}
+.qq{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qq button{border:0;background:var(--deep);color:#eef3ee;border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+.qq button[aria-pressed=true]{background:var(--acc)}
+.qchips{display:flex;flex-wrap:wrap;gap:8px}
+.qchips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.qchips button[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fde9e1,#3a1d12)}
+.qbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:16px}
+.qbar label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.qbar input,.qbar select,.qt td input,.qt td select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
+.qt td input{min-width:84px}
+.qt td.best{font-weight:800}
+.qt .win{outline:2px solid var(--acc);outline-offset:-2px}
+.qt tfoot td{font-weight:700;background:light-dark(#eef2ec,#1d2a22)}
+.sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.sts div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sts b{display:block;font-size:26px;line-height:1.1}
+.sts span{font-size:14px;color:var(--mut)}
+</style>
+<section class="wrap qt" data-tab="cotacoes" hidden>
+  <h2 id="qhead">Cotações</h2>
+  <p class="sub">Escolha as peças que entram nesta cotação (todas, só as em cotação ou quantas quiser, tocando nelas) e digite o preço de cada item em até três lojas. O menor preço de cada item fica destacado.</p>
+  <div class="qsel"><b>Peças nesta cotação</b>
+    <div class="qq"><button type="button" data-qm="all">Todas</button><button type="button" data-qm="st1">Só as em cotação</button><button type="button" data-qm="none">Limpar</button></div>
+    <div class="qchips" id="qchips"></div>
+  </div>
+  <div class="qbar">
+    <label>Nome da loja 1<input id="qs0" type="text"></label>
+    <label>Nome da loja 2<input id="qs1" type="text"></label>
+    <label>Nome da loja 3<input id="qs2" type="text"></label>
+  </div>
+  <div class="kpis" id="qk"></div>
+  <h3>Preços por item</h3>
+  <table class="stack" id="qtable"><thead id="qth"></thead><tbody id="qtb"></tbody><tfoot id="qtf"></tfoot></table>
+  <h3>Status das peças</h3>
+  <div class="sts" id="sts"></div>
+  <table class="stack" style="margin-top:12px"><thead><tr><th>Peça</th><th>Tipo</th><th>Status</th></tr></thead><tbody id="stb"></tbody></table>
+</section>
+
+<style>
+.proj{padding-block:0 48px}
+.proj summary{font-weight:700;font-size:18px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.proj textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);font-size:14px}
+.proj .act button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;padding:0 14px}
+</style>
+<section class="wrap proj">
+  <details>
+    <summary>Guardar ou carregar o projeto</summary>
+    <p class="hint">O projeto fica salvo neste navegador. Para levar a outro aparelho, copie o texto abaixo e cole lá.</p>
+    <textarea id="json" aria-label="Projeto em texto"></textarea>
+    <div class="act"><button type="button" id="copy">Copiar</button><button type="button" id="loadj">Carregar o texto colado</button><button type="button" id="reset">Voltar ao exemplo</button></div>
+    <p class="hint" id="jmsg"></p>
+  </details>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const fmt=(v,d=1)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tones=['#e8c27a','#d9a35b','#f0d396','#c98f4a','#e3b46e','#f5dfae','#cf9c58','#ebc887','#d4a865','#f2d7a0'];
+const KEY='simulador-cultivo-v1';
+
+const TAMB=[[20,28,38],[30,32,45],[50,38,55],[60,40,60],[100,46,75],[120,50,76],[150,52,85],[200,58,93],[240,60,105]];
+const AQ=[[20,40,20,25],[30,50,25,25],[40,60,25,28],[50,60,30,30],[60,60,30,35],[75,80,30,32],[100,80,35,36]];
+const CXD=[[250,95,57],[310,103,61],[500,122,72],[1000,152,86],[1500,172,100],[2000,194,104]];
+const PUMPS=[[300,0.8,5],[500,1,8],[800,1.5,12],[1000,1.7,15],[1500,2,25],[2000,2.5,35],[3000,3,45],[4000,3.5,60]];
+const FUNC={agua:['Água','#2f7fd0'],decant:['Decantador','#1d4f8a'],filtro:['Filtro biológico','#3f8f4f'],sump:['Sump (bombeamento)','#6b7680']};
+const PRE={
+ tambor:{list:TAMB,lab:r=>`${r[0]} L (Ø ${r[1]} × ${r[2]} cm)`,set:(o,r)=>{o.vol=r[0];o.D=r[1];o.A=r[2]}},
+ aquario:{list:AQ,lab:r=>`${r[0]} L (${r[1]} × ${r[2]} × ${r[3]} cm)`,set:(o,r)=>{o.vol=r[0];o.L=r[1];o.W=r[2];o.H=r[3]}},
+ caixad:{list:CXD,lab:r=>`${fmt(r[0],0)} L (Ø ${r[1]} × ${r[2]} cm)`,set:(o,r)=>{o.vol=r[0];o.D=r[1];o.A=r[2]}}
+};
+const STATUS=[['Em cotação','#8a8f98'],['Pedido feito','#3b7dd8'],['Comprado','#1f9e89'],['Aguardando montagem','#d49b1f'],['Em processo de montagem','#e0702b'],['Montado','#3f8f4f'],['Guardado','#7a6a9a'],['Em uso','#1f3b2d']];
+const WOOD=['caixa','bancada','estante'],CONT=['aquario','caixad','tambor'],PLACE=['caixa','bancada','estante','tambor','aquario','caixad','jardim'];
+
+const TYPES={
+ caixa:{label:'Canteiro ou vaso',d:{dob:false,name:'Canteiro',L:150,W:40,H:35,fundo:true,cantos:true,tampa:false,pes:3,hq:0,hl:'fora',hb:'tampa'}},
+ bancada:{label:'Bancada',d:{dob:false,name:'Bancada',L:120,W:50,H:90,nprat:1,hq:0,hl:'fora',hb:'esq'}},
+ estante:{label:'Estante',d:{dob:false,name:'Estante',L:80,W:35,H:150,andares:3,hq:0,hl:'fora',hb:'esq'}},
+ arco:{label:'Arco para trepadeira',d:{name:'Arco',host:'',mat:'madeira',alt:120,dir:'comp'}},
+ jardim:{label:'Jardim vertical',d:{name:'Jardim vertical',tipo:'ripas',L:60,H:100,n:3,col:2}},
+ aquario:{label:'Aquário',d:{name:'Aquário',vol:50,L:60,W:30,H:30}},
+ caixad:{label:"Caixa d'água",d:{name:"Caixa d'água",vol:500,D:122,A:72}},
+ tambor:{label:'Tambor',d:{name:'Tambor',func:'agua',vol:200,D:58,A:93}},
+ bomba:{label:'Bomba submersível',d:{name:'Bomba',em:'',vz:500}},
+ cano:{label:'Cano',d:{name:'Cano',de:'',saida:'fundo',para:'',dm:40}},
+ luz:{label:'Luz',d:{name:'Luz',W:50,fix:'teto',sobre:'',dist:30,parede:'fundo',pos:100}},
+ janela:{label:'Janela',d:{name:'Janela',tipo:'correr',grade:'nao',parede:'fundo',pos:90,L:120,H:100,W:6,y:100}},
+ suspenso:{label:'Vaso suspenso',d:{name:'Vaso suspenso',fix:'teto',parede:'fundo',pos:100,D:25,corda:40}},
+ chuveiro:{label:'Chuveiro',d:{name:'Chuveiro',cano:'',forma:'crivo',alt:30,diam:15,comp:'',esp:10,furo:3}},
+ timer:{label:'Timer',d:{name:'Timer',cano:'',cada:60,dura:5}},
+ isopor:{label:'Isopor (placas)',d:{name:'Isopor',parede:'fundo',L:100,H:100,e:2,pos:0,pos2:0}}
+};
+const HINGE=[['dob','Tem dobradiças','chk'],['hq','Dobradiças (qtd)','num'],['hl','Dobradiças por','sel',[['fora','Fora'],['dentro','Dentro']]],['hb','Onde','sel',[['tampa','Tampa (borda de trás)'],['esq','Porta (frente esquerda)'],['dir','Porta (frente direita)']]]];
+const POS=[['apoio','Apoiado em','apoio'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num'],['rot','Girar','sel',[[0,'0°'],[90,'90°']]]];
+const WALL3=[['fundo','Parede do fundo'],['esq','Parede da esquerda'],['dir','Parede da direita']];
+const RODS={gel50:{lab:'Silicone (gel) 50 mm, 40 kg cada',kg:40,h:6.5,d:5,buy:'Rodízio de silicone (gel) 50 mm com placa e trava',col:'#cfd8dc'},pvc75:{lab:'PVC ou borracha 75 mm, 60 kg cada',kg:60,h:10,d:7.5,buy:'Rodízio de PVC ou borracha 75 mm com placa e trava',col:'#e0782f'},ind50:{lab:'Industrial 50 mm com trava, 100 kg cada',kg:100,h:7.5,d:5,buy:'Rodízio industrial 50 mm com trava (kit de 400 kg)',col:'#26292c'},tart:{lab:'Carrinho tartaruga para tambor, 300 kg',kg:300,h:12,d:7.5,base:true,buy:'Carrinho tartaruga para tambor de 200 L',col:'#26292c'}};
+const ROT=['caixa','bancada','estante','aquario','jardim','tambor','caixad'];
+const jw=o=>o.type==='jardim'&&o.tipo!=='pet';
+const rodH=o=>ROT.includes(o.type)&&!jw(o)&&RODS[o.rod]?RODS[o.rod].h:0;
+function pesoProprio(o){let kg=0;try{parts(o).forEach(p=>{if(p.k==='tabua'||p.k==='caibro')kg+=p.size[0]*p.size[1]*p.size[2]*0.00055})}catch(e){}const c=C(),T=c.tt;
+ if(o.type==='caixa')kg+=Math.max(0,(o.L-2*T)*(o.W-2*T)*(o.H-(o.fundo?T:0)))/1000*1.3;
+ if(o.type==='tambor')kg+=vol(o)+10;if(o.type==='caixad')kg+=vol(o)+20;if(o.type==='aquario')kg+=vol(o)*1.3;
+ if(o.type==='jardim')kg+=o.tipo==='pet'?Math.max(1,Math.round(o.n))*2.5:o.tipo==='pvc'?Math.max(1,Math.round(o.n))*o.L/100*(3+6):o.tipo==='ripasc'?Math.max(1,Math.round(o.n))*Math.max(1,Math.round(o.col))*3.5+o.L*o.H/1500:o.L*o.H/1500;
+ return kg}
+function peso(o,d=0){return pesoProprio(o)+(d<6?S.objs.filter(x=>x.apoio===o.id&&x!==o).reduce((s,x)=>s+peso(x,d+1),0):0)}
+function rodInfo(o){const r=RODS[o.rod];if(!r)return null;const kg=peso(o),n=r.base?1:Math.max(3,+o.nrod||4),per=r.base?kg:kg/Math.max(1,n-1);return{r,kg,n,per,ok:per<=r.kg}}
+const ALLOW={caixa:{fica:['piso','sobre'],recebe:['luz','arco']},bancada:{fica:['piso'],recebe:['caixa','aquario','tambor','caixad','luz','arco']},estante:{fica:['piso'],recebe:['caixa','aquario','tambor','luz']},
+ jardim:{fica:['piso','parede'],recebe:['luz']},aquario:{fica:['piso','sobre'],recebe:['bomba','luz']},caixad:{fica:['piso','sobre'],recebe:['bomba','luz']},tambor:{fica:['piso','sobre'],recebe:['bomba','luz']},
+ bomba:{fica:['dentro'],recebe:[]},cano:{fica:['ligacao'],recebe:['chuveiro','furado','timer']},chuveiro:{fica:['cano'],recebe:[]},timer:{fica:['cano'],recebe:[]},
+ luz:{fica:['teto','parede','sobre'],recebe:[]},janela:{fica:['parede'],recebe:[]},suspenso:{fica:['teto','parede'],recebe:[]},isopor:{fica:['parede','piso','teto'],recebe:[]},arco:{fica:['preso'],recebe:[]}};
+const ONDE={piso:'no piso',sobre:'em cima de outra peça',parede:'na parede',teto:'pendurado no teto',dentro:'dentro de um recipiente',ligacao:'ligando duas peças',cano:'num cano',preso:'preso a um canteiro ou bancada'};
+const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ou '+a.at(-1);
+const FIELDS={
+ caixa:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['pes','Caibros por baixo','num'],['fundo','Fundo de madeira','chk'],['cantos','Sarrafos nos cantos','chk'],['tampa','Tampa','chk'],...HINGE,...POS],
+ bancada:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura do tampo (cm)','num'],['nprat','Prateleiras embaixo (0 a 3)','num'],...HINGE,...POS],
+ estante:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura (cm)','num'],['andares','Andares','num'],...HINGE,...POS],
+ arco:[['host','Preso em','host'],['mat','Material','sel',[['madeira','Madeira (caibro)'],['ferro','Ferro']]],['alt','Altura acima da peça (cm)','num'],['dir','Sentido','sel',[['comp','Ao longo do comprimento'],['larg','Ao longo da largura']]]],
+ jardim:[['tipo','Tipo','sel',[['ripas','Painel de ripas sem suporte'],['ripasc','Painel de ripas com cachepôs'],['pvc','Canos de PVC com furos'],['pet','Torre de garrafas PET']]],['L','Largura (cm)','num'],['H','Altura (cm)','num'],['n','Níveis (fileiras)','num'],['col','Cachepôs por fileira','num'],['parede','Qual parede','sel',WALL3],['pos','Posição na parede (cm)','num'],...POS],
+ aquario:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],...POS],
+ caixad:[['D','Diâmetro (cm)','num'],['A','Altura (cm)','num'],...POS],
+ tambor:[['func','Função','sel',Object.entries(FUNC).map(([k,v])=>[k,v[0]])],['D','Diâmetro (cm)','num'],['A','Altura (cm)','num'],...POS],
+ bomba:[['em','Fica dentro de','cont'],['vz','Vazão','pump']],
+ cano:[['de','Sai de','obj'],['saida','Saída','sel',[['fundo','Pelo fundo'],['topo','Pelo ladrão, perto da borda']]],['para','Chega por cima de','obj'],['dm','Diâmetro','sel',[[20,'20 mm'],[25,'25 mm'],[32,'32 mm'],[40,'40 mm'],[50,'50 mm']]],['ry','Altura da passagem (cm)','numo']],
+ luz:[['W','Potência (W, mínimo 20)','num'],['fix','Presa em','sel',[['teto','Teto, com fio extensor'],['parede','Parede']]],['sobre','Acima de','sobre'],['dist','Distância acima da peça (cm)','num'],['parede','Qual parede','sel',WALL3],['pos','Posição na parede (cm)','num'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num']],
+ janela:[['tipo','Tipo','sel',[['correr','De correr (2 folhas)'],['basculante','Basculante'],['maximar','Maxim-ar'],['fixa','Fixa']]],['grade','Grade','sel',[['nao','Sem grade'],['sim','Com grade']]],['parede','Qual parede','sel',WALL3],['L','Largura (cm)','num'],['H','Altura (cm)','num'],['pos','Posição na parede (cm)','num'],['y','Altura do peitoril (cm)','num']],
+ suspenso:[['fix','Preso em','sel',[['teto','Teto, com corda'],['parede','Parede, com suporte']]],['D','Tamanho do vaso','sel',[[20,'20 cm'],[25,'25 cm'],[30,'30 cm']]],['corda','Corda até o teto (cm)','num'],['parede','Qual parede','sel',WALL3],['pos','Posição na parede (cm)','num'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num']],
+ chuveiro:[['forma','Tipo','sel',[['crivo','Chuveiro (crivo)'],['furado','Cano com furos']]],['cano','No fim do cano','pipe'],['alt','Altura acima da peça (cm)','num'],['diam','Tamanho do crivo','sel',[[10,'10 cm'],[15,'15 cm'],[20,'20 cm']]],['comp','Comprimento do cano furado (cm)','numo'],['esp','Distância entre furos (cm)','num'],['furo','Furo','sel',[[2,'2 mm'],[3,'3 mm'],[4,'4 mm'],[5,'5 mm']]]],
+ timer:[['cano','Controla o cano','pipe'],['cada','Liga a cada (minutos)','num'],['dura','Fica ligado (minutos)','num']],
+ isopor:[['parede','Onde','sel',[...WALL3,['teto','Teto'],['chao','Chão']]],['L','Comprimento (cm)','num'],['H','Altura, ou profundidade no teto e chão (cm)','num'],['e','Espessura','sel',[[1,'1 cm'],[2,'2 cm'],[3,'3 cm'],[5,'5 cm']]],['pos','Posição ao longo (cm)','num'],['pos2','Posição Z no teto e chão (cm)','num'],['y','Altura do chão (cm)','num']]
+};
+ROT.forEach(t=>{if(!FIELDS[t].some(f=>f[0]==='rod'))FIELDS[t].push(['rod','Rodízios','sel',[['','Sem rodízios'],...Object.entries(RODS).filter(([k])=>k!=='tart'||t==='tambor'||t==='caixad').map(([k,v])=>[k,v.lab])]],['nrod','Quantidade de rodízios','sel',[[4,'4'],[6,'6'],[8,'8']]])});
+const CFG=[['rw','Cômodo: comprimento (cm)'],['rd','Cômodo: profundidade (cm)'],['rh','Cômodo: pé-direito (cm)'],['th','Tábua: comprimento (cm)'],['tw','Tábua: largura (cm)'],['tt','Tábua: espessura (cm)'],['ch','Caibro: comprimento (cm)'],['cs','Caibro: seção (cm)'],['pb','Cano: barra (cm)'],['ipw','Isopor: largura da placa (cm)'],['iph','Isopor: altura da placa (cm)'],['kerf','Corte da serra (mm)']];
+
+const example=()=>({cfg:{rw:300,rd:200,rh:260,th:300,tw:30,tt:2.5,tp:35,ch:300,cs:5,cp:25,pb:600,pp:40,hp:8,kerf:3,ipw:100,iph:50,ipp:15},seq:8,sel:'o1',objs:[
+ {id:'o1',type:'caixa',...TYPES.caixa.d,x:20,z:10,y:0},
+ {id:'o2',type:'bancada',...TYPES.bancada.d,name:'Bancada sobre o canteiro',L:170,W:60,H:120,nprat:0,x:10,z:0,y:0},
+ {id:'o3',type:'tambor',...TYPES.tambor.d,x:220,z:20,y:0},
+ {id:'o4',type:'jardim',...TYPES.jardim.d,x:235,z:0,y:100,H:140,n:5},
+ {id:'o5',type:'cano',...TYPES.cano.d,name:'Retorno do jardim',de:'o4',para:'o3'},
+ {id:'o6',type:'cano',...TYPES.cano.d,name:'Subida para o jardim',de:'o3',para:'o4',dm:20},
+ {id:'o7',type:'bomba',...TYPES.bomba.d,name:'Bomba do tambor',em:'o3',vz:3000},
+ {id:'o8',type:'luz',...TYPES.luz.d,name:'Luz da bancada',sobre:'o2',x:0,z:0,y:0}
+].map(o=>({rot:0,st:1,...o}))});
+
+let S;
+const hot=window.claude?.hot;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function migrate(){S.cfg={...example().cfg,...S.cfg};
+ if(!S.quotes){const c=S.cfg,pr={};pr[`tabua|${c.th}x${c.tw}x${c.tt}`]=[c.tp,'',''];pr[`caibro|${c.ch}x${c.cs}`]=[c.cp,'',''];[20,25,32,40,50].forEach(d=>pr['cano|'+d]=[c.pp,'','']);pr.dobradica=[c.hp,'',''];[1,2,3,5].forEach(e=>pr[`isopor|${e}|${c.ipw}x${c.iph}`]=[c.ipp,'','']);S.quotes={stores:['Loja 1','Loja 2','Loja 3'],prices:pr,filter:''}}
+ S.objs.forEach(o=>{if(!o.st)o.st=1;if(o.type==='bancada'&&o.nprat===undefined){o.nprat=o.prat?1:0;delete o.prat}});S.objs=S.objs.filter(o=>!(o.type==='isopor'&&o.parede==='frente'));S.objs.forEach(o=>{if(o.type==='isopor'&&o.parede==='piso')o.parede='chao';if(o.type==='jardim'&&o.tipo==='painel')o.tipo='ripasc';if(['caixa','bancada','estante'].includes(o.type)&&o.dob===undefined)o.dob=(+o.hq||0)>0;if(o.type==='jardim'&&o.tipo!=='pet'&&!o.parede){if(+o.rot===90&&o.x<=2){o.parede='esq';o.pos=o.z}else if(+o.rot===90){o.parede='dir';o.pos=o.z}else{o.parede='fundo';o.pos=o.x}o.apoio=''}});
+ S.objs.forEach(o=>{const d=TYPES[o.type]?.d;if(d)for(const k in d)if(o[k]===undefined)o[k]=(o.type==='tambor'&&k==='vol')?'':d[k]})}
+function boot(d){
+ if(d&&d.objs)S=d;else{try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.objs)S=l}catch(e){}}
+ if(!S)S=example();migrate();
+ hot?.snapshot(()=>S);
+ init3d();renderCfg();renderAll(true);
+}
+
+const C=()=>S.cfg;
+const byId=id=>S.objs.find(o=>o.id===id);
+const flat=o=>o.parede==='teto'||o.parede==='chao';
+const vol=o=>o.vol?+o.vol:o.type==='aquario'?o.L*o.W*o.H/1000:o.type==='caixad'?Math.PI*(o.D/2)**2*o.A/1000*0.85:o.type==='tambor'?Math.PI*(o.D/2)**2*o.A/1000:0;
+const minFlow=o=>Math.ceil(vol(o)*(o.type==='aquario'?4:1));
+const pumpOf=v=>PUMPS.find(p=>p[0]===+v)||PUMPS[0];
+function furInfo(o){const pp=byId(o.cano),bb=pp&&byId(pp.para);if(!bb)return{L:60,ax:'x',dm:pp?+pp.dm:25};const B=box(bb),ax=B.w>=B.d?'x':'z',auto=Math.max(20,(ax==='x'?B.w:B.d)-10),v=o.comp;return{L:v!==''&&v!==undefined&&isFinite(+v)&&+v>0?+v:auto,auto,ax,dm:+pp.dm||25}}
+function fp(o){let w,d;
+ if(o.type==='tambor'||o.type==='caixad')w=d=o.D;
+ else if(o.type==='isopor')[w,d]=flat(o)?[o.L,o.H]:[o.L,+o.e||2];
+ else if(o.type==='jardim')[w,d]=o.tipo==='pet'?[14,16]:[o.L,20];
+ else if(o.type==='bomba')w=d=10;else if(o.type==='suspenso')w=d=+o.D||25;else if(o.type==='chuveiro'){if(o.forma==='furado'){const f=furInfo(o),t=f.dm/10+1;[w,d]=f.ax==='x'?[f.L,t]:[t,f.L]}else w=d=+o.diam||15}else if(o.type==='timer'){w=8;d=5}else if(o.type==='luz'){w=20;d=15}
+ else[w,d]=[o.L,o.W];
+ return +o.rot===90||+o.rot===270?[d,w]:[w,d]}
+function height(o){return height0(o)+rodH(o)}
+function height0(o){const c=C();
+ if(o.type==='caixa')return(o.pes>0?c.cs:0)+o.H+(o.tampa?c.tt:0);
+ if(o.type==='tambor'||o.type==='caixad')return o.A;
+ if(o.type==='isopor'&&flat(o))return +o.e||2;
+ if(o.type==='bomba')return 10;if(o.type==='luz')return 6;if(o.type==='suspenso')return Math.round((+o.D||25)*0.8);if(o.type==='chuveiro')return 4;if(o.type==='timer')return 12;
+ return o.H||0}
+function box(o){const[w,d]=fp(o);return{x0:o.x,z0:o.z,w,d,cx:o.x+w/2,cz:o.z+d/2,y0:o.y,y1:o.y+height(o)}}
+function shelvesY(t){const n=Math.min(3,Math.max(0,Math.round(+t.nprat||0))),lh=t.H-C().tt;return Array.from({length:n},(_,k)=>15+k*(lh-15)/n)}
+function levels(t){const h=rodH(t);return levels0(t).map(l=>({...l,y:l.y+h}))}
+function levels0(t){const c=C(),T=c.tt,cs=c.cs;
+ if(t.type==='bancada'){const L=shelvesY(t).map((y,k,a)=>({lab:a.length>1?`prateleira ${k+1}`:'prateleira de baixo',em:a.length>1?`na prateleira ${k+1}`:'na prateleira de baixo',y:y+cs/2+T}));L.push({lab:'tampo',em:'no tampo',y:t.H});return L}
+ if(t.type==='estante'){const n=Math.max(1,Math.round(t.andares)),H=t.H;return Array.from({length:n},(_,k)=>({lab:'andar '+(k+1),em:'no andar '+(k+1),y:(n===1?H-T/2:15+k*(H-15-T/2)/(n-1))+T/2}))}
+ return[{lab:'em cima',em:'em cima',y:height0(t)}]}
+const lvIdx=(o,s)=>{const n=levels(s).length;const i=o.apoioN===undefined||o.apoioN===''?n-1:+o.apoioN;return Math.min(Math.max(0,i),n-1)};
+function placeOn(o){const s=byId(o.apoio);if(!s||s===o||s.apoio===o.id){o.apoio='';return}const L=levels(s),i=lvIdx(o,s);o.apoioN=i;o.y=s.y+L[i].y}
+function place(o){const c=C();
+ if(o.type==='isopor'){const e=+o.e||2;if(!o.parede){o.parede=+o.rot===90?'esq':'fundo';o.pos=o.parede==='esq'?o.z:o.x;o.pos2=0}
+  o.pos=Math.max(0,+o.pos||0);o.pos2=Math.max(0,+o.pos2||0);const p=o.parede;
+  if(p==='fundo'){o.rot=0;o.x=o.pos;o.z=0}else if(p==='esq'||p==='dir'){o.rot=90;o.z=o.pos;o.x=p==='esq'?0:c.rw-e}
+  else{o.rot=0;o.x=o.pos;o.z=o.pos2;o.y=p==='teto'?c.rh-e:0}}
+ if(o.type==='chuveiro'||o.type==='timer'){o.rot=0;const pp=byId(o.cano),rt=pp&&route(pp);if(rt){if(o.type==='chuveiro'){const[w,d]=fp(o),[x,y,z]=rt.ends.b;o.x=x-w/2;o.z=z-d/2;o.y=y-4}else{const a=byId(pp.de),A=box(a);o.x=Math.min(Math.max(0,A.cx-4),c.rw-8);o.z=0;o.y=Math.min(130,c.rh-20)}}}
+ if(jw(o)){if(!o.parede){o.parede='fundo';o.pos=o.x}o.apoio='';const wl=o.parede==='fundo'?c.rw:c.rd,p=Math.min(Math.max(0,+o.pos||0),Math.max(0,wl-o.L));o.pos=p;o.y=Math.min(Math.max(0,+o.y||0),Math.max(0,c.rh-o.H));if(o.parede==='esq'){o.rot=90;o.x=0;o.z=p}else if(o.parede==='dir'){o.rot=270;o.x=c.rw-20;o.z=p}else{o.rot=0;o.x=p;o.z=0}}
+ if(o.type==='janela'){const L=Math.max(20,+o.L||120),H=Math.max(20,+o.H||100),wl=o.parede==='fundo'?c.rw:c.rd,p=Math.min(Math.max(0,+o.pos||0),Math.max(0,wl-L));o.W=6;o.y=Math.min(Math.max(0,+o.y||0),Math.max(0,c.rh-H));if(o.parede==='esq'){o.rot=90;o.x=0;o.z=p}else if(o.parede==='dir'){o.rot=90;o.x=c.rw-6;o.z=p}else{o.rot=0;o.x=p;o.z=0}}
+ if(o.type==='suspenso'){o.rot=0;const D=+o.D||25,H=height(o);if(o.fix==='parede'){const p=Math.max(0,+o.pos||0);if(o.parede==='esq'){o.x=3;o.z=p}else if(o.parede==='dir'){o.x=c.rw-D-3;o.z=p}else{o.x=p;o.z=3}o.y=Math.max(0,+o.y||0)}else o.y=c.rh-Math.max(5,+o.corda||0)-H}
+ if(o.type==='bomba'){const h=byId(o.em);o.rot=0;if(h){const B=box(h);o.x=B.cx-5;o.z=B.cz-5;o.y=h.y+1+rodH(h)}}
+ if(o.type==='luz'){o.rot=0;const h=byId(o.sobre);
+  if(h&&o.fix!=='parede'){const B=box(h),top=Math.max(B.y1,...S.objs.filter(x=>x.apoio===h.id).map(x=>box(x).y1));o.x=B.cx-10;o.z=B.cz-7.5;o.y=top+Math.max(0,+o.dist||0)}
+  else if(o.fix==='parede'){const p=Math.max(0,+o.pos||0);if(o.parede==='fundo'){o.x=p;o.z=0}else if(o.parede==='esq'){o.x=0;o.z=p}else{o.x=c.rw-20;o.z=p}}
+  o.y=Math.min(Math.max(0,+o.y||0),c.rh-6)}
+}
+
+function parts(o){
+ const c=C(),T=c.tt,Wb=c.tw,cs=c.cs,P=[];
+ const tab=(name,len,wid,size,pos)=>P.push({k:'tabua',name,len,wid,size,pos});
+ const cai=(name,len,size,pos)=>P.push({k:'caibro',name,len,wid:cs,size,pos});
+ const vis=(k,size,pos,extra)=>P.push({k,size,pos,...extra});
+ const boards=(name,L,W,y)=>{const n=Math.ceil(W/Wb-1e-9);for(let i=0;i<n;i++){const w=Math.min(Wb,W-i*Wb);tab(name,L,w,[L,T,w],[0,y,-W/2+i*Wb+w/2])}};
+ if(o.type==='caixa'){const L=o.L,W=o.W,H=o.H,np=Math.max(0,Math.round(o.pes)),yb=np>0?cs:0;
+  for(let i=0;i<np;i++){const x=np===1?0:-L/2+cs/2+i*(L-cs)/(np-1);cai('Caibro por baixo',W,[cs,cs,W],[x,cs/2,0])}
+  if(o.fundo)boards('Fundo',L,W,yb+T/2);
+  const b0=yb+(o.fundo?T:0),hw=Math.max(0,H-(o.fundo?T:0)),rows=Math.ceil(hw/Wb-1e-9);
+  for(let r=0;r<rows;r++){const w=Math.min(Wb,hw-r*Wb),y=b0+r*Wb+w/2;
+   for(const s of[-1,1])tab('Lateral comprida',L,w,[L,w,T],[0,y,s*(W/2-T/2)]);
+   for(const s of[-1,1])tab('Lateral curta',W-2*T,w,[T,w,W-2*T],[s*(L/2-T/2),y,0])}
+  if(o.cantos&&hw>0)for(const sx of[-1,1])for(const sz of[-1,1])tab('Sarrafo de canto',hw,5,[T,hw,5],[sx*(L/2-1.5*T),b0+hw/2,sz*(W/2-T-2.5)]);
+  if(hw>0)vis('terra',[L-2*T,hw*0.85,W-2*T],[0,b0+hw*0.425,0]);
+  if(o.tampa)boards('Tampa',L,W,yb+H+T/2);
+  hinges(o,P,L,yb+H+(o.tampa?T:0),W,T);
+ }
+ if(o.type==='bancada'){const L=o.L,W=o.W,H=o.H,lh=H-T;
+  for(const sx of[-1,1])for(const sz of[-1,1])cai('Pé',lh,[cs,lh,cs],[sx*(L/2-cs/2),lh/2,sz*(W/2-cs/2)]);
+  const trav=y=>{for(const s of[-1,1])cai('Travessa',L-2*cs,[L-2*cs,cs,cs],[0,y,s*(W/2-cs/2)]);for(const s of[-1,1])cai('Travessa',W-2*cs,[cs,cs,W-2*cs],[s*(L/2-cs/2),y,0])};
+  trav(lh-cs/2);boards('Tampo',L,W,H-T/2);
+  shelvesY(o).forEach((y,k)=>{trav(y);boards('Prateleira '+(k+1),L-2*cs,W,y+cs/2+T/2)})
+  hinges(o,P,L,H,W,T);
+ }
+ if(o.type==='estante'){const L=o.L,W=o.W,H=o.H,n=Math.max(1,Math.round(o.andares));
+  for(const sx of[-1,1])for(const sz of[-1,1])cai('Pé',H,[cs,H,cs],[sx*(L/2-cs/2),H/2,sz*(W/2-cs/2)]);
+  for(let k=0;k<n;k++){const y=n===1?H-T/2:15+k*(H-15-T/2)/(n-1);
+   for(const s of[-1,1])cai('Apoio do andar',W-2*cs,[cs,cs,W-2*cs],[s*(L/2-cs/2),y-T/2-cs/2,0]);
+   boards('Andar '+(k+1),L,W,y)}
+  hinges(o,P,L,H,W,T);
+ }
+ if(o.type==='arco'){const h=byId(o.host);if(h&&WOOD.slice(0,2).includes(h.type)){const top=height(h),along=o.dir==='larg',span=along?h.W:h.L,a=Math.max(20,+o.alt||0),pt=(u,y)=>along?[0,y,u]:[u,y,0];
+   if(o.mat==='ferro'){const len=2*a*0.7+Math.PI*Math.sqrt(((span/2)**2+(a*0.3)**2)/2);P.push({k:'ferro',name:'Arco de ferro',len,curve:[pt(-span/2,top),pt(-span/2,top+a*0.7),pt(0,top+a),pt(span/2,top+a*0.7),pt(span/2,top)]})}
+   else{for(const s of[-1,1])cai('Poste do arco',a,[cs,a,cs],pt(s*(span/2-cs/2),top+a/2));cai('Travessa do arco',span,along?[cs,cs,span]:[span,cs,cs],pt(0,top+a-cs/2))}
+   const nf=Math.max(1,Math.floor(span/20));P.push({k:'fio',name:'Barbante',len:nf*a,lines:Array.from({length:nf},(_,i)=>{const u=-span/2+(i+0.5)*span/nf;return[pt(u,top+(o.mat==='ferro'?a*0.6:a-cs)),pt(u,top)]})})}}
+ if(o.type==='tambor')vis('tambor',[o.D,o.A,o.D],[0,o.A/2,0],{col:(FUNC[o.func]||FUNC.agua)[1]});
+ if(o.type==='caixad')vis('caixad',[o.D,o.A,o.D],[0,o.A/2,0]);
+ if(o.type==='aquario'){vis('vidro',[o.L,o.H,o.W],[0,o.H/2,0]);vis('agua',[o.L-1,o.H*0.85,o.W-1],[0,o.H*0.425+0.5,0])}
+ if(o.type==='bomba')vis('bomba',[10,10,8],[0,5,0]);
+ if(o.type==='janela'){const L=Math.max(20,+o.L||120),H=Math.max(20,+o.H||100),f=5,out=o.parede==='dir'?1:-1;
+  vis('jmold',[L,f,6],[0,f/2,0]);vis('jmold',[L,f,6],[0,H-f/2,0]);vis('jmold',[f,H-2*f,6],[-L/2+f/2,H/2,0]);vis('jmold',[f,H-2*f,6],[L/2-f/2,H/2,0]);
+  const gw=L-2*f,gh=H-2*f;
+  if(o.tipo==='correr'){vis('vidro',[gw/2+2,gh,0.6],[-gw/4,H/2,-1]);vis('vidro',[gw/2+2,gh,0.6],[gw/4,H/2,1]);vis('jmold',[3,gh,2],[-1.5,H/2,-1]);vis('jmold',[3,gh,2],[1.5,H/2,1])}
+  else if(o.tipo==='basculante'){vis('vidro',[gw,gh,0.6],[0,H/2,0]);for(let i=1;i<3;i++)vis('jmold',[gw,2.5,3],[0,f+gh*i/3,0])}
+  else if(o.tipo==='maximar'){vis('vidro',[gw,gh,0.6],[0,H/2,0]);vis('jmold',[gw,3,3],[0,f+gh*0.62,0])}
+  else vis('vidro',[gw,gh,0.6],[0,H/2,0]);
+  if(o.grade==='sim'){const n=Math.max(2,Math.round(gw/12));for(let i=1;i<n;i++)vis('grade',[1.2,H,1.2],[-gw/2+gw*i/n,H/2,out*5]);vis('grade',[L,2.5,1.2],[0,8,out*5]);vis('grade',[L,2.5,1.2],[0,H-8,out*5])}}
+ if(o.type==='suspenso'){const D=+o.D||25,H=height(o);vis('suspenso',[D,H,D],[0,H/2,0])}
+ if(o.type==='chuveiro'){if(o.forma==='furado'){const f=furInfo(o);vis('furado',[f.L,f.dm/10,0],[0,2,0],{ax:f.ax})}else vis('chuveiro',[+o.diam||15,4,+o.diam||15],[0,2,0])}
+ if(o.type==='timer')vis('timer',[8,12,5],[0,6,2.5]);
+ if(o.type==='luz')vis('luz',[20,5,15],[0,3,0]);
+ if(o.type==='isopor'){const e=+o.e||2,pw=c.ipw||100,ph=c.iph||50,fl=flat(o);for(let i=0;i*pw<o.L-1e-6;i++)for(let j=0;j*ph<o.H-1e-6;j++){const w=Math.min(pw,o.L-i*pw),h=Math.min(ph,o.H-j*ph);P.push({k:'isopor',name:'Placa de isopor',w,h,size:fl?[w,e,h]:[w,h,e],pos:fl?[-o.L/2+i*pw+w/2,e/2,-o.H/2+j*ph+h/2]:[-o.L/2+i*pw+w/2,j*ph+h/2,0]})}}
+ if(o.type==='jardim'){const n=Math.max(1,Math.round(o.n));
+  if(o.tipo==='pet'){cai('Sarrafo do jardim',o.H,[cs,o.H,cs],[0,o.H/2,-8+cs/2]);
+   for(let i=0;i<n;i++)vis('pet',[10,18,10],[0,o.H-(i+0.5)*o.H/n,3])}
+  else if(o.tipo==='pvc'){for(const sx of[-1,1])vis('ripa',[4,o.H,3],[sx*(o.L/2-6),o.H/2,-10+1.5]);
+   for(let i=0;i<n;i++){const y=o.H-(i+0.5)*o.H/n;vis('pvcj',[o.L,10,10],[0,y,-10+3+5]);const k=Math.max(1,Math.floor(o.L/15));for(let j=0;j<k;j++)vis('planta',[9,7,9],[-o.L/2+(j+0.5)*o.L/k,y+6,-10+8])}}
+  else{const pitch=3.9,ns=Math.max(1,Math.floor(o.H/pitch));for(const sx of[-1,1])vis('ripa',[3,o.H,2],[sx*(o.L/2-4),o.H/2,-10+1]);
+   for(let i=0;i<ns;i++)vis('ripa',[o.L,2.7,1.5],[0,o.H-(i+0.5)*o.H/ns,-10+2.75]);
+   if(o.tipo==='ripasc'){const col=Math.max(1,Math.round(o.col)),cw=Math.min(25,o.L/col-3);for(let i=0;i<n;i++)for(let j=0;j<col;j++){const x=-o.L/2+(j+0.5)*o.L/col,y=o.H-(i+0.5)*o.H/n-5;vis('cachep',[cw,10,10],[x,y,-10+3.5+5]);vis('terra',[cw-2,1,8],[x,y+4.6,-10+3.5+5]);vis('planta',[cw*0.8,9,8],[x,y+9,-10+8.5])}}}
+ }
+ {const rh=rodH(o);if(rh){const r=RODS[o.rod];P.forEach(p=>{if(p.pos)p.pos=[p.pos[0],p.pos[1]+rh,p.pos[2]];if(p.curve)p.curve=p.curve.map(q=>[q[0],q[1]+rh,q[2]]);if(p.lines)p.lines=p.lines.map(l=>l.map(q=>[q[0],q[1]+rh,q[2]]))});
+  const[Lx,Wz]=o.type==='tambor'||o.type==='caixad'?[o.D,o.D]:o.type==='jardim'?[o.L,20]:[o.L,o.W];
+  if(r.base){vis('tartbase',[o.D+8,3,o.D+8],[0,rh-1.5,0]);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){vis('rodap',[3,rh-3-r.d,3],[a*o.D*0.35,r.d+(rh-3-r.d)/2,b*o.D*0.35]);vis('roda',[r.d,r.d,2.5],[a*o.D*0.35,r.d/2,b*o.D*0.35],{col:r.col})}}
+  else{const n=Math.max(4,+o.nrod||4),cols=n/2,inset=Math.min(5,Lx/4);for(let i=0;i<cols;i++)for(const sz of[-1,1]){const x=-Lx/2+inset+(Lx-2*inset)*(cols===1?0.5:i/(cols-1)),z=sz*(Wz/2-Math.min(5,Wz/4));vis('rodap',[5,rh-r.d,5],[x,r.d+(rh-r.d)/2,z]);vis('roda',[r.d,r.d,2.5],[x,r.d/2,z],{col:r.col})}}}}
+ return P;
+}
+function hinges(o,P,L,top,W,T){if(!o.dob)return;const q=Math.max(0,Math.round(o.hq||0));if(!q)return;
+ const out=o.hl!=='dentro';
+ for(let i=0;i<q;i++){const f=(i+1)/(q+1);
+  if(o.hb==='tampa')P.push({k:'metal',name:'Dobradiça',size:[7,6,0.5],pos:[-L/2+f*L,top-3,out?-W/2-0.3:-W/2+T+0.3]});
+  else{const s=o.hb==='dir'?1:-1;P.push({k:'metal',name:'Dobradiça',size:[6,7,0.5],pos:[s*(L/2-3),f*top,out?W/2+0.3:W/2-T-0.3]})}}
+}
+
+const AX=n=>{const a=n.map(Math.abs),i=a.indexOf(Math.max(...a)),r=[0,0,0];r[i]=Math.sign(n[i])||1;return r};
+function endPt(B,ep){if(!ep)return null;const[dx,dy,dz,nx,ny,nz]=ep,c=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
+ return{p:[c(B.cx+dx,B.x0,B.x0+B.w),c(B.y0+dy,B.y0,B.y1),c(B.cz+dz,B.z0,B.z0+B.d)],n:[nx,ny,nz]}}
+function route(p){const a=byId(p.de),b=byId(p.para);if(!a||!b||a===b)return null;
+ const A=box(a),B=box(b);A.y0+=rodH(a);B.y0+=rodH(b);const pump=S.objs.find(x=>x.type==='bomba'&&x.em===a.id);let needPump=false;
+ const cl=(v,c,len)=>Math.min(Math.max(v,c-Math.max(0,len/2-3)),c+Math.max(0,len/2-3)),num=v=>v!==''&&v!==undefined&&v!==null&&isFinite(+v);
+ const WL=A.y1-5,EA=endPt(A,p.ap),EB=endPt(B,p.bp),ST=6;
+ const ax=EA?EA.p[0]:cl(A.cx+(+p.ax||0),A.cx,A.w),az=EA?EA.p[2]:cl(A.cz+(+p.az||0),A.cz,A.d),bx=EB?EB.p[0]:cl(B.cx+(+p.bx||0),B.cx,B.w),bz=EB?EB.p[2]:cl(B.cz+(+p.bz||0),B.cz,B.d);
+ const sh=S.objs.find(x=>x.type==='chuveiro'&&x.cano===p.id);
+ const by=sh?B.y1+Math.max(5,+sh.alt||0):EB?EB.p[1]:B.y1,oy=EA?EA.p[1]:p.saida==='topo'?WL:A.y0;let y0,ry;
+ if(EA){y0=oy;needPump=oy>WL+0.5||by>WL-1;ry=needPump?Math.max(A.y1,by)+10:Math.min(oy,by+5)}
+ else if(oy>=by+1){y0=oy;ry=p.saida==='topo'?oy:Math.min(A.y0,by+5)}else{needPump=true;y0=A.y0+8;ry=Math.max(A.y1,by)+10}
+ const auto=ry;if(num(p.ry))ry=Math.max(0,+p.ry);
+ if(!needPump&&ry>Math.max(oy,WL)+0.5)needPump=true;
+ const na=EA?AX(EA.n):[0,0,0],nb=EB&&!sh?AX(EB.n):[0,1,0];
+ const P0=[ax,y0,az],P1=EA?[ax+na[0]*ST,y0+na[1]*ST,az+na[2]*ST]:P0,Q0=[bx,by,bz],Q1=EB||sh?[bx+nb[0]*ST,by+nb[1]*ST,bz+nb[2]*ST]:Q0;
+ const wx=num(p.wx)?+p.wx:Q1[0],wz=num(p.wz)?+p.wz:P1[2];
+ let pts=[];if(EA&&needPump&&pump&&na[1]>0)pts.push([ax,A.y0+8,az]);pts.push(P0,P1);
+ if(na[1]>0&&ry<P1[1]-0.5)pts.push([wx,P1[1],P1[2]],[wx,ry,P1[2]]);else if(na[1]<0&&ry>P1[1]+0.5)pts.push([wx,P1[1],P1[2]],[wx,ry,P1[2]]);else pts.push([P1[0],ry,P1[2]],[wx,ry,P1[2]]);
+ pts.push([wx,ry,wz],[Q1[0],ry,wz]);
+ if(nb[1]>0&&ry<Q1[1]-0.5)pts.push([Q1[0],Q1[1],wz]);else if(nb[1]<0&&ry>Q1[1]+0.5)pts.push([Q1[0],Q1[1],wz]);else pts.push([Q1[0],ry,Q1[2]]);
+ pts.push([Q1[0],Q1[1],Q1[2]],Q0);
+ pts=pts.filter((q,i)=>i===0||Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1],q[2]-pts[i-1][2])>0.5);
+ pts=pts.filter((q,i)=>{if(i===0||i===pts.length-1)return true;const u=pts[i-1],v=pts[i+1],d1=[q[0]-u[0],q[1]-u[1],q[2]-u[2]],d2=[v[0]-q[0],v[1]-q[1],v[2]-q[2]],cr=[d1[1]*d2[2]-d1[2]*d2[1],d1[2]*d2[0]-d1[0]*d2[2],d1[0]*d2[1]-d1[1]*d2[0]];return Math.hypot(...cr)>1e-6||d1[0]*d2[0]+d1[1]*d2[1]+d1[2]*d2[2]<0});
+ const segs=[];for(let i=1;i<pts.length;i++)segs.push([pts[i-1],pts[i]]);
+ return{pts,segs,needPump,pump,auto,ry,sh,ends:{a:P0,b:Q0,w:[wx,ry,wz]},lift:(Math.max(...pts.map(q=>q[1]))-A.y0)/100,len:segs.reduce((s,[u,v])=>s+Math.hypot(v[0]-u[0],v[1]-u[1],v[2]-u[2]),0),elbows:Math.max(0,segs.length-1)}}
+
+function pack(cuts,stock,K){cuts.sort((a,b)=>b.len-a.len);const bins=[];
+ for(const c of cuts){let b=bins.find(b=>b.rem>=c.len+K-1e-9);if(!b){b={rem:stock+K,cuts:[]};bins.push(b)}b.rem-=c.len+K;b.cuts.push(c);c.b=bins.indexOf(b)}return bins}
+
+function compute(objs=S.objs){const c=C(),K=(+c.kerf||0)/10,warns=[];const all=[];
+ S.objs.forEach(o=>{if(o.type==='luz')o.W=Math.max(20,+o.W||20)});
+ for(let i=0;i<3;i++)S.objs.forEach(o=>PLACE.includes(o.type)&&o.apoio&&placeOn(o));
+ S.objs.forEach(o=>{const sp=o.apoio&&byId(o.apoio);if(!sp)return;const L=levels(sp),i=lvIdx(o,sp);if(L[i+1]){const gap=L[i+1].y-L[i].y-C().tt;if(height(o)>gap)warns.push({id:o.id,t:`${o.name} não cabe ${L[i].em} de ${sp.name}: o vão é de ${fmt(gap,0)} cm e a peça tem ${fmt(height(o),0)} cm.`})}});
+ S.objs.forEach(o=>(['isopor','bomba','chuveiro','timer','suspenso','janela'].includes(o.type)||jw(o))&&place(o));S.objs.forEach(o=>o.type==='luz'&&place(o));
+ for(const o of objs){if(o.type==='cano')continue;const P=parts(o);P.forEach(p=>p.o=o);all.push(...P);
+  if(o.type==='arco'){const h=byId(o.host);if(!h||!WOOD.slice(0,2).includes(h.type))warns.push({id:o.id,t:`${o.name}: escolha o canteiro ou a bancada onde ele fica preso.`});else if(height(h)+o.alt+h.y>c.rh)warns.push({id:o.id,t:`${o.name} passa do teto.`});continue}
+  if(o.type==='janela')continue;
+  if(o.type==='chuveiro'||o.type==='timer'){const pp=byId(o.cano);if(!pp||!route(pp))warns.push({id:o.id,t:`${o.name}: escolha o cano em que ${o.type==='timer'?'ele fica ligado':'ele fica'}.`});else if(o.type==='timer'&&+o.dura>=+o.cada)warns.push({id:o.id,t:`${o.name}: o tempo ligado precisa ser menor que o intervalo, senão ele nunca desliga.`});continue}
+  if(o.type==='bomba'){const h=byId(o.em);if(!h)warns.push({id:o.id,t:`${o.name}: escolha em qual recipiente ela fica.`});else{const mf=minFlow(h);if(+o.vz<mf)warns.push({id:o.id,t:`${o.name}: a vazão é pequena para ${h.name}, o mínimo é ${fmt(mf,0)} L/h.`})}continue}
+  {const ri=rodInfo(o);if(ri&&!ri.ok)warns.push({id:o.id,t:ri.r.base?`${o.name}: cheio pesa uns ${fmt(ri.kg,0)} kg e o carrinho aguenta ${ri.r.kg} kg.`:`${o.name}: cheio pesa uns ${fmt(ri.kg,0)} kg, então cada rodízio precisa aguentar ${fmt(ri.per,0)} kg (contando que um fica meio no ar), e o escolhido aguenta ${ri.r.kg} kg.`})}
+  const B=box(o);if(B.x0<0||B.z0<0||B.x0+B.w>c.rw+0.1||B.z0+B.d>c.rd+0.1||B.y1>c.rh+0.1)warns.push({id:o.id,t:`${o.name} passa dos limites do cômodo.`})}
+ const split=(list,stock,label)=>{const cuts=[];list.forEach(p=>{if(p.len>stock){const n=Math.ceil(p.len/stock);p.split=n;warns.push(`${p.o.name}: ${p.name} de ${fmt(p.len)} cm é maior que o ${label} e precisa de emenda.`);for(let k=0;k<n;k++)cuts.push({p,len:Math.min(stock,p.len-k*stock)})}else cuts.push({p,len:p.len})});return cuts};
+ const tabs=all.filter(p=>p.k==='tabua'&&p.len>0),cais=all.filter(p=>p.k==='caibro'&&p.len>0);
+ const tb=pack(split(tabs,c.th,'comprimento da tábua'),c.th,K),cb=pack(split(cais,c.ch,'comprimento do caibro'),c.ch,K);
+ tb.forEach((b,i)=>b.cuts.forEach(x=>x.p.b=i));
+ const pipes=objs.filter(o=>o.type==='cano').map(o=>({o,r:route(o)}));
+ const pcuts=[],elbD={},luvD={};let elb=0,luvas=0;
+ pipes.forEach(({o,r})=>{if(!r){warns.push({id:o.id,t:`${o.name}: escolha de onde sai e onde chega.`});return}elb+=r.elbows;elbD[o.dm]=(elbD[o.dm]||0)+r.elbows;
+  if(r.needPump){const a=byId(o.de);if(!r.pump)warns.push({id:o.id,t:`${o.name}: a água precisa subir nesse caminho, então adicione uma bomba submersível dentro de ${a.name}.`});else{const pm=pumpOf(r.pump.vz),need=r.lift+0.3;if(pm[1]<need)warns.push({id:o.id,t:`${o.name}: a bomba de ${pm[0]} L/h sobe até ${fmt(pm[1])} m, mas precisa vencer uns ${fmt(need)} m. Escolha uma mais forte.`})}}
+  {const fu=S.objs.find(x=>x.type==='chuveiro'&&x.forma==='furado'&&x.cano===o.id);if(fu){const f=furInfo(fu);let L=f.L,k=0;while(L>0.5){const s2=Math.min(L,c.pb);pcuts.push({o,len:s2,dm:o.dm});L-=s2;if(k++){luvas++;luvD[o.dm]=(luvD[o.dm]||0)+1}}}}
+  r.segs.forEach(([u,v])=>{let L=Math.hypot(v[0]-u[0],v[1]-u[1],v[2]-u[2]),k=0;while(L>0.5){const s=Math.min(L,c.pb);pcuts.push({o,len:s,dm:o.dm});L-=s;if(k++){luvas++;luvD[o.dm]=(luvD[o.dm]||0)+1}}})});
+ const byDm={};pcuts.forEach(x=>(byDm[x.dm]=byDm[x.dm]||[]).push(x));
+ const pb=Object.entries(byDm).map(([dm,l])=>({dm,bins:pack(l,c.pb,K)}));
+ const hinge=all.filter(p=>p.k==='metal');
+ const lit=objs.filter(o=>o.type==='suspenso').reduce((s,o)=>s+Math.PI*((+o.D||25)/2)**2*height(o)*0.6/1000,0)+objs.filter(o=>o.type==='caixa').reduce((s,o)=>s+Math.max(0,(o.L-2*c.tt)*(o.W-2*c.tt)*(o.H-(o.fundo?c.tt:0)))/1000,0);
+ const iso=all.filter(p=>p.k==='isopor'),isoA=iso.reduce((s,p)=>s+p.w*p.h,0)/1e4,isoBy={};iso.forEach(p=>{const e=+p.o.e||2;isoBy[e]=(isoBy[e]||0)+1});
+ const lights=objs.filter(o=>o.type==='luz'),pumps=objs.filter(o=>o.type==='bomba');
+ const cable=lights.reduce((s,o)=>s+(o.fix==='parede'?200:Math.max(0,c.rh-(o.y+6))+200),0);
+ const kwh=(lights.reduce((s,o)=>s+o.W,0)*12+pumps.reduce((s,o)=>{const t=S.objs.find(x=>x.type==='timer'&&byId(x.cano)?.de===o.em),f=t&&+t.cada>0?Math.min(1,Math.max(0,+t.dura)/+t.cada):1;return s+pumpOf(o.vz)[2]*f},0)*24)*30/1000;
+ const ferro=all.filter(p=>p.k==='ferro').reduce((s,p)=>s+p.len,0),fio=all.filter(p=>p.k==='fio').reduce((s,p)=>s+p.len,0);
+ return{objs,elbD,luvD,all,tabs,cais,tb,cb,pipes,pb,elb,luvas,hinge,lit,iso,isoA,isoBy,lights,pumps,cable,kwh,ferro,fio,warns,
+  pets:all.filter(p=>p.k==='pet').length,potes:all.filter(p=>p.k==='pote').length};
+}
+
+let past=[],fut=[],cur=null,base=null,tmr=0;
+const snap=()=>JSON.stringify({cfg:S.cfg,objs:S.objs,seq:S.seq,quotes:S.quotes});
+function btns(){$('undo').disabled=!past.length&&base===null;$('redo').disabled=!fut.length}
+function commit(){clearTimeout(tmr);if(base!==null){past.push(base);if(past.length>150)past.shift();fut=[];cur=snap();base=null}btns()}
+function track(){const now=snap();if(cur===null){cur=now;return}if(now===cur&&base===null)return;if(base===null)base=cur;cur=now;if(base===cur){base=null;btns();return}clearTimeout(tmr);tmr=setTimeout(commit,500);btns()}
+function apply(str){const d=JSON.parse(str);S.cfg=d.cfg;S.objs=d.objs;S.seq=d.seq;S.quotes=d.quotes;if(!byId(S.sel))S.sel=S.objs[0]?.id||null;cur=str;renderCfg();renderAll(false);btns()}
+function undo(){commit();if(!past.length)return;fut.push(cur);apply(past.pop())}
+function redo(){commit();if(!fut.length)return;past.push(cur);apply(fut.pop())}
+
+function renderAll(fit){const r=compute();lastR=r;$('extag').hidden=S.seq>8;renderObjs();renderResults(r);build3d(r,fit);save();$('json').value=JSON.stringify({cfg:S.cfg,objs:S.objs,seq:S.seq,quotes:S.quotes});renderQuotes();track()}
+function renderObjs(){$('objs').innerHTML=S.objs.map(o=>{let ex='';if(o.type==='cano'){const a=byId(o.de),b=byId(o.para);ex=` <small class="via">${a&&b?esc(a.name)+' → '+esc(b.name):'⚠ '+(!a&&!b?'sem saída e chegada':!a?'sem saída':'sem chegada')}</small>`}return`<button type="button" data-id="${o.id}" aria-pressed="${o.id===S.sel}"${o.type==='cano'&&(!byId(o.de)||!byId(o.para))?' class="bad"':''}><span class="dot" style="background:${STATUS[(+o.st||1)-1][1]}"></span>${esc(o.name)}${ex}</button>`}).join('');const cur=$('objs').querySelector('[aria-pressed=true]');if(cur){const box=$('objs'),t=cur.offsetTop-box.offsetTop;if(t<box.scrollTop||t+cur.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=t-8}}
+
+const opt=(list,v,empty)=>(empty?`<option value="">${empty}</option>`:'')+list.map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(x.name)}</option>`).join('');
+function field(o,[k,l,t,opts]){const v=o[k];
+ if(t==='numo'){const rt=o.type==='cano'&&route(o);return`<label>${l}<input type="number" inputmode="decimal" data-k="${k}" value="${v===''||v===undefined?'':v}" placeholder="${rt?'automático, '+fmt(rt.auto,0):'automático'}"></label>`}
+ if(t==='chk')return`<label class="ck"><input type="checkbox" data-k="${k}" ${v?'checked':''}> ${l}</label>`;
+ if(t==='sel')return`<label>${l}<select data-k="${k}">${opts.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select></label>`;
+ if(t==='obj')return`<label>${l}<select data-k="${k}">${opt(S.objs.filter(x=>PLACE.includes(x.type)),v,'Escolha')}</select></label>`;
+ if(t==='cont')return`<label>${l}<select data-k="${k}">${opt(S.objs.filter(x=>CONT.includes(x.type)),v,'Escolha')}</select></label>`;
+ if(t==='apoio'){const cur=o.apoio?`${o.apoio}:${byId(o.apoio)?lvIdx(o,byId(o.apoio)):0}`:'';return`<label>${l}<select data-k="${k}"><option value="">Chão</option>${S.objs.filter(x=>PLACE.includes(x.type)&&x!==o&&x.apoio!==o.id).map(x=>{const L=levels(x);return L.map((lv,i)=>{const v=`${x.id}:${i}`;return`<option value="${v}" ${v===cur?'selected':''}>${esc(x.name)}${L.length>1?' ('+lv.lab+')':''}</option>`}).join('')}).join('')}</select></label>`}
+ if(t==='host')return`<label>${l}<select data-k="${k}">${opt(S.objs.filter(x=>x.type==='caixa'||x.type==='bancada'),v,'Escolha')}</select></label>`;
+ if(t==='pipe')return`<label>${l}<select data-k="${k}">${opt(S.objs.filter(x=>x.type==='cano'),v,'Escolha')}</select></label>`;
+ if(t==='sobre')return`<label>${l}<select data-k="${k}">${opt(S.objs.filter(x=>PLACE.includes(x.type)),v,'Nenhuma, posição livre')}</select></label>`;
+ if(t==='pump'){const h=byId(o.em),mf=h?minFlow(h):0;return`<label>${l}<select data-k="${k}">${PUMPS.map(p=>`<option value="${p[0]}" ${p[0]===+v?'selected':''} ${p[0]<mf?'disabled':''}>${p[0]} L/h, sobe ${fmt(p[1])} m, ${p[2]} W${p[0]<mf?' (fraca)':''}</option>`).join('')}</select></label>${h?`<p class="hint" style="grid-column:1/-1;margin:0">${esc(h.name)} tem uns ${fmt(vol(h),0)} L, então a vazão mínima é ${fmt(mf,0)} L/h.</p>`:''}`}
+ return`<label>${l}<input type="number" step="any" data-k="${k}" value="${v}"></label>`}
+function timerInfo(o){const pp=byId(o.cano),rt=pp&&route(pp);if(!rt)return'Escolha o cano que o timer vai controlar.';const cada=Math.max(1,+o.cada||60),dura=Math.max(0,+o.dura||0),n=Math.floor(1440/cada),tot=n*dura;
+ const base=`Liga ${n} ${n===1?'vez':'vezes'} por dia, ${fmt(tot,0)} minutos no total.`;
+ if(rt.needPump&&rt.pump){const v=pumpOf(rt.pump.vz)[0],l=v*dura/60;return`${base} O timer liga a bomba de ${v} L/h, que manda uns ${fmt(l,0)} litros em cada ciclo${rt.sh?' pelo chuveiro':''}.`}
+ if(rt.needPump)return`${base} Esse cano precisa de bomba, então coloque uma dentro de ${byId(pp.de)?.name||'a peça de saída'} para o timer ligar.`;
+ return`${base} Como nesse cano a água desce sozinha, o timer abre uma válvula solenoide no cano, que já entra na lista de compras.`}
+function renderEditor(){const o=byId(S.sel),e=$('editor');
+ if(!o){e.innerHTML='<h3>Peça</h3><p class="hint">Adicione uma peça ou toque numa delas no 3D para editar.</p>';return}
+ const pr=PRE[o.type],pre=pr?`<label style="grid-column:1/-1">Tamanho<select data-pre="1"><option value="">Personalizado</option>${pr.list.map((r,i)=>`<option value="${i}" ${+o.vol===r[0]?'selected':''}>${pr.lab(r)}</option>`).join('')}</select></label>`:'';
+ const free=PLACE.includes(o.type)||(o.type==='luz'&&!o.sobre&&o.fix!=='parede');
+ const mv=o.type==='isopor'?'<button type="button" data-m="-x" aria-label="Mover para trás ao longo">←</button><button type="button" data-m="+x" aria-label="Mover para a frente ao longo">→</button><button type="button" data-m="+y">Subir</button><button type="button" data-m="-y">Descer</button><button type="button" data-m="full">Cobrir tudo</button>'+(flat(o)?'':'<button type="button" data-m="isocut">Recortar em volta das peças</button>')+'':
+  free?'<button type="button" data-m="-x" aria-label="Mover para a esquerda">←</button><button type="button" data-m="+x" aria-label="Mover para a direita">→</button><button type="button" data-m="-z" aria-label="Mover para o fundo">↑</button><button type="button" data-m="+z" aria-label="Mover para a frente">↓</button><button type="button" data-m="+y">Subir</button><button type="button" data-m="-y">Descer</button>'+(o.type==='luz'?'':'<button type="button" data-m="rot">Girar</button>'):'';
+ const stS=`<label style="grid-column:1/-1">Status<select data-k="st">${STATUS.map(([l],i)=>`<option value="${i+1}" ${+o.st===i+1?'selected':''}>${i+1}. ${l}</option>`).join('')}</select></label>`;
+ const pk=o.type==='cano'?'<button type="button" data-m="pick-de">Tocar na saída no 3D</button><button type="button" data-m="pick-para">Tocar na chegada no 3D</button>':PLACE.includes(o.type)?'<button type="button" data-m="pipe">Ligar um cano daqui</button>':'';
+ const sup=o.apoio&&byId(o.apoio),lvB=sup&&levels(sup).length>1?'<button type="button" data-m="lv+">Nível acima</button><button type="button" data-m="lv-">Nível abaixo</button>':'';
+ e.innerHTML=`<h3><span>${TYPES[o.type].label}</span></h3><div class="f">${pre}${stS}<label style="grid-column:1/-1">Nome<input type="text" data-k="name" value="${esc(o.name)}"></label>${FIELDS[o.type].filter(f=>f[0]!=='nrod'||(RODS[o.rod]&&!RODS[o.rod].base)).filter(f=>o.dob||!['hq','hl','hb'].includes(f[0])).filter(f=>o.type!=='jardim'||((f[0]!=='col'||o.tipo==='ripasc')&&(f[0]!=='n'||o.tipo!=='ripas')&&(jw(o)?!['apoio','x','z','rot','rod','nrod'].includes(f[0]):!['parede','pos'].includes(f[0])))).filter(f=>o.type!=='chuveiro'||(o.forma==='furado'?f[0]!=='diam':!['comp','esp','furo'].includes(f[0]))).map(f=>field(o,f)).join('')}${o.type==='timer'?`<p class="hint" style="grid-column:1/-1;margin:0">${esc(timerInfo(o))}</p>`:''}${o.type==='chuveiro'&&o.forma==='furado'?(()=>{const f=furInfo(o),n=Math.max(1,Math.floor(f.L/Math.max(2,+o.esp||10)));return`<p class="hint" style="grid-column:1/-1;margin:0">${esc(`Cano de ${f.dm} mm com ${fmt(f.L,0)} cm, fechado nas duas pontas, com ${n} furos de ${+o.furo||3} mm, um a cada ${+o.esp||10} cm. A água chega pelo meio, num tê.`)}</p>`})():''}${o.type==='cano'&&!route(o)?`<p class="hint" style="grid-column:1/-1;margin:0;color:#c0392b;font-weight:600">${esc(!byId(o.de)&&!byId(o.para)?'Este cano não aparece no desenho porque não tem saída nem chegada. Escolha as duas acima ou exclua o cano.':!byId(o.para)?'Este cano não aparece no desenho porque falta a chegada. Escolha em "Chega por cima de" ou exclua o cano, se ele sobrou.':!byId(o.de)?'Este cano não aparece no desenho porque falta a saída. Escolha em "Sai de" ou exclua o cano.':'A saída e a chegada são a mesma peça. Escolha peças diferentes.')}</p>`:''}${ROT.includes(o.type)?(()=>{const kg=peso(o),ri=rodInfo(o);return`<p class="hint" style="grid-column:1/-1;margin:0">${esc(`Peso cheio estimado: ${fmt(kg,0)} kg${S.objs.some(x=>x.apoio===o.id)?', contando o que está em cima':''}.`+(ri?(ri.r.base?` O carrinho aguenta ${ri.r.kg} kg${ri.ok?', então está bom.':', então não aguenta.'}`:` Cada rodízio carrega uns ${fmt(ri.per,0)} kg e o escolhido aguenta ${ri.r.kg} kg${ri.ok?', então está bom.':', então não aguenta.'}`)+(o.type==='aquario'?' Mova o aquário só vazio, porque o vidro pode trincar com a torção da base.':''):''))}</p>`})():''}${ALLOW[o.type]?`<p class="hint" style="grid-column:1/-1;margin:0">Pode ficar ${lista(ALLOW[o.type].fica.map(k=>ONDE[k]))}.${ALLOW[o.type].recebe.length?' Recebe: '+lista(ALLOW[o.type].recebe.map(t=>(TYPES[t]?.label||'cano com furos').toLowerCase()))+'.':''}</p>`:''}</div>
+ <div class="act">${pk}${lvB}${mv}<button type="button" data-m="dup">Duplicar</button><button type="button" class="del" data-m="del">Excluir</button></div>`}
+function renderCfg(){const R=['rw','rd','rh'],f=([k,l])=>`<label>${l.replace(/^Cômodo: (.)/,(m,c)=>c.toUpperCase())}<input type="number" step="any" data-c="${k}" value="${S.cfg[k]}"></label>`;$('cfgR').innerHTML=CFG.filter(x=>R.includes(x[0])).map(f).join('');$('cfgM').innerHTML=CFG.filter(x=>!R.includes(x[0])).map(f).join('');renderEditor()}
+
+function renderResults(r){const c=C(),n=r.tb.length,m=r.cb.length,pbars=r.pb.reduce((s,x)=>s+x.bins.length,0),hq=r.hinge.length;
+ const items=buyItems(r),cost=items.reduce((t,i)=>t+(best(i.key)||0)*i.qty,0),miss=items.filter(i=>best(i.key)==null).length;
+ $('headline').textContent=n||m?`${n} ${n===1?'tábua':'tábuas'} e ${m} ${m===1?'caibro':'caibros'} montam o seu espaço`:'Adicione peças para ver o material';
+ $('subline').textContent=`${S.objs.length} ${S.objs.length===1?'peça':'peças'} num cômodo de ${fmt(c.rw)} × ${fmt(c.rd)} cm, com tábuas de ${fmt(c.th/100,2)} m e caibros de ${fmt(c.ch/100,2)} m. O custo usa o menor preço cotado de cada item, na aba Cotações e status.`;
+ const tot=r.tb.length*c.th,used=r.tabs.reduce((s,p)=>s+p.len,0);
+ const k=[['main',fmt(n,0),'tábuas'],['',fmt(m,0),'caibros'],['',fmt(pbars,0),'barras de cano'],['',fmt(r.lit,0)+' L','de terra nos canteiros'],['',fmt(r.kwh,0)+' kWh','de energia por mês'],['','R$ '+fmt(cost,2),miss?`menor cotação, ${miss} ${miss===1?'item':'itens'} sem preço`:'menor cotação'],['',tot?fmt(Math.min(100,used/tot*100),0)+'%':'—','aproveitamento das tábuas']];
+ $('kpis').innerHTML=k.map(([cl,b,s])=>`<div class="kpi ${cl}"><b>${b}</b><span>${s}</span></div>`).join('');
+ {const seen=new Set(),ws=r.warns.map(w=>typeof w==='string'?{t:w}:w).filter(w=>!seen.has(w.t+(w.id||''))&&seen.add(w.t+(w.id||'')));$('warn').innerHTML=ws.length?'<ul class="wl">'+ws.map(w=>`<li>${esc(w.t)}${w.id&&byId(w.id)?` <button type="button" data-wsel="${w.id}">Mostrar</button>`:''}</li>`).join('')+'</ul>':''}
+ const bars=(bins,stock,col,lab,tag)=>bins.map((b,bi)=>`<div class="board"><div class="t"><span>${tag} ${bi+1}</span><span>sobra ${fmt(Math.max(0,b.rem-(+c.kerf||0)/10))} cm</span></div><div class="bar">${b.cuts.map(x=>`<div class="seg" style="width:${x.len/stock*100}%;background:${col(bi)}" title="${esc(lab(x))}">${fmt(x.len)}</div>`).join('')}</div></div>`).join('');
+ $('plans').innerHTML=(r.tb.length?`<h3>Tábuas de ${fmt(c.th)} cm</h3>`+bars(r.tb,c.th,i=>tones[i%tones.length],x=>`${x.p.o.name}: ${x.p.name}`,'Tábua'):'')+
+  (r.cb.length?`<h3>Caibros de ${fmt(c.ch)} cm</h3>`+bars(r.cb,c.ch,()=>'#c48a4c',x=>`${x.p.o.name}: ${x.p.name}`,'Caibro'):'')+
+  r.pb.map(p=>`<h3>Cano de ${p.dm} mm, barras de ${fmt(c.pb)} cm</h3>`+bars(p.bins,c.pb,()=>'#d8c3a5',x=>x.o.name,'Barra')).join('');
+ $('buy').innerHTML=items.map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${fmt(i.qty,1)} ${i.unit}</td><td>${esc(i.detail)}</td></tr>`).join('')||'<tr><td colspan="3">Nada ainda.</td></tr>';
+ const g={};[...r.tabs,...r.cais].forEach(p=>{const kk=[p.o.id,p.name,p.len,p.wid].join('|');(g[kk]=g[kk]||{p,q:0}).q++});
+ $('tb').innerHTML=Object.values(g).map(({p,q})=>{const o=[];if(p.k==='tabua'&&p.wid<c.tw-1e-6)o.push(`serrar na largura para ${fmt(p.wid)} cm`);if(p.split)o.push(`emendar ${p.split} pedaços`);return`<tr><td>${esc(p.name)}</td><td>${esc(p.o.name)}</td><td class="n">${q}</td><td class="n">${fmt(p.len)} cm</td><td>${o.join('; ')||(p.k==='caibro'?'caibro':'tábua inteira na largura')}</td></tr>`}).join('');
+}
+
+function buyItems(r){const c=C(),it=[],add=(key,name,qty,unit,detail)=>{if(qty>0)it.push({key,name,qty,unit,detail})};
+ add(`tabua|${c.th}x${c.tw}x${c.tt}`,'Tábua',r.tb.length,'peça',`${fmt(c.th)} × ${fmt(c.tw)} × ${fmt(c.tt)} cm`);
+ add(`caibro|${c.ch}x${c.cs}`,'Caibro',r.cb.length,'peça',`${fmt(c.ch)} cm, seção ${fmt(c.cs)} × ${fmt(c.cs)} cm`);
+ const grp=(type,kf,nf)=>{const g={};r.objs.filter(o=>o.type===type).forEach(o=>{const k=kf(o);(g[k]=g[k]||{o,n:[],q:0}).q++;g[k].n.push(o.name)});Object.entries(g).forEach(([k,v])=>add(k,nf(v.o),v.q,'un.',v.n.join(', ')))};
+ grp('aquario',o=>'aquario|'+Math.round(vol(o)),o=>`Aquário de ${fmt(vol(o),0)} L`);
+ grp('caixad',o=>'caixad|'+Math.round(vol(o)),o=>`Caixa d'água de ${fmt(vol(o),0)} L`);
+ grp('tambor',o=>'tambor|'+Math.round(vol(o)),o=>`Tambor de ${fmt(vol(o),0)} L`);
+ grp('bomba',o=>'bomba|'+o.vz,o=>{const p=pumpOf(o.vz);return`Bomba submersível ${p[0]} L/h (sobe ${fmt(p[1])} m, ${p[2]} W)`});
+ grp('suspenso',o=>'suspenso|'+(+o.D||25),o=>`Vaso suspenso de ${+o.D||25} cm`);
+ {const su=r.objs.filter(o=>o.type==='suspenso'),tt=su.filter(o=>o.fix!=='parede').length;add('gancho','Gancho de teto com corda',tt,'un.','para os vasos pendurados no teto');add('maofrancesa','Suporte de parede (mão francesa)',su.length-tt,'un.','para os vasos presos na parede')}
+ {const cr=r.objs.filter(o=>o.type==='chuveiro'&&o.forma!=='furado'),g={};cr.forEach(o=>{const k=+o.diam||15;(g[k]=g[k]||[]).push(o.name)});Object.entries(g).forEach(([k,n])=>add('chuveiro|'+k,`Chuveiro (crivo) de ${k} cm`,n.length,'un.',n.join(', ')));
+  const fu=r.objs.filter(o=>o.type==='chuveiro'&&o.forma==='furado'),te={},tp={},br={};fu.forEach(o=>{const f=furInfo(o);te[f.dm]=(te[f.dm]||0)+1;tp[f.dm]=(tp[f.dm]||0)+2;br[+o.furo||3]=1});
+  Object.entries(te).forEach(([d,q])=>add('te|'+d,`Tê de ${d} mm`,q,'un.','onde o cano chega no meio do cano com furos'));Object.entries(tp).forEach(([d,q])=>add('tampao|'+d,`Tampão (cap) de ${d} mm`,q,'un.','nas duas pontas do cano com furos'));Object.keys(br).forEach(m=>add('broca|'+m,`Broca de ${m} mm`,1,'un.','para furar o cano'))}
+ {const ts=r.objs.filter(o=>o.type==='timer');add('timerciclo','Timer cíclico de tomada',ts.length,'un.',`digital, que liga e desliga em minutos: ${ts.map(o=>o.name).join(', ')}`);
+  const sol={};ts.forEach(t=>{const pp=byId(t.cano),rt=pp&&route(pp);if(rt&&!rt.needPump)sol[pp.dm]=(sol[pp.dm]||0)+1});Object.entries(sol).forEach(([d,q])=>add('solenoide|'+d,`Válvula solenoide de ${d} mm`,q,'un.','abre o cano quando o timer liga, nos canos em que a água desce sem bomba'))}
+ {const g={};r.objs.filter(o=>ROT.includes(o.type)&&RODS[o.rod]).forEach(o=>{const k=o.rod;(g[k]=g[k]||{q:0,n:[]}).q+=RODS[k].base?1:Math.max(4,+o.nrod||4);g[k].n.push(o.name)});Object.entries(g).forEach(([k,v])=>add('rod|'+k,RODS[k].buy,v.q,'un.',v.n.join(', ')))}
+ r.pb.forEach(p=>add('cano|'+p.dm,`Cano ${p.dm} mm`,p.bins.length,'barra',`barras de ${fmt(c.pb)} cm`));
+ Object.entries(r.elbD).forEach(([d,q])=>add('joelho|'+d,`Joelho de 90° de ${d} mm`,q,'un.','nas curvas dos canos'));
+ Object.entries(r.luvD).forEach(([d,q])=>add('luva|'+d,`Luva de emenda de ${d} mm`,q,'un.','onde um trecho passa do tamanho da barra'));
+ const fl={};r.pipes.filter(p=>p.r).forEach(p=>fl[p.o.dm]=(fl[p.o.dm]||0)+1);Object.entries(fl).forEach(([d,q])=>add('flange|'+d,`Flange ou adaptador de ${d} mm`,q,'un.','onde cada cano sai do recipiente'));
+ const hin={};r.hinge.forEach(p=>{const k=p.o.hl==='dentro'?'por dentro':'por fora';hin[k]=(hin[k]||0)+1});
+ add('dobradica','Dobradiça',r.hinge.length,'un.',Object.entries(hin).map(([k,q])=>`${q} ${k}`).join(', '));
+ const lw={};r.lights.forEach(o=>lw[o.W]=(lw[o.W]||0)+1);Object.entries(lw).forEach(([w,q])=>add('refletor|'+w,`Refletor LED de ${w} W`,q,'un.','branco frio para as plantas'));
+ if(r.lights.length){add('fio','Fio extensor',Math.ceil(r.cable/100),'metro','do teto ou da parede até a tomada, com folga');add('timer','Timer de tomada',1,'un.','para as luzes ficarem 12 a 14 horas ligadas')}
+ add('ferro','Ferro para arco',Math.ceil(r.ferro/100),'metro','vergalhão ou tubo dobrado');
+ add('barbante','Barbante ou arame',Math.ceil(r.fio/100),'metro','para a trepadeira subir no arco');
+ Object.entries(r.isoBy).forEach(([e,q])=>add(`isopor|${e}|${c.ipw}x${c.iph}`,`Placa de isopor de ${e} cm`,q,'placa',`${fmt(c.ipw)} × ${fmt(c.iph)} cm, contando as cortadas nas bordas`));
+ add('pet','Garrafa PET de 2 L',r.pets,'un.','para a torre');
+ {const js=r.objs.filter(o=>o.type==='jardim');let pn=0,cp=0,pv=0,rows=0;js.forEach(o=>{const n=Math.max(1,Math.round(o.n));if(o.tipo==='ripas'||o.tipo==='ripasc')pn+=Math.ceil(o.L/30-0.01)*Math.ceil(o.H/50-0.01);if(o.tipo==='ripasc')cp+=n*Math.max(1,Math.round(o.col));if(o.tipo==='pvc'){pv+=n*o.L;rows+=n}});
+  add('painelripas','Painel de ripas de madeira 50 × 30 cm',pn,'un.','vendido pronto, para montar lado a lado');add('cachepo','Cachepô de madeira para painel',cp,'un.','encaixa nas ripas');
+  add('cano|100','Cano de esgoto 100 mm',Math.ceil(pv/(+C().pb||600)),'barra',`${fmt(pv,0)} cm para o jardim de PVC`);add('tampao|100','Tampão (cap) de 100 mm',rows*2,'un.','nas pontas de cada cano do jardim');add('abracadeira|100','Abraçadeira ou suporte para cano de 100 mm',rows*2,'un.','para prender os canos do jardim')}add('pote','Vaso pequeno',r.potes,'un.','para o painel');
+ add('terra','Terra adubada',Math.ceil(r.lit/20),'saco de 20 L',`${fmt(r.lit,0)} L, cerca de ${fmt(r.lit*1.3,0)} kg molhada`);
+ return it}
+const priceOf=k=>(S.quotes.prices[k]||['','','']).map(v=>v===''||v==null||!(+v>0)?null:+v);
+const best=k=>{const p=priceOf(k).filter(v=>v!=null);return p.length?Math.min(...p):null};
+function qToggle(id,only){const q=S.quotes,cur=new Set(qBase().map(o=>o.id));if(only){cur.clear();cur.add(id)}else cur.has(id)?cur.delete(id):cur.add(id);q.mode='custom';q.ids=[...cur];$('qtb').dataset.keys=''}
+let cmO=null,cmT=0;
+function cmClose(){const m=$('cmenu');if(!m.hidden){m.hidden=true;cmO=null}}
+const PUTL={luz:'Luz em cima',arco:'Arco para trepadeira',bomba:'Bomba dentro',chuveiro:'Chuveiro na chegada',furado:'Cano com furos na chegada',timer:'Timer',caixa:'Canteiro em cima',aquario:'Aquário em cima',tambor:'Tambor em cima',caixad:'Caixa d\'água em cima'};
+function surfAt(r){const c=C(),o=r.origin,d=r.direction,cand=[],tst=(t,kind,wall)=>{if(!(t>0))return;const p=[o.x+d.x*t,o.y+d.y*t,o.z+d.z*t];if(p[0]>=-0.5&&p[0]<=c.rw+0.5&&p[1]>=-0.5&&p[1]<=c.rh+0.5&&p[2]>=-0.5&&p[2]<=c.rd+0.5)cand.push({t,kind,wall,p})};
+ if(d.y<0)tst(-o.y/d.y,'piso');if(d.z<0)tst(-o.z/d.z,'parede','fundo');if(d.x<0)tst(-o.x/d.x,'parede','esq');if(d.x>0)tst((c.rw-o.x)/d.x,'parede','dir');cand.sort((a,b)=>a.t-b.t);return cand[0]||null}
+const WN={fundo:'Parede do fundo',esq:'Parede da esquerda',dir:'Parede da direita'};
+function cmSurf(sf,cx,cy,view){const m=$('cmenu');cmO={surf:sf,cx,cy};const b=(l,a,cls)=>`<button type="button" role="menuitem" data-c="${a}" ${cls?`class="${cls}"`:''}>${l}</button>`,isoK=sf.kind==='piso'?'chao':sf.wall;
+ if(view==='conf'||view==='confteto'){const tk=view==='confteto'?'teto':isoK,n=S.objs.filter(o=>o.type==='isopor'&&o.parede===tk).length;m.innerHTML=`<h4>${tk==='teto'?'Teto':sf.kind==='piso'?'Piso':WN[sf.wall]}</h4><p class="hint" style="margin:2px 10px 8px;max-width:240px">Já ${n===1?'tem 1 placa':`tem ${n} placas`} de isopor aqui. Quer apagar ${n===1?'ela':'elas'} e cobrir tudo com placas novas?</p>`+b('Apagar e cobrir tudo',tk==='teto'?'new:isotetofull!':'new:isofull!','del')+b('Cancelar','close')}
+ else if(sf.kind==='piso'){m.innerHTML='<h4>Piso: colocar aqui</h4>'+['caixa','bancada','estante','aquario','caixad','tambor','jardim'].map(t=>b(TYPES[t].label,'new:'+t)).join('')+'<hr>'+b('Placa de isopor aqui','new:iso1')+b('Isopor no piso inteiro','new:isofull')+'<hr><h4>No teto, acima daqui</h4>'+b('Luz','new:luzteto')+b('Vaso suspenso','new:susteto')+b('Placa de isopor no teto','new:isoteto1')+b('Isopor no teto inteiro','new:isotetofull')}
+ else m.innerHTML=`<h4>${WN[sf.wall]}: colocar aqui</h4>`+(sf.iso&&byId(sf.iso)?b('Editar a placa de isopor tocada','sel:'+sf.iso)+'<hr>':'')+b('Luz','new:luz')+b('Janela','new:janela')+b('Vaso suspenso','new:suspenso')+(sf.wall==='dir'?'':b('Jardim vertical','new:jardim'))+'<hr>'+b('Placa de isopor aqui','new:iso1')+b('Isopor na parede inteira','new:isofull')+(S.objs.some(o=>o.type==='isopor'&&o.parede===sf.wall)&&wallObs(sf.wall).length?b('Recortar o isopor em volta das peças','new:isocutall'):'')+'<hr>'+b('Cano ligando duas peças','new:cano')+'<hr><h4>No teto, perto desta parede</h4>'+b('Luz no teto','new:luzteto')+b('Placa de isopor no teto','new:isoteto1')+b('Isopor no teto inteiro','new:isotetofull');
+ if(m.hidden)cmT=performance.now();m.hidden=false;m.scrollTop=0;const st=$('stage').getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+ m.style.left=Math.max(8,Math.min(cx-st.left,st.width-w-8))+'px';m.style.top=Math.max(8,Math.min(cy-st.top,st.height-h-8))+'px';m.querySelector('button')?.focus({preventScroll:true})}
+function wallObs(par){const c=C(),R=[];S.objs.forEach(o=>{
+  if(o.type==='janela'&&o.parede===par)R.push([+o.pos||0,(+o.pos||0)+(+o.L||120),+o.y||0,(+o.y||0)+(+o.H||100)]);
+  else if(o.type==='suspenso'&&o.fix==='parede'&&o.parede===par){const D=+o.D||25;R.push([+o.pos||0,(+o.pos||0)+D,+o.y||0,(+o.y||0)+height(o)])}
+  else if(o.type==='luz'&&o.fix==='parede'&&o.parede===par)R.push([+o.pos||0,(+o.pos||0)+20,(+o.y||0),(+o.y||0)+6]);
+  else if(jw(o)){if(o.parede===par)R.push([+o.pos||0,(+o.pos||0)+o.L,o.y,o.y+o.H])}
+  else if(o.type==='jardim'){const B=box(o);if(par==='fundo'&&+o.rot!==90&&B.z0<=2)R.push([B.x0,B.x0+B.w,B.y0,B.y1]);else if(par==='esq'&&+o.rot===90&&B.x0<=2)R.push([B.z0,B.z0+B.d,B.y0,B.y1]);else if(par==='dir'&&+o.rot===90&&B.x0+B.w>=c.rw-2)R.push([B.z0,B.z0+B.d,B.y0,B.y1])}});return R}
+function rectSub(rs,o){const out=[];for(const r of rs){const[a0,a1,y0,y1]=r;if(o[0]>=a1||o[1]<=a0||o[2]>=y1||o[3]<=y0){out.push(r);continue}
+  if(o[0]>a0)out.push([a0,o[0],y0,y1]);if(o[1]<a1)out.push([o[1],a1,y0,y1]);const m0=Math.max(a0,o[0]),m1=Math.min(a1,o[1]);if(o[2]>y0)out.push([m0,m1,y0,o[2]]);if(o[3]<y1)out.push([m0,m1,o[3],y1])}
+ return out.filter(r=>r[1]-r[0]>=2&&r[3]-r[2]>=2)}
+function cutAround(rect,par){let rs=[rect];for(const ob of wallObs(par))rs=rectSub(rs,ob);return rs}
+function isoCut(o){if(flat(o))return o;const r=[+o.pos||0,(+o.pos||0)+o.L,+o.y||0,(+o.y||0)+o.H],rs=cutAround(r,o.parede);if(rs.length===1&&rs[0].join()===r.join())return o;
+ const i=S.objs.indexOf(o);S.objs.splice(i,1);let last=null;rs.forEach((q,k)=>{last=addObj('isopor',{name:`${o.name}${rs.length>1?' '+String.fromCharCode(97+k):''}`,parede:o.parede,L:Math.round((q[1]-q[0])*10)/10,H:Math.round((q[3]-q[2])*10)/10,e:o.e,pos:q[0],pos2:0,y:q[2],st:o.st})});return last}
+function isoTile(par){const c=C(),pw=+c.ipw||100,ph=+c.iph||50,e=2,nm={fundo:'do fundo',esq:'da esquerda',dir:'da direita',chao:'do chão',teto:'do teto'}[par],fl=par==='chao'||par==='teto';
+ S.objs=S.objs.filter(o=>!(o.type==='isopor'&&o.parede===par));
+ const LW=fl?c.rw:(par==='fundo'?c.rw:c.rd),HW=fl?c.rd:c.rh,st=!fl&&par!=='fundo'&&S.objs.some(o=>o.type==='isopor'&&o.parede==='fundo'&&(+o.pos2||0)===0)?e:0;let k=0,last=null;
+ for(let j=0;j*ph<HW-1e-6;j++)for(let i=0;st+i*pw<LW-1e-6;i++){const w=Math.min(pw,LW-st-i*pw),h=Math.min(ph,HW-j*ph);k++;
+  if(fl){last=addObj('isopor',{name:`Isopor ${nm} ${k}`,parede:par,L:w,H:h,e,pos:i*pw,pos2:j*ph});continue}
+  const rs=cutAround([st+i*pw,st+i*pw+w,j*ph,j*ph+h],par);rs.forEach((q,m)=>{last=addObj('isopor',{name:`Isopor ${nm} ${k}${rs.length>1?String.fromCharCode(97+m):''}`,parede:par,L:Math.round((q[1]-q[0])*10)/10,H:Math.round((q[3]-q[2])*10)/10,e,pos:q[0],pos2:0,y:q[2]})})}
+ return last}
+function surfNew(k,sf){const c=C(),[X,Y,Z]=sf.p,cl=(v,a,b)=>Math.round(Math.min(Math.max(v,a),Math.max(a,b))),wall=sf.wall,along=wall==='fundo'?X:Z,wl=wall==='fundo'?c.rw:c.rd,isoK=sf.kind==='piso'?'chao':wall;
+ if(k==='isotetofull'&&S.objs.some(o=>o.type==='isopor'&&o.parede==='teto')){cmSurf(sf,cmO.cx,cmO.cy,'confteto');return}
+ if(k==='isotetofull'||k==='isotetofull!'){cmClose();commit();select(isoTile('teto').id);return}
+ if(k==='isoteto1'){cmClose();commit();const pw=c.ipw||100,ph=c.iph||50;select(addObj('isopor',{parede:'teto',L:pw,H:ph,pos:cl(X-pw/2,0,c.rw-pw),pos2:cl(Z-ph/2,0,c.rd-ph)}).id);return}
+ if(k==='isocutall'){cmClose();commit();let l=null;S.objs.filter(o=>o.type==='isopor'&&o.parede===isoK).forEach(o=>{l=isoCut(o)||l});if(l)select(l.id);else renderAll(false);return}
+ if(k==='isofull'&&S.objs.some(o=>o.type==='isopor'&&o.parede===isoK)){cmSurf(sf,cmO.cx,cmO.cy,'conf');return}
+ cmClose();commit();let n;
+ if(k==='isofull!'||k==='isofull'){n=isoTile(isoK)}else if(0){n=isoK==='chao'?addObj('isopor',{name:'Isopor do piso',parede:'chao',L:c.rw,H:c.rd,pos:0,pos2:0}):addObj('isopor',{name:'Isopor '+({fundo:'do fundo',esq:'da esquerda',dir:'da direita'}[wall]),parede:wall,L:wl,H:c.rh,pos:0,pos2:0,y:0})}
+ else if(k==='iso1'){const pw=c.ipw||100,ph=c.iph||50;n=isoK==='chao'?addObj('isopor',{parede:'chao',L:pw,H:ph,pos:cl(X-pw/2,0,c.rw-pw),pos2:cl(Z-ph/2,0,c.rd-ph)}):addObj('isopor',{parede:wall,L:pw,H:ph,pos:cl(along-pw/2,0,wl-pw),pos2:0,y:cl(Y-ph/2,0,c.rh-ph)})}
+ else if(k==='luz')n=addObj('luz',{fix:'parede',parede:wall,sobre:'',pos:cl(along-10,0,wl-20),y:cl(Y,10,c.rh-6)});
+ else if(k==='janela')n=addObj('janela',{parede:wall,pos:cl(along-60,0,wl-120),y:cl(Y-50,0,c.rh-100)});
+ else if(k==='suspenso')n=addObj('suspenso',{fix:'parede',parede:wall,pos:cl(along-12.5,0,wl-25),y:cl(Y-10,0,c.rh-30)});
+ else if(k==='luzteto')n=addObj('luz',{fix:'teto',sobre:'',x:cl(X-10,0,c.rw-20),z:cl(Z-7.5,0,c.rd-15),y:Math.max(30,c.rh-60)});
+ else if(k==='susteto')n=addObj('suspenso',{fix:'teto',x:cl(X-12.5,0,c.rw-25),z:cl(Z-12.5,0,c.rd-25)});
+ else if(k==='cano'){n=addObj('cano',{});S.sel=n.id;renderEditor();renderAll(false);startPick(n.id,'de');return}
+ else if(k==='jardim'&&sf.kind==='parede'){n=addObj('jardim',{x:0,z:0,parede:wall});n.pos=cl(along-n.L/2,0,wl-n.L);n.y=cl(Y-n.H/2,0,c.rh-n.H)}
+ else{n=addObj(k,{x:0,z:0});const[w,d]=fp(n);n.x=cl(Math.round((X-w/2)/5)*5,0,c.rw-w);n.z=cl(Math.round((Z-d/2)/5)*5,0,c.rd-d)}
+ select(n.id)}
+function putOn(t,o){if(['luz','arco','bomba','chuveiro','timer','furado'].includes(t)){document.querySelector(`.add button[data-t="${t}"]`)?.click();return}
+ commit();const n=addObj(t,{x:0,z:0}),B=box(o),[w,d]=fp(n);n.apoio=o.id;n.apoioN=levels(o).length-1;n.x=Math.max(0,Math.round(B.cx-w/2));n.z=Math.max(0,Math.round(B.cz-d/2));placeOn(n);select(n.id)}
+function cmSpec(o){const F=Object.fromEntries((FIELDS[o.type]||[]).map(f=>[f[0],f])),subs={},main=[];
+ const sel=(k,lab,list)=>{subs[k]={title:lab,items:list.map(([v,l])=>[l,'set:'+k+':'+v,String(o[k])===String(v)])};const cur=list.find(([v])=>String(v)===String(o[k]));main.push([lab,'sub:'+k,cur?cur[1]:'']);};
+ const fsel=(k,lab)=>F[k]&&sel(k,lab||F[k][1],F[k][3]);
+ const chk=(k,lab)=>main.push([lab,'tog:'+k,o[k]?'Sim':'Não']);
+ const nums=(k,lab,a,b)=>{const l=[];for(let i=a;i<=b;i++)l.push([i,String(i)]);sel(k,lab,l)};
+ const pre=()=>{const pr=PRE[o.type];if(!pr)return;subs.pre={title:'Tamanho',items:pr.list.map((r,i)=>[pr.lab(r),'pre:'+i,+o.vol===r[0]])};const c=pr.list.find(r=>+o.vol===r[0]);main.push(['Tamanho','sub:pre',c?`${fmt(c[0],0)} L`:'Personalizado'])};
+ const add=(t,lab)=>main.push([lab,'add:'+t]);
+ switch(o.type){
+  case'caixa':chk('fundo','Fundo de madeira');chk('cantos','Sarrafos nos cantos');chk('tampa','Tampa');break;
+  case'bancada':nums('nprat','Prateleiras embaixo',0,3);break;
+  case'estante':nums('andares','Andares',1,6);break;
+  case'tambor':fsel('func');pre();break;
+  case'aquario':case'caixad':pre();break;
+  case'jardim':fsel('tipo');nums('n','Níveis',2,8);break;
+  case'bomba':{const h=byId(o.em),mf=h?minFlow(h):0;subs.vz={title:'Vazão da bomba',items:PUMPS.map(p=>[`${p[0]} L/h, sobe ${fmt(p[1])} m${p[0]<mf?' (fraca)':''}`,'set:vz:'+p[0],+o.vz===p[0],p[0]<mf])};main.push(['Vazão','sub:vz',o.vz+' L/h']);break}
+  case'janela':fsel('tipo');fsel('grade');fsel('parede');break;
+  case'suspenso':fsel('fix');fsel('D');if(o.fix==='parede')fsel('parede');else sel('corda','Corda até o teto',[20,40,60,80,100].map(v=>[v,v+' cm']));break;
+  case'chuveiro':fsel('forma');if(o.forma==='furado'){sel('esp','Distância entre furos',[5,8,10,15,20].map(v=>[v,v+' cm']));fsel('furo')}sel('alt','Altura acima da peça',[10,20,30,40,50,60,80].map(v=>[v,v+' cm']));if(!main.at(-1)[2])main.at(-1)[2]=o.alt+' cm';if(o.forma!=='furado')fsel('diam');break;
+  case'timer':sel('cada','Liga a cada',[[15,'15 min'],[30,'30 min'],[60,'1 hora'],[120,'2 horas'],[240,'4 horas'],[360,'6 horas']]);sel('dura','Fica ligado',[[1,'1 min'],[2,'2 min'],[5,'5 min'],[10,'10 min'],[15,'15 min'],[30,'30 min']]);break;
+  case'cano':main.push(['Tocar na saída no 3D','m:pick-de'],['Tocar na chegada no 3D','m:pick-para']);fsel('saida');fsel('dm');{const rt=route(o);if(rt)main.push(['Subir a passagem 10 cm','ry:10',fmt(rt.ry,0)+' cm'],['Descer a passagem 10 cm','ry:-10'])}if(['ax','az','bx','bz','wx','wz','ry','ap','bp'].some(k=>o[k]!==undefined&&o[k]!==''))main.push(['Voltar ao traçado automático','rauto']);break;
+  case'luz':sel('W','Potência',[[20,'20 W'],[30,'30 W'],[40,'40 W'],[50,'50 W'],[100,'100 W']]);fsel('fix');break;
+  case'isopor':fsel('parede');fsel('e');if(!flat(o))main.push(['Recortar em volta das peças','m:isocut']);main.push(['Cobrir a parede toda','m:full']);break;
+  case'arco':fsel('mat');fsel('dir');break}
+ const rc=(ALLOW[o.type]?.recebe||[]).filter(t=>t==='bomba'?!S.objs.some(x=>x.type==='bomba'&&x.em===o.id):t==='furado'?!S.objs.some(x=>x.type==='chuveiro'&&x.cano===o.id):['chuveiro','timer'].includes(t)?!S.objs.some(x=>x.type===t&&x.cano===o.id):true);
+ if(rc.length){subs.put={title:'Colocar em '+o.name,items:rc.map(t=>[PUTL[t]||TYPES[t].label+' em cima','put:'+t])};main.unshift(['Colocar aqui','sub:put',''])}
+ if(ROT.includes(o.type))fsel('rod');
+ if(['caixa','bancada','estante'].includes(o.type))chk('dob','Dobradiças');
+ const sup=o.apoio&&byId(o.apoio);if(sup&&levels(sup).length>1)main.push(['Nível acima','m:lv+'],['Nível abaixo','m:lv-']);
+ if(PLACE.includes(o.type))main.push(['Ligar um cano daqui','m:pipe']);
+ if(PLACE.includes(o.type)&&o.type!=='luz')main.push(['Girar','m:rot']);
+ return{main,subs}}
+function cmOpen(id,cx,cy,view){const o=byId(id),m=$('cmenu');if(!o)return;cmO={id,cx,cy};
+ const it=([l,a,r,dis])=>{const ch=typeof r==='boolean';return`<button type="button" role="${ch?'menuitemradio':'menuitem'}" ${ch?`aria-checked="${r}"`:''} data-c="${a}" ${dis?'disabled':''}>${l}${ch?(r?'<span class="r">✓</span>':''):r!==undefined&&r!==''?`<span class="r">${esc(String(r))}${a.startsWith('sub:')?' ›':''}</span>`:a.startsWith('sub:')?'<span class="r">›</span>':''}</button>`};
+ const sp=cmSpec(o),stc=STATUS[(+o.st||1)-1];
+ if(view==='st'){m.innerHTML=`<h4>Status de ${esc(o.name)}</h4>`+STATUS.map(([l,c],i)=>`<button type="button" role="menuitemradio" aria-checked="${(+o.st||1)===i+1}" data-c="st:${i+1}"><span class="dot" style="background:${c}"></span>${i+1}. ${esc(l)}${(+o.st||1)===i+1?'<span class="r">✓</span>':''}</button>`).join('')+'<hr><button type="button" data-c="back">‹ Voltar</button>'}
+ else if(view&&sp.subs[view]){const v=sp.subs[view];m.innerHTML=`<h4>${esc(v.title)}: ${esc(o.name)}</h4>`+v.items.map(it).join('')+'<hr><button type="button" data-c="back">‹ Voltar</button>'}
+ else{const inq=new Set(qBase().map(x=>x.id)).has(o.id);
+  m.innerHTML=`<h4>${esc(o.name)}</h4><button type="button" role="menuitem" data-c="sub:st"><span class="dot" style="background:${stc[1]}"></span>Status<span class="r">${esc(stc[0])} ›</span></button>`+
+  (sp.main.length?'<hr>'+sp.main.map(it).join(''):'')+
+  (o.type==='cano'?'':`<hr><button type="button" role="menuitem" data-c="q">${inq?'Tirar da cotação':'Incluir na cotação'}</button><button type="button" role="menuitem" data-c="q1">Cotar só esta peça</button><button type="button" role="menuitem" data-c="qa">Cotar todas as peças</button>`)+
+  `<hr><button type="button" role="menuitem" data-c="m:dup">Duplicar</button><button type="button" role="menuitem" class="del" data-c="m:del">Excluir</button>`}
+ if(m.hidden)cmT=performance.now();m.hidden=false;m.scrollTop=0;const st=$('stage').getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+ m.style.left=Math.max(8,Math.min(cx-st.left,st.width-w-8))+'px';m.style.top=Math.max(8,Math.min(cy-st.top,st.height-h-8))+'px';
+ m.querySelector('button')?.focus({preventScroll:true})}
+function qBase(){const q=S.quotes;if(q.mode==='st1')return S.objs.filter(o=>o.type!=='cano'&&+o.st===1);if(q.mode==='custom')return S.objs.filter(o=>(q.ids||[]).includes(o.id));return S.objs.filter(o=>o.type!=='cano')}
+function subset(){const q=S.quotes;if(q.mode!=='st1'&&q.mode!=='custom')return S.objs;
+ const ids=new Set(qBase().map(o=>o.id));
+ S.objs.forEach(o=>{if((o.type==='bomba'&&ids.has(o.em))||(o.type==='arco'&&ids.has(o.host))||(o.type==='luz'&&ids.has(o.sobre)))ids.add(o.id)});
+ S.objs.forEach(o=>{if(o.type==='cano'&&(ids.has(o.de)||ids.has(o.para)))ids.add(o.id)});
+ S.objs.forEach(o=>{if(['chuveiro','timer'].includes(o.type)&&ids.has(o.cano))ids.add(o.id)});
+ return S.objs.filter(o=>ids.has(o.id))}
+function renderQuotes(){const q=S.quotes;if(!q)return;const tb=$('qtb');
+ if(!q.mode){q.mode=q.filter==='st1'?'st1':q.filter?'custom':'all';q.ids=q.filter&&q.filter!=='st1'?[q.filter]:[];delete q.filter}
+ q.ids=(q.ids||[]).filter(byId);const inc=new Set(qBase().map(o=>o.id));
+ document.querySelectorAll('.qq button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.qm===q.mode)));
+ $('qchips').innerHTML=S.objs.filter(o=>o.type!=='cano').map(o=>`<button type="button" data-qo="${o.id}" aria-pressed="${inc.has(o.id)}"><span class="dot" style="background:${STATUS[(+o.st||1)-1][1]}"></span>${esc(o.name)}</button>`).join('');
+ for(let i=0;i<3;i++){const e=$('qs'+i);if(document.activeElement!==e)e.value=q.stores[i]}
+ const r=compute(subset()),items=buyItems(r),tot=[0,0,0],cnt=[0,0,0];let bt=0;
+ items.forEach(i=>{const p=priceOf(i.key),b=best(i.key);p.forEach((v,j)=>{if(v){tot[j]+=v*i.qty;cnt[j]++}});if(b)bt+=b*i.qty});
+ $('qth').innerHTML=`<tr><th>Item</th><th>Qtd</th>${q.stores.map(x=>`<th>${esc(x)} (R$ por unidade)</th>`).join('')}<th>Melhor total</th></tr>`;
+ const keys=items.map(i=>i.key).join('§');
+ if(tb.contains(document.activeElement)&&tb.dataset.keys===keys){
+  items.forEach((i,ri)=>{const tr=tb.rows[ri],b=best(i.key);tr.querySelectorAll('input').forEach(inp=>inp.classList.toggle('win',+inp.value>0&&+inp.value===b));tr.cells[5].textContent=b?'R$ '+fmt(b*i.qty,2):'—'})}
+ else{tb.dataset.keys=keys;tb.innerHTML=items.map(i=>{const p=priceOf(i.key),b=best(i.key);
+  return`<tr><td>${esc(i.name)}<br><small class="hint">${esc(i.detail)}</small></td><td class="n">${fmt(i.qty,1)} ${i.unit}</td>${(S.quotes.prices[i.key]||['','','']).map((v,j)=>`<td><input type="number" min="0" step="0.01" inputmode="decimal" data-q="${esc(i.key)}" data-j="${j}" value="${esc(v??'')}" aria-label="Preço de ${esc(i.name)} na ${esc(q.stores[j])}" class="${p[j]&&p[j]===b?'win':''}"></td>`).join('')}<td class="n best">${b?'R$ '+fmt(b*i.qty,2):'—'}</td></tr>`}).join('')||'<tr><td colspan="6">Nenhum material para essa seleção.</td></tr>'}
+ $('qtf').innerHTML=items.length?`<tr><td>Total</td><td>${items.length} itens</td>${tot.map((t,j)=>`<td class="n">R$ ${fmt(t,2)}<br><small class="hint">${cnt[j]} de ${items.length} cotados</small></td>`).join('')}<td class="n">R$ ${fmt(bt,2)}</td></tr>`:'';
+ const full=[0,1,2].filter(j=>cnt[j]===items.length&&items.length),cheap=full.sort((a,b)=>tot[a]-tot[b])[0];
+ $('qhead').textContent=q.mode==='st1'?'Cotações: peças em cotação':q.mode==='custom'?`Cotações: ${inc.size} ${inc.size===1?'peça escolhida':'peças escolhidas'}`:'Cotações: todas as peças';
+ $('qk').innerHTML=[['main','R$ '+fmt(bt,2),'comprando cada item onde é mais barato'],...[0,1,2].map(j=>['','R$ '+fmt(tot[j],2),`tudo na ${q.stores[j]}, ${cnt[j]} de ${items.length} cotados`]),['',cheap!==undefined?q.stores[cheap]:'—',cheap!==undefined?'loja mais barata para comprar tudo junto':'nenhuma loja tem todos os preços']].map(([cl,b,t])=>`<div class="kpi ${cl}"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+ const cntS=STATUS.map(()=>0);S.objs.forEach(o=>cntS[(+o.st||1)-1]++);
+ $('sts').innerHTML=STATUS.map(([l,c],i)=>`<div><b><span class="dot" style="background:${c}"></span>${cntS[i]}</b><span>${l}</span></div>`).join('');
+ if(!$('stb').contains(document.activeElement))$('stb').innerHTML=S.objs.map(o=>`<tr><td><span class="dot" style="background:${STATUS[(+o.st||1)-1][1]}"></span>${esc(o.name)}</td><td>${TYPES[o.type].label}</td><td><select data-st="${o.id}" aria-label="Status de ${esc(o.name)}">${STATUS.map(([l],i)=>`<option value="${i+1}" ${+o.st===i+1?'selected':''}>${i+1}. ${l}</option>`).join('')}</select></td></tr>`).join('');
+}
+function tab(){const q=location.hash==='#cotacoes';document.querySelectorAll('[data-tab]').forEach(el=>el.hidden=el.dataset.tab!==(q?'cotacoes':'montagem'));$('tabM').toggleAttribute('aria-current',!q);$('tabQ').toggleAttribute('aria-current',q);if(q){$('tabQ').setAttribute('aria-current','page')}else $('tabM').setAttribute('aria-current','page')}
+
+let scene,cam,ren,ctl,grp,room,dragViz=null,lastR=null,pickMode=null;
+function startPick(id,field){pickMode={id,field};$('picktxt').textContent=field==='de'?'Toque na peça de onde o cano sai':'Toque na peça onde o cano chega';$('pickbar').hidden=false;document.querySelector('#stage').scrollIntoView({block:'nearest'})}
+function endPick(){pickMode=null;$('pickbar').hidden=true}
+function drop(){const v=dragViz;let k=0;const step=()=>{k++;v.lift=20*(1-k/6);if(lastR)build3d(lastR,false);if(k<6)requestAnimationFrame(step);else{dragViz=null;renderAll(false)}};requestAnimationFrame(step)}
+function init3d(){if(!window.THREE){$('load').textContent='Não foi possível carregar o 3D. As listas continuam funcionando.';return}
+ const st=$('stage');$('load').remove();
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(40,1,1,8000);
+ ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));st.prepend(ren.domElement);
+ ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x334433,0.85));const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(1,2,1.5);scene.add(dl);
+ grp=new THREE.Group();room=new THREE.Group();scene.add(grp,room);
+ const ro=new ResizeObserver(()=>{const w=st.clientWidth,h=st.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(st);
+ const cv=ren.domElement,ray=new THREE.Raycaster(),hitPt=new THREE.Vector3();let down,drag;
+ const aim=e=>{const rc=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam)};
+ const floorAt=(e,y)=>{aim(e);return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),hitPt)};
+ const pref=hs=>{const f=hs[0];if(!f)return f;const fo=byId(f.object.userData.id);if(fo&&CONT.includes(fo.type)){const pb=hs.find(h=>{const o=byId(h.object.userData.id);return o&&o.type==='bomba'&&o.em===fo.id});if(pb)return pb}if(fo&&fo.type==='cano'){const a=hs.find(h=>{const o=byId(h.object.userData.id);return o&&['chuveiro','timer'].includes(o.type)&&h.distance-f.distance<25});if(a)return a}return f};
+ const pick=()=>pref(ray.intersectObjects(grp.children,true).filter(h=>h.object.userData.id&&!h.object.userData.ghost));
+ let lp=null;const lpStop=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+ const menuAt=(x,y)=>{aim({clientX:x,clientY:y});const h=pick();const o=h&&byId(h.object.userData.id);if(!o){const sf=surfAt(ray.ray);if(!sf)return false;if(drag){ctl.enabled=true;drag=null}cmSurf(sf,x,y);return true}if(drag){ctl.enabled=true;drag=null;cv.style.cursor='';if(dragViz)drop()}if(S.sel!==o.id){S.sel=o.id;renderEditor();later(false)}cmOpen(o.id,x,y);return true};
+ cv.addEventListener('contextmenu',e=>{e.preventDefault();if(pickMode||lp?.fired)return;menuAt(e.clientX,e.clientY)});
+ cv.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8)lpStop()});
+ let tapC=false;cv.addEventListener('pointerup',e=>{const lf=lp&&lp.fired;if(lp&&!lf)lpStop();if(tapC&&!lf&&!pickMode&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){aim(e);const h=pick(),ho=h&&byId(h.object.userData.id);if(!ho||(ho.type==='isopor'&&!flat(ho))){const sf=surfAt(ray.ray);if(sf&&sf.kind==='parede'){if(ho)sf.iso=ho.id;cmSurf(sf,e.clientX,e.clientY)}}}tapC=false});
+ cv.addEventListener('pointerdown',e=>{if(e.button===2)return;down=[e.clientX,e.clientY];aim(e);tapC=false;
+  if(e.pointerType!=='mouse'&&!pickMode){lpStop();lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(!lp)return;lp.fired=true;if(drag?.started)return;if(menuAt(lp.x,lp.y))navigator.vibrate?.(15);setTimeout(()=>{lp=null},400)},550)}}
+  if(pickMode){const h=ray.intersectObjects(grp.children,true).find(x=>{const t=byId(x.object.userData.id);return t&&PLACE.includes(t.type)&&!x.object.userData.ghost});if(!h)return;const t=byId(h.object.userData.id),p=byId(pickMode.id);if(!p){endPick();return}
+   const other=pickMode.field==='de'?p.para:p.de;if(t.id===other){$('picktxt').textContent='Escolha uma peça diferente da outra ponta';return}
+   commit();p[pickMode.field]=t.id;endPick();S.sel=p.id;renderEditor();renderAll(false);return}
+  const hits=ray.intersectObjects(grp.children,true).filter(h=>h.object.userData.id&&!h.object.userData.ghost),hh=hits.find(h=>h.object.userData.h),hit=hh||pref(hits);{const ho=hit&&byId(hit.object.userData.id);tapC=!hit||!!(ho&&ho.type==='isopor'&&!flat(ho))}if(!hit)return;
+  const o=byId(hit.object.userData.id);if(!o)return;
+  if(o.type==='cano'){if(S.sel!==o.id){S.sel=o.id;renderEditor();later(false)}const rt=route(o);if(!rt)return;const h=hh?hh.object.userData.h:'w',hy=h==='w'?rt.ry:rt.ends[h][1],q=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-hy),hitPt)||hit.point;
+   commit();drag={o,pipe:h,hy,dx:rt.ends[h][0]-q.x,dz:rt.ends[h][2]-q.z,moved:false};if(hh){drag.dx=0;drag.dz=0}ctl.enabled=false;cv.style.cursor='grabbing';cv.setPointerCapture(e.pointerId);return}
+  const movable=PLACE.includes(o.type)||['isopor','luz','suspenso','janela'].includes(o.type);
+  if(S.sel!==o.id){S.sel=o.id;renderEditor();later(false)}
+  if(!movable)return;const B0=box(o),hp=hit.point;commit();drag={o,py:o.y,wasOn:!!o.apoio,gy:Math.max(0,hp.y-o.y),dx:B0.cx-hp.x,dz:B0.cz-hp.z,moved:false};ctl.enabled=false;cv.style.cursor='grabbing';cv.setPointerCapture(e.pointerId);});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.started){if(Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)return;drag.started=true}const o=drag.o,c=C(),sn=v=>Math.round(v/5)*5;aim(e);
+  if(drag.pipe){const q=drag.pipe==='w'?ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-drag.hy),hitPt):1;if(!q)return;const X=q.x+drag.dx,Z=q.z+drag.dz;
+   if(drag.pipe==='w'){o.wx=Math.min(Math.max(0,sn(X)),c.rw);o.wz=Math.min(Math.max(0,sn(Z)),c.rd)}
+   else{const t=byId(drag.pipe==='a'?o.de:o.para);if(!t)return;const h=ray.intersectObjects(grp.children,true).find(x=>x.object.userData.id===t.id&&!x.object.userData.h&&x.face);if(!h)return;
+    const B=box(t),n=h.face.normal.clone().transformDirection(h.object.matrixWorld),m=v=>Math.round(v),ep=[m(h.point.x-B.cx),m(h.point.y-B.y0),m(h.point.z-B.cz),...AX([n.x,n.y,n.z])];
+    if(drag.pipe==='a')o.ap=ep;else o.bp=ep}
+   drag.moved=true;later(false);return}
+  if(jw(o)){const L=o.L,H=o.H,pl=o.parede==='esq'?new THREE.Plane(new THREE.Vector3(1,0,0),-10):o.parede==='dir'?new THREE.Plane(new THREE.Vector3(1,0,0),-(c.rw-10)):new THREE.Plane(new THREE.Vector3(0,0,1),-10),q=ray.ray.intersectPlane(pl,hitPt);if(!q)return;const al0=o.parede==='fundo'?q.x:q.z;if(drag.jo===undefined)drag.jo=[(+o.pos||0)-al0,o.y-q.y];const len=o.parede==='fundo'?c.rw:c.rd;o.pos=Math.min(Math.max(0,sn(al0+drag.jo[0])),Math.max(0,len-L));o.y=Math.min(Math.max(0,sn(q.y+drag.jo[1])),Math.max(0,c.rh-H));drag.moved=true;later(false);return}
+  if(o.type==='janela'){const L=+o.L||120,H=+o.H||100,pl=o.parede==='esq'?new THREE.Plane(new THREE.Vector3(1,0,0),-3):o.parede==='dir'?new THREE.Plane(new THREE.Vector3(1,0,0),-(c.rw-3)):new THREE.Plane(new THREE.Vector3(0,0,1),-3),q=ray.ray.intersectPlane(pl,hitPt);if(!q)return;if(drag.jo===undefined){drag.jo=[(o.parede==='fundo'?o.x:o.z)-(o.parede==='fundo'?q.x:q.z),o.y-q.y]}const al=(o.parede==='fundo'?q.x:q.z)+drag.jo[0],len=o.parede==='fundo'?c.rw:c.rd;o.pos=Math.min(Math.max(0,sn(al)),Math.max(0,len-L));o.y=Math.min(Math.max(0,sn(q.y+drag.jo[1])),c.rh-H);drag.moved=true;later(false);return}
+  if(o.type==='suspenso'){const D=+o.D||25,H=height(o);if(o.fix==='parede'){const pl=o.parede==='esq'?new THREE.Plane(new THREE.Vector3(1,0,0),-3):o.parede==='dir'?new THREE.Plane(new THREE.Vector3(1,0,0),-(c.rw-3)):new THREE.Plane(new THREE.Vector3(0,0,1),-3),q=ray.ray.intersectPlane(pl,hitPt);if(!q)return;const al=o.parede==='fundo'?q.x:q.z,len=o.parede==='fundo'?c.rw:c.rd;o.pos=Math.min(Math.max(0,sn(al-D/2)),len-D);o.y=Math.min(Math.max(0,sn(q.y-H/2)),c.rh-H)}
+   else{const q=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-o.y),hitPt);if(!q)return;o.x=Math.min(Math.max(0,sn(q.x-D/2)),c.rw-D);o.z=Math.min(Math.max(0,sn(q.z-D/2)),c.rd-D)}drag.moved=true;later(false);return}
+  const[w,d]=fp(o);
+  const fit=(cx,cz)=>[Math.min(Math.max(0,sn(cx-w/2)),Math.max(0,c.rw-w)),Math.min(Math.max(0,sn(cz-d/2)),Math.max(0,c.rd-d))];
+  if(PLACE.includes(o.type)){const stack=$('stack').checked;let target=null,bi=-1,hx=0,hz=0,landY;
+   if(stack){const up=new Set([o.id]);for(let i=0;i<4;i++)S.objs.forEach(x=>{if(up.has(x.apoio))up.add(x.id)});
+    for(const h of ray.intersectObjects(grp.children,true)){const id=h.object.userData.id;if(!id||h.object.userData.ghost||up.has(id))continue;const t=byId(id);if(t&&jw(t))continue;if(t&&PLACE.includes(t.type)){const B=box(t);if(B.w*B.d<w*d)continue;const L=levels(t),rc=cv.getBoundingClientRect(),sy=y=>{const v=new THREE.Vector3(h.point.x,y,h.point.z).project(cam);return rc.top+(1-v.y)/2*rc.height};
+     let li=-1,bd=t.y<1?Math.abs(sy(0)-e.clientY):1e9;L.forEach((lv,i)=>{const dd=Math.abs(sy(t.y+lv.y)-e.clientY);if(dd<bd){bd=dd;li=i}});
+     if(li>=0){target=t;bi=li;hx=h.point.x;hz=h.point.z}break}}}
+   let cx,cz;
+   if(target){const L=levels(target),B=box(target),cl=(v,a,len,sz)=>sz>=len?a+len/2:Math.min(Math.max(v,a+sz/2),a+len-sz/2);landY=target.y+L[bi].y;cx=cl(hx,B.x0,B.w,w);cz=cl(hz,B.z0,B.d,d);o.apoio=target.id;o.apoioN=bi}
+   else{landY=drag.wasOn?0:drag.py;
+    if(!stack&&drag.wasOn&&o.apoio){const sp=byId(o.apoio),q=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-o.y),hitPt);if(sp&&q){const B=box(sp);if(q.x>=B.x0&&q.x<=B.x0+B.w&&q.z>=B.z0&&q.z<=B.z0+B.d){landY=o.y;target=sp}}}
+    if(!target)o.apoio='';
+    const q=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-landY),hitPt);if(!q)return;cx=q.x;cz=q.z}
+   const[nx,nz]=fit(cx,cz);o.x=nx;o.z=nz;if(o.apoio)placeOn(o);else o.y=landY;
+   dragViz={id:o.id,lift:20,landY:o.y,target:target?target.id:'',w,d,cx:nx+w/2,cz:nz+d/2};drag.moved=true;later(false);return}
+  if(o.type==='luz'){const pl=y=>ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),hitPt);
+   if(o.fix==='parede'){const q=pl(o.y);if(!q)return;o.pos=Math.max(0,sn(o.parede==='fundo'?Math.min(q.x-10,c.rw-20):Math.min(q.z-7.5,c.rd-15)))}
+   else{let t=null;for(const h of ray.intersectObjects(grp.children,true)){const id=h.object.userData.id;if(!id||h.object.userData.ghost||id===o.id)continue;const x=byId(id);if(x&&PLACE.includes(x.type)){t=x;break}}
+    if(t)o.sobre=t.id;else{const y0=+o.y||0;o.sobre='';const q=pl(y0);if(!q)return;const[nx,nz]=fit(q.x,q.z);o.x=nx;o.z=nz;o.y=y0}}
+   drag.moved=true;later(false);return}
+  if(o.type==='isopor'&&!flat(o)){const P2=o.parede==='esq'?new THREE.Plane(new THREE.Vector3(1,0,0),-1):o.parede==='dir'?new THREE.Plane(new THREE.Vector3(1,0,0),-(c.rw-1)):new THREE.Plane(new THREE.Vector3(0,0,1),-1),q=ray.ray.intersectPlane(P2,hitPt);if(!q)return;const al=o.parede==='fundo'?q.x:q.z;
+   if(drag.jo===undefined)drag.jo=[(+o.pos||0)-al,(+o.y||0)-q.y];const len=o.parede==='fundo'?c.rw:c.rd;o.pos=Math.min(Math.max(0,sn(al+drag.jo[0])),Math.max(0,len-o.L));o.y=Math.min(Math.max(0,sn(q.y+drag.jo[1])),Math.max(0,c.rh-o.H));drag.moved=true;later(false);return}
+  const p=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-((+o.y||0)+drag.gy)),hitPt);if(!p)return;
+  const[nx,nz]=fit(p.x+drag.dx,p.z+drag.dz);
+  if(o.type==='isopor'){if(flat(o)){o.pos=nx;o.pos2=nz}else o.pos=+o.rot===90?nz:nx}
+  o.x=nx;o.z=nz;drag.moved=true;later(false)});
+ const end=e=>{if(!drag)return;ctl.enabled=true;cv.style.cursor='';const was=drag;drag=null;if(dragViz)drop();if(was.moved)renderEditor()};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{if(drag){ctl.enabled=true;drag=null;cv.style.cursor='';if(dragViz)drop()}});
+ (function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam)})();
+}
+const mats={};const mat=(col,op=1,em)=>mats[col+op+(em||'')]||(mats[col+op+(em||'')]=new THREE.MeshLambertMaterial({color:col,transparent:op<1,opacity:op,emissive:em||0x000000,depthWrite:op>=0.5}));
+const dashM=(col,op,ds)=>mats['d'+col+op+ds]||(mats['d'+col+op+ds]=new THREE.LineDashedMaterial({color:col,transparent:true,opacity:op,dashSize:ds,gapSize:ds*0.8}));
+const txC={};
+function txt(t,H,fg,bg){const k=t+'|'+fg+'|'+bg;if(!txC[k]){const fs=48,cv=document.createElement('canvas'),cx=cv.getContext('2d');cx.font=`700 ${fs}px system-ui,sans-serif`;const w=Math.ceil(cx.measureText(t).width)+24,h=fs+16;cv.width=w;cv.height=h;
+ cx.font=`700 ${fs}px system-ui,sans-serif`;if(bg){cx.fillStyle=bg;const r=12;cx.beginPath();cx.moveTo(r,0);cx.arcTo(w,0,w,h,r);cx.arcTo(w,h,0,h,r);cx.arcTo(0,h,0,0,r);cx.arcTo(0,0,w,0,r);cx.fill()}
+ cx.fillStyle=fg;cx.textBaseline='middle';cx.fillText(t,12,h/2+2);const tx=new THREE.CanvasTexture(cv);txC[k]={m:new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}),ar:w/h}}
+ const L=txC[k],sp=new THREE.Sprite(L.m);sp.scale.set(H*L.ar,H,1);sp.renderOrder=6;sp.raycast=()=>{};return sp}
+function dline(a,b,col,op,ds,grpTo){const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);const l=new THREE.Line(g,dashM(col,op,ds));l.computeLineDistances();grpTo.add(l);return l}
+function guides(){const c=C(),G=room,fs=Math.max(c.rw,c.rd,c.rh)/40,st=v=>v>=200?50:25;
+ for(let y=25;y<c.rh;y+=25){const maj=y%50===0;dline([0,y,0.4],[c.rw,y,0.4],maj?0x9fd3b5:0x6f9a82,maj?0.55:0.3,3,G);dline([0.4,y,0],[0.4,y,c.rd],maj?0x9fd3b5:0x6f9a82,maj?0.45:0.25,3,G);if(maj){const s1=txt(String(y),fs,'#d9efe2','rgba(16,28,22,.7)');s1.position.set(-fs*1.2,y,0.5);G.add(s1)}}
+ for(let x=50;x<c.rw;x+=50){dline([x,0,0.4],[x,c.rh,0.4],0x6f9a82,0.3,3,G);const s2=txt(String(x),fs*0.85,'#d9efe2','rgba(16,28,22,.7)');s2.position.set(x,-fs*0.9,0.5);G.add(s2)}
+ for(let z=50;z<c.rd;z+=50){dline([0.4,0,z],[0.4,c.rh,z],0x6f9a82,0.25,3,G);const s3=txt(String(z),fs*0.85,'#d9efe2','rgba(16,28,22,.7)');s3.position.set(0.5,-fs*0.9,z);G.add(s3)}
+ const sh=txt(`pé-direito ${fmt(c.rh,0)} cm`,fs,'#fff3c4','rgba(16,28,22,.8)');sh.position.set(-fs*3,c.rh,0.5);G.add(sh);
+ const o=byId(S.sel);if(!o||['cano','arco','bomba','chuveiro','timer'].includes(o.type))return;const B=box(o),col=0xf0c419,lab=(t,p)=>{const s4=txt(t,fs*0.95,'#1b1d1f','#f0c419');s4.position.set(...p);G.add(s4)};
+ const wall=jw(o)?o.parede:['janela','isopor','luz','suspenso'].includes(o.type)&&(o.parede&&(o.type!=='luz'||o.fix==='parede')&&(o.type!=='suspenso'||o.fix==='parede'))&&!(o.type==='isopor'&&flat(o))?o.parede:null;
+ if(wall==='fundo'||wall==='esq'||wall==='dir'){const al=wall==='fundo',zz=0.8,xx=wall==='dir'?c.rw-0.8:0.8,P3=(a,y)=>al?[a,y,zz]:[xx,y,a],a0=al?B.x0:B.z0,a1=al?B.x0+B.w:B.z0+B.d,len=al?c.rw:c.rd;
+  if(B.y0>0.5){dline(P3(a0,0),P3(a0,B.y0),col,1,2,G);lab(`${fmt(B.y0,0)} cm do chão`,P3(a0,B.y0/2))}
+  if(c.rh-B.y1>0.5){dline(P3(a1,B.y1),P3(a1,c.rh),col,1,2,G);lab(`${fmt(c.rh-B.y1,0)} cm até o teto`,P3(a1,(B.y1+c.rh)/2))}
+  if(a0>0.5){dline(P3(0,B.y0+(B.y1-B.y0)/2),P3(a0,B.y0+(B.y1-B.y0)/2),col,1,2,G);lab(`${fmt(a0,0)} cm do canto`,P3(a0/2,B.y0+(B.y1-B.y0)/2+fs))}
+  if(len-a1>0.5){dline(P3(a1,B.y0+(B.y1-B.y0)/2),P3(len,B.y0+(B.y1-B.y0)/2),col,1,2,G);lab(`${fmt(len-a1,0)} cm`,P3((a1+len)/2,B.y0+(B.y1-B.y0)/2+fs))}
+  lab(`${fmt(a1-a0,0)} × ${fmt(B.y1-B.y0,0)} cm`,P3((a0+a1)/2,B.y1+fs))}
+ else{const y=0.6;if(B.x0>0.5){dline([0,y,B.cz],[B.x0,y,B.cz],col,1,2,G);lab(`${fmt(B.x0,0)} cm da parede esquerda`,[B.x0/2,y+fs,B.cz])}
+  if(B.z0>0.5){dline([B.cx,y,0],[B.cx,y,B.z0],col,1,2,G);lab(`${fmt(B.z0,0)} cm da parede do fundo`,[B.cx,y+fs,B.z0/2])}
+  if(B.y0>0.5){dline([B.x0,0,B.z0+B.d],[B.x0,B.y0,B.z0+B.d],col,1,2,G);lab(`${fmt(B.y0,0)} cm do chão`,[B.x0,B.y0/2,B.z0+B.d])}
+  lab(`altura ${fmt(B.y1,0)} cm do chão`,[B.cx,B.y1+fs*1.2,B.cz])}}
+const lineM=(col,op)=>mats['l'+col+op]||(mats['l'+col+op]=new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op}));
+function clear(g){while(g.children.length){const m=g.children.pop();m.traverse(x=>x.geometry&&x.geometry.dispose())}}
+const labC={};
+function label(t,dim,maxW,maxH){const ls=t.split('\n'),k=t+(dim?'|d':'');if(!labC[k]){const fs=64,lh=fs*1.18,cv=document.createElement('canvas'),cx=cv.getContext('2d'),F=(i)=>`${i?600:700} ${i?fs*0.82:fs}px system-ui,sans-serif`;
+ let w=0;ls.forEach((l,i)=>{cx.font=F(i);w=Math.max(w,cx.measureText(l).width)});w=Math.ceil(w)+44;const h=Math.ceil(lh*ls.length)+26;cv.width=w;cv.height=h;
+ cx.fillStyle='rgba(16,28,22,.78)';const r=18;cx.beginPath();cx.moveTo(r,0);cx.arcTo(w,0,w,h,r);cx.arcTo(w,h,0,h,r);cx.arcTo(0,h,0,0,r);cx.arcTo(0,0,w,0,r);cx.fill();
+ cx.textBaseline='middle';cx.textAlign='center';ls.forEach((l,i)=>{cx.font=F(i);cx.fillStyle=i?'#cfe3d6':'#f4f7f4';cx.fillText(l,w/2,13+lh*(i+0.5)+2)});const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;
+ labC[k]={m:new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:dim?0.3:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),ar:w/h}}
+ const L=labC[k];let W=maxW,H=W/L.ar;if(H>maxH){H=maxH;W=H*L.ar}const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),L.m);m.raycast=()=>{};m.renderOrder=3;return m}
+function build3d(r,fit){if(!grp)return;clear(grp);clear(room);const c=C(),e=$('expl').value/100;
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(c.rw,c.rd),mat('#cfd6cc',0.55));fl.rotation.x=-Math.PI/2;fl.position.set(c.rw/2,0,c.rd/2);room.add(fl);
+ const bw=new THREE.Mesh(new THREE.PlaneGeometry(c.rw,c.rh),mat('#eef2ec',0.28));bw.position.set(c.rw/2,c.rh/2,0);room.add(bw);
+ const lw=new THREE.Mesh(new THREE.PlaneGeometry(c.rd,c.rh),mat('#eef2ec',0.2));lw.rotation.y=Math.PI/2;lw.position.set(0,c.rh/2,c.rd/2);room.add(lw);
+ const ol=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(c.rw,c.rh,c.rd)),lineM(0xc7d6cb,0.5));ol.position.set(c.rw/2,c.rh/2,c.rd/2);room.add(ol);
+ const gs=Math.max(c.rw,c.rd),gr=new THREE.GridHelper(gs,Math.round(gs/10),0x6f9a82,0x456b57);gr.position.set(gs/2,0.1,gs/2);room.add(gr);
+ if($('guides').checked)guides();
+ const byObj={};r.all.forEach(p=>(byObj[p.o.id]=byObj[p.o.id]||[]).push(p));
+ const tag=(m,id)=>{m.userData.id=id;return m};
+ for(const o of S.objs){if(o.type==='cano')continue;
+  let host=o;if(o.type==='arco'){host=byId(o.host);if(!host)continue}
+  const B=box(host),g=new THREE.Group();g.position.set(B.cx,host.y,B.cz);g.rotation.y=+host.rot===90?Math.PI/2:+host.rot===270?-Math.PI/2:0;
+  const sp=o.type==='arco'?0:e*30,selC=o.id===S.sel;
+  for(const p of byObj[o.id]||[]){let geo,mt,obj;
+   if(p.k==='ferro'){const cu=new THREE.CatmullRomCurve3(p.curve.map(q=>new THREE.Vector3(...q)));obj=tag(new THREE.Mesh(new THREE.TubeGeometry(cu,48,0.7,8,false),mat('#5d6166')),o.id);g.add(obj);continue}
+   if(p.k==='fio'){p.lines.forEach(([a,b])=>{const ge=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);g.add(new THREE.Line(ge,lineM(0xe8dcc0,0.9)))});continue}
+   if(p.k==='tambor'||p.k==='caixad'){const rr=p.size[0]/2;geo=new THREE.CylinderGeometry(rr,p.k==='caixad'?rr*0.85:rr,p.size[1],32);const hp=S.objs.some(x=>x.type==='bomba'&&x.em===o.id),op=hp?(byId(S.sel)?.type==='bomba'&&byId(S.sel).em===o.id?0.28:0.5):1;mt=mat(p.k==='caixad'?'#2f7fd0':p.col,op);if(hp)mt.depthWrite=false}
+   else if(p.k==='planta'){geo=new THREE.SphereGeometry(p.size[0]/2,12,8);mt=mat('#4f8f45')}
+   else if(p.k==='pvcj'){geo=new THREE.CylinderGeometry(5,5,p.size[0],20);mt=mat('#eef0f2')}
+   else if(p.k==='roda'){geo=new THREE.CylinderGeometry(p.size[0]/2,p.size[0]/2,p.size[2],16);mt=mat(p.col||'#26292c',p.col==='#cfd8dc'?0.85:1)}
+   else if(p.k==='tartbase'){geo=new THREE.CylinderGeometry(p.size[0]/2,p.size[0]/2,p.size[1],32);mt=mat('#4a4f55')}
+   else if(p.k==='furado'){const rr=p.size[1]/2,L=p.size[0];geo=new THREE.CylinderGeometry(rr,rr,L,16);mt=mat('#eef0f2');const n=Math.max(1,Math.floor(L/Math.max(2,+o.esp||10))),bb=byId(byId(o.cano)?.para),drop=bb?Math.max(4,o.y-box(bb).y1):20;
+    for(let i=0;i<n;i++){const u=-L/2+(i+0.5)*L/n,hp=p.ax==='x'?[u,p.pos[1]-rr,0]:[0,p.pos[1]-rr,u],hole=new THREE.Mesh(new THREE.SphereGeometry(Math.max(0.35,(+o.furo||3)/10),8,6),mat('#1b1d1f'));hole.position.set(...hp);g.add(tag(hole,o.id));const dr=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.6,drop,6,1,true),mat('#7fc8f0',0.35));dr.position.set(hp[0],hp[1]-drop/2,hp[2]);dr.userData.ghost=1;dr.userData.id=o.id;g.add(dr)}
+    for(const sgn of[-1,1]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(rr*1.25,rr*1.25,2,16),mat('#dfe3e6'));if(p.ax==='x'){cap.rotation.z=Math.PI/2;cap.position.set(sgn*(L/2+1),p.pos[1],0)}else{cap.rotation.x=Math.PI/2;cap.position.set(0,p.pos[1],sgn*(L/2+1))}g.add(tag(cap,o.id))}}
+   else if(p.k==='suspenso'){geo=new THREE.CylinderGeometry(p.size[0]/2,p.size[0]/2*0.7,p.size[1],24);mt=mat('#c46a3c')}
+   else if(p.k==='chuveiro'){geo=new THREE.CylinderGeometry(p.size[0]/2,p.size[0]/2*0.6,p.size[1],24);mt=mat('#c9ced3')}
+   else if(p.k==='pet'){geo=new THREE.CylinderGeometry(5,5,18,16);mt=mat('#a9dcec',0.7)}
+   else{geo=new THREE.BoxGeometry(...p.size);mt=p.k==='tabua'?mat(tones[(p.b||0)%tones.length]):p.k==='caibro'?mat('#c48a4c'):p.k==='metal'?mat('#9aa3a8'):p.k==='pote'?mat('#c46a3c'):p.k==='isopor'?(o.parede==='dir'||o.parede==='teto'?mat('#f3f5f7',0.3,0x8c9196):mat('#f3f5f7',1,0x8c9196)):p.k==='vidro'?mat('#cdeef8',0.25):p.k==='agua'?mat('#3aa0d8',0.45):p.k==='bomba'?mat('#26292c'):p.k==='luz'?mat('#2b2f33'):p.k==='timer'?mat('#e8e9ea'):p.k==='rodap'?mat('#9aa3a8'):p.k==='ripa'?mat('#c9783a'):p.k==='cachep'?mat('#d08a4c'):p.k==='terra'?mat('#5b3a22'):p.k==='jmold'?mat('#e9ecef'):p.k==='grade'?mat('#2b2f33'):mat('#5b3a22')}
+   const m=tag(new THREE.Mesh(geo,mt),o.id);const[x,y,z]=p.pos;if(p.k==='furado'){if(p.ax==='x')m.rotation.z=Math.PI/2;else m.rotation.x=Math.PI/2}if(p.k==='roda'||p.k==='pvcj')m.rotation.z=Math.PI/2;if(p.k==='planta')m.scale.y=p.size[1]/p.size[0];
+   m.position.set(x+Math.sign(Math.round(x))*sp*(Math.abs(x)>3?1:0),y+(p.name==='Fundo'||p.k==='terra'?-sp*0.3:0)+(p.name&&/Tampa|Tampo/.test(p.name)?sp:0),z+Math.sign(Math.round(z))*sp*(Math.abs(z)>3?1:0));
+   g.add(m);
+   if(['tabua','caibro','isopor','vidro'].includes(p.k)){const l=new THREE.LineSegments(new THREE.EdgesGeometry(geo),lineM(p.k==='vidro'?0x8fc3d6:0x5a3d12,0.6));l.position.copy(m.position);g.add(l)}
+   if(p.k==='suspenso'){const D=p.size[0],H=p.size[1],pl=new THREE.Mesh(new THREE.SphereGeometry(D*0.42,16,10),mat('#4f8f45'));pl.position.set(0,H+D*0.18,0);pl.scale.y=0.7;g.add(tag(pl,o.id));
+    if(o.fix==='parede'){const br=new THREE.Mesh(new THREE.BoxGeometry(3,3,D/2+6),mat('#5d6166'));br.position.set(0,H*0.6,0);if(o.parede==='esq'){br.rotation.y=Math.PI/2;br.position.x=-D/4-3}else if(o.parede==='dir'){br.rotation.y=Math.PI/2;br.position.x=D/4+3}else br.position.z=-D/4-3;g.add(tag(br,o.id))}
+    else{const top=c.rh-o.y;g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,top,0),new THREE.Vector3(0,H,0)]),lineM(0x3a3a3a,0.9)))}}
+   if(p.k==='chuveiro'||p.k==='furado'){const sz=p.k==='furado'?(p.ax==='x'?[p.size[0]+8,14,14]:[14,14,p.size[0]+8]):[p.size[0]+10,14,p.size[0]+10],px=new THREE.Mesh(new THREE.BoxGeometry(...sz),mat('#fff'));px.visible=false;px.position.set(0,p.pos[1],0);g.add(tag(px,o.id))}
+   if(p.k==='chuveiro'&&o.forma!=='furado'){const pp=byId(o.cano),bb=pp&&byId(pp.para),len=bb?Math.max(5,o.y-box(bb).y1):20,rr=p.size[0]/2;const cone=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr*1.9,len,24,1,true),mat('#7fc8f0',0.22));cone.position.set(0,-len/2,0);cone.userData.ghost=1;cone.userData.id=o.id;g.add(cone)}
+   if(p.k==='timer'){const d=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,0.6,20),mat('#2b2f33'));d.rotation.x=Math.PI/2;d.position.set(0,7,5.2);g.add(tag(d,o.id))}
+   if(p.k==='caixad'){const hp2=S.objs.some(x=>x.type==='bomba'&&x.em===o.id),lid=new THREE.Mesh(new THREE.CylinderGeometry(p.size[0]/2+1,p.size[0]/2+1,3,32),mat('#2a6fb8',hp2?0.5:1));lid.position.set(0,p.size[1]+1.5,0);g.add(tag(lid,o.id))}
+   if(p.k==='luz'){const face=new THREE.Mesh(new THREE.PlaneGeometry(18,13),mat('#fff3c4',1,0xffd86b));face.rotation.x=Math.PI/2;face.position.set(0,0.4,0);g.add(face);
+    const len=Math.max(15,Math.min(o.y-(byId(o.sobre)&&o.fix!=='parede'?box(byId(o.sobre)).y1:0),140));const cone=new THREE.Mesh(new THREE.ConeGeometry(len*0.55,len,24,1,true),mat('#ffe9a8',0.13));cone.position.set(0,-len/2,0);cone.userData.ghost=1;cone.userData.id=o.id;g.add(cone);
+    if(o.fix!=='parede'){const cl=c.rh-o.y-6;if(cl>0){const ca=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,cl,6),mat('#1b1d1f'));ca.position.set(0,6+cl/2,0);g.add(ca)}}}
+  }
+  if(o.type==='arco'){grp.add(g);if(selC){const bh=new THREE.BoxHelper(g,0xf08a5d);grp.add(bh)}continue}
+  if($('onlyq').checked&&+o.st!==1&&!(o.type==='arco'&&host&&+host.st===1))g.traverse(m=>{if(m.isMesh){m.material=mat('#9aa3a8',0.12);m.userData.ghost=1}else if(m.isLine)m.visible=false});
+  if(dragViz&&dragViz.id===o.id)g.position.y+=dragViz.lift;
+  grp.add(g);if(dragViz&&dragViz.lift>0&&dragViz.target===o.id)grp.add(new THREE.BoxHelper(g,0x7ee08a));else if(selC)grp.add(new THREE.BoxHelper(g,0xf08a5d))}
+ if(dragViz&&dragViz.lift>0){const v=dragViz,mk=new THREE.Mesh(new THREE.PlaneGeometry(v.w,v.d),mat('#4fd477',0.75));mk.rotation.x=-Math.PI/2;mk.position.set(v.cx,v.landY+0.6,v.cz);grp.add(mk);
+  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(v.cx,v.landY,v.cz),new THREE.Vector3(v.cx,v.landY+v.lift,v.cz)]),lineM(0x7ee08a,0.9));grp.add(ln)}
+ r.pipes.forEach(({o,r:rt})=>{if(!rt){if(o.id===S.sel){const a=byId(o.de)||byId(o.para);if(a){const B=box(a),m=new THREE.Mesh(new THREE.SphereGeometry(7,16,12),mat('#e74c3c',0.9,0x7a1010));m.position.set(B.cx,B.y1+14,B.cz);m.material.depthTest=false;m.renderOrder=7;grp.add(tag(m,o.id));const s2=txt('cano sem '+(!byId(o.para)?'chegada':'saída'),9,'#fff','#c0392b');s2.position.set(B.cx,B.y1+30,B.cz);grp.add(s2)}}return}const rad=o.dm/20,dim=$('onlyq').checked&&+o.st!==1,col=dim?'#9aa3a8':o.id===S.sel?'#ffd23f':(o.dm<=25?'#e9ecef':'#b0734a'),selP=o.id===S.sel&&!dim;
+  rt.segs.forEach(([u,v])=>{const L=Math.hypot(v[0]-u[0],v[1]-u[1],v[2]-u[2]);const cy=new THREE.Mesh(new THREE.CylinderGeometry(selP?rad*1.35:rad,selP?rad*1.35:rad,L,12),selP?mat(col,1,0x8a6a00):mat(col,dim?0.12:1));cy.position.set((u[0]+v[0])/2,(u[1]+v[1])/2,(u[2]+v[2])/2);
+   if(Math.abs(v[0]-u[0])>0.1)cy.rotation.z=Math.PI/2;else if(Math.abs(v[2]-u[2])>0.1)cy.rotation.x=Math.PI/2;grp.add(tag(cy,o.id))});
+  rt.pts.slice(1,-1).forEach(q=>{const s=new THREE.Mesh(new THREE.SphereGeometry(rad*(selP?1.6:1.25),12,8),selP?mat(col,1,0x8a6a00):mat(col,dim?0.12:1));s.position.set(...q);grp.add(tag(s,o.id))});
+  const tm=S.objs.find(x=>x.type==='timer'&&x.cano===o.id);if(tm){let tgt;if(rt.needPump&&rt.pump){const B=box(rt.pump);tgt=[B.cx,B.y1,B.cz]}else{const sg=rt.segs.find(([u,v])=>Math.hypot(v[0]-u[0],v[1]-u[1],v[2]-u[2])>14)||rt.segs[0],[u,v]=sg,m=[(u[0]+v[0])/2,(u[1]+v[1])/2,(u[2]+v[2])/2];const vb=new THREE.Mesh(new THREE.BoxGeometry(rad*2+5,rad*2+5,rad*2+5),mat('#26292c'));vb.position.set(...m);grp.add(tag(vb,tm.id));tgt=m}
+   const T=box(tm),a0=[T.cx,T.y0,T.z0+2.5],pts=[a0,[a0[0],a0[1],Math.max(a0[2],tgt[2])],[tgt[0],a0[1],Math.max(a0[2],tgt[2])],[tgt[0],a0[1],tgt[2]],tgt].map(q=>new THREE.Vector3(...q));grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineM(0x1b1d1f,0.95)))}
+  if(o.id===S.sel&&!dim)[['a','#2f7fd0'],['w','#f0c419'],['b','#3f8f4f']].filter(([h])=>!(h==='b'&&rt.sh)).forEach(([h,c])=>{const s=new THREE.Mesh(new THREE.SphereGeometry(Math.max(4,rad*2.6),16,12),mat(c,0.9,c));s.position.set(...rt.ends[h]);s.renderOrder=2;s.material.depthTest=false;s.userData.h=h;grp.add(tag(s,o.id))})});
+ for(const o of S.objs){if(!['tambor','aquario','caixad'].includes(o.type))continue;const B=box(o),dim=$('onlyq').checked&&+o.st!==1,lift=dragViz&&dragViz.id===o.id?dragViz.lift:0,h=B.y1-B.y0;
+  const fl=(FUNC[o.func]||FUNC.agua)[0],nn=s=>s.toLowerCase().trim(),t=o.type!=='tambor'?o.name:nn(fl).includes(nn(o.name))?fl:nn(o.name).includes(nn(fl))?o.name:`${o.name}\n${fl}`;
+  const round=o.type!=='aquario',nl=t.split('\n').length,mw=Math.max(B.w*(round?0.72:0.86),Math.min(34,B.w*0.95)),mh=Math.max(5,Math.min(h*(round?0.42:0.34),B.w*0.24*nl)),sp=label(t,dim,mw,mh);
+  sp.position.set(B.cx,B.y0+h*(o.type==='aquario'?0.5:0.62)+lift,B.z0+B.d+0.6);grp.add(sp)}
+ grp.updateMatrixWorld(true);
+ if(fit)view('iso');
+}
+function view(v){if(!cam)return;const c=C();let cx=c.rw/2,cz=c.rd/2,cy=60,b=Math.max(c.rw,c.rd,c.rh);
+ if(v==='sel'){const o=byId(S.sel);if(o&&o.type!=='cano'&&o.type!=='arco'){const B=box(o);cx=B.cx;cz=B.cz;cy=(B.y0+B.y1)/2;b=Math.max(B.w,B.d,B.y1-B.y0,40)*1.3}}
+ if(v!=='sel'&&cam.aspect>=1.25){cy=Math.min(c.rh*0.35,90);b*=0.84}
+ ctl.target.set(cx,cy,cz);
+ if(v==='top')cam.position.set(cx+0.01,cy+b*1.9,cz+0.01);else if(v==='front')cam.position.set(cx,cy+b*0.15,cz+b*1.8);else cam.position.set(cx+b*0.9,cy+b*0.85,cz+b*1.35);ctl.update()}
+
+function select(id){S.sel=id;renderEditor();renderAll(false)}
+let raf=0;function later(fit){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>renderAll(fit))}
+const nid=()=>'o'+(++S.seq);
+function addObj(t,extra){const o={id:nid(),type:t,st:1,rot:0,x:t==='isopor'?0:10,z:t==='isopor'?0:10,y:0,...JSON.parse(JSON.stringify(TYPES[t].d)),...extra};
+ if(!extra||!extra.name)o.name=TYPES[t].d.name+' '+(S.objs.filter(x=>x.type===t).length+1);
+ if(PLACE.includes(t)&&(!extra||extra.x===undefined)){const c=C(),[w,d]=fp(o);o.x=Math.max(0,Math.round(c.rw/2-w/2));o.z=Math.max(0,Math.round(c.rd/2-d/2))}
+ S.objs.push(o);return o}
+
+document.querySelectorAll('.add').forEach(a=>a.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;commit();let t=b.dataset.t;const sel=byId(S.sel),x={};if(t==='furado'){t='chuveiro';x.forma='furado'}
+ if(t==='cano'){const ps=S.objs.filter(o=>PLACE.includes(o.type));x.de=ps[0]?.id||'';x.para=ps[1]?.id||''}
+ if(t==='bomba'){const cs=S.objs.filter(o=>CONT.includes(o.type));if(!cs.length){$('warn').textContent='Adicione antes um aquário, uma caixa d\'água ou um tambor para colocar a bomba dentro.';return}
+  const h=sel&&CONT.includes(sel.type)?sel:cs[0],ok=PUMPS.find(p=>p[0]>=minFlow(h));if(!ok){$('warn').textContent=`Nenhuma bomba da lista atende ${h.name}.`;return}x.em=h.id;x.vz=ok[0]}
+ if(t==='chuveiro'||t==='timer'){const ps=S.objs.filter(o=>o.type==='cano'&&route(o)),free=ps.filter(o=>!S.objs.some(x=>x.type===t&&x.cano===o.id));if(!ps.length){$('warn').textContent='Adicione antes um cano ligando duas peças.';return}
+  const pp=sel&&sel.type==='cano'?sel:free.find(o=>['caixa','jardim'].includes(byId(o.para)?.type))||free[0]||ps[0];if(S.objs.some(x=>x.type===t&&x.cano===pp.id)){$('warn').textContent=`${pp.name} já tem ${t==='timer'?'um timer':'um chuveiro'}.`;return}x.cano=pp.id;if(t==='chuveiro')x.name=(x.forma==='furado'?'Cano com furos de ':'Chuveiro de ')+(byId(pp.para)?.name||'')}
+ if(t==='arco'){const hs=S.objs.filter(o=>o.type==='caixa'||o.type==='bancada');x.host=sel&&hs.includes(sel)?sel.id:hs[0]?.id||''}
+ if(t==='janela'){x.pos=Math.max(0,Math.round(C().rw/2-60))}
+ if(t==='jardim'){x.parede='fundo';x.pos=Math.max(0,Math.round(C().rw/2-30));x.y=60}
+ if(t==='suspenso'){x.x=Math.max(0,Math.round(C().rw/2-12));x.z=Math.max(0,Math.round(C().rd/2-12))}
+ if(t==='luz'){x.sobre=sel&&PLACE.includes(sel.type)?sel.id:'';x.y=200;x.x=Math.max(0,C().rw/2-10);x.z=Math.max(0,C().rd/2-7)}
+ select(addObj(t,x).id)}));
+$('warn').addEventListener('click',e=>{const b=e.target.closest('button[data-wsel]');if(!b)return;document.querySelector('.stabs button[data-st=pecas]')?.click();select(b.dataset.wsel);requestAnimationFrame(()=>$('editor').scrollIntoView({block:'nearest',behavior:'smooth'}))});
+$('objs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){select(b.dataset.id);requestAnimationFrame(()=>$('editor').scrollIntoView({block:'nearest',behavior:'smooth'}))}});
+$('editor').addEventListener('input',e=>{const o=byId(S.sel);if(!o)return;
+ if(e.target.dataset.pre!==undefined){const pr=PRE[o.type],i=e.target.value;if(i==='')o.vol='';else pr.set(o,pr.list[+i]);renderEditor();later(false);return}
+ const k=e.target.dataset.k;if(!k)return;
+ if(k==='apoio'){const[id,n]=e.target.value.split(':');o.apoio=id||'';o.apoioN=+n||0;const sp=byId(o.apoio);if(sp){const B=box(sp),[w,d]=fp(o);o.x=Math.max(0,Math.round(B.cx-w/2));o.z=Math.max(0,Math.round(B.cz-d/2));placeOn(o)}else o.y=0;renderEditor();later(false);return}
+ if(k==='dob'&&e.target.checked&&!(+o.hq>0))o.hq=2;
+ if((FIELDS[o.type]||[]).some(f=>f[0]===k&&f[2]==='numo')){o[k]=e.target.value===''?'':(parseFloat(e.target.value)||0);later(false);return}
+ o[k]=e.target.type==='checkbox'?e.target.checked:e.target.type==='number'?(parseFloat(e.target.value)||0):e.target.value;
+ if(['L','W','H','D','A','andares','n','col','pes','alt','cada'].includes(k))o[k]=Math.max(k==='pes'?0:1,o[k]);if(k==='nprat')o[k]=Math.min(3,Math.max(0,Math.round(o[k])));
+ if(PRE[o.type]&&['L','W','H','D','A'].includes(k)){o.vol='';const s=e.target.closest('.f').querySelector('[data-pre]');if(s)s.value=''}
+ if(k==='y')o.apoio='';
+ if(['em','sobre','fix','host','cano'].includes(k)){if(k==='em'){const h=byId(o.em),ok=h&&PUMPS.find(p=>p[0]>=minFlow(h));if(ok&&+o.vz<ok[0])o.vz=ok[0]}renderEditor()}
+ later(false)});
+$('editor').addEventListener('change',e=>{if(['name','W','cada','dura','forma','esp','furo','comp','parede','fix','tipo','rod','nrod','dob'].includes(e.target.dataset.k))renderEditor()});
+$('cmenu').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b||!cmO||b.disabled)return;if(performance.now()-cmT<180){e.preventDefault();return}
+ if(cmO.surf){const c=b.dataset.c;if(c==='close'){cmClose();return}if(c.startsWith('sel:')){cmClose();select(c.slice(4));return}if(c.startsWith('new:'))surfNew(c.slice(4),cmO.surf);return}
+ const o=byId(cmO.id);if(!o){cmClose();return}const c=b.dataset.c,[k0,k1,k2]=c.split(':');
+ if(c==='back'){cmOpen(o.id,cmO.cx,cmO.cy);return}
+ if(k0==='sub'){cmOpen(o.id,cmO.cx,cmO.cy,k1);return}
+ cmClose();if(S.sel!==o.id){S.sel=o.id;renderEditor()}
+ if(k0==='m'){document.querySelector(`#editor button[data-m="${k1}"]`)?.click();return}
+ if(k0==='add'){document.querySelector(`.add button[data-t="${k1}"]`)?.click();return}
+ if(k0==='put'){putOn(k1,o);return}
+ commit();
+ if(k0==='st')o.st=+k1;
+ else if(k0==='tog'){o[k1]=!o[k1];if(k1==='dob'&&o.dob&&!(+o.hq>0))o.hq=2}
+ else if(k0==='ry'){const rt=route(o);if(rt)o.ry=Math.max(0,Math.round(rt.ry+ +k1))}
+ else if(c==='rauto'){['ax','az','bx','bz','wx','wz','ry','ap','bp'].forEach(k=>delete o[k])}
+ else if(k0==='pre'){const pr=PRE[o.type];pr.set(o,pr.list[+k1])}
+ else if(k0==='set'){const f=(FIELDS[o.type]||[]).find(x=>x[0]===k1),num=(f&&(f[2]==='num'||f[2]==='pump'))||/^-?\d+(\.\d+)?$/.test(k2)&&typeof o[k1]==='number';o[k1]=num?+k2:k2;
+  if(PRE[o.type]&&['L','W','H','D','A'].includes(k1))o.vol='';
+  if(k1==='fix'&&k2==='parede'&&!o.parede)o.parede='fundo'}
+ else if(c==='q')qToggle(o.id);else if(c==='q1')qToggle(o.id,true);else if(c==='qa'){S.quotes.mode='all';$('qtb').dataset.keys=''}
+ renderEditor();later(false)});
+addEventListener('pointerdown',e=>{if(!$('cmenu').hidden&&!e.target.closest('#cmenu'))cmClose()},true);
+$('editor').addEventListener('click',e=>{const b=e.target.closest('button[data-m]'),o=byId(S.sel);if(!b||!o)return;commit();const m=b.dataset.m;
+ if(m==='del'){S.objs=S.objs.filter(x=>x!==o);S.objs.forEach(x=>{for(const k of['de','para','em','host','sobre','cano'])if(x[k]===o.id)x[k]=''});S.objs=S.objs.filter(x=>!(['chuveiro','timer'].includes(x.type)&&!x.cano)&&!(x.type==='bomba'&&!x.em)&&!(x.type==='arco'&&!x.host));S.sel=S.objs[0]?.id||null;renderEditor();renderAll(false);return}
+ if(m==='dup'){const n={...JSON.parse(JSON.stringify(o)),id:nid(),name:o.name+' (cópia)'};if(PLACE.includes(n.type)||n.type==='luz')n.x+=10;S.objs.push(n);select(n.id);return}
+ if(m==='pick-de'||m==='pick-para'){startPick(o.id,m.slice(5));return}
+ if(m==='pipe'){const n=addObj('cano',{de:o.id,para:'',name:'Cano de '+o.name});S.sel=n.id;renderEditor();renderAll(false);startPick(n.id,'para');return}
+ if(m==='lv+'||m==='lv-'){const sp=byId(o.apoio);if(sp){o.apoioN=Math.min(Math.max(0,lvIdx(o,sp)+(m==='lv+'?1:-1)),levels(sp).length-1);placeOn(o)}}
+ else if(o.type==='isopor'&&m!=='rot'){const c=C(),p=o.parede;if(m==='full'){const l=isoTile(p);if(l)S.sel=l.id}else if(m==='isocut'){const l=isoCut(o);if(l)S.sel=l.id}else if(m[1]==='x')o.pos=Math.max(0,(+o.pos||0)+(m[0]==='+'?5:-5));else o.y=Math.max(0,(+o.y||0)+(m[0]==='+'?5:-5))}
+ else if(m==='rot')o.rot=+o.rot===90?0:90;else{const ax=m[1],d=m[0]==='+'?5:-5;if(ax==='y')o.apoio='';o[ax]=Math.max(0,(+o[ax]||0)+d)}
+ renderEditor();renderAll(false)});
+['cfgR','cfgM'].forEach(id=>$(id).addEventListener('input',e=>{const k=e.target.dataset.c;if(!k)return;const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0)S.cfg[k]=k==='kerf'?v:Math.max(0.1,v);later(['rw','rd','rh'].includes(k))}));
+document.querySelector('.stabs').addEventListener('click',e=>{const b=e.target.closest('button[data-st]');if(!b)return;document.querySelectorAll('.stabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));document.querySelectorAll('.spane').forEach(p=>p.hidden=p.dataset.sp!==b.dataset.st)});
+$('expl').addEventListener('input',()=>later(false));
+document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('json').value);$('jmsg').textContent='Projeto copiado.'}catch(err){$('json').select();$('jmsg').textContent='Selecionei o texto, copie com o teclado.'}});
+$('loadj').addEventListener('click',()=>{try{const d=JSON.parse($('json').value);if(!d.objs||!d.cfg)throw 0;commit();S={...d,sel:d.objs[0]?.id||null,seq:d.seq||d.objs.length+1};migrate();renderCfg();renderAll(true);$('jmsg').textContent='Projeto carregado.'}catch(err){$('jmsg').textContent='Esse texto não parece um projeto deste simulador.'}});
+$('reset').addEventListener('click',()=>{commit();S=example();renderCfg();renderAll(true);$('jmsg').textContent='Exemplo restaurado.'});
+$('isoAll').addEventListener('click',()=>{const ex=S.objs.filter(o=>o.type==='isopor'&&['fundo','esq','dir'].includes(o.parede)).length;if(ex&&!confirm(`Já existem ${ex} placas de isopor nas paredes. Apagar e cobrir as 3 paredes com placas novas?`))return;commit();isoTile('fundo');isoTile('esq');select(isoTile('dir').id)});
+$('kit').addEventListener('click',()=>{commit();let tank=byId(S.sel);
+ if(!tank||!['aquario','caixad'].includes(tank.type))tank=addObj('caixad',{name:'Tanque dos peixes',vol:310,D:103,A:61,x:10,z:20,y:40});
+ let x=tank.x+box(tank).w+10;const z=tank.z;
+ const tb=(name,func,i)=>{const r=TAMB[i],o=addObj('tambor',{name,func,vol:r[0],D:r[1],A:r[2],x,z,y:0});x+=r[1]+10;return o};
+ const d=tb('Decantador','decant',7),f=tb('Filtro biológico','filtro',4),s=tb('Sump','sump',3);
+ const p=(name,de,para,dm,saida)=>addObj('cano',{name,de,para,dm,saida});
+ p('Tanque para decantador',tank.id,d.id,40,'topo');p('Decantador para filtro',d.id,f.id,40,'topo');p('Filtro para sump',f.id,s.id,40,'topo');p('Retorno ao tanque',s.id,tank.id,25,'fundo');
+ const need=box(tank).y1/100+0.3,pm=PUMPS.find(q=>q[1]>=need&&q[0]>=minFlow(s))||PUMPS[PUMPS.length-1];
+ addObj('bomba',{name:'Bomba do sump',em:s.id,vz:pm[0]});select(tank.id)});
+document.querySelector('.qq').addEventListener('click',e=>{const b=e.target.closest('button[data-qm]');if(!b)return;commit();const q=S.quotes;if(b.dataset.qm==='none'){q.mode='custom';q.ids=[]}else q.mode=b.dataset.qm;$('qtb').dataset.keys='';later(false)});
+$('qchips').addEventListener('click',e=>{const b=e.target.closest('button[data-qo]');if(!b)return;commit();const q=S.quotes,cur=new Set(qBase().map(o=>o.id)),id=b.dataset.qo;cur.has(id)?cur.delete(id):cur.add(id);q.mode='custom';q.ids=[...cur];$('qtb').dataset.keys='';later(false)});
+$('onlyq').addEventListener('change',()=>later(false));
+$('guides').addEventListener('change',()=>later(false));
+[0,1,2].forEach(i=>$('qs'+i).addEventListener('input',e=>{S.quotes.stores[i]=e.target.value||('Loja '+(i+1));later(false)}));
+$('qtb').addEventListener('input',e=>{const k=e.target.dataset.q;if(!k)return;const a=S.quotes.prices[k]||['','',''];a[+e.target.dataset.j]=e.target.value;S.quotes.prices[k]=a;later(false)});
+$('stb').addEventListener('change',e=>{const o=byId(e.target.dataset.st);if(!o)return;commit();o.st=+e.target.value;e.target.blur();later(false);renderEditor()});
+addEventListener('hashchange',tab);tab();
+$('pickx').addEventListener('click',endPick);
+$('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cmenu').hidden){cmClose();return}if(e.key==='Escape'&&pickMode){endPick();return}if((e.key==='Delete'||e.key==='Backspace')&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&location.hash!=='#cotacoes'&&byId(S.sel)){e.preventDefault();document.querySelector('#editor button[data-m=del]')?.click();return}});
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();redo()}});
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>
