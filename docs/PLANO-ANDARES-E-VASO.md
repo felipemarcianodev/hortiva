@@ -149,6 +149,7 @@
 - [x] README atualizado com o vaso e os andares.
 - [x] Conferência na stack isolada: os avisos, a lista de compras e os planos de corte por seção batem com o esperado. Ela mostrou que o título da aba Material somava as barras das estacas com os caibros; agora as "barras de outras seções" aparecem à parte.
 - [ ] Conferência visual do 3D (estacas, tampos, furo, travamento, arco por fora e luzes) no computador e no celular: o Chrome estava sem aceleração de GPU ("Não foi possível carregar o 3D") e a janela não encolheu para o tamanho do celular. Fazer com o Chrome reiniciado; o Felipe confere no próprio celular.
+- [x] Correção pedida pelo Felipe depois do fechamento: o cano com chuveiro ou com furos chegava sempre acima do último andar e não dava para molhar a terra embaixo da bancada. Agora o chuveiro tem o campo `nivel` ("Molha": a terra do canteiro ou um andar, padrão a terra). Embaixo de um andar, o cano entra pelo lado na altura do chuveiro, sem atravessar o tampo, e a altura fica limitada ao quadro do andar de cima. No último andar, ou num canteiro sem andares, vale o comportamento do protótipo.
 - [ ] Texto do fio extensor na lista de compras ("do teto ou da parede até a tomada") não cita a luz presa no canteiro.
 - **Pronto quando:** o CI passa com os E2E novos e o plano está marcado como executado.
 

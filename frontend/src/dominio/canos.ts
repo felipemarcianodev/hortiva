@@ -1,4 +1,4 @@
-import { box, porId, rodH } from './geometria';
+import { box, nivelDoChuveiro, porId, rodH } from './geometria';
 import type { Caixa3D, Contexto, Peca, Ponto, Rota } from './tipos';
 
 /** Eixo dominante de um vetor normal, como vetor unitário. */
@@ -28,12 +28,18 @@ export function route(ctx: Contexto, p: Peca): Rota | null {
   const ax = EA ? EA.p[0] : cl(A.cx + (+p.ax || 0), A.cx, A.w), az = EA ? EA.p[2] : cl(A.cz + (+p.az || 0), A.cz, A.d);
   const bx = EB ? EB.p[0] : cl(B.cx + (+p.bx || 0), B.cx, B.w), bz = EB ? EB.p[2] : cl(B.cz + (+p.bz || 0), B.cz, B.d);
   const sh = ctx.objs.find(x => x.type === 'chuveiro' && x.cano === p.id);
-  const by = sh ? B.y1 + Math.max(5, +sh.alt || 0) : EB ? EB.p[1] : B.y1;
+  // Canteiro com andares (Hortiva): o chuveiro molha a terra ou um andar e fica abaixo do tampo de cima, sem encostar no quadro.
+  const nv = sh ? nivelDoChuveiro(ctx, sh, b) : null, sobAndar = !!nv && nv.k < nv.an.n;
+  const by = nv
+    ? Math.min(B.y0 + (nv.k === 0 ? nv.an.borda : nv.an.tampos[nv.k - 1]) + Math.max(5, +sh!.alt || 0), sobAndar ? B.y0 + nv.an.tampos[nv.k] - ctx.cfg.tt - ctx.cfg.cs - ST - 2 : Infinity)
+    : sh ? B.y1 + Math.max(5, +sh.alt || 0) : EB ? EB.p[1] : B.y1;
   const oy = EA ? EA.p[1] : p.saida === 'topo' ? WL : A.y0;
   let y0: number, ry: number;
   if (EA) { y0 = oy; needPump = oy > WL + 0.5 || by > WL - 1; ry = needPump ? Math.max(A.y1, by) + 10 : Math.min(oy, by + 5); }
   else if (oy >= by + 1) { y0 = oy; ry = p.saida === 'topo' ? oy : Math.min(A.y0, by + 5); }
   else { needPump = true; y0 = A.y0 + 8; ry = Math.max(A.y1, by) + 10; }
+  // Embaixo de um andar, o cano entra pelo lado na altura do chuveiro, em vez de descer atravessando o tampo.
+  if (sobAndar && ry > by + ST) ry = by + ST;
   const auto = ry;
   if (num(p.ry)) ry = Math.max(0, +p.ry);
   if (!needPump && ry > Math.max(oy, WL) + 0.5) needPump = true;

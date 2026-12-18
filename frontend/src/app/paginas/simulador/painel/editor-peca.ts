@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
-  ALLOW, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, minFlow, peso, pumpOf, rodInfo,
+  ALLOW, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, minFlow, peso, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -80,6 +80,8 @@ export class EditorPecaComponent {
       .filter(f => o.type !== 'vaso' || o.formato !== 'pet' || !['D', 'A', 'mat'].includes(f[0]))
       .filter(f => o.type !== 'luz' || ((o.fix === 'andar' || !['nivel', 'afast'].includes(f[0])) && (o.fix === 'estaca' || f[0] !== 'estaca')))
       .filter(f => o.type !== 'arco' || f[0] !== 'nivel' || andaresDoCanteiro(S, objs.find(x => x.id === o.host) ?? o).n > 0)
+      .filter(f => o.type !== 'chuveiro' || f[0] !== 'nivel'
+        || !!nivelDoChuveiro(S, o, objs.find(x => x.id === objs.find(c => c.id === o.cano)?.para)))
       .filter(f => o.type !== 'chuveiro' || (o.forma === 'furado' ? f[0] !== 'diam' : !['comp', 'esp', 'furo'].includes(f[0])))
       .map(([k, l, t, opts]): CampoDoEditor => {
         const v = o[k];

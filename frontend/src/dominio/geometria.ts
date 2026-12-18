@@ -185,3 +185,15 @@ export function afastamentoDaLuz(o: Peca, h: Peca): number {
   const lim = Math.max(0, h.L / 2 - 10), v = o.afast === undefined || o.afast === '' ? h.L / 4 : +o.afast || 0;
   return Math.min(Math.max(-lim, v), lim);
 }
+
+/**
+ * Andar do canteiro que o chuveiro (ou o cano com furos) molha (Hortiva): 0 é a terra do canteiro, embaixo do andar 1.
+ * Padrão: a terra. Devolve null quando o destino do cano não é um canteiro com andares (vale o topo da peça, como no protótipo).
+ */
+export function nivelDoChuveiro(ctx: Contexto, sh: Peca, destino: Peca | undefined): { k: number; an: Andares } | null {
+  if (!destino || destino.type !== 'caixa') return null;
+  const an = andaresDoCanteiro(ctx, destino);
+  if (!an.n) return null;
+  const v = sh.nivel === undefined || sh.nivel === '' ? 0 : Math.round(+sh.nivel || 0);
+  return { k: Math.min(an.n, Math.max(0, v)), an };
+}

@@ -14,7 +14,7 @@ import { pecasDaCotacao } from './cotacao';
 import { cobrirComIsopor } from './isopor';
 import { route } from './canos';
 import { minFlow } from './calculos';
-import { andaresDoCanteiro, box, completarAndares, flat, fp, levels, lvIdx, oQueRecebe, placeOn } from './geometria';
+import { andaresDoCanteiro, box, completarAndares, flat, fp, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn } from './geometria';
 import { fmt } from './util';
 import type { Peca, Projeto, TipoPeca } from './tipos';
 
@@ -515,13 +515,16 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
       fsel('fix'); fsel('D');
       if (o.fix === 'parede') fsel('parede'); else sel('corda', 'Corda até o teto', [20, 40, 60, 80, 100].map(v => [v, v + ' cm']));
       break;
-    case 'chuveiro':
+    case 'chuveiro': {
       fsel('forma');
+      const cn = achar(S, o.cano), nv = nivelDoChuveiro(S, o, cn ? achar(S, cn.para) : undefined);
+      if (nv) sel('nivel', 'Molha', [[0, 'A terra do canteiro'], ...nv.an.tampos.map((_, k) => [k + 1, `O andar ${k + 1}`])]);
       if (o.forma === 'furado') { sel('esp', 'Distância entre furos', [5, 8, 10, 15, 20].map(v => [v, v + ' cm'])); fsel('furo'); }
       sel('alt', 'Altura acima da peça', [10, 20, 30, 40, 50, 60, 80].map(v => [v, v + ' cm']));
       if (!main[main.length - 1][2]) main[main.length - 1][2] = o.alt + ' cm';
       if (o.forma !== 'furado') fsel('diam');
       break;
+    }
     case 'timer':
       sel('cada', 'Liga a cada', [[15, '15 min'], [30, '30 min'], [60, '1 hora'], [120, '2 horas'], [240, '4 horas'], [360, '6 horas']]);
       sel('dura', 'Fica ligado', [[1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']]);
