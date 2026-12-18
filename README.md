@@ -10,13 +10,14 @@ O projeto nasce de um protótipo em HTML e three.js, que continua sendo a especi
 ## O que ele faz
 
 - **Montagem em 3D:** cômodo com as medidas que você der, peças arrastadas e empilhadas com o dedo ou o mouse, vistas 3D, de cima, de frente e da peça escolhida, réguas e menus de contexto em cada peça.
-- **Peças:** canteiros e vasos, bancadas com rodízios, estantes, arcos, aquário, caixa d'água, tambores, bombas, canos com chuveiro e timer, luzes, jardim vertical e isopor na parede.
+- **Peças:** canteiros, vasos (redondo, quadrado ou garrafa PET), bancadas com rodízios, estantes, arcos, aquário, caixa d'água, tambores, bombas, canos com chuveiro e timer, luzes, jardim vertical e isopor na parede.
+- **Canteiro com andares de bancada:** até 4 andares sobre estacas nos cantos, com reforço no meio, carga e capacidade estimada de cada andar, arco por fora, luz embaixo do andar ou presa na estaca, furo de drenagem com pingadeira e travamento em X. Avisa sobre tombamento, rodízios com água em cima e luz perto do furo ou da planta.
 - **Aquaponia:** o cano é traçado sozinho entre os recipientes, com alças para mudar a saída, a curva e a chegada; o Hortiva conta joelhos, luvas e flanges e calcula a bomba pela altura e pela vazão.
-- **Material:** plano de corte da madeira com a perda da serra, lista de compras, peso de cada peça e carga em cada rodízio, com avisos ligados à peça que tem o problema.
+- **Material:** plano de corte da madeira com a perda da serra, separado por seção (caibro, estacas e pingadeiras), lista de compras, peso de cada peça e carga em cada rodízio, com avisos ligados à peça que tem o problema.
 - **Cotações e status:** preço de cada item em até três lojas, com o menor destacado e o total por loja, e o status de cada peça, de "em cotação" a "em uso". O catálogo de preços vale para todos os projetos. No celular, cada item vira um cartão com as três lojas lado a lado.
 - **Projetos no servidor:** salvamento automático com histórico de versões, restauração de uma versão antiga, aviso quando duas abas mexem no mesmo projeto e exclusão com confirmação.
 - **Sem internet:** instala como app (PWA), abre sem rede e envia as mudanças quando a conexão volta.
-- **JSON do protótipo:** importa e exporta o mesmo formato do protótipo, sem perder nada.
+- **JSON do protótipo:** importa e exporta o mesmo formato do protótipo, sem perder nada. Projetos com vaso ou andares de bancada usam campos que o protótipo não conhece.
 
 ## Stack
 
