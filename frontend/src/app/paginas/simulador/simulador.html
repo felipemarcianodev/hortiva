@@ -3,11 +3,12 @@
   <app-painel />
   <div id="stage" class="palco" aria-label="Modelo 3D do espaço">
     <app-cena [resultado]="store.resultado()" [selecionadaId]="store.selecionadaId()" [opcoes]="store.opcoesDaCena()"
-      [enquadrar]="store.enquadrar()" [modoEscolha]="store.modoEscolha()" [foco]="store.foco()" (evento)="store.aplicarEvento($event)" />
+      [enquadrar]="store.enquadrar()" [modoEscolha]="store.modoEscolha()" [foco]="store.foco()" [descricao]="store.textoDaSelecao()" (evento)="store.aplicarEvento($event)" />
     @if (store.exemploVisivel()) { <div class="tag" id="extag">Exemplo inicial para você editar ou apagar</div> }
     <app-indicador-salvamento />
     <app-menu-contexto />
     <app-barra-escolha />
+    <p class="so-leitor" aria-live="polite" data-testid="anuncio-selecao">{{ store.textoDaSelecao() }}</p>
     <div class="aviso3d" role="status" aria-live="polite" [class.visivel]="!!store.aviso3d()">
       <span data-testid="aviso-3d">{{ store.aviso3d()?.texto }}</span>
       @if (store.aviso3d()?.desfazer) { <button type="button" data-testid="desfazer-aviso" (click)="store.desfazerPeloAviso()">Desfazer</button> }

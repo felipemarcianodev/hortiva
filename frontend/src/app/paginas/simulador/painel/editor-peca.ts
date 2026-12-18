@@ -19,6 +19,19 @@ export interface CampoDoEditor {
   dica?: string;
 }
 
+/** Seção do editor e os campos dela, com o rótulo sem a unidade e a unidade à parte (sufixo no campo). */
+export interface SecaoDoEditor { titulo: string; campos: Array<CampoDoEditor & { rotulo: string; unidade: string; medida: boolean }> }
+
+const POSICAO = new Set(['apoio', 'x', 'y', 'z', 'rot', 'pos', 'parede', 'fix', 'teto', 'afast', 'dist', 'ry', 'saida', 'alt', 'nivel']);
+const LIGACOES = new Set(['de', 'para', 'em', 'host', 'sobre', 'cano', 'chuveiro', 'vaso', 'caixa']);
+/** Unidade no fim do rótulo, como "Comprimento (cm)"; "(0 a 4)" não é unidade. */
+const UNIDADE = /\s*\(([A-Za-z/%°]{1,4})\)$/;
+
+export function separarUnidade(rotulo: string): { rotulo: string; unidade: string } {
+  const m = UNIDADE.exec(rotulo);
+  return m ? { rotulo: rotulo.slice(0, m.index), unidade: m[1] } : { rotulo, unidade: '' };
+}
+
 export interface BotaoDoEditor { m: string; rotulo: string; aria?: string; perigo?: boolean; atalho?: string }
 export interface DicaDoEditor { texto: string; erro?: boolean }
 
@@ -199,6 +212,7 @@ export class EditorPecaComponent {
     const id = this.store.selecionadaId();
     if (!id) return;
     this.digitado.set(c.k, el.value);
+    this.marcarValidade(c, el, POSICAO.has(c.k) || LIGACOES.has(c.k) ? false : true);
     this.store.alterarCampo(id, c.k, el.value, el.type === 'number' ? 'number' : 'texto');
   }
 
@@ -222,6 +236,8 @@ export class EditorPecaComponent {
 
   protected aoSairDoCampo(c: CampoDoEditor): void {
     this.digitado.delete(c.k);
+    // Ao sair, o campo volta a mostrar o valor guardado: a marca de inválido sai junto.
+    if (this.invalidos().has(c.k)) { const s = new Set(this.invalidos()); s.delete(c.k); this.invalidos.set(s); }
   }
 
   protected aoEscolherTamanho(ev: Event): void {
@@ -232,6 +248,26 @@ export class EditorPecaComponent {
   protected aoMudarStatus(ev: Event): void {
     const id = this.store.selecionadaId();
     if (id) this.store.alterarStatus(id, (ev.target as HTMLSelectElement).value);
+  }
+
+  /** Campos agrupados em Medidas, Posição e Ligações (a ordem dentro de cada seção é a do protótipo). */
+  protected readonly secoes = computed<SecaoDoEditor[]>(() => {
+    const g: Record<string, SecaoDoEditor['campos']> = { Medidas: [], 'Posição': [], 'Ligações': [] };
+    for (const c of this.campos()) {
+      const s = LIGACOES.has(c.k) ? 'Ligações' : POSICAO.has(c.k) ? 'Posição' : 'Medidas';
+      g[s].push({ ...c, ...separarUnidade(c.l), medida: s === 'Medidas' });
+    }
+    return Object.entries(g).filter(([, cs]) => cs.length).map(([titulo, campos]) => ({ titulo, campos }));
+  });
+
+  /** Campos com valor inválido enquanto a pessoa digita (vazio num campo obrigatório ou medida negativa). */
+  protected readonly invalidos = signal<ReadonlySet<string>>(new Set());
+
+  private marcarValidade(c: CampoDoEditor, el: HTMLInputElement, medida: boolean): void {
+    const v = el.value, ruim = el.validity?.badInput || (c.t === 'num' && v.trim() === '') || (medida && v !== '' && +v < 0);
+    const s = new Set(this.invalidos());
+    if (ruim) s.add(c.k); else s.delete(c.k);
+    this.invalidos.set(s);
   }
 
   /** Passo dos botões de mover, em cm. */

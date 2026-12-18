@@ -62,7 +62,8 @@ export class PainelComponent {
         ruim = !a || !b;
         via = a && b ? `${a} → ${b}` : '⚠ ' + (!a && !b ? 'sem saída e chegada' : !a ? 'sem saída' : 'sem chegada');
       }
-      return { id: o.id as string, nome: o.name as string, cor: STATUS[(+o.st || 1) - 1][1], via, ruim, ativa: o.id === sel };
+      const [status, cor] = STATUS[(+o.st || 1) - 1];
+      return { id: o.id as string, nome: o.name as string, cor, status, via, ruim, ativa: o.id === sel };
     });
   });
 
@@ -74,6 +75,18 @@ export class PainelComponent {
   });
 
   protected abrirAba(a: AbaDoPainel): void { this.store.aba.set(a); }
+
+  /** Setas, Home e End trocam de aba e levam o foco junto (padrão de abas do WAI-ARIA). */
+  protected aoTeclarNasAbas(e: KeyboardEvent): void {
+    const ids = this.abas.map(a => a.id), i = ids.indexOf(this.store.aba());
+    const j = e.key === 'ArrowRight' ? (i + 1) % ids.length : e.key === 'ArrowLeft' ? (i - 1 + ids.length) % ids.length
+      : e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.abrirAba(ids[j]);
+    (this.el.nativeElement as HTMLElement).querySelector<HTMLElement>(`#aba-${ids[j]}`)?.focus();
+  }
 
   protected mostrar(id: string): void {
     this.store.aba.set('pecas');

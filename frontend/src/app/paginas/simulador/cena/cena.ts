@@ -12,7 +12,7 @@ import type { NomeDaVista } from './superficie';
   selector: 'app-cena',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div #palco class="palco" role="img" aria-label="Modelo 3D do espaço de cultivo"></div>
+    <div #palco class="palco" role="img" [attr.aria-label]="'Modelo 3D do espaço de cultivo. ' + descricao()"></div>
     @if (semTresD()) {
       <p class="sem-3d" role="status">Não foi possível carregar o 3D. As listas continuam funcionando.</p>
     }
@@ -33,6 +33,8 @@ export class CenaComponent {
   readonly modoEscolha = input<ModoEscolha | null>(null);
   /** Cada pedido novo leva a câmera até a peça e pisca o realce. */
   readonly foco = input<{ id: string; n: number } | null>(null);
+  /** Complemento do rótulo para leitor de tela (a peça selecionada). */
+  readonly descricao = input('');
   readonly evento = output<EventoCena>();
 
   private readonly palco = viewChild.required<ElementRef<HTMLElement>>('palco');

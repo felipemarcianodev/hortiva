@@ -3,12 +3,13 @@
     <button type="button" id="undo" [disabled]="!store.podeDesfazer()" (click)="store.desfazer()" title="Desfazer (Ctrl+Z)" aria-keyshortcuts="Control+Z">← Desfazer</button>
     <button type="button" id="redo" [disabled]="!store.podeRefazer()" (click)="store.refazer()" title="Refazer (Ctrl+Y)" aria-keyshortcuts="Control+Y Control+Shift+Z">Refazer →</button>
   </div>
-  <div class="stabs" role="tablist">
+  <div class="stabs" role="tablist" aria-label="Partes do painel" (keydown)="aoTeclarNasAbas($event)">
     @for (a of abas; track a.id) {
-      <button type="button" role="tab" [attr.data-st]="a.id" [attr.aria-selected]="store.aba() === a.id" (click)="abrirAba(a.id)">{{ a.rotulo }}</button>
+      <button type="button" role="tab" [id]="'aba-' + a.id" [attr.data-st]="a.id" [attr.aria-selected]="store.aba() === a.id" aria-controls="painel-aba"
+        [attr.tabindex]="store.aba() === a.id ? 0 : -1" (click)="abrirAba(a.id)">{{ a.rotulo }}</button>
     }
   </div>
-
+  <div id="painel-aba" role="tabpanel" [attr.aria-labelledby]="'aba-' + store.aba()">
   @switch (store.aba()) {
     @case ('pecas') {
       <div class="spane">
@@ -25,7 +26,7 @@
         <div class="objs" id="objs" data-testid="lista-de-pecas">
           @for (p of pecas(); track p.id) {
             <button type="button" [attr.data-id]="p.id" [attr.aria-pressed]="p.ativa" [class.bad]="p.ruim" [class.eleg]="elegiveis().has(p.id)" (click)="store.selecionarEFocar(p.id)">
-              <span class="dot" aria-hidden="true" [style.background]="p.cor"></span>{{ p.nome }}@if (p.via) { <small class="via"> {{ p.via }}</small> }
+              <span class="dot" aria-hidden="true" [style.background]="p.cor"></span>{{ p.nome }}<span class="so-leitor">, {{ p.status }}</span>@if (p.via) { <small class="via"> {{ p.via }}</small> }
             </button>
           }
         </div>
@@ -46,6 +47,7 @@
       </div>
     }
   }
+  </div>
 
   <div class="warn" id="warn" role="status" data-testid="avisos">
     @if (store.mensagem()) { <p class="msg">{{ store.mensagem() }}</p> }

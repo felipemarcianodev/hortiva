@@ -68,3 +68,21 @@ test.describe('mover, girar e excluir pelo teclado', () => {
     await expect(page.locator('#objs button[data-id=b1]')).toBeVisible();
   });
 });
+
+test.describe('só com o teclado', () => {
+  test('seleciona pela lista com Enter, edita o campo com unidade e exclui com Delete', async ({ page }) => {
+    await abrirComProjeto(page, projeto(peca('b1', 'bancada', { name: 'Bancada', x: 60, z: 40 }), peca('t1', 'tambor', { name: 'Tambor', x: 200, z: 40 })));
+    await page.locator('#objs button[data-id=b1]').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#objs button[aria-pressed=true]')).toHaveAttribute('data-id', 'b1');
+    const l = page.locator('[data-k=L]');
+    await expect(l).toHaveAttribute('aria-label', 'Comprimento em cm');
+    await l.fill('-3');
+    await expect(l).toHaveAttribute('aria-invalid', 'true');
+    await l.fill('140');
+    await expect.poll(async () => (await pecaDe(page, 'b1')).L).toBe(140);
+    await page.locator('#objs button[data-id=b1]').focus();
+    await page.keyboard.press('Delete');
+    await expect(page.getByTestId('aviso-3d')).toHaveText('Peça excluída: Bancada');
+  });
+});

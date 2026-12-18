@@ -62,3 +62,9 @@
 .passo { display: flex; gap: 6px; align-items: center; margin-top: 12px; font-size: 14px; color: var(--mut);
   button { min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
   button[aria-checked=true] { background: var(--ink); border-color: var(--ink); color: var(--card); } }
+.f .secao { margin: 10px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.f .comunidade { position: relative; display: block; }
+.f .comunidade .un { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--mut); font-size: 13px; pointer-events: none; }
+.f .comunidade input { padding-right: 34px; }
+.f input[aria-invalid=true] { border-color: #c0392b; box-shadow: 0 0 0 1px #c0392b; }
+.f .erro { display: block; color: #c0392b; font-size: 13px; margin-top: 2px; }

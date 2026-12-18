@@ -40,8 +40,18 @@ describe('painel', () => {
       const { el } = await montar(EditorPecaComponent);
       const chaves = [...el.querySelectorAll('[data-k]')].map(e => e.getAttribute('data-k'));
       const esperadas = FIELDS['caixa'].map(f => f[0]).filter(k => !['nrod', 'hq', 'hl', 'hb', 'vao', 'esa', 'esb', 'meio', 'mea', 'meb', 'furo', 'trava'].includes(k));
-      expect(chaves).toEqual(['st', 'name', ...esperadas]);
+      // agrupados em seções: os mesmos controles, com Medidas antes de Posição
+      expect([...chaves].sort()).toEqual(['st', 'name', ...esperadas].sort());
+      expect([...el.querySelectorAll('h4.secao')].map(h => h.textContent)).toEqual(['Medidas', 'Posição']);
+      expect(chaves.indexOf('L')).toBeLessThan(chaves.indexOf('x'));
       expect(el.querySelector('h3')?.textContent).toContain('Canteiro');
+      expect(el.querySelector('h3')?.getAttribute('aria-live')).toBe('polite');
+      // unidade como sufixo do campo, fora do rótulo
+      const l = el.querySelector<HTMLInputElement>('[data-k=L]')!;
+      expect(l.closest('label')!.firstChild!.textContent!.trim()).toBe('Comprimento');
+      expect(l.parentElement!.querySelector('.un')?.textContent).toBe('cm');
+      expect(l.getAttribute('aria-label')).toBe('Comprimento em cm');
+      expect(l.getAttribute('min')).toBe('0');
       expect(el.querySelector<HTMLInputElement>('[data-k=L]')?.value).toBe('150');
       expect(el.querySelector<HTMLInputElement>('[data-k=fundo]')?.checked).toBe(true);
       expect(el.querySelector<HTMLSelectElement>('[data-k=rot]')?.value).toBe('0');
@@ -103,6 +113,34 @@ describe('painel', () => {
       expect(el.querySelector<HTMLInputElement>('[data-k=ry]')?.placeholder).toContain('automático');
       expect(el.querySelector('[data-m=pick-de]')).not.toBeNull();
       expect(el.textContent).toContain('A seta branca acima da curva muda a altura');
+    });
+
+    it('valor inválido marca o campo enquanto a pessoa digita e some ao sair', async () => {
+      store.selecionar('o1');
+      const { fx, el } = await montar(EditorPecaComponent);
+      const l = el.querySelector<HTMLInputElement>('[data-k=L]')!;
+      l.value = '-5';
+      l.dispatchEvent(new Event('input'));
+      fx.detectChanges();
+      expect(l.getAttribute('aria-invalid')).toBe('true');
+      expect(el.querySelector(`#${l.getAttribute('aria-describedby')}`)?.textContent).toContain('de 0 para cima');
+      l.value = '';
+      l.dispatchEvent(new Event('input'));
+      fx.detectChanges();
+      expect(el.querySelector('#erro-L')).not.toBeNull();
+      l.value = '120';
+      l.dispatchEvent(new Event('input'));
+      fx.detectChanges();
+      expect(l.getAttribute('aria-invalid')).toBeNull();
+      const x = el.querySelector<HTMLInputElement>('[data-k=x]')!;
+      x.value = '';
+      x.dispatchEvent(new Event('input'));
+      fx.detectChanges();
+      expect(el.querySelector('#erro-x')?.textContent).toBe('Digite um número.');
+      x.dispatchEvent(new Event('blur'));
+      fx.detectChanges();
+      expect(el.querySelector('#erro-x')).toBeNull();
+      el.querySelector<HTMLInputElement>('[data-k=L]')!.dispatchEvent(new Event('blur'));
     });
 
     it('tamanho pronto do tambor troca as medidas', async () => {
@@ -170,6 +208,24 @@ describe('painel', () => {
       fx.detectChanges();
       expect(store.selecionadaId()).toBe(alvo);
       expect(store.aba()).toBe('pecas');
+    });
+
+    it('abas: setas, Home e End trocam de aba e levam o foco; o conteúdo é o tabpanel da aba', async () => {
+      const { fx, el } = await montar(PainelComponent);
+      const lista = el.querySelector<HTMLElement>('[role=tablist]')!;
+      const tecla = (key: string) => { lista.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); fx.detectChanges(); };
+      tecla('ArrowRight');
+      expect(store.aba()).toBe('comodo');
+      expect(document.activeElement?.id).toBe('aba-comodo');
+      expect(el.querySelector('[role=tabpanel]')!.getAttribute('aria-labelledby')).toBe('aba-comodo');
+      tecla('End'); expect(store.aba()).toBe('mat');
+      tecla('ArrowRight'); expect(store.aba()).toBe('pecas');
+      tecla('ArrowLeft'); expect(store.aba()).toBe('mat');
+      tecla('Home'); expect(store.aba()).toBe('pecas');
+      tecla('a'); expect(store.aba()).toBe('pecas');
+      expect(el.querySelector('#aba-pecas')!.getAttribute('tabindex')).toBe('0');
+      expect(el.querySelector('#aba-mat')!.getAttribute('tabindex')).toBe('-1');
+      expect(el.querySelector('#objs button .so-leitor')!.textContent).toMatch(/^, ./);
     });
 
     it('desfazer e refazer seguem o estado; adicionar, kit e isopor usam os botões', async () => {
@@ -256,6 +312,50 @@ describe('painel', () => {
       fx.detectChanges();
       expect(store.menu()).toBeNull();
       expect(el.querySelector('.cmenu')).toBeNull();
+    });
+
+    it('teclado no menu: setas, Home e End; direita abre o submenu com Voltar no topo, esquerda volta ao item de origem; o foco volta para quem abriu', async () => {
+      const origem = document.createElement('button');
+      document.body.appendChild(origem);
+      origem.focus();
+      const { fx, el } = await montar(MenuContextoComponent);
+      store.aplicarEvento({ tipo: 'menuPeca', pecaId: 'o1', clienteX: 50, clienteY: 60 });
+      vi.spyOn(performance, 'now').mockReturnValue(store.menuAbertoEm + 1000);
+      await fx.whenStable();
+      fx.detectChanges();
+      await fx.whenStable();
+      const menu = el.querySelector<HTMLElement>('.cmenu')!;
+      const bs = () => [...el.querySelectorAll<HTMLButtonElement>('.cmenu button:not(:disabled)')];
+      const tecla = (key: string) => { menu.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); fx.detectChanges(); };
+      bs()[0].focus();
+      tecla('ArrowDown');
+      expect(document.activeElement).toBe(bs()[1]);
+      tecla('ArrowUp'); tecla('ArrowUp');
+      expect(document.activeElement).toBe(bs().at(-1));
+      tecla('Home');
+      expect(document.activeElement).toBe(bs()[0]);
+      tecla('End');
+      expect(document.activeElement).toBe(bs().at(-1));
+      tecla('x');
+      bs().find(b => b.dataset['c'] === 'sub:st')!.focus();
+      tecla('ArrowRight');
+      await fx.whenStable();
+      fx.detectChanges();
+      expect(bs()[0].dataset['c']).toBe('back');
+      tecla('ArrowLeft');
+      await fx.whenStable();
+      fx.detectChanges();
+      await fx.whenStable();
+      expect((document.activeElement as HTMLElement).dataset['c']).toBe('sub:st');
+      tecla('ArrowRight'); // não é submenu: nada
+      bs()[0].focus();
+      tecla('ArrowLeft'); // sem Voltar: nada
+      expect(store.menu()).not.toBeNull();
+      store.fecharMenu();
+      fx.detectChanges();
+      await fx.whenStable();
+      expect(document.activeElement).toBe(origem);
+      origem.remove();
     });
 
     it('menu da superfície mostra o título da parede', async () => {

@@ -17,6 +17,7 @@ class CenaFalsa {
   readonly enquadrar = input<number>(0);
   readonly modoEscolha = input<ModoEscolha | null>(null);
   readonly foco = input<{ id: string; n: number } | null>(null);
+  readonly descricao = input('');
   readonly evento = output<EventoCena>();
 }
 
@@ -36,9 +37,11 @@ describe('Simulador (página)', () => {
     store.selecionar(null);
     fx.detectChanges();
     expect(el.querySelector<HTMLButtonElement>('button[data-v=sel]')!.disabled).toBe(true);
+    expect(el.querySelector('[data-testid=anuncio-selecao]')!.textContent).toBe('Nenhuma peça selecionada');
     store.selecionar('o1');
     fx.detectChanges();
     expect(el.querySelector<HTMLButtonElement>('button[data-v=sel]')!.disabled).toBe(false);
+    expect(el.querySelector('[data-testid=anuncio-selecao]')!.textContent).toMatch(/^Peça selecionada: ./);
     // atalhos: o botão abre a lista e o Fechar fecha; Enter num botão não vira atalho
     el.querySelector<HTMLButtonElement>('[data-testid=abrir-atalhos]')!.click();
     fx.detectChanges();

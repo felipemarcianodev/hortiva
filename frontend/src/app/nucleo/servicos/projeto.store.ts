@@ -72,6 +72,11 @@ export class ProjetoStore {
   readonly aviso3d = signal<{ texto: string; n: number; desfazer?: boolean } | null>(null);
   /** Lista de atalhos do teclado (tecla "?"). */
   readonly ajudaDeAtalhos = signal(false);
+  /** Texto da seleção para leitor de tela (rótulo do 3D e anúncio ao selecionar). */
+  readonly textoDaSelecao = computed(() => {
+    const id = this.selecionadaId(), o = id ? this.projeto().objs.find(x => x.id === id) as { name?: string; type?: string } | undefined : undefined;
+    return o ? `Peça selecionada: ${(o.name || o.type || '').trim()}` : 'Nenhuma peça selecionada';
+  });
   /** Pedido para a câmera ir até uma peça (seleção pela lista, por um aviso ou peça nova). */
   readonly foco = signal<{ id: string; n: number } | null>(null);
   private contadorDeAvisos = 0;
@@ -790,6 +795,8 @@ export class ProjetoStore {
   /** Atalhos do protótipo: Esc, Delete e Backspace, Ctrl+Z, Ctrl+Y e Ctrl+Shift+Z. Devolve true se tratou a tecla. */
   aoTeclar(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'preventDefault'> & { altKey?: boolean }, alvoEditavel = false): boolean {
     if (e.key === 'Escape' && this.menu()) { this.fecharMenu(); return true; }
+    // Com o menu aberto, as teclas são do menu (setas andam pelos itens, não pela peça).
+    if (this.menu()) return false;
     if (e.key === 'Escape' && this.escolha()) { this.encerrarEscolha(); return true; }
     if (e.key === 'Escape' && this.ajudaDeAtalhos()) { this.ajudaDeAtalhos.set(false); return true; }
     if (e.key === 'Escape' && !alvoEditavel && this.selecionadaId()) { this.selecionar(null); return true; }

@@ -1,15 +1,15 @@
 @if (descrito(); as d) {
-  <div #caixa class="cmenu" role="menu" [style.left.px]="posicao().x" [style.top.px]="posicao().y" data-testid="menu-contexto">
+  <div #caixa class="cmenu" role="menu" [attr.aria-label]="d.titulo" [style.left.px]="posicao().x" [style.top.px]="posicao().y" data-testid="menu-contexto" (keydown)="aoTeclar($event)">
     <h4>{{ d.titulo }}</h4>
     @if (d.dica) { <p class="hint dica">{{ d.dica }}</p> }
-    @for (i of d.itens; track $index) {
+    @for (i of itens(); track $index) {
       @switch (i.tipo) {
         @case ('separador') { <hr> }
         @case ('titulo') { <h4>{{ i.rotulo }}</h4> }
         @default {
           <button type="button" [attr.role]="papel(i)" [attr.aria-checked]="i.marcado === undefined ? null : i.marcado" [attr.data-c]="i.acao"
             [class.del]="i.perigo" [disabled]="i.desabilitado" (click)="escolher(i, $event)">
-            @if (i.cor) { <span class="dot" [style.background]="i.cor"></span> }{{ i.rotulo }}
+            @if (i.cor) { <span class="dot" aria-hidden="true" [style.background]="i.cor"></span> }{{ i.rotulo }}
             @if (i.marcado) { <span class="r">✓</span> }
             @else if (i.direita || i.submenu) { <span class="r">{{ i.direita }}{{ i.direita && i.submenu ? ' ›' : i.submenu ? '›' : '' }}</span> }
           </button>
