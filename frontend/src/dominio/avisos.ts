@@ -1,6 +1,6 @@
 import { WOOD } from './constantes';
-import { box, height, levels, lvIdx, porId } from './geometria';
-import { minFlow, pumpOf, rodInfo } from './calculos';
+import { andaresDoCanteiro, box, height, levels, lvIdx, porId } from './geometria';
+import { cargasDosAndares, minFlow, pumpOf, rodInfo } from './calculos';
 import { route } from './canos';
 import type { Aviso, Contexto, Peca, Rota } from './tipos';
 import { fmt } from './util';
@@ -50,8 +50,21 @@ export function avisosDaPeca(ctx: Contexto, o: Peca): Aviso[] {
       ? `${o.name}: cheio pesa uns ${fmt(ri.kg, 0)} kg e o carrinho aguenta ${ri.r.kg} kg.`
       : `${o.name}: cheio pesa uns ${fmt(ri.kg, 0)} kg, então cada rodízio precisa aguentar ${fmt(ri.per, 0)} kg (contando que um fica meio no ar), e o escolhido aguenta ${ri.r.kg} kg.`));
   }
+  if (o.type === 'caixa') w.push(...avisosDosAndares(ctx, o));
   const B = box(ctx, o);
   if (B.x0 < 0 || B.z0 < 0 || B.x0 + B.w > c.rw + 0.1 || B.z0 + B.d > c.rd + 0.1 || B.y1 > c.rh + 0.1) w.push(aviso(o.id, `${o.name} passa dos limites do cômodo.`));
+  return w;
+}
+
+/** Andares de bancada do canteiro (Hortiva): reforço obrigatório a partir do 3º andar e carga acima da capacidade. */
+export function avisosDosAndares(ctx: Contexto, o: Peca): Aviso[] {
+  const a = andaresDoCanteiro(ctx, o), w: Aviso[] = [];
+  if (!a.n) return w;
+  if (a.n >= 3 && !a.meio) w.push(aviso(o.id, `${o.name}: com ${a.n} andares, ligue o reforço no meio (no mínimo 2 estacas no meio, de perna de 3 ou da metade dela).`));
+  cargasDosAndares(ctx, o).filter(c => !c.ok).forEach(c => w.push(aviso(o.id,
+    `${o.name}: o andar ${c.andar} leva uns ${fmt(c.kg, 0)} kg e aguenta uns ${fmt(c.capacidade, 0)} kg com tábuas de ${fmt(ctx.cfg.tt)} cm num vão de ${fmt(c.vao, 0)} cm. `
+    + (a.meio ? 'Tire peso desse andar ou use tábuas mais grossas.' : 'Ligue o reforço no meio ou tire peso desse andar.')
+    + ' A conta considera a carga espalhada: confira na montagem.')));
   return w;
 }
 

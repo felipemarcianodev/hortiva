@@ -138,6 +138,9 @@ export interface Parte {
   [campo: string]: unknown;
 }
 
+/** Carga de um andar de bancada do canteiro e a capacidade estimada dele, em kg; `vao` é o vão das tábuas em cm. */
+export interface CargaDoAndar { andar: number; kg: number; capacidade: number; vao: number; ok: boolean }
+
 export interface Corte {
   p?: Parte;
   o?: Peca;

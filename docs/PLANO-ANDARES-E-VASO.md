@@ -122,9 +122,11 @@
 - **Pronto quando:** um canteiro com 2 andares e estacas de 7 × 7 mostra as estacas no 3D, recebe um aquário no andar 1, e a lista de compras traz "Madeira 7 × 7 cm" com o plano de corte próprio; canteiro sem andares fica idêntico ao de antes (gabaritos).
 
 ### Fase 3 — Peso e capacidade
-- [ ] Carga por andar e capacidade (flexão e flecha), com e sem reforço.
-- [ ] Avisos 3 (3 andares sem reforço) e 4 (acima da capacidade).
-- [ ] Peso dos andares somado nos rodízios do canteiro.
+- [x] Carga por andar e capacidade (flexão e flecha), com e sem reforço (`cargasDosAndares`). O vão das tábuas é o comprimento menos as duas laterais e uma estaca (de centro a centro das estacas), e cai pela metade com o reforço.
+- [x] Avisos 3 (3 andares sem reforço) e 4 (acima da capacidade), com a sugestão certa para quem já tem reforço.
+- [x] Peso dos andares somado nos rodízios do canteiro (a madeira e as peças apoiadas já entram no peso).
+- [x] Editor do canteiro mostra a carga e a capacidade de cada andar.
+- Conferido à mão no teste: canteiro de 150 × 40 cm com tábua de 2,5 cm aguenta uns 105 kg por andar (manda a flecha); com reforço, uns 386 kg (manda a flexão). O aquário de 100 L (uns 142 kg com a madeira do andar) passa sem reforço e fica dentro com ele.
 - **Pronto quando:** um andar de 150 cm com aquário de 100 L passa do limite sem reforço e fica dentro com reforço, com os números conferidos à mão no teste.
 
 ### Fase 4 — Arco e luzes nos andares

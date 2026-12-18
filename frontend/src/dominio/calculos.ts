@@ -1,7 +1,7 @@
-import { PUMPS, RODS, VASO_MAT, VASO_PET } from './constantes';
-import { medidasDoVaso } from './geometria';
+import { MADEIRA_TAMPO, PUMPS, RODS, VASO_MAT, VASO_PET } from './constantes';
+import { andaresDoCanteiro, lvIdx, medidasDoVaso } from './geometria';
 import { parts } from './partes';
-import type { Barra, Contexto, Corte, InfoRodizio, Peca } from './tipos';
+import type { Barra, CargaDoAndar, Contexto, Corte, InfoRodizio, Peca } from './tipos';
 
 export const vol = (o: Peca): number =>
   o.vol ? +o.vol
@@ -67,4 +67,28 @@ export function pack(cuts: Corte[], stock: number, K: number): Barra[] {
     b.rem -= c.len + K; b.cuts.push(c); c.b = bins.indexOf(b);
   }
   return bins;
+}
+
+/**
+ * Carga e capacidade estimada de cada andar de bancada do canteiro (Hortiva).
+ * Carga: a madeira do andar mais tudo o que está apoiado nele. Capacidade: o menor valor entre a flexão
+ * das tábuas do tampo e a flecha de vão/200, com a carga espalhada sobre o vão entre as estacas
+ * (metade do vão com o reforço no meio).
+ */
+export function cargasDosAndares(ctx: Contexto, o: Peca): CargaDoAndar[] {
+  const a = andaresDoCanteiro(ctx, o);
+  if (!a.n) return [];
+  const T = ctx.cfg.tt, { tensao, modulo, flecha } = MADEIRA_TAMPO;
+  const vao = Math.max(1, (o.L - 2 * T - a.esa) / (a.meio ? 2 : 1)), W = Math.max(1, +o.W || 1);
+  const flexao = 8 * tensao * W * T ** 2 / (6 * vao);
+  const deflexao = 384 * modulo * (W * T ** 3 / 12) / (5 * flecha * vao ** 2);
+  const capacidade = Math.min(flexao, deflexao);
+  const madeira = parts(ctx, o).filter(p => (p.k === 'tabua' || p.k === 'caibro') && / do andar (\d+)$/.test(p.name || ''));
+  return a.tampos.map((_, k) => {
+    const n = k + 1, sufixo = ` do andar ${n}`;
+    const kgMadeira = madeira.filter(p => p.name!.endsWith(sufixo)).reduce((s, p) => s + p.size![0] * p.size![1] * p.size![2] * 0.00055, 0);
+    const kgPecas = ctx.objs.filter(x => x.apoio === o.id && x !== o && lvIdx(ctx, x, o) === n).reduce((s, x) => s + peso(ctx, x), 0);
+    const kg = kgMadeira + kgPecas;
+    return { andar: n, kg, capacidade, vao, ok: kg <= capacidade };
+  });
 }

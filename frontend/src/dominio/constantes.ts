@@ -38,6 +38,8 @@ export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> 
 /** Padrões dos andares de bancada do canteiro (Hortiva). Só entram na peça quando ela ganha andares. */
 export const ANDARES_PADRAO = { vao: 40, esa: 7, esb: 7, meio: false, mea: 3.5, meb: 7 };
 export const MAX_ANDARES = 4;
+/** Capacidade estimada dos tampos dos andares: pinus, com a margem de segurança já embutida (Hortiva). */
+export const MADEIRA_TAMPO = { tensao: 80, modulo: 100000, flecha: 200 };
 
 /** Vaso: material do vaso vazio, em kg por litro de volume do vaso (Hortiva, não existe no protótipo). */
 export const VASO_MAT: Record<string, [rotulo: string, kgPorLitro: number]> = {

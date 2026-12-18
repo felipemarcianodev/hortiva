@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
-  ALLOW, FIELDS, ONDE, PLACE, andaresDoCanteiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, minFlow, peso, pumpOf, rodInfo,
+  ALLOW, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, minFlow, peso, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -139,6 +139,14 @@ export class EditorPecaComponent {
           + (ri ? (ri.r.base ? ` O carrinho aguenta ${ri.r.kg} kg${ri.ok ? ', então está bom.' : ', então não aguenta.'}`
             : ` Cada rodízio carrega uns ${fmt(ri.per, 0)} kg e o escolhido aguenta ${ri.r.kg} kg${ri.ok ? ', então está bom.' : ', então não aguenta.'}`)
             + (o.type === 'aquario' ? ' Mova o aquário só vazio, porque o vidro pode trincar com a torção da base.' : '') : ''),
+      });
+    }
+    const cargas = o.type === 'caixa' ? cargasDosAndares(S, o) : [];
+    if (cargas.length) {
+      out.push({
+        texto: 'Carga dos andares (estimativa, com a carga espalhada): '
+          + cargas.map(c => `andar ${c.andar} com ${fmt(c.kg, 0)} de ${fmt(c.capacidade, 0)} kg${c.ok ? '' : ' (passou)'}`).join('; ') + '.',
+        ...(cargas.some(c => !c.ok) ? { erro: true } : {}),
       });
     }
     const al = ALLOW[o.type as TipoPeca];

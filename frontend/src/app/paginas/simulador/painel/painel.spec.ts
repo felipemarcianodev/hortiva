@@ -47,6 +47,16 @@ describe('painel', () => {
       expect(el.querySelector<HTMLSelectElement>('[data-k=rot]')?.value).toBe('0');
     });
 
+    it('canteiro com andares mostra a carga de cada andar e recebe aquário e vaso', async () => {
+      store.alterarCampo('o1', 'nband', '2', 'number');
+      store.selecionar('o1');
+      const { el } = await montar(EditorPecaComponent);
+      expect(el.textContent).toMatch(/Carga dos andares \(estimativa, com a carga espalhada\): andar 1 com \d+ de \d+ kg; andar 2 com \d+ de \d+ kg\./);
+      expect(el.textContent).toContain('Recebe: vaso, aquário, tambor, caixa d\'água, luz ou arco para trepadeira.');
+      expect(el.querySelector('[data-k=vao]')).not.toBeNull();
+      expect(el.querySelector('[data-k=mea]')).toBeNull();
+    });
+
     it('escolher a bomba mostra a lista de vazões e a dica do recipiente', async () => {
       store.selecionar('o7');
       const { el } = await montar(EditorPecaComponent);
