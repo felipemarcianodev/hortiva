@@ -24,3 +24,28 @@
   div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
   b { display: block; font-size: 26px; line-height: 1.1; }
   span { font-size: 14px; color: var(--mut); } }
+
+/* celular: cada item da tabela de preços vira um cartão, com os três preços lado a lado */
+@media (max-width: 640px) {
+  #qtable, #qtable tbody, #qtable tfoot { display: block; border: 0; background: none; }
+  #qtable thead { display: none; }
+  #qtable tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; align-items: end;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+  #qtable td { border: 0; padding: 0; background: none; }
+  #qtable td:first-child { grid-column: 1 / 3; align-self: start; }
+  #qtable td:nth-child(2) { text-align: right; align-self: start; }
+  #qtable td[colspan] { grid-column: 1 / -1; }
+  #qtable td[data-rotulo]::before { content: attr(data-rotulo); display: block; font-size: 12px; font-weight: 400; color: var(--mut);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; }
+  #qtable td.best { grid-column: 1 / -1; text-align: right; display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; }
+  #qtable td.best::before { margin: 0; }
+  #qtable td input { min-width: 0; }
+  #qtable tfoot tr { background: light-dark(#eef2ec, #1d2a22); }
+  #qtable tfoot td { white-space: normal; }
+  #qtable tfoot .hint { font-weight: 400; }
+  .tabela-status thead { display: none; }
+  .tabela-status tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; border-bottom: 1px solid var(--line); padding: 8px 10px; }
+  .tabela-status td { border: 0; padding: 0; }
+  .tabela-status td:nth-child(2) { text-align: right; color: var(--mut); font-size: 13px; }
+  .tabela-status td:nth-child(3) { grid-column: 1 / -1; }
+}

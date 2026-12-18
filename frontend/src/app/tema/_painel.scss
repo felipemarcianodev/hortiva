@@ -15,6 +15,8 @@
   button { flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; min-height: 40px; padding: 0 14px; font-size: 14px; }
   button[aria-pressed=true] { background: var(--acc); border-color: var(--acc); color: #fff; }
   button.bad { border-color: #c0392b; border-width: 2px; }
+  button.excluir-projeto { min-width: 40px; padding: 0; color: var(--mut); }
+  button.excluir-projeto:hover { color: #c0392b; border-color: #c0392b; }
   .via { font-size: 12px; opacity: .75; margin-left: 4px; } }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 #editor { margin-top: 14px; }

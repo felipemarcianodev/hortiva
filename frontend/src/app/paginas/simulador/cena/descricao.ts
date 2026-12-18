@@ -349,16 +349,36 @@ export function descreverCano(ctx: Contexto, o: Peca, rt: Rota | null, opc: Opco
   }
 
   if (selP) {
+    const ra = Math.max(4, rad * 2.6);
+    const posW = posicaoDaAlcaDaCurva(rt.ends, ra, !rt.sh);
     ([['a', '#2f7fd0'], ['w', '#f0c419'], ['b', '#3f8f4f']] as const)
       .filter(([h]) => !(h === 'b' && rt.sh))
       .forEach(([h, cor]) => {
         d.malhas.push({
-          id, geo: { t: 'esfera', r: Math.max(4, rad * 2.6), ws: 16, hs: 12 }, mat: { cor, op: 0.9, em: cor, semTesteProf: true },
-          pos: vet(rt.ends[h]), ordem: 2, alca: h,
+          id, geo: { t: 'esfera', r: ra, ws: 16, hs: 12 }, mat: { cor, op: 0.9, em: cor, semTesteProf: true },
+          pos: h === 'w' ? posW : vet(rt.ends[h]), ordem: 2, alca: h,
         });
       });
   }
   return d;
+}
+
+/**
+ * Posição em que a alça da curva é desenhada. Quando ela cai em cima da saída ou da chegada
+ * olhando de cima (mesmo x e z), é afastada para o lado, para que as três alças possam ser pegas.
+ * O arraste usa a diferença entre o ponto da curva e a alça desenhada, então o cano não pula.
+ */
+export function posicaoDaAlcaDaCurva(ends: { a: number[]; w: number[]; b: number[] }, raio: number, comChegada: boolean): Vet {
+  const w = ends.w;
+  const outras = comChegada ? [ends.a, ends.b] : [ends.a];
+  const perto = outras.find(p => Math.hypot(p[0] - w[0], p[2] - w[2]) < raio * 2);
+  if (!perto) return vet(w);
+  let dx = w[0] - ends.a[0], dz = w[2] - ends.a[2];
+  if (perto === ends.a || Math.hypot(dx, dz) < 1e-6) { dx = w[0] - ends.b[0]; dz = w[2] - ends.b[2]; }
+  let n = Math.hypot(dx, dz);
+  if (n < 1e-6) { dx = 1; dz = 0; n = 1; }
+  const k = (raio * 2.5) / n;
+  return [perto[0] + dx * k, w[1], perto[2] + dz * k];
 }
 
 /** Texto do rótulo de um recipiente: o nome (e a função, no tambor) quando não se repetem. */

@@ -15,9 +15,13 @@ import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
     <p class="hint">Projetos no servidor</p>
     <div class="objs" data-testid="lista-de-projetos">
       @for (p of store.projetosDoServidor(); track p.id) {
-        <button type="button" [attr.data-id]="p.id" [attr.aria-pressed]="p.id === store.projetoDoServidorId()" (click)="store.abrirProjeto(p.id)">
-          {{ p.nome }} <small class="via">versão {{ p.versao }}</small>
-        </button>
+        <span class="inline-flex items-center gap-1">
+          <button type="button" [attr.data-id]="p.id" [attr.aria-pressed]="p.id === store.projetoDoServidorId()" (click)="store.abrirProjeto(p.id)">
+            {{ p.nome }} <small class="via">versão {{ p.versao }}</small>
+          </button>
+          <button type="button" class="excluir-projeto" data-testid="excluir-projeto" [attr.data-id]="p.id"
+                  [attr.aria-label]="'Excluir o projeto ' + p.nome" title="Excluir projeto" (click)="store.excluirProjeto(p.id)">✕</button>
+        </span>
       } @empty {
         <p class="hint">Nenhum projeto no servidor ainda.</p>
       }

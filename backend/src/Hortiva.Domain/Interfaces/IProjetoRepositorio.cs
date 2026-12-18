@@ -10,4 +10,7 @@ public interface IProjetoRepositorio
     Task<Projeto?> ObterAsync(Guid id, CancellationToken cancellationToken = default);
 
     void Adicionar(Projeto projeto);
+
+    /// <summary>Marca o projeto para exclusão; as versões saem junto (cascata no banco).</summary>
+    void Remover(Projeto projeto);
 }

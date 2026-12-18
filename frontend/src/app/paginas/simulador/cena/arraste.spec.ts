@@ -79,6 +79,20 @@ describe('arraste', () => {
     expect(patchDoArraste(o, st)).toEqual({ wx: proj.cfg.rw, wz: 0 });
   });
 
+  it('bolinha da curva desenhada afastada guarda a distância até o ponto real', () => {
+    const proj = calcular(projetoCom(
+      peca('t1', 'tambor', { x: 10, z: 10 }),
+      peca('t2', 'tambor', { x: 200, z: 10 }),
+      peca('p1', 'cano', { de: 't1', para: 't2' }),
+    )).projeto;
+    const o = proj.objs[2];
+    const sem = iniciarArrasteCano(proj, o, 'w', [0, 0, 0], raioFalso({ x: 0, z: 0 }))!;
+    const centro: [number, number, number] = [sem.dx + 7, 0, sem.dz - 3];
+    const st = iniciarArrasteCano(proj, o, 'w', [0, 0, 0], raioFalso({ x: 0, z: 0 }), centro)!;
+    expect(st.dx).toBeCloseTo(-7, 6);
+    expect(st.dz).toBeCloseTo(3, 6);
+  });
+
   it('bolinha da chegada grava bp com o eixo dominante da normal', () => {
     const proj = calcular(projetoCom(
       peca('t1', 'tambor', { x: 10, z: 10 }),

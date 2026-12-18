@@ -29,6 +29,13 @@ public class ProjetosController(IProjetoAppService appService) : ControllerBase
     public async Task<IActionResult> Abrir(Guid id, CancellationToken cancellationToken) =>
         this.Responder(await appService.AbrirAsync(id, cancellationToken));
 
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Excluir(Guid id, CancellationToken cancellationToken)
+    {
+        var resultado = await appService.ExcluirAsync(id, cancellationToken);
+        return resultado.Sucesso ? NoContent() : this.Erro(resultado.Erro!);
+    }
+
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Salvar(Guid id, [FromBody] SalvarProjetoRequest? requisicao, CancellationToken cancellationToken) =>
         this.Responder(await appService.SalvarAsync(id, requisicao, cancellationToken));

@@ -243,9 +243,10 @@ export class ControladorCena {
     if (o.type === 'cano') {
       this.selecionar(o.id);
       const alca = (hh ? hh.object.userData['h'] : 'w') as 'a' | 'w' | 'b';
-      const st = iniciarArrasteCano(this.contexto, o, alca, [hit.point.x, hit.point.y, hit.point.z], this.raio(e.clientX, e.clientY));
+      // A alça pode estar desenhada afastada do ponto real (ver posicaoDaAlcaDaCurva).
+      const c = hh?.object.getWorldPosition(new Vector3());
+      const st = iniciarArrasteCano(this.contexto, o, alca, [hit.point.x, hit.point.y, hit.point.z], this.raio(e.clientX, e.clientY), c && [c.x, c.y, c.z]);
       if (!st) return;
-      if (hh) { st.dx = 0; st.dz = 0; }
       this.comecarArraste(o.id, st, e);
       return;
     }

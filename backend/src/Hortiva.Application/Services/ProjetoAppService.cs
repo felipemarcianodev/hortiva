@@ -43,6 +43,15 @@ public class ProjetoAppService(
         return projeto is null ? NaoEncontrado<ProjetoDto>() : Resultado<ProjetoDto>.Ok(Mapear(projeto));
     }
 
+    public async Task<Resultado<bool>> ExcluirAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var projeto = await projetos.ObterAsync(id, cancellationToken);
+        if (projeto is null) return NaoEncontrado<bool>();
+        projetos.Remover(projeto);
+        await unidadeDeTrabalho.SalvarAsync(cancellationToken);
+        return Resultado<bool>.Ok(true);
+    }
+
     public async Task<Resultado<ProjetoDto>> SalvarAsync(Guid id, SalvarProjetoRequest? requisicao, CancellationToken cancellationToken = default)
     {
         var erro = ValidarNomeEDados(requisicao?.Nome, requisicao?.Dados ?? default);

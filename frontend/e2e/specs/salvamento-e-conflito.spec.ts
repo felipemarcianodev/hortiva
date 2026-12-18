@@ -1,6 +1,6 @@
 import { test, expect } from '../apoio/base';
 import { abrirComProjeto, esperarSalvo, estado, indicador, peca, projeto } from '../apoio/cena';
-import { esperarVinculo, projetoNoServidor } from '../apoio/servidor';
+import { esperarVinculo, lerVinculo, projetoNoServidor } from '../apoio/servidor';
 
 const adicionar = (page: import('@playwright/test').Page, tipo: string) => page.locator(`.add button[data-t="${tipo}"]`).click();
 const total = async (page: import('@playwright/test').Page) => (await estado(page))?.objs.length;
@@ -93,5 +93,23 @@ test.describe('duas páginas no mesmo projeto', () => {
     expect(servidor.dados.objs.map(o => o.type).sort()).toEqual(['caixa', 'tambor']);
     const versoes = (await (await request.get(`/api/projetos/${v.id}/versoes`)).json()) as unknown[];
     expect(versoes.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+test.describe('excluir projeto', () => {
+  test('excluir o projeto aberto apaga no servidor e o app passa a salvar em outro projeto', async ({ page, request }) => {
+    await abrirComProjeto(page, projeto(peca('c1', 'caixa', { x: 20, z: 20 })));
+    const v = await esperarVinculo(page);
+    const lixeira = page.locator(`[data-testid=excluir-projeto][data-id="${v.id}"]`);
+    await expect(lixeira).toBeVisible();
+
+    await lixeira.click();
+    await expect(page.getByTestId('confirmar')).toHaveText('Excluir projeto');
+    await page.getByTestId('confirmar').click();
+
+    await expect.poll(async () => (await request.get(`/api/projetos/${v.id}`)).status()).toBe(404);
+    await expect.poll(async () => (await lerVinculo(page))?.id).not.toBe(v.id);
+    await expect(page.locator(`[data-testid=excluir-projeto][data-id="${v.id}"]`)).toHaveCount(0);
+    await esperarSalvo(page);
   });
 });

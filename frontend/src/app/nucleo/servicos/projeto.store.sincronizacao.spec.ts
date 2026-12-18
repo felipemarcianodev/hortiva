@@ -294,6 +294,51 @@ describe('ProjetoStore: sincronização com o servidor', () => {
       put().flush(servidor(2));
     });
 
+    it('excluir outro projeto pede confirmação, faz DELETE e tira da lista sem trocar o aberto', () => {
+      store.projetosDoServidor.set([
+        { id: ID, nome: 'Meu projeto', versao: 1, atualizadoEm: 'x' }, { id: OUTRO, nome: 'Outro', versao: 2, atualizadoEm: 'x' },
+      ]);
+      store.excluirProjeto(OUTRO);
+      http.expectNone(r => r.method === 'DELETE');
+      expect(store.confirmacao()?.texto).toContain('"Outro"');
+      store.confirmacao()!.aoConfirmar();
+      http.expectOne(r => r.method === 'DELETE' && r.url === `/api/projetos/${OUTRO}`).flush(null, { status: 204, statusText: 'No Content' });
+      expect(store.projetosDoServidor().map(p => p.id)).toEqual([ID]);
+      expect(store.projetoDoServidorId()).toBe(ID);
+      expect(store.mensagemDoProjeto()).toBe('Projeto "Outro" excluído.');
+    });
+
+    it('excluir o projeto aberto abre o mais recente dos que sobraram', () => {
+      store.projetosDoServidor.set([
+        { id: ID, nome: 'Meu projeto', versao: 1, atualizadoEm: 'x' }, { id: OUTRO, nome: 'Outro', versao: 2, atualizadoEm: 'x' },
+      ]);
+      store.adicionar('caixa');
+      store.excluirProjeto(ID);
+      store.confirmacao()!.aoConfirmar();
+      vi.advanceTimersByTime(5000);
+      http.expectNone(r => r.method === 'PUT');
+      http.expectOne(r => r.method === 'DELETE' && r.url === `/api/projetos/${ID}`).flush(null, { status: 204, statusText: 'No Content' });
+      http.expectOne(`/api/projetos/${OUTRO}`).flush(servidor(2, { id: OUTRO, nome: 'Outro', dados: dados(9) }));
+      expect(store.projetoDoServidorId()).toBe(OUTRO);
+      expect(store.projeto().seq).toBe(9);
+    });
+
+    it('excluir o único projeto cria um projeto novo; falha no DELETE só mostra a mensagem', () => {
+      store.projetosDoServidor.set([{ id: ID, nome: 'Meu projeto', versao: 1, atualizadoEm: 'x' }]);
+      store.excluirProjeto(ID);
+      store.confirmacao()!.aoConfirmar();
+      http.expectOne(r => r.method === 'DELETE').flush({ codigo: 'nao-encontrado', mensagem: 'Projeto não encontrado.' }, { status: 404, statusText: 'Not Found' });
+      expect(store.mensagemDoProjeto()).toBe('Projeto não encontrado.');
+      expect(store.projetoDoServidorId()).toBe(ID);
+      store.excluirProjeto(ID);
+      store.confirmacao()!.aoConfirmar();
+      http.expectOne(r => r.method === 'DELETE').flush(null, { status: 204, statusText: 'No Content' });
+      const r = http.expectOne(x => x.method === 'POST' && x.url === '/api/projetos');
+      r.flush(servidor(1, { id: OUTRO, nome: 'Novo projeto', dados: { ...dados(1), objs: [] } }), { status: 201, statusText: 'Created' });
+      expect(store.projetoDoServidorId()).toBe(OUTRO);
+      expect(store.projetosDoServidor()).toEqual([]);
+    });
+
     it('criar novo projeto faz POST e abre o projeto vazio', () => {
       store.criarNovoProjeto();
       const r = http.expectOne(x => x.method === 'POST' && x.url === '/api/projetos');

@@ -48,12 +48,16 @@ export function iniciarArrastePeca(ctx: Contexto, o: Peca, ponto: Vet): EstadoAr
   return { py: o.y, wasOn: !!o.apoio, gy: Math.max(0, ponto[1] - o.y), dx: B0.cx - ponto[0], dz: B0.cz - ponto[2], moved: false };
 }
 
-/** Estado inicial do arraste de uma bolinha do cano; `corpo` é verdadeiro quando se toca o cano em vez da bolinha. */
-export function iniciarArrasteCano(ctx: Contexto, o: Peca, alca: 'a' | 'w' | 'b', ponto: Vet, raio: Raio | null): EstadoArraste | null {
+/**
+ * Estado inicial do arraste de uma bolinha do cano. Sem `centroDaAlca`, tocou-se o corpo do cano e
+ * ele acompanha o dedo sem pular; com ele, a bolinha tocada vai para baixo do dedo, mantendo a
+ * distância entre a bolinha desenhada e o ponto real (que só existe quando a alça foi afastada).
+ */
+export function iniciarArrasteCano(ctx: Contexto, o: Peca, alca: 'a' | 'w' | 'b', ponto: Vet, raio: Raio | null, centroDaAlca?: Vet): EstadoArraste | null {
   const rt = route(ctx, o);
   if (!rt) return null;
   const hy = alca === 'w' ? rt.ry : rt.ends[alca][1];
-  const q = raio?.plano('y', hy) ?? ponto;
+  const q = centroDaAlca ?? raio?.plano('y', hy) ?? ponto;
   return { cano: alca, hy, py: 0, wasOn: false, gy: 0, dx: rt.ends[alca][0] - q[0], dz: rt.ends[alca][2] - q[2], moved: false };
 }
 

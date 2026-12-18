@@ -668,6 +668,40 @@ export class ProjetoStore {
     });
   }
 
+  /**
+   * Exclui um projeto do servidor, depois de confirmar. Se for o projeto aberto, abre o mais recente
+   * dos que sobraram ou, se não sobrar nenhum, cria um projeto novo.
+   */
+  excluirProjeto(id: string): void {
+    const nome = this.projetosDoServidor().find(p => p.id === id)?.nome ?? 'este projeto';
+    this.pedirConfirmacao({
+      titulo: 'Excluir projeto',
+      texto: `O projeto "${nome}" e todas as versões dele serão apagados do servidor. Isso não pode ser desfeito. Excluir?`,
+      rotuloConfirmar: 'Excluir projeto',
+      aoConfirmar: () => {
+        const eraOAberto = id === this.vinculo?.id;
+        if (eraOAberto) this.cancelarTemporizadores();
+        this.api.excluir(id).subscribe({
+          next: () => {
+            const restantes = this.projetosDoServidor().filter(p => p.id !== id);
+            this.projetosDoServidor.set(restantes);
+            if (!eraOAberto) { this.mensagemDoProjeto.set(`Projeto "${nome}" excluído.`); return; }
+            const proximo = restantes[0];
+            const abrir = proximo ? this.api.obter(proximo.id) : this.api.criar('Novo projeto', carregarProjeto({ cfg: {}, objs: [], seq: 1 }) as unknown as DadosDoProjeto);
+            abrir.subscribe({
+              next: r => { this.geracao++; this.aplicarDoServidor(r); this.mensagemDoProjeto.set(`Projeto "${nome}" excluído.`); },
+              error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
+            });
+          },
+          error: (e: ErroDaApi) => {
+            if (eraOAberto && this.sujo) this.agendarSalvar();
+            this.mensagemDoProjeto.set(e.mensagem);
+          },
+        });
+      },
+    });
+  }
+
   /** Restaura uma versão antiga: o servidor grava uma versão nova com aqueles dados. */
   restaurarVersao(versaoId: string): void {
     const v = this.vinculo;

@@ -83,3 +83,20 @@ test.describe('aba de cotações', () => {
     await expect(page.locator('#qtb tr[data-chave^="tabua|"]')).toHaveCount(0);
   });
 });
+
+test.describe('aba de cotações no celular', () => {
+  test.use({ viewport: { width: 360, height: 780 }, hasTouch: true });
+
+  test('cada item vira um cartão com os três preços à vista, sem rolar para o lado', async ({ page }) => {
+    await abrirComProjeto(page, projeto(peca('c1', 'caixa', { x: 20, z: 20 })));
+    await abrirCotacoes(page);
+
+    await expect(page.locator('#qtable thead')).toBeHidden();
+    const linha = page.locator('#qtb tr[data-chave^="tabua|"]');
+    await linha.scrollIntoViewIfNeeded();
+    for (const j of [0, 1, 2]) await expect(linha.locator(`input[data-j="${j}"]`)).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    const larguraDoStatus = await page.locator('#stb select').first().evaluate(e => e.getBoundingClientRect().width);
+    expect(larguraDoStatus).toBeGreaterThan(200);
+  });
+});

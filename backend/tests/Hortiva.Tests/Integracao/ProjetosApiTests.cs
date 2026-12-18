@@ -362,6 +362,33 @@ public class ProjetosApiTests(HortivaApiFactory factory)
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, resposta.StatusCode);
     }
 
+    // ---------- DELETE /api/projetos/{id} ----------
+
+    [Fact]
+    public async Task Delete_ProjetoExistente_Retorna204ERemoveProjetoEVersoes()
+    {
+        var id = Id(await CriarAsync("Para excluir"));
+        Assert.Equal(1, await ContarVersoesNoBancoAsync(id));
+
+        var resposta = await _cliente.DeleteAsync($"/api/projetos/{id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, resposta.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _cliente.GetAsync($"/api/projetos/{id}")).StatusCode);
+        Assert.Equal(0, await ContarVersoesNoBancoAsync(id));
+        var lista = (await _cliente.GetFromJsonAsync<JsonArray>("/api/projetos"))!;
+        Assert.DoesNotContain(lista, p => Id(p!) == id);
+    }
+
+    [Fact]
+    public async Task Delete_ProjetoInexistente_Retorna404NaoEncontrado()
+    {
+        var resposta = await _cliente.DeleteAsync($"/api/projetos/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.NotFound, resposta.StatusCode);
+        var erro = (await resposta.Content.ReadFromJsonAsync<JsonNode>())!;
+        Assert.Equal("nao-encontrado", (string?)erro["codigo"]);
+    }
+
     // ---------- GET /api/projetos/{id}/versoes ----------
 
     [Fact]

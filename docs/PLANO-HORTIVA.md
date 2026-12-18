@@ -198,7 +198,7 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 > Validado de ponta a ponta com a API real no Docker: duas abas abrem o mesmo conteúdo, a segunda salva, a primeira recebe o conflito e carrega a versão do servidor; a versão 1 restaurada volta com os dados idênticos; importar o JSON do protótipo, 404 e 422 no formato combinado.
 >
 > - [x] Acrescentado ao contrato: 413 `corpo-muito-grande` acima de 5 MB.
-> - [ ] Não há rota para apagar projeto; os projetos de teste ficam no banco local (`docker compose down -v` zera tudo).
+> - [x] Exclusão de projeto: `DELETE /api/projetos/{id}` (204, ou 404 `nao-encontrado`), com as versões apagadas em cascata. No painel, cada projeto da lista tem um botão ✕ com confirmação; excluir o projeto aberto abre o mais recente dos que sobraram ou cria um projeto novo.
 
 - Entidades `ProjetoVersao`, com a migration da fase.
 - **Domain:** serviços de domínio de versionamento e de importação.
@@ -217,7 +217,7 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 >
 > Validado no navegador com a API real: preço digitado com vírgula gravado como 42,50 depois de 800 ms, loja renomeada, preço e nome de volta depois de recarregar, totais certos (14 tábuas × R$ 42,50 = R$ 595).
 >
-> - [ ] Ver a aba no celular: usa tabela com rolagem lateral em vez do empilhamento do protótipo.
+> - [x] Aba no celular (conferida em 390 e 360 px, como os aparelhos do DevTools): até 640 px, cada item da tabela de preços vira um cartão com os três preços lado a lado, e cada peça da tabela de status mostra o nome em cima e o status embaixo. No computador, nada muda.
 > - [ ] Item criado pela importação de preços fica com a chave como nome até a aba gravar um preço dele.
 
 - Backend: entidades `Loja`, `ItemCatalogo` e `Preco`, migration, serviço de domínio de cotação, AppService e endpoints (`/api/lojas`, `/api/precos`).
@@ -247,7 +247,7 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 
 > **[x] Feita em 18/12/2026.** Pipeline verde no GitHub Actions: backend (162 testes, com Testcontainers), front (320 testes, cobertura do domínio de 98,1% e 91,6%) e 43 testes de ponta a ponta, sem instáveis. Os runs anteriores acharam 9 falhas de teste e 1 defeito real do app (a caixa do projeto em texto reescrita no meio de um colar), corrigido. Stack `docker/docker-compose.e2e.yml` (containers `hortiva-e2e-*`, front de produção pelo `frontend/Dockerfile`), Playwright com 43 testes em 9 specs (`frontend/e2e/specs`: arrastar e empilhar por andar, peças de parede, canos, menus por mouse e toque, isopor com recorte em volta da janela, rodízios e avisos, salvamento e conflito, cotações, sem rede), gancho de teste `window.__hortivaE2E` ligado só pela chave `hortiva-e2e` no localStorage, e `.github/workflows/ci.yml` com os jobs backend, frontend e e2e. Sem publicação: o Hortiva não vai para produção.
 >
-> - [ ] **Uso (igual ao protótipo):** na vista de cima, com o traçado automático, a bolinha da curva fica em cima da bolinha de chegada e pega o arraste; para mover a chegada, é preciso antes puxar a curva ou usar outra vista. Decidir com o Felipe se vale afastar as bolinhas.
+> - [x] **Uso (diferença do protótipo, aprovada pelo Felipe):** na vista de cima, a bolinha da curva ficava em cima da bolinha de chegada e pegava o arraste. Agora, quando ela cai em cima da saída ou da chegada (mesmo x e z), é desenhada afastada para o lado; o arraste guarda a distância até o ponto real da curva, então o cano não pula.
 
 > **Decisões do Felipe (18/12/2026):** pipeline no **GitHub Actions**; o Hortiva **não vai para produção**, então a fase termina nos testes de ponta a ponta e no pipeline, sem deploy na VPS.
 

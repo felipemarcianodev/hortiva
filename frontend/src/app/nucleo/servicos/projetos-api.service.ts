@@ -22,6 +22,8 @@ export class ProjetosApiService {
     return this.chamar(this.http.put<ProjetoDoServidor>(`${this.base}/${id}`, { nome, dados, versao }));
   }
 
+  excluir(id: string): Observable<void> { return this.chamar(this.http.delete<void>(`${this.base}/${id}`)); }
+
   importar(dados: DadosDoProjeto, nome?: string): Observable<ProjetoDoServidor> {
     return this.chamar(this.http.post<ProjetoDoServidor>(`${this.base}/importar`, nome ? { nome, dados } : { dados }));
   }

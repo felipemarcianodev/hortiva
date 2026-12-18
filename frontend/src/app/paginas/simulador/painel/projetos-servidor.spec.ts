@@ -66,13 +66,18 @@ describe('painel: projetos no servidor', () => {
     ]);
     store.projetoDoServidorId.set('a');
     const { fx, el } = await montar(ProjetosServidorComponent);
-    const itens = el.querySelectorAll<HTMLButtonElement>('[data-testid=lista-de-projetos] button');
+    const itens = el.querySelectorAll<HTMLButtonElement>('[data-testid=lista-de-projetos] button[aria-pressed]');
     expect(itens).toHaveLength(2);
     expect(itens[0].getAttribute('aria-pressed')).toBe('true');
     expect(itens[1].getAttribute('aria-pressed')).toBe('false');
     const abrir = vi.spyOn(store, 'abrirProjeto').mockImplementation(() => undefined);
     itens[1].click();
     expect(abrir).toHaveBeenCalledWith('b');
+    const excluir = vi.spyOn(store, 'excluirProjeto').mockImplementation(() => undefined);
+    const lixeiras = el.querySelectorAll<HTMLButtonElement>('[data-testid=excluir-projeto]');
+    expect(lixeiras[1].getAttribute('aria-label')).toBe('Excluir o projeto Horta B');
+    lixeiras[1].click();
+    expect(excluir).toHaveBeenCalledWith('b');
     const criar = vi.spyOn(store, 'criarNovoProjeto').mockImplementation(() => undefined);
     el.querySelector<HTMLButtonElement>('[data-testid=novo-projeto]')!.click();
     expect(criar).toHaveBeenCalledOnce();
@@ -131,7 +136,7 @@ describe('painel: projetos no servidor', () => {
     const chaves: string[] = consulta.request.body.chaves;
     consulta.flush(chaves.map((c, i) => ({ chave: c, valores: [i === 0 ? 12.5 : null, null, null] })));
     fx.detectChanges();
-    expect(el.querySelectorAll('[data-testid=lista-de-projetos] button')).toHaveLength(1);
+    expect(el.querySelectorAll('[data-testid=lista-de-projetos] button[aria-pressed]')).toHaveLength(1);
     expect(el.querySelector<HTMLTextAreaElement>('#json')!.value).toBe(store.json());
     const exportado = JSON.parse(store.json());
     expect(exportado.quotes.stores).toEqual(['Atacado', 'Loja 2', 'Loja 3']);

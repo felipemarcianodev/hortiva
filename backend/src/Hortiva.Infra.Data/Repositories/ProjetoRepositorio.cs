@@ -14,4 +14,6 @@ public class ProjetoRepositorio(HortivaDbContext contexto) : IProjetoRepositorio
         contexto.Projetos.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
     public void Adicionar(Projeto projeto) => contexto.Projetos.Add(projeto);
+
+    public void Remover(Projeto projeto) => contexto.Projetos.Remove(projeto);
 }

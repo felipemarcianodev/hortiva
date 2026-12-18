@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { calcular } from '../../../../dominio';
 import { peca, projetoCom } from '../../../../dominio/auxiliar';
 import {
-  agruparPartes, descreverCano, descreverMarcador, descreverPeca, descreverRotulo, esmaecer, TONES, textoDoRotulo,
-  transformacaoDoGrupo,
+  agruparPartes, descreverCano, descreverMarcador, descreverPeca, descreverRotulo, esmaecer, posicaoDaAlcaDaCurva, TONES,
+  textoDoRotulo, transformacaoDoGrupo,
 } from './descricao';
 import { descreverGuias, paredeDaPeca } from './guias';
 import { calcularVista, superficieNoRaio } from './superficie';
@@ -50,6 +50,27 @@ describe('descrição das malhas', () => {
     expect(d.malhas.filter(m => !m.alca).every(m => m.mat.cor === '#ffd23f')).toBe(true);
     const sem = descreverCano(r.projeto, cano, rt, opc);
     expect(sem.malhas.some(m => m.alca)).toBe(false);
+  });
+
+  it('alça da curva longe da saída e da chegada fica no ponto da curva', () => {
+    const ends = { a: [0, 50, 0], w: [100, 150, 0], b: [100, 50, 80] };
+    expect(posicaoDaAlcaDaCurva(ends, 5, true)).toEqual([100, 150, 0]);
+  });
+
+  it('alça da curva em cima da chegada, vista de cima, é afastada para longe da saída', () => {
+    const ends = { a: [0, 50, 0], w: [100, 150, 80], b: [100, 50, 82] };
+    const p = posicaoDaAlcaDaCurva(ends, 5, true);
+    expect(Math.hypot(p[0] - 100, p[2] - 82)).toBeCloseTo(12.5, 5);
+    expect(p[1]).toBe(150);
+    expect(posicaoDaAlcaDaCurva(ends, 5, false)).toEqual([100, 150, 80]);
+  });
+
+  it('alça da curva em cima da saída é afastada na direção da chegada', () => {
+    const ends = { a: [0, 50, 0], w: [0, 150, 0], b: [0, 50, 0] };
+    expect(posicaoDaAlcaDaCurva(ends, 4, true)).toEqual([10, 150, 0]);
+    const p = posicaoDaAlcaDaCurva({ a: [0, 50, 0], w: [1, 150, 0], b: [60, 50, 0] }, 4, false);
+    expect(p[0]).toBeCloseTo(-10, 6);
+    expect(p[2]).toBeCloseTo(0, 6);
   });
 
   it('cano sem chegada selecionado mostra o aviso vermelho', () => {
