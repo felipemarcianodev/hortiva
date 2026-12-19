@@ -166,6 +166,21 @@ export async function tocarComToque(page: Page, p: Ponto): Promise<void> {
   }
 }
 
+/** Arraste com o dedo, em passos, de `de` até `para`. Exige `test.use({ hasTouch: true })`. */
+export async function arrastarComToque(page: Page, de: Ponto, para: Ponto, passos = 8): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: de.x, y: de.y }] });
+    for (let i = 1; i <= passos; i++) {
+      const x = de.x + (para.x - de.x) * i / passos, y = de.y + (para.y - de.y) * i / passos;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } finally {
+    await cdp.detach();
+  }
+}
+
 export async function abrirMenuComToque(page: Page, p: Ponto): Promise<void> {
   await segurarComToque(page, p);
   await esperarMenu(page);

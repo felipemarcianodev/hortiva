@@ -73,6 +73,8 @@ export class ControladorCena {
   /** Último toque sem arraste, para reconhecer o duplo clique (que foca a peça em vez de passar para a de trás). */
   private ultimoToque: { t: number; x: number; y: number } | null = null;
   private troca: ReturnType<typeof setTimeout> | null = null;
+  /** Toque numa peça ainda não selecionada: seleciona ao soltar, e o dedo arrastando gira a câmera. */
+  private selecionarAoSoltar: string | null = null;
   private readonly anel: HTMLDivElement;
   private anelT: ReturnType<typeof setTimeout> | null = null;
 
@@ -297,6 +299,7 @@ export class ControladorCena {
     this.limite = e.pointerType === 'mouse' ? LIMITE_TOQUE_PX : LIMITE_DEDO_PX;
     this.selAntes = this.entradas.selId;
     this.idPressionado = null;
+    this.selecionarAoSoltar = null;
     this.apontar(e.clientX, e.clientY);
     this.toqueNoVazio = false;
     const escolha = this.entradas.escolha;
@@ -335,6 +338,8 @@ export class ControladorCena {
     if (!hit || !ho) return;
     const o = ho;
     if (!hh) this.idPressionado = o.id;
+    // No dedo, só a peça já selecionada se arrasta: noutra, o toque seleciona ao soltar e o arraste gira a câmera.
+    if (e.pointerType !== 'mouse' && !hh && o.id !== this.entradas.selId) { this.selecionarAoSoltar = o.id; return; }
     const cv = this.palco.tela;
 
     if (o.type === 'cano') {
@@ -407,9 +412,13 @@ export class ControladorCena {
     if (tl && !longo) this.pararToqueLongo();
 
     let focou = false;
+    const aSelecionar = this.selecionarAoSoltar;
+    this.selecionarAoSoltar = null;
     const toque = !longo && !this.entradas?.escolha && !!this.abaixo && !!this.entradas
       && Math.hypot(e.clientX - this.abaixo[0], e.clientY - this.abaixo[1]) < this.limite;
-    if (toque && this.toqueNoVazio) {
+    if (toque && aSelecionar) {
+      this.selecionar(aSelecionar);
+    } else if (toque && this.toqueNoVazio) {
       this.apontar(e.clientX, e.clientY);
       const h = this.preferir(this.acertosDePeca());
       const ho = h ? this.porId(this.idDe(h)) : undefined;

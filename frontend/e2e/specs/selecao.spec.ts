@@ -1,5 +1,5 @@
 import { test, expect } from '../apoio/base';
-import { abrirComProjeto, clicarNaCena, esperarQuadros, peca, pecaDe, pontoDaPeca, pontoNoComodo, projeto } from '../apoio/cena';
+import { abrirComProjeto, arrastarComToque, clicarNaCena, esperarQuadros, peca, pecaDe, pontoDaPeca, pontoNoComodo, projeto, tocarComToque } from '../apoio/cena';
 
 test.describe('aparência da seleção', () => {
   test('a cor e o contorno escolhidos no ⚙ ficam guardados no navegador e não entram no projeto', async ({ page }) => {
@@ -84,5 +84,26 @@ test.describe('só com o teclado', () => {
     await page.locator('#objs button[data-id=b1]').focus();
     await page.keyboard.press('Delete');
     await expect(page.getByTestId('aviso-3d')).toHaveText('Peça excluída: Bancada');
+  });
+});
+
+test.describe('toque no celular', () => {
+  test.use({ hasTouch: true });
+
+  test('arrastar o dedo numa peça não selecionada gira a câmera; tocar seleciona; aí o arraste move a peça', async ({ page }) => {
+    await abrirComProjeto(page, projeto(peca('b1', 'bancada', { name: 'Bancada', x: 60, z: 40 }), peca('t1', 'tambor', { name: 'Tambor', x: 200, z: 100 })), 'De cima');
+    await page.locator('#objs button[data-id=t1]').click();
+    const antes = await pecaDe(page, 'b1');
+    const p = await pontoDaPeca(page, 'b1');
+    await arrastarComToque(page, p, { x: p.x + 60, y: p.y + 40 });
+    await esperarQuadros(page, 4);
+    expect((await pecaDe(page, 'b1')).x).toBe(antes.x);
+    await expect(page.locator('#objs button[aria-pressed=true]')).toHaveAttribute('data-id', 't1');
+
+    const p2 = await pontoDaPeca(page, 'b1');
+    await tocarComToque(page, p2);
+    await expect(page.locator('#objs button[aria-pressed=true]')).toHaveAttribute('data-id', 'b1');
+    await arrastarComToque(page, p2, { x: p2.x + 60, y: p2.y });
+    await expect.poll(async () => (await pecaDe(page, 'b1')).x).not.toBe(antes.x);
   });
 });
