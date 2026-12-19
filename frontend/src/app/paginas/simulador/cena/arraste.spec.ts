@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calcular } from '../../../../dominio';
 import { peca, projetoCom } from '../../../../dominio/auxiliar';
-import { iniciarArrasteCano, iniciarArrastePeca, gradeDasTeclas, moverCano, moverPeca, naGrade, patchDoArraste, snap5, type Raio } from './arraste';
+import { iniciarArrasteCano, iniciarArrastePeca, gradeDasTeclas, alternarGiro, iniciarGiro, moverCano, moverGiro, moverPeca, naGrade, patchDoArraste, snap5, type Raio } from './arraste';
 
 /** Raio falso: o ponteiro "acerta" um ponto fixo do plano horizontal e uma lista de peças. */
 function raioFalso(opc: { x?: number; y?: number; z?: number; acertos?: Array<{ id: string; ponto: [number, number, number] }>; clienteY?: number }): Raio {
@@ -131,6 +131,36 @@ describe('arraste', () => {
     // sem raio, usa o ponto tocado
     const st2 = iniciarArrasteCano(proj, o, 'y', [0, 30, 0], null)!;
     expect(st2.dy).toBeCloseTo(st2.hy! - 30, 6);
+  });
+
+  it('anel de giro: um quarto de volta em torno da peça alterna 0° e 90°; meia volta volta a 0°', () => {
+    const proj = calcular(projetoCom(peca('b1', 'bancada', { x: 100, z: 100, L: 100, W: 50 }))).projeto;
+    const o = proj.objs[0];
+    // tocou à direita do centro (ângulo 0)
+    const st = iniciarGiro(proj, o, [300, 0, 125]);
+    expect(st.giro).toMatchObject({ cx: 150, cz: 125, rot0: 0 });
+    const em = (x: number, z: number) => moverGiro(proj, o, st, raioFalso({ x, z }));
+    expect(em(300, 140)).toBe(false); // pouco: continua 0°
+    expect(em(150, 300)).toBe(true); // um quarto de volta
+    expect(o['rot']).toBe(90);
+    // gira em torno do centro: 50 × 100 com o mesmo centro (150, 125)
+    expect([o['x'], o['z']]).toEqual([125, 75]);
+    expect(em(0, 125)).toBe(true); // meia volta: 0°
+    expect([o['x'], o['z']]).toEqual([100, 100]);
+    expect(o['rot']).toBe(0);
+    expect(em(150, -100)).toBe(true); // -90°: 90°
+    expect(o['rot']).toBe(90);
+    expect(patchDoArraste(o, st)).toEqual({ rot: 90, x: 125, z: 75 });
+    expect(moverGiro(proj, o, { ...st, giro: undefined }, raioFalso({}))).toBe(false);
+    expect(moverGiro(proj, o, st, { ...raioFalso({}), plano: () => null })).toBe(false);
+    // toque sem arrastar: 90° a mais, em torno do centro
+    expect(alternarGiro(proj, o, st)).toEqual({ rot: 0, x: 100, z: 100 });
+    expect(alternarGiro(proj, o, { ...st, giro: undefined })).toEqual({ x: 100, z: 100, y: o['y'], apoio: o['apoio'] });
+    // apoiada em outra peça: só a rotação
+    const ap = { ...o, apoio: 'x1', rot: 0 } as typeof o;
+    expect(moverGiro(proj, ap, st, raioFalso({ x: 150, z: 300 }))).toBe(true);
+    expect(patchDoArraste(ap, st)).toEqual({ rot: 90 });
+    expect(iniciarGiro(proj, { ...o, rot: 90 } as typeof o, [0, 0, 0]).giro!.rot0).toBe(90);
   });
 
   it('bolinha da chegada grava bp com o eixo dominante da normal', () => {

@@ -38,6 +38,8 @@ export interface EstadoArraste {
   /** Deslocamento do ponteiro em relação à peça de parede (definido no primeiro movimento). */
   jo?: [number, number];
   moved: boolean;
+  /** Anel de giro: centro e altura do anel, ângulo do ponteiro no início e a rotação de partida. */
+  giro?: { cx: number; cz: number; y: number; a0: number; rot0: number };
   /** Grade do arraste em cm: 5 por padrão, 1 com Alt e 10 com Shift (o controlador atualiza a cada movimento). */
   grade?: number;
 }
@@ -269,7 +271,50 @@ const CAMPOS_PARA_PECA = (o: Peca): string[] => {
 };
 
 /** Campos que o `drop()` do protótipo deixaria gravados na peça ao soltá-la. */
+/** Início do giro pelo anel: guarda o centro da peça e o ângulo do ponto tocado em volta dele. */
+export function iniciarGiro(ctx: Contexto, o: Peca, ponto: Vet): EstadoArraste {
+  const B = box(ctx, o);
+  return {
+    giro: { cx: B.cx, cz: B.cz, y: B.y0 + 1, a0: Math.atan2(ponto[2] - B.cz, ponto[0] - B.cx), rot0: +o.rot === 90 ? 90 : 0 },
+    py: o.y, wasOn: !!o.apoio, gy: 0, dx: 0, dz: 0, moved: false,
+  };
+}
+
+/**
+ * Giro pelo anel: a volta do ponteiro em torno da peça, em passos de 90°. A peça só tem 0° e 90° (como o botão
+ * Girar do protótipo), então 180° volta a 0°. Devolve se a rotação mudou.
+ */
+export function moverGiro(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio): boolean {
+  const g = st.giro;
+  if (!g) return false;
+  const q = raio.plano('y', g.y);
+  if (!q) return false;
+  let d = (Math.atan2(q[2] - g.cz, q[0] - g.cx) - g.a0) * 180 / Math.PI;
+  d = ((d % 360) + 540) % 360 - 180;
+  const novo = (((g.rot0 + Math.round(d / 90) * 90) % 180) + 180) % 180;
+  if (novo === (+o.rot || 0)) return false;
+  aplicarGiro(ctx, o, g, novo);
+  return true;
+}
+
+/** Toque no anel sem arrastar: 90° a mais, também em torno do centro. Devolve o patch. */
+export function alternarGiro(ctx: Contexto, o: Peca, st: EstadoArraste): Record<string, unknown> {
+  if (st.giro) aplicarGiro(ctx, o, st.giro, +o.rot === 90 ? 0 : 90);
+  return patchDoArraste(o, st);
+}
+
+function aplicarGiro(ctx: Contexto, o: Peca, g: NonNullable<EstadoArraste['giro']>, rot: number): void {
+  o.rot = rot;
+  // Peça no chão gira em torno do centro (o botão Girar do protótipo gira em torno do canto). Apoiada, fica onde está.
+  if (!o.apoio) {
+    const [w, d] = fp(ctx, o), c = ctx.cfg;
+    o.x = limitar(Math.round(g.cx - w / 2), 0, Math.max(0, c.rw - w));
+    o.z = limitar(Math.round(g.cz - d / 2), 0, Math.max(0, c.rd - d));
+  }
+}
+
 export function patchDoArraste(o: Peca, st: EstadoArraste): Record<string, unknown> {
+  if (st.giro) return o.apoio ? { rot: o.rot } : { rot: o.rot, x: o.x, z: o.z };
   const campos = st.cano ? (st.cano === 'w' ? ['wx', 'wz'] : st.cano === 'y' ? ['ry'] : st.cano === 'a' ? ['ap'] : ['bp']) : CAMPOS_PARA_PECA(o);
   const patch: Record<string, unknown> = {};
   for (const k of campos) patch[k] = structuredClone(o[k]);

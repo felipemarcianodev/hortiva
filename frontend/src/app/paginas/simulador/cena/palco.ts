@@ -5,7 +5,7 @@
  */
 import {
   Box3, BoxGeometry, BoxHelper, Color, ColorManagement, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial,
-  LineSegments, LinearSRGBColorSpace, Mesh, Object3D, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer,
+  LineSegments, LinearSRGBColorSpace, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Scene, TorusGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -17,7 +17,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
  */
 ColorManagement.enabled = false;
 const LUZ_DO_R128 = Math.PI;
-import { porId, type Resultado } from '../../../../dominio';
+import { box, giravel, porId, type Peca, type Projeto, type Resultado } from '../../../../dominio';
 import {
   agruparPartes, caixaParaVista, COM_ROTULO, descreverCano, descreverMarcador, descreverPeca, descreverRotulo, esmaecer,
   peçaEsmaecida, transformacaoDoGrupo,
@@ -202,6 +202,7 @@ export class Palco {
       else if (selecionada) realcar(o.id, g);
       else if (e.escolha?.elegiveis.includes(o.id)) this.ajudar(o.id, g, ESTADOS.elegivel);
       if ((PECAS_FINAS as readonly string[]).includes(o.type) && !e.arrastando) this.adicionarAlvo(o.id, g);
+      if (selecionada && giravel(o) && !e.arrastando) this.adicionarAnelDeGiro(ctx, o, corSel);
     }
 
     if (e.viz && e.viz.lift > 0) adicionarDescricao(this.grp, descreverMarcador(e.viz), mats);
@@ -239,6 +240,28 @@ export class Palco {
     m.userData['id'] = id;
     m.userData['alvo'] = 1;
     this.grp.add(m);
+  }
+
+  /**
+   * Anel de giro (Hortiva): em volta da base da peça selecionada, na cor da seleção. Um anel mais grosso e sem cor
+   * por cima é a área de toque (`h = 'g'`), para não exigir acerto no traço fino.
+   */
+  private adicionarAnelDeGiro(ctx: Projeto, o: Peca, cor: number): void {
+    const B = box(ctx, o), r = Math.hypot(B.w, B.d) / 2 + 10;
+    const traco = new Mesh(new TorusGeometry(r, 1.2, 8, 96), this.mats.veu(cor, 0.9));
+    const toque = new Mesh(new TorusGeometry(r, 6, 6, 64), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+    for (const m of [traco, toque]) {
+      m.rotation.x = Math.PI / 2;
+      m.position.set(B.cx, B.y0 + 1, B.cz);
+      m.userData['id'] = o.id;
+      m.userData['ghost'] = 1;
+      this.grp.add(m);
+    }
+    traco.renderOrder = 2;
+    toque.userData['h'] = 'g';
+    toque.userData['alvo'] = 1;
+    toque.userData['proprio'] = true;
+    delete toque.userData['ghost'];
   }
 
   /** Realce fraco da peça sob o cursor (não repete a selecionada). */

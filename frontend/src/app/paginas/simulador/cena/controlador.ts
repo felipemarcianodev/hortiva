@@ -8,7 +8,7 @@ import type { Intersection } from 'three';
 import { calcular, CONT, flat, PLACE, porId } from '../../../../dominio';
 import type { Peca, Projeto, Resultado } from '../../../../dominio';
 import {
-  ehMovivel, gradeDasTeclas, iniciarArrasteCano, iniciarArrastePeca, moverCano, moverPeca, patchDoArraste,
+  ehMovivel, alternarGiro, gradeDasTeclas, iniciarGiro, moverGiro, iniciarArrasteCano, iniciarArrastePeca, moverCano, moverPeca, patchDoArraste,
   type EstadoArraste, type Raio,
 } from './arraste';
 import type { VisualArraste, Vet } from './descricao';
@@ -45,6 +45,7 @@ const ALTURA_FLUTUANDO = 20;
 export const NOMES_DAS_ALCAS = {
   a: 'Saída do cano (arraste)', w: 'Curva do cano (arraste para os lados)', b: 'Chegada do cano (arraste)',
   y: 'Altura da curva (arraste para cima ou para baixo)',
+  g: 'Girar a peça (arraste em volta ou toque para girar 90°)',
 } as const;
 
 export class ControladorCena {
@@ -277,7 +278,7 @@ export class ControladorCena {
     const escolha = this.entradas.escolha;
     if (hh) {
       const h = hh.object.userData['h'] as keyof typeof NOMES_DAS_ALCAS;
-      cv.style.cursor = h === 'y' ? 'ns-resize' : 'pointer';
+      cv.style.cursor = h === 'y' ? 'ns-resize' : h === 'g' ? 'grab' : 'pointer';
       cv.title = NOMES_DAS_ALCAS[h];
     } else {
       cv.title = '';
@@ -342,6 +343,11 @@ export class ControladorCena {
     if (e.pointerType !== 'mouse' && !hh && o.id !== this.entradas.selId) { this.selecionarAoSoltar = o.id; return; }
     const cv = this.palco.tela;
 
+    if (hh && hh.object.userData['h'] === 'g') {
+      // Anel de giro da peça selecionada.
+      this.comecarArraste(o.id, iniciarGiro(this.contexto, o, [hit.point.x, hit.point.y, hit.point.z]), e);
+      return;
+    }
     if (o.type === 'cano') {
       this.selecionar(o.id);
       const alca = (hh ? hh.object.userData['h'] : 'w') as 'a' | 'w' | 'b' | 'y';
@@ -398,7 +404,8 @@ export class ControladorCena {
     const raio = this.raio(p.x, p.y);
     const ctx = this.rascunho.projeto;
     let moveu = false;
-    if (a.st.cano) moveu = moverCano(ctx, a.peca, a.st, raio);
+    if (a.st.giro) moveu = moverGiro(ctx, a.peca, a.st, raio);
+    else if (a.st.cano) moveu = moverCano(ctx, a.peca, a.st, raio);
     else { const r = moverPeca(ctx, a.peca, a.st, raio); moveu = r.moveu; if (r.moveu) this.viz = r.viz; }
     if (!moveu) return;
     a.st.moved = true;
@@ -412,11 +419,17 @@ export class ControladorCena {
     if (tl && !longo) this.pararToqueLongo();
 
     let focou = false;
+    // Toque no anel sem arrastar: gira 90°.
+    const giroParado = this.arraste?.st.giro && !this.arraste.st.moved ? this.arraste : null;
     const aSelecionar = this.selecionarAoSoltar;
     this.selecionarAoSoltar = null;
     const toque = !longo && !this.entradas?.escolha && !!this.abaixo && !!this.entradas
       && Math.hypot(e.clientX - this.abaixo[0], e.clientY - this.abaixo[1]) < this.limite;
-    if (toque && aSelecionar) {
+    if (toque && giroParado) {
+      const id = giroParado.peca.id, patch = alternarGiro(this.contexto, giroParado.peca, giroParado.st);
+      this.terminarArraste(false);
+      this.dentro(() => this.emitir({ tipo: 'alterar', pecaId: id, patch }));
+    } else if (toque && aSelecionar) {
       this.selecionar(aSelecionar);
     } else if (toque && this.toqueNoVazio) {
       this.apontar(e.clientX, e.clientY);
