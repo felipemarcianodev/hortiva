@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
 
 /** Projeto atual (com o nome editável) e a lista de projetos guardados no servidor. */
 @Component({
   selector: 'app-projetos-servidor',
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <label class="nome-projeto">Nome do projeto
@@ -11,6 +13,7 @@ import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
     </label>
     <div class="act">
       <button type="button" data-testid="novo-projeto" (click)="store.criarNovoProjeto()">Criar projeto novo</button>
+      <a routerLink="/" class="ver-todos" data-testid="ver-todos-projetos">Ver todos os projetos</a>
     </div>
     <p class="hint">Projetos no servidor</p>
     <div class="objs" data-testid="lista-de-projetos">

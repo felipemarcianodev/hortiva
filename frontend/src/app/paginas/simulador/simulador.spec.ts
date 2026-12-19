@@ -71,7 +71,7 @@ describe('Simulador (página)', () => {
     expect(el.querySelector('app-painel')).not.toBeNull();
     expect(el.querySelector('[data-testid=cena]')).not.toBeNull();
     expect(el.querySelector('#extag')).not.toBeNull();
-    expect([...el.querySelectorAll('.tabs a')].map(a => a.textContent?.trim())).toEqual(['Montagem 3D', 'Cotações e status']);
+    expect([...el.querySelectorAll('.tabs a')].map(a => a.textContent?.trim())).toEqual(['Projetos', 'Montagem 3D', 'Cotações e status']);
     expect(el.querySelector('.tabs a[aria-disabled=true]')).toBeNull();
     const cena = fx.debugElement.query((d) => d.componentInstance instanceof CenaFalsa).componentInstance as CenaFalsa;
     cena.evento.emit({ tipo: 'selecionar', pecaId: 'o3' });

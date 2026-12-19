@@ -47,7 +47,7 @@ test.describe('duas páginas no mesmo projeto', () => {
     await abrirComProjeto(a, projeto(peca('c1', 'caixa', { x: 20, z: 20 })));
     await esperarVinculo(a);
     const b = await context.newPage();
-    await b.goto('/');
+    await b.goto('/montagem');
     await expect.poll(() => total(b)).toBe(1);
     await esperarSalvo(b);
     return { a, b };

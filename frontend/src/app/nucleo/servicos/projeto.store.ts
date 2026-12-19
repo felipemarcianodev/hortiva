@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type { Observable } from 'rxjs';
+import { switchMap, type Observable } from 'rxjs';
 import {
   acaoDoEditor, adicionarPeloBotao, alternarNaCotacao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, aplicarPatch, calcular, carregarProjeto,
   elegiveisDaEscolha, giravel, movivelPorPasso, escolherPonta, escolherModoDaCotacao, example, executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes,
@@ -93,6 +93,9 @@ export class ProjetoStore {
   readonly nomeDoProjeto = signal(NOME_PADRAO);
   readonly projetoDoServidorId = signal<string | null>(null);
   readonly projetosDoServidor = signal<ProjetoResumo[]>([]);
+  /** Tela de projetos: a lista está chegando do servidor, ou não chegou (texto do erro). */
+  readonly carregandoProjetos = signal(false);
+  readonly erroDosProjetos = signal('');
   readonly versoesDoProjeto = signal<VersaoResumo[]>([]);
 
   readonly passosParaDesfazer = signal(0);
@@ -696,9 +699,10 @@ export class ProjetoStore {
   }
 
   carregarProjetos(): void {
+    this.carregandoProjetos.set(true);
     this.api.listar().subscribe({
-      next: l => this.projetosDoServidor.set(l),
-      error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
+      next: l => { this.projetosDoServidor.set(l); this.carregandoProjetos.set(false); this.erroDosProjetos.set(''); },
+      error: (e: ErroDaApi) => { this.mensagemDoProjeto.set(e.mensagem); this.carregandoProjetos.set(false); this.erroDosProjetos.set(e.mensagem); },
     });
   }
 
@@ -722,21 +726,43 @@ export class ProjetoStore {
     });
   }
 
-  abrirProjeto(id: string): void {
-    if (id === this.vinculo?.id) return;
+  /** Abre um projeto do servidor; `aoAbrir` roda depois de carregado (ou já, se for o projeto aberto). */
+  abrirProjeto(id: string, aoAbrir?: () => void): void {
+    if (id === this.vinculo?.id) { aoAbrir?.(); return; }
     this.trocarComCuidado(() => this.api.obter(id).subscribe({
-      next: r => { this.geracao++; this.aplicarDoServidor(r); this.mensagemDoProjeto.set(`Projeto "${r.nome}" aberto.`); },
+      next: r => { this.geracao++; this.aplicarDoServidor(r); this.mensagemDoProjeto.set(`Projeto "${r.nome}" aberto.`); aoAbrir?.(); },
       error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
     }));
   }
 
-  criarNovoProjeto(): void {
+  /** Cria um projeto vazio no servidor e abre; `aoCriar` roda depois. */
+  criarNovoProjeto(nome = 'Novo projeto', aoCriar?: () => void): void {
+    const n = nome.trim().slice(0, NOME_MAXIMO) || 'Novo projeto';
     this.trocarComCuidado(() => {
       const vazio = carregarProjeto({ cfg: {}, objs: [], seq: 1 }) as unknown as DadosDoProjeto;
-      this.api.criar('Novo projeto', vazio).subscribe({
-        next: r => { this.geracao++; this.aplicarDoServidor(r); this.mensagemDoProjeto.set('Projeto novo criado.'); },
+      this.api.criar(n, vazio).subscribe({
+        next: r => { this.geracao++; this.aplicarDoServidor(r); this.mensagemDoProjeto.set('Projeto novo criado.'); aoCriar?.(); },
         error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
       });
+    });
+  }
+
+  /**
+   * Renomeia qualquer projeto da lista (tela de projetos). O aberto segue o salvamento normal; outro é lido do
+   * servidor e gravado com o nome novo, numa versão nova.
+   */
+  renomearProjeto(id: string, nome: string): void {
+    const n = nome.trim().slice(0, NOME_MAXIMO);
+    if (!n) return;
+    const trocar = (l: ProjetoResumo[]) => l.map(p => (p.id === id ? { ...p, nome: n } : p));
+    if (id === this.vinculo?.id) {
+      this.renomear(n);
+      this.projetosDoServidor.update(trocar);
+      return;
+    }
+    this.api.obter(id).pipe(switchMap(r => this.api.atualizar(id, n, r.dados, r.versao))).subscribe({
+      next: r => { this.projetosDoServidor.update(l => l.map(p => (p.id === id ? { ...p, nome: r.nome, versao: r.versao, atualizadoEm: r.atualizadoEm } : p))); this.mensagemDoProjeto.set(`Projeto renomeado para "${r.nome}".`); },
+      error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
     });
   }
 

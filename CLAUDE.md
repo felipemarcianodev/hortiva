@@ -58,7 +58,8 @@ hortiva/
 │           │   └── modelos/           # tipos da API e ErroDaApi
 │           ├── layout/                # moldura da tela (cabeçalho com as abas)
 │           ├── paginas/               # uma pasta por tela, com os subcomponentes em subpastas
-│           │   ├── simulador/         # cena/ (three.js) e painel/
+│           │   ├── projetos/          # tela principal: lista de projetos com pesquisa
+│           │   ├── simulador/         # cena/ (three.js) e painel/, na rota /montagem
 │           │   ├── cotacoes/
 │           │   └── saude/
 │           ├── compartilhado/

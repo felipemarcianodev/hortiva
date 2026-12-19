@@ -55,7 +55,7 @@ describe('aba Cotações e status', () => {
     expect(el.querySelectorAll('#stb tr')).toHaveLength(store.projeto().objs.length);
     expect(el.querySelectorAll('#stb select')[0].querySelectorAll('option')).toHaveLength(8);
     expect(el.querySelector('#qtf')?.textContent).toContain('0 de');
-    expect([...el.querySelectorAll('.tabs a')].map(a => a.getAttribute('aria-current'))).toEqual([null, null]);
+    expect([...el.querySelectorAll('.tabs a')].map(a => a.getAttribute('aria-current'))).toEqual([null, null, null]);
   });
 
   it('mostra o preço do catálogo, destaca o menor e calcula melhor total, totais e loja mais barata', async () => {

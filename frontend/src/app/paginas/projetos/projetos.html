@@ -1,0 +1,66 @@
+<app-cabecalho-abas />
+<section class="wrap projetos" data-testid="tela-projetos">
+  <div class="projetos-topo">
+    <h2>Meus projetos</h2>
+    <button type="button" class="primario" data-testid="novo-projeto" (click)="criando.set(true)" [disabled]="criando()">Novo projeto</button>
+  </div>
+
+  @if (criando()) {
+    <form class="projeto-form" data-testid="form-novo-projeto" (submit)="criar($event)">
+      <label>Nome do projeto novo
+        <input name="nome" type="text" maxlength="200" placeholder="Ex.: Horta da varanda" required (keydown)="aoTeclarNoNome($event)">
+      </label>
+      <div class="act">
+        <button type="submit" class="primario" data-testid="criar-projeto">Criar e abrir</button>
+        <button type="button" (click)="criando.set(false)">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <input type="search" class="filtro-pecas" data-testid="busca-projetos" placeholder="Procurar projeto pelo nome" aria-label="Procurar projeto pelo nome"
+    [value]="busca()" (input)="busca.set($any($event.target).value)">
+
+  @if (store.mensagemDoProjeto(); as m) { <p class="hint" role="status" data-testid="mensagem-projetos">{{ m }}</p> }
+
+  @if (store.erroDosProjetos() && !store.projetosDoServidor().length) {
+    <div class="warn" role="alert" data-testid="erro-projetos">
+      <p class="msg">Não deu para buscar a lista de projetos: {{ store.erroDosProjetos() }}</p>
+      <div class="act">
+        <button type="button" (click)="store.carregarProjetos()">Tentar de novo</button>
+        <button type="button" (click)="continuar()">Continuar o projeto deste aparelho</button>
+      </div>
+    </div>
+  }
+
+  <ul class="lista-projetos" data-testid="lista-de-projetos" [attr.aria-busy]="store.carregandoProjetos()">
+    @for (p of lista(); track p.id) {
+      <li [attr.data-id]="p.id" [class.aberto]="p.aberto">
+        @if (editando() === p.id) {
+          <form class="projeto-form" data-testid="form-renomear" (submit)="renomear(p.id, $event)">
+            <label>Novo nome
+              <input name="nome" type="text" maxlength="200" required [value]="p.nome" (keydown)="aoTeclarNoNome($event)">
+            </label>
+            <div class="act">
+              <button type="submit" class="primario" data-testid="salvar-nome">Salvar</button>
+              <button type="button" (click)="editando.set(null)">Cancelar</button>
+            </div>
+          </form>
+        } @else {
+          <button type="button" class="projeto-abrir" data-testid="abrir-projeto" [attr.aria-label]="'Abrir o projeto ' + p.nome" (click)="abrir(p.id)">
+            <b class="nome">{{ p.nome }}</b>
+            <small>Alterado em {{ p.quando }} · versão {{ p.versao }}@if (p.aberto) { · <span class="marca-aberto">aberto agora</span> }</small>
+          </button>
+          <div class="projeto-acoes">
+            <button type="button" data-testid="renomear-projeto" [attr.aria-label]="'Renomear o projeto ' + p.nome" (click)="editando.set(p.id)">Renomear</button>
+            <button type="button" class="perigo" data-testid="excluir-projeto" [attr.aria-label]="'Excluir o projeto ' + p.nome" (click)="store.excluirProjeto(p.id)">Excluir</button>
+          </div>
+        }
+      </li>
+    } @empty {
+      @if (!store.carregandoProjetos() && !store.erroDosProjetos()) {
+        <li class="vazio" data-testid="lista-vazia">{{ busca() ? 'Nenhum projeto com esse nome.' : 'Nenhum projeto ainda. Toque em "Novo projeto" para começar.' }}</li>
+      }
+    }
+  </ul>
+</section>
+<app-dialogo-confirmacao />

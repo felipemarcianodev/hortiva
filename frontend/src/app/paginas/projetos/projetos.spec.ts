@@ -1,0 +1,142 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
+import { Projetos } from './projetos';
+
+const lista = [
+  { id: 'a', nome: 'Horta da varanda', versao: 3, atualizadoEm: '2026-12-18T10:30:00Z' },
+  { id: 'b', nome: 'Aquaponia do quintal', versao: 1, atualizadoEm: '2026-12-17T08:00:00Z' },
+];
+
+describe('tela de projetos', () => {
+  let store: ProjetoStore;
+  let http: HttpTestingController;
+  let navegar: ReturnType<typeof vi.spyOn>;
+
+  const montar = async () => {
+    const fx = TestBed.createComponent(Projetos);
+    // abertura: cria o projeto local no servidor e busca a lista
+    http.expectOne(r => r.method === 'POST' && r.url === '/api/projetos').flush({ id: 'a', nome: 'Horta da varanda', versao: 3, dados: { cfg: {}, objs: [], seq: 1 }, criadoEm: 'x', atualizadoEm: 'x' });
+    http.match(r => r.method === 'GET' && r.url === '/api/projetos').forEach(r => r.flush(lista));
+    await fx.whenStable();
+    fx.detectChanges();
+    return { fx, el: fx.nativeElement as HTMLElement };
+  };
+  const itens = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[data-testid=lista-de-projetos] > li[data-id]')];
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    store = TestBed.inject(ProjetoStore);
+    http = TestBed.inject(HttpTestingController);
+    navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+  });
+  afterEach(() => http.verify());
+
+  it('lista os projetos com data e versão, marca o aberto e procura pelo nome', async () => {
+    const { fx, el } = await montar();
+    expect(itens(el).map(i => i.dataset['id'])).toEqual(['a', 'b']);
+    expect(itens(el)[0].classList).toContain('aberto');
+    expect(itens(el)[0].textContent).toContain('versão 3');
+    expect(itens(el)[0].textContent).toContain('aberto agora');
+    const busca = el.querySelector<HTMLInputElement>('[data-testid=busca-projetos]')!;
+    busca.value = 'AQUA';
+    busca.dispatchEvent(new Event('input'));
+    fx.detectChanges();
+    expect(itens(el).map(i => i.dataset['id'])).toEqual(['b']);
+    busca.value = 'zzz';
+    busca.dispatchEvent(new Event('input'));
+    fx.detectChanges();
+    expect(el.querySelector('[data-testid=lista-vazia]')!.textContent).toContain('Nenhum projeto com esse nome');
+  });
+
+  it('abrir o projeto aberto vai direto para a montagem; outro carrega antes', async () => {
+    const { el } = await montar();
+    itens(el)[0].querySelector<HTMLButtonElement>('[data-testid=abrir-projeto]')!.click();
+    expect(navegar).toHaveBeenCalledWith('/montagem');
+    navegar.mockClear();
+    itens(el)[1].querySelector<HTMLButtonElement>('[data-testid=abrir-projeto]')!.click();
+    expect(navegar).not.toHaveBeenCalled();
+    http.expectOne('/api/projetos/b').flush({ id: 'b', nome: 'Aquaponia do quintal', versao: 1, dados: { cfg: {}, objs: [], seq: 1 }, criadoEm: 'x', atualizadoEm: 'x' });
+    expect(store.nomeDoProjeto()).toBe('Aquaponia do quintal');
+    expect(navegar).toHaveBeenCalledWith('/montagem');
+  });
+
+  it('novo projeto: pede o nome, cria no servidor e abre a montagem; Esc cancela', async () => {
+    const { fx, el } = await montar();
+    el.querySelector<HTMLButtonElement>('[data-testid=novo-projeto]')!.click();
+    fx.detectChanges();
+    const form = el.querySelector<HTMLFormElement>('[data-testid=form-novo-projeto]')!;
+    const nome = form.querySelector<HTMLInputElement>('input[name=nome]')!;
+    nome.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fx.detectChanges();
+    expect(el.querySelector('[data-testid=form-novo-projeto]')).toBeNull();
+    el.querySelector<HTMLButtonElement>('[data-testid=novo-projeto]')!.click();
+    fx.detectChanges();
+    const form2 = el.querySelector<HTMLFormElement>('[data-testid=form-novo-projeto]')!;
+    form2.querySelector<HTMLInputElement>('input[name=nome]')!.value = '  Estufa nova ';
+    form2.dispatchEvent(new Event('submit'));
+    const post = http.expectOne(r => r.method === 'POST' && r.url === '/api/projetos');
+    expect(post.request.body.nome).toBe('Estufa nova');
+    post.flush({ id: 'c', nome: 'Estufa nova', versao: 1, dados: { cfg: {}, objs: [], seq: 1 }, criadoEm: 'x', atualizadoEm: 'x' });
+    expect(navegar).toHaveBeenCalledWith('/montagem');
+    expect(store.projetoDoServidorId()).toBe('c');
+  });
+
+  it('renomear outro projeto lê do servidor e grava com o nome novo; o aberto só troca o nome', async () => {
+    const { fx, el } = await montar();
+    itens(el)[1].querySelector<HTMLButtonElement>('[data-testid=renomear-projeto]')!.click();
+    fx.detectChanges();
+    const form = el.querySelector<HTMLFormElement>('[data-testid=form-renomear]')!;
+    expect(form.querySelector<HTMLInputElement>('input')!.value).toBe('Aquaponia do quintal');
+    form.querySelector<HTMLInputElement>('input')!.value = 'Aquaponia grande';
+    form.dispatchEvent(new Event('submit'));
+    const dados = { cfg: {}, objs: [{ id: 'o1' }], seq: 2 };
+    http.expectOne(r => r.method === 'GET' && r.url === '/api/projetos/b').flush({ id: 'b', nome: 'Aquaponia do quintal', versao: 1, dados, criadoEm: 'x', atualizadoEm: 'x' });
+    const put = http.expectOne(r => r.method === 'PUT' && r.url === '/api/projetos/b');
+    expect(put.request.body).toEqual({ nome: 'Aquaponia grande', dados, versao: 1 });
+    put.flush({ id: 'b', nome: 'Aquaponia grande', versao: 2, dados, criadoEm: 'x', atualizadoEm: '2026-12-19T00:00:00Z' });
+    fx.detectChanges();
+    expect(itens(el)[1].textContent).toContain('Aquaponia grande');
+    expect(itens(el)[1].textContent).toContain('versão 2');
+    // o aberto: muda o nome do projeto aberto e o salvamento normal leva ao servidor
+    const marcar = vi.spyOn(store, 'renomear');
+    store.renomearProjeto('a', ' Varanda ');
+    expect(marcar).toHaveBeenCalledWith('Varanda');
+    expect(store.projetosDoServidor()[0].nome).toBe('Varanda');
+    store.renomearProjeto('a', '   ');
+    expect(marcar).toHaveBeenCalledTimes(1);
+    vi.useFakeTimers();
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+    http.match(() => true).forEach(r => r.flush({ id: 'a', nome: 'Varanda', versao: 4, dados: { cfg: {}, objs: [], seq: 1 }, criadoEm: 'x', atualizadoEm: 'x' }));
+  });
+
+  it('excluir pede confirmação no diálogo do app', async () => {
+    const { el } = await montar();
+    const excluir = vi.spyOn(store, 'excluirProjeto').mockImplementation(() => undefined);
+    itens(el)[1].querySelector<HTMLButtonElement>('[data-testid=excluir-projeto]')!.click();
+    expect(excluir).toHaveBeenCalledWith('b');
+  });
+
+  it('sem servidor: mostra o erro, tenta de novo e deixa seguir com o projeto do aparelho', async () => {
+    const fx = TestBed.createComponent(Projetos);
+    http.expectOne(r => r.method === 'POST' && r.url === '/api/projetos').flush(null, { status: 0, statusText: 'erro' });
+    http.expectOne(r => r.method === 'GET' && r.url === '/api/projetos').flush(null, { status: 0, statusText: 'erro' });
+    await fx.whenStable();
+    fx.detectChanges();
+    const el = fx.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid=erro-projetos]')).not.toBeNull();
+    const botoes = el.querySelectorAll<HTMLButtonElement>('[data-testid=erro-projetos] button');
+    botoes[1].click();
+    expect(navegar).toHaveBeenCalledWith('/montagem');
+    botoes[0].click();
+    http.expectOne(r => r.method === 'GET' && r.url === '/api/projetos').flush(lista);
+    fx.detectChanges();
+    expect(el.querySelector('[data-testid=erro-projetos]')).toBeNull();
+    store['cancelarTemporizadores']();
+  });
+});

@@ -29,7 +29,7 @@ export const projeto = (...objs: PecaJson[]): ProjetoJson => ({ cfg: {}, seq: 10
 
 /** Abre o simulador, cola o projeto no texto do painel, carrega e espera o servidor guardar. */
 export async function abrirComProjeto(page: Page, p: ProjetoJson, vista: Vista = '3D'): Promise<void> {
-  await page.goto('/');
+  await page.goto('/montagem');
   await carregarTexto(page, p);
   await esperarSalvo(page);
   await mudarVista(page, vista);
