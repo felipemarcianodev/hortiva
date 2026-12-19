@@ -282,7 +282,7 @@ export class ControladorCena {
       cv.title = NOMES_DAS_ALCAS[h];
     } else {
       cv.title = '';
-      cv.style.cursor = !o ? '' : escolha ? (escolha.elegiveis.includes(o.id) ? 'pointer' : 'not-allowed') : o.type === 'cano' || ehMovivel(o) ? 'grab' : 'pointer';
+      cv.style.cursor = !o ? '' : escolha ? (escolha.elegiveis.includes(o.id) ? 'pointer' : 'not-allowed') : o.type === 'cano' || (o.type === 'chuveiro' && !!o.cano) || ehMovivel(o) ? 'grab' : 'pointer';
     }
     this.palco.passarSobre(o && o.type !== 'cano' && !(o.type === 'isopor' && !flat(o)) ? o.id : null);
   }
@@ -356,6 +356,14 @@ export class ControladorCena {
       const st = iniciarArrasteCano(this.contexto, o, alca, [hit.point.x, hit.point.y, hit.point.z], this.raio(e.clientX, e.clientY), c && [c.x, c.y, c.z]);
       if (!st) return;
       this.comecarArraste(o.id, st, e);
+      return;
+    }
+    const canoDoChuveiro = o.type === 'chuveiro' ? this.porId(o.cano) : undefined;
+    if (canoDoChuveiro) {
+      // Chuveiro e cano com furos seguem a ponta do cano: arrastar o corpo deles move a chegada do cano.
+      this.selecionar(o.id);
+      const st = iniciarArrasteCano(this.contexto, canoDoChuveiro, 'b', [hit.point.x, hit.point.y, hit.point.z], this.raio(e.clientX, e.clientY));
+      if (st) this.comecarArraste(canoDoChuveiro.id, st, e);
       return;
     }
     this.selecionar(o.id);

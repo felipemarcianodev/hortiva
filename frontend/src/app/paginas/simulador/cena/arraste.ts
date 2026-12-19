@@ -4,7 +4,7 @@
  * que mutam a cópia de trabalho da peça (o rascunho) e dizem o que flutua e onde cai.
  * No fim do arraste, `patchDoArraste`/`patchDoCano` devolvem os campos que o `drop()` gravaria.
  */
-import { AX, box, fp, height, jw, levels, PLACE, placeOn, porId, route } from '../../../../dominio';
+import { AX, box, fp, furInfo, height, jw, levels, PLACE, placeOn, porId, route } from '../../../../dominio';
 import type { Contexto, Peca } from '../../../../dominio';
 import type { VisualArraste, Vet } from './descricao';
 
@@ -233,6 +233,27 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
   return feito;
 }
 
+/**
+ * Chegada de um cano com chuveiro ou cano com furos (Hortiva): a bolinha anda num plano horizontal na altura do
+ * chuveiro, por cima da peça de destino, em vez de grudar na face que o raio acerta. Antes, olhando de lado, o raio
+ * passava por cima do canteiro aberto e acertava a parede de trás, e o cano com furos ia para o fundo.
+ * O cano com furos fica dentro da peça no comprimento dele; o chuveiro fica dentro da borda.
+ */
+function chegadaDoChuveiro(ctx: Contexto, t: Peca, sh: Peca, st: EstadoArraste, raio: Raio): number[] | undefined {
+  const q = raio.plano('y', st.hy ?? 0);
+  if (!q) return undefined;
+  const B = box(ctx, t), snap = (v: number): number => naGrade(v, st.grade);
+  const furado = sh.forma === 'furado' ? furInfo(ctx, sh) : null;
+  const meio = (eixo: 'x' | 'z'): number => {
+    const tam = eixo === 'x' ? B.w : B.d;
+    const ocupa = furado ? (furado.ax === eixo ? furado.L : furado.dm / 10) : +sh.diam || 15;
+    return Math.max(0, tam - ocupa) / 2;
+  };
+  const x = limitar(snap(q[0] + st.dx), B.cx - meio('x'), B.cx + meio('x'));
+  const z = limitar(snap(q[2] + st.dz), B.cz - meio('z'), B.cz + meio('z'));
+  return [Math.round(x - B.cx), Math.round(B.y1 - B.y0), Math.round(z - B.cz), 0, 1, 0];
+}
+
 /** Move uma bolinha do cano (curva em `wx`/`wz`, saída em `ap`, chegada em `bp`). */
 export function moverCano(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio): boolean {
   const snap = (v: number): number => naGrade(v, st.grade);
@@ -252,6 +273,11 @@ export function moverCano(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio)
   } else {
     const t = porId(ctx, st.cano === 'a' ? o.de : o.para);
     if (!t) return false;
+    const sh = st.cano === 'b' ? ctx.objs.find(x => x.type === 'chuveiro' && x.cano === o.id) : undefined;
+    if (sh) {
+      o.bp = chegadaDoChuveiro(ctx, t, sh, st, raio);
+      return !!o.bp;
+    }
     const h = raio.faceDe(t.id);
     if (!h) return false;
     const B = box(ctx, t), m = Math.round;

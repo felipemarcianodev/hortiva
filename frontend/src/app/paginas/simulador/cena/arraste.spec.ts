@@ -89,6 +89,43 @@ describe('arraste', () => {
     expect(patchDoArraste(o, st)).toEqual({ wx: proj.cfg.rw, wz: 0 });
   });
 
+  it('chegada com cano com furos anda no plano por cima do canteiro: vai para o meio e para a frente, sem sair da peça', () => {
+    const proj = calcular(projetoCom(
+      peca('t1', 'tambor', { x: 10, z: 10 }),
+      peca('c1', 'caixa', { x: 100, z: 50, L: 100, W: 40, H: 30 }),
+      peca('p1', 'cano', { de: 't1', para: 'c1' }),
+      peca('f1', 'chuveiro', { forma: 'furado', cano: 'p1' }),
+    )).projeto;
+    const o = proj.objs[2];
+    const st = iniciarArrasteCano(proj, o, 'b', [0, 0, 0], raioFalso({ x: 150, z: 70 }))!;
+    // a face acertada pelo raio (falso: [10, 20, 30]) não conta; vale o ponto no plano
+    expect(moverCano(proj, o, st, raioFalso({ x: 150, z: 85 }))).toBe(true);
+    expect((o['bp'] as number[])[2]).toBe(15);
+    expect((o['bp'] as number[]).slice(3)).toEqual([0, 1, 0]);
+    // longe na frente: para dentro da borda; no comprimento, o cano de 90 cm só anda 5 cm para cada lado
+    moverCano(proj, o, st, raioFalso({ x: 400, z: 500 }));
+    const bp = o['bp'] as number[];
+    expect(bp[0]).toBe(5);
+    expect(bp[2]).toBeLessThan(20);
+    expect(bp[2]).toBeGreaterThan(15);
+    expect(patchDoArraste(o, st)).toEqual({ bp });
+    expect(moverCano(proj, o, st, { ...raioFalso({}), plano: () => null })).toBe(false);
+  });
+
+  it('chegada com chuveiro de crivo anda livre dentro da borda', () => {
+    const proj = calcular(projetoCom(
+      peca('t1', 'tambor', { x: 10, z: 10 }),
+      peca('c1', 'caixa', { x: 100, z: 50, L: 100, W: 40, H: 30 }),
+      peca('p1', 'cano', { de: 't1', para: 'c1' }),
+      peca('f1', 'chuveiro', { forma: 'crivo', diam: 10, cano: 'p1' }),
+    )).projeto;
+    const o = proj.objs[2];
+    const st = iniciarArrasteCano(proj, o, 'b', [0, 0, 0], raioFalso({ x: 150, z: 70 }))!;
+    moverCano(proj, o, st, raioFalso({ x: -500, z: -500 }));
+    const bp = o['bp'] as number[];
+    expect([bp[0], bp[2]]).toEqual([-45, -15]);
+  });
+
   it('bolinha da curva desenhada afastada guarda a distância até o ponto real', () => {
     const proj = calcular(projetoCom(
       peca('t1', 'tambor', { x: 10, z: 10 }),
