@@ -9,7 +9,15 @@ export const CXD: number[][] = [[250,95,57],[310,103,61],[500,122,72],[1000,152,
 /** Bombas: [vazão L/h, altura máxima em m, potência W]. */
 export const PUMPS: number[][] = [[300,0.8,5],[500,1,8],[800,1.5,12],[1000,1.7,15],[1500,2,25],[2000,2.5,35],[3000,3,45],[4000,3.5,60]];
 export const FUNC: Record<string, [string, string]> = { agua:['Água','#2f7fd0'], decant:['Decantador','#1d4f8a'], filtro:['Filtro biológico','#3f8f4f'], sump:['Sump (bombeamento)','#6b7680'] };
-export const STATUS: Array<[string, string]> = [['Em cotação','#8a8f98'],['Pedido feito','#3b7dd8'],['Comprado','#1f9e89'],['Aguardando montagem','#d49b1f'],['Em processo de montagem','#e0702b'],['Montado','#3f8f4f'],['Guardado','#7a6a9a'],['Em uso','#1f3b2d']];
+/**
+ * Status de compra e montagem. O projeto guarda o número (`st`, 1 a 8), então os nomes podem mudar sem quebrar JSON
+ * antigo. Nomes curtos do Hortiva (o protótipo usa "1. Em cotação", "4. Aguardando montagem" e "5. Em processo de montagem").
+ */
+export const STATUS: Array<[string, string]> = [['Cotando','#8a8f98'],['Pedido feito','#3b7dd8'],['Comprado','#1f9e89'],['Para montar','#d49b1f'],['Montando','#e0702b'],['Montado','#3f8f4f'],['Guardado','#7a6a9a'],['Em uso','#1f3b2d']];
+/** Etapas dos status, para agrupar as listas: os índices de STATUS de cada uma. */
+export const ETAPAS_DE_STATUS: Array<{ titulo: string; indices: number[] }> = [
+  { titulo: 'Compra', indices: [0, 1, 2] }, { titulo: 'Montagem', indices: [3, 4, 5] }, { titulo: 'Uso', indices: [6, 7] },
+];
 
 export const WOOD: TipoPeca[] = ['caixa', 'bancada', 'estante'];
 export const CONT: TipoPeca[] = ['aquario', 'caixad', 'tambor'];

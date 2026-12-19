@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
-import { STATUS, TYPES, fmt, pecasDaCotacao, resumoDaCotacao, type ItemDeCompra, type TipoPeca } from '../../../dominio';
+import { ETAPAS_DE_STATUS, STATUS, TYPES, fmt, pecasDaCotacao, resumoDaCotacao, type ItemDeCompra, type TipoPeca } from '../../../dominio';
 import { CatalogoStore } from '../../nucleo/servicos/catalogo.store';
 import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
 import { CabecalhoAbasComponent } from '../../layout/cabecalho-abas/cabecalho-abas';
@@ -17,6 +17,7 @@ export class Cotacoes {
 
   protected readonly fmt = fmt;
   protected readonly status = STATUS;
+  protected readonly etapas = ETAPAS_DE_STATUS;
   protected readonly indices = [0, 1, 2];
 
   protected readonly resumo = computed(() => resumoDaCotacao(this.store.normalizado(), this.catalogo.precos(), this.catalogo.nomes()));

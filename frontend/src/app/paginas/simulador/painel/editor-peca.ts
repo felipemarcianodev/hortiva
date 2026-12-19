@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
-  ALLOW, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, minFlow, peso, pumpOf, rodInfo,
+  ALLOW, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, minFlow, peso, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -58,6 +58,7 @@ function infoDoTimer(S: Projeto, o: any): string {
 export class EditorPecaComponent {
   protected readonly store = inject(ProjetoStore);
   protected readonly status = STATUS;
+  protected readonly etapas = ETAPAS_DE_STATUS;
   /** Texto que a pessoa está digitando, para o campo não ser reescrito no meio da digitação. */
   private digitado = new Map<string, string>();
   private digitadoDe = '';

@@ -9,7 +9,7 @@
  * que é o estado em que o protótipo guarda `S` depois de cada `compute()`.
  */
 import { adicionarPeca as adicionarPecaNoProjeto, isoCut, isoTile, wallObs } from './isopor';
-import { CONT, FIELDS, MAX_ANDARES, PLACE, PUMPS, ROT, STATUS, TAMB, TYPES, AQ, CXD } from './constantes';
+import { CONT, ETAPAS_DE_STATUS, FIELDS, MAX_ANDARES, PLACE, PUMPS, ROT, STATUS, TAMB, TYPES, AQ, CXD } from './constantes';
 import { pecasDaCotacao } from './cotacao';
 import { cobrirComIsopor } from './isopor';
 import { route } from './canos';
@@ -598,7 +598,10 @@ export function opcoesDoMenuDaPeca(projeto: Projeto, pecaId: string, vista?: str
     return {
       titulo: `Status de ${o.name}`,
       itens: [
-        ...STATUS.map(([l, c], i): ItemDoMenu => ({ tipo: 'item', rotulo: `${i + 1}. ${l}`, acao: 'st:' + (i + 1), marcado: (+o.st || 1) === i + 1, cor: c })),
+        ...ETAPAS_DE_STATUS.flatMap(({ titulo, indices }): ItemDoMenu[] => [
+          { tipo: 'titulo', rotulo: titulo },
+          ...indices.map((i): ItemDoMenu => ({ tipo: 'item', rotulo: STATUS[i][0], acao: 'st:' + (i + 1), marcado: (+o.st || 1) === i + 1, cor: STATUS[i][1] })),
+        ]),
         ...voltar(),
       ],
     };

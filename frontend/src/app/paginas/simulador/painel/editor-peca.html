@@ -9,9 +9,9 @@
         </select>
       </label>
     }
-    <label class="full">Status
+    <label class="full"><span><span class="dot" aria-hidden="true" [style.background]="status[(+o.st || 1) - 1][1]"></span>Status</span>
       <select data-k="st" (change)="aoMudarStatus($event)">
-        @for (s of status; track $index) { <option [value]="$index + 1" [selected]="+o.st === $index + 1">{{ $index + 1 }}. {{ s[0] }}</option> }
+        @for (e of etapas; track e.titulo) { <optgroup [label]="e.titulo">@for (i of e.indices; track i) { <option [value]="i + 1" [selected]="(+o.st || 1) === i + 1">{{ status[i][0] }}</option> }</optgroup> }
       </select>
     </label>
     <label class="full">Nome

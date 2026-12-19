@@ -369,7 +369,7 @@ describe('menu de contexto da peça', () => {
   it('canteiro: colocar aqui, interruptores, cotação, duplicar e excluir', () => {
     const m = opcoesDoMenuDaPeca(projeto(), 'o1')!;
     expect(m.titulo).toBe('Canteiro');
-    expect(m.itens[0]).toMatchObject({ rotulo: 'Status', direita: 'Em cotação', submenu: true });
+    expect(m.itens[0]).toMatchObject({ rotulo: 'Status', direita: 'Cotando', submenu: true });
     const rot = m.itens.filter(i => i.tipo === 'item').map(i => i.rotulo);
     expect(rot).toEqual(['Status', 'Colocar aqui', 'Fundo de madeira', 'Sarrafos nos cantos', 'Tampa', 'Andares de bancada', 'Transformar em vaso', 'Rodízios', 'Dobradiças', 'Ligar um cano daqui', 'Girar',
       'Cotação', 'Duplicar', 'Excluir']);
@@ -391,7 +391,11 @@ describe('menu de contexto da peça', () => {
     const p = projetoCom(peca('o1', 'tambor', { vol: 500 }), peca('o2', 'bomba', { em: 'o1', vz: 300 }), peca('o3', 'caixa'));
     const st = opcoesDoMenuDaPeca(p, 'o1', 'st')!;
     expect(st.titulo).toBe('Status de Tambor');
-    expect(st.itens[0]).toMatchObject({ rotulo: '1. Em cotação', acao: 'st:1', marcado: true });
+    // agrupado por etapa, sem número
+    expect(st.itens[0]).toMatchObject({ tipo: 'titulo', rotulo: 'Compra' });
+    expect(st.itens[1]).toMatchObject({ rotulo: 'Cotando', acao: 'st:1', marcado: true });
+    expect(st.itens.filter(i => i.tipo === 'titulo').map(i => i.rotulo)).toEqual(['Compra', 'Montagem', 'Uso']);
+    expect(st.itens.filter(i => i.acao?.startsWith('st:'))).toHaveLength(8);
     expect(st.itens.at(-1)?.acao).toBe('back');
     const put = opcoesDoMenuDaPeca(p, 'o3', 'put')!;
     expect(put.itens.map(i => i.rotulo).slice(0, 3)).toEqual(['Vaso em cima', 'Luz em cima', 'Arco para trepadeira']);
