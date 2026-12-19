@@ -21,6 +21,16 @@
   button.excluir-projeto { min-width: 40px; padding: 0; color: var(--mut); }
   button.excluir-projeto:hover { color: #c0392b; border-color: #c0392b; }
   .via { font-size: 12px; opacity: .75; margin-left: 4px; } }
+// Lista de peças (Hortiva): vertical, agrupada por tipo, com as apoiadas recuadas. A lista de projetos segue em pílulas.
+#objs.objs { flex-direction: column; flex-wrap: nowrap; gap: 10px; max-height: none; overflow: visible;
+  .grupo { display: flex; flex-direction: column; gap: 4px; }
+  .grupo h4 { margin: 0 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); font-weight: 700; }
+  button { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; width: 100%; text-align: left; border-radius: 10px; padding: 4px 12px 4px calc(12px + var(--nivel, 0) * 18px); }
+  button:not([data-nivel="0"]) { border-left: 3px solid var(--line); }
+  button .dot { margin-right: 0; }
+  button .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  button .via { grid-column: 2; margin-left: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button[aria-pressed=true] .via { opacity: .9; } }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 #editor { margin-top: 14px; }
 .box h3 { font-size: 20px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
@@ -68,3 +78,4 @@
 .f .comunidade input { padding-right: 34px; }
 .f input[aria-invalid=true] { border-color: #c0392b; box-shadow: 0 0 0 1px #c0392b; }
 .f .erro { display: block; color: #c0392b; font-size: 13px; margin-top: 2px; }
+.filtro-pecas { width: 100%; min-height: 40px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 14px; }

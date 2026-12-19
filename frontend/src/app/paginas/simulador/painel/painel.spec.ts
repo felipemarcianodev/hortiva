@@ -169,8 +169,16 @@ describe('painel', () => {
       const { fx, el } = await montar(PainelComponent);
       const botoes = el.querySelectorAll<HTMLButtonElement>('[data-testid=lista-de-pecas] button');
       expect(botoes).toHaveLength(8);
-      expect(botoes[4].textContent).toContain('Jardim vertical → Tambor');
-      botoes[2].click();
+      const cano = el.querySelector<HTMLButtonElement>('#objs button[data-id=o5]')!;
+      expect(cano.textContent).toContain('Jardim vertical → Tambor');
+      expect(cano.closest('.grupo')!.getAttribute('aria-label')).toBe('Canos');
+      // a bancada sobre o canteiro e a bomba no tambor ficam recuadas embaixo da base
+      expect([...el.querySelectorAll('.grupo')].map(g => g.getAttribute('aria-label'))).toContain('Canteiro');
+      const ordem = [...botoes].map(b => b.dataset['id']);
+      expect(el.querySelector('#objs button[data-id=o7]')!.getAttribute('data-nivel')).toBe('1');
+      expect(ordem.indexOf('o7')).toBe(ordem.indexOf('o3') + 1);
+      expect(el.querySelector('[data-testid=filtro-pecas]')).toBeNull();
+      el.querySelector<HTMLButtonElement>('#objs button[data-id=o3]')!.click();
       expect(store.selecionadaId()).toBe('o3');
       el.querySelector<HTMLButtonElement>('[data-st=comodo]')!.click();
       fx.detectChanges();
@@ -208,6 +216,23 @@ describe('painel', () => {
       fx.detectChanges();
       expect(store.selecionadaId()).toBe(alvo);
       expect(store.aba()).toBe('pecas');
+    });
+
+    it('filtro aparece com mais de 8 peças e mostra só as que batem, sem recuo', async () => {
+      store.adicionar('caixa');
+      const { fx, el } = await montar(PainelComponent);
+      const f = el.querySelector<HTMLInputElement>('[data-testid=filtro-pecas]')!;
+      f.value = 'tambor';
+      f.dispatchEvent(new Event('input'));
+      fx.detectChanges();
+      const ids = [...el.querySelectorAll<HTMLButtonElement>('#objs button')].map(b => b.dataset['id']);
+      // o tambor e a "Bomba do tambor", as duas sem recuo
+      expect(ids).toEqual(['o3', 'o7']);
+      expect(el.querySelector('#objs button[data-id=o7]')!.getAttribute('data-nivel')).toBe('0');
+      f.value = 'zzz';
+      f.dispatchEvent(new Event('input'));
+      fx.detectChanges();
+      expect(el.querySelector('#objs')!.textContent).toContain('Nenhuma peça com esse nome');
     });
 
     it('abas: setas, Home e End trocam de aba e levam o foco; o conteúdo é o tabpanel da aba', async () => {

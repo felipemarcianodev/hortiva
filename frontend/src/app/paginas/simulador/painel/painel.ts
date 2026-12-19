@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, inject, signal } from '@angular/core';
-import { STATUS, type Aviso } from '../../../../dominio';
+import { STATUS, TYPES, type Aviso } from '../../../../dominio';
 import { type AbaDoPainel, ProjetoStore } from '../../../nucleo/servicos/projeto.store';
 import { AvisoConflitoComponent } from './aviso-conflito';
 import { ConfigComodoComponent } from './config-comodo';
@@ -65,6 +65,51 @@ export class PainelComponent {
       const [status, cor] = STATUS[(+o.st || 1) - 1];
       return { id: o.id as string, nome: o.name as string, cor, status, via, ruim, ativa: o.id === sel };
     });
+  });
+
+  /** Filtro da lista (aparece com mais de 8 peças). */
+  protected readonly filtro = signal('');
+
+  /**
+   * Lista agrupada (Hortiva): as peças soltas por tipo, na ordem em que o tipo aparece no projeto, e embaixo de
+   * cada uma, recuadas, as peças apoiadas nela (o aquário no canteiro, a bomba no tambor, o arco no canteiro).
+   * Com filtro, só as peças cujo nome ou tipo contém o texto, sem recuo.
+   */
+  protected readonly listaAgrupada = computed(() => {
+    const ps = this.pecas(), objs = this.store.normalizado().objs as any[];
+    const porId = new Map(objs.map(o => [o.id as string, o]));
+    const item = new Map(ps.map(p => [p.id, p]));
+    const paiDe = (o: any): string | null => {
+      for (const k of ['apoio', 'em', 'host', 'cano']) { const v = o[k]; if (v && v !== o.id && porId.has(v)) return v; }
+      return null;
+    };
+    const filhos = new Map<string, any[]>();
+    for (const o of objs) { const p = paiDe(o); if (p) filhos.set(p, [...(filhos.get(p) ?? []), o]); }
+    const rotulo = (t: string): string => t === 'cano' ? 'Canos' : (TYPES as any)[t]?.label ?? t;
+    const f = this.filtro().trim().toLocaleLowerCase('pt-BR');
+    const grupos: Array<{ titulo: string; itens: Array<ReturnType<PainelComponent['pecas']>[number] & { nivel: number }> }> = [];
+    const doGrupo = (t: string) => {
+      let g = grupos.find(x => x.titulo === rotulo(t));
+      if (!g) { g = { titulo: rotulo(t), itens: [] }; grupos.push(g); }
+      return g;
+    };
+    if (f) {
+      for (const o of objs) {
+        if (`${o.name ?? ''} ${rotulo(o.type)}`.toLocaleLowerCase('pt-BR').includes(f)) doGrupo(o.type).itens.push({ ...item.get(o.id)!, nivel: 0 });
+      }
+      return grupos;
+    }
+    const visto = new Set<string>();
+    const descer = (o: any, nivel: number, g: (typeof grupos)[number]): void => {
+      if (visto.has(o.id)) return;
+      visto.add(o.id);
+      g.itens.push({ ...item.get(o.id)!, nivel: Math.min(nivel, 3) });
+      for (const c of filhos.get(o.id) ?? []) descer(c, nivel + 1, g);
+    };
+    for (const o of objs) if (!paiDe(o)) descer(o, 0, doGrupo(o.type));
+    // Ciclo de apoio (dado estranho): o que sobrou entra solto no grupo do tipo.
+    for (const o of objs) if (!visto.has(o.id)) descer(o, 0, doGrupo(o.type));
+    return grupos;
   });
 
   /** Avisos sem repetição de texto e peça (como o `seen` do protótipo). */

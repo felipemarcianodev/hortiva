@@ -23,11 +23,24 @@
             @if (g.iso) { <button type="button" id="isoAll" (click)="store.isoporEmTudo()">Isopor nas 3 paredes</button> }
           </div>
         }
+        @if (pecas().length > 8) {
+          <input type="search" class="filtro-pecas" data-testid="filtro-pecas" placeholder="Procurar peça" aria-label="Procurar peça na lista" [value]="filtro()" (input)="filtro.set($any($event.target).value)">
+        }
         <div class="objs" id="objs" data-testid="lista-de-pecas">
-          @for (p of pecas(); track p.id) {
-            <button type="button" [attr.data-id]="p.id" [attr.aria-pressed]="p.ativa" [class.bad]="p.ruim" [class.eleg]="elegiveis().has(p.id)" (click)="store.selecionarEFocar(p.id)">
-              <span class="dot" aria-hidden="true" [style.background]="p.cor"></span>{{ p.nome }}<span class="so-leitor">, {{ p.status }}</span>@if (p.via) { <small class="via"> {{ p.via }}</small> }
-            </button>
+          @for (g of listaAgrupada(); track g.titulo) {
+            <div class="grupo" role="group" [attr.aria-label]="g.titulo">
+              <h4 aria-hidden="true">{{ g.titulo }}</h4>
+              @for (p of g.itens; track p.id) {
+                <button type="button" [attr.data-id]="p.id" [attr.aria-pressed]="p.ativa" [class.bad]="p.ruim" [class.eleg]="elegiveis().has(p.id)"
+                  [style.--nivel]="p.nivel" [attr.data-nivel]="p.nivel" [title]="p.nome + (p.via ? ' — ' + p.via : '')" (click)="store.selecionarEFocar(p.id)">
+                  <span class="dot" aria-hidden="true" [style.background]="p.cor"></span>
+                  <span class="nome">{{ p.nome }}<span class="so-leitor">, {{ p.status }}@if (p.nivel) {, apoiada na peça de cima}</span></span>
+                  @if (p.via) { <small class="via">{{ p.via }}</small> }
+                </button>
+              }
+            </div>
+          } @empty {
+            <p class="hint">Nenhuma peça com esse nome.</p>
           }
         </div>
         <div class="box" id="editor"><app-editor-peca /></div>
