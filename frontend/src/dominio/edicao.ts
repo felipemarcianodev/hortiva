@@ -603,6 +603,14 @@ export function opcoesDoMenuDaPeca(projeto: Projeto, pecaId: string, vista?: str
       ],
     };
   }
+  if (vista === 'cot' && o.type !== 'cano') {
+    // Submenu "Cotação ›" (Hortiva): as três ações de cotação, que no protótipo ficam soltas no menu principal.
+    const naCotacao = new Set(pecasDaCotacao(projeto).map(x => x.id)).has(o.id);
+    return {
+      titulo: `Cotação: ${o.name}`,
+      itens: [btn(naCotacao ? 'Tirar da cotação' : 'Incluir na cotação', 'q'), btn('Cotar só esta peça', 'q1'), btn('Cotar todas as peças', 'qa'), ...voltar()],
+    };
+  }
   if (vista && sp.subs[vista]) {
     const v = sp.subs[vista];
     return { titulo: `${v.title}: ${o.name}`, itens: [...v.items.map(linha), ...voltar()] };
@@ -610,7 +618,7 @@ export function opcoesDoMenuDaPeca(projeto: Projeto, pecaId: string, vista?: str
   const inq = new Set(pecasDaCotacao(projeto).map(x => x.id)).has(o.id);
   const itens: ItemDoMenu[] = [{ tipo: 'item', rotulo: 'Status', acao: 'sub:st', direita: stc[0], submenu: true, cor: stc[1] }];
   if (sp.main.length) itens.push(sep(), ...sp.main.map(linha));
-  if (o.type !== 'cano') itens.push(sep(), btn(inq ? 'Tirar da cotação' : 'Incluir na cotação', 'q'), btn('Cotar só esta peça', 'q1'), btn('Cotar todas as peças', 'qa'));
+  if (o.type !== 'cano') itens.push(sep(), { tipo: 'item', rotulo: 'Cotação', acao: 'sub:cot', direita: inq ? 'Na cotação' : 'Fora', submenu: true });
   itens.push(sep(), btn('Duplicar', 'm:dup'), btn('Excluir', 'm:del', true));
   return { titulo: o.name, itens };
 }

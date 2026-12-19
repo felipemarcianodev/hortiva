@@ -372,7 +372,16 @@ describe('menu de contexto da peça', () => {
     expect(m.itens[0]).toMatchObject({ rotulo: 'Status', direita: 'Em cotação', submenu: true });
     const rot = m.itens.filter(i => i.tipo === 'item').map(i => i.rotulo);
     expect(rot).toEqual(['Status', 'Colocar aqui', 'Fundo de madeira', 'Sarrafos nos cantos', 'Tampa', 'Andares de bancada', 'Transformar em vaso', 'Rodízios', 'Dobradiças', 'Ligar um cano daqui', 'Girar',
-      'Tirar da cotação', 'Cotar só esta peça', 'Cotar todas as peças', 'Duplicar', 'Excluir']);
+      'Cotação', 'Duplicar', 'Excluir']);
+    expect(m.itens.find(i => i.rotulo === 'Cotação')).toMatchObject({ acao: 'sub:cot', direita: 'Na cotação', submenu: true });
+    // submenu "Cotação ›" (Hortiva): as três ações e o Voltar
+    const cot = opcoesDoMenuDaPeca(projeto(), 'o1', 'cot')!;
+    expect(cot.titulo).toBe('Cotação: Canteiro');
+    expect(cot.itens.filter(i => i.tipo === 'item').map(i => i.acao)).toEqual(['q', 'q1', 'qa', 'back']);
+    expect(cot.itens[0].rotulo).toBe('Tirar da cotação');
+    const fora = executarAcaoDoMenuDaPeca(projeto(), 'o1', 'q1').projeto;
+    expect(opcoesDoMenuDaPeca(fora, 'o2', 'cot')!.itens[0].rotulo).toBe('Incluir na cotação');
+    expect(opcoesDoMenuDaPeca(fora, 'o2')!.itens.find(i => i.acao === 'sub:cot')?.direita).toBe('Fora');
     expect(m.itens.find(i => i.rotulo === 'Fundo de madeira')).toMatchObject({ acao: 'tog:fundo', direita: 'Sim' });
     expect(m.itens.find(i => i.rotulo === 'Excluir')?.perigo).toBe(true);
     expect(m.itens.find(i => i.rotulo === 'Rodízios')?.direita).toBeUndefined();

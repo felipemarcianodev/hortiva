@@ -19,6 +19,18 @@ test.describe('menus de contexto com o mouse', () => {
     await expect.poll(async () => (await estado(page))!.objs.filter(o => o.type === 'caixa').length).toBe(2);
   });
 
+  test('o submenu "Cotação ›" junta as ações de cotação e "Cotar só esta peça" muda a cotação', async ({ page }) => {
+    await abrirComProjeto(page, projeto(peca('c1', 'caixa', { name: 'Canteiro', x: 40, z: 60, L: 80, W: 40 }), peca('t1', 'tambor', { name: 'Tambor', x: 200, z: 60 })), 'De cima');
+    await abrirMenuComMouse(page, await pontoDaPeca(page, 'c1'));
+    await expect(itemDoMenu(page, 'q1')).toHaveCount(0);
+    await escolherNoMenu(page, 'sub:cot');
+    await expect(menu(page).locator('h4').first()).toHaveText('Cotação: Canteiro');
+    await expect(menu(page).locator('button').first()).toHaveAttribute('data-c', 'back');
+    await escolherNoMenu(page, 'q1');
+    await expect(menu(page)).toBeHidden();
+    await expect.poll(async () => (await estado(page))!.quotes).toMatchObject({ mode: 'custom', ids: ['c1'] });
+  });
+
   test('o submenu de status troca o status da peça e "‹ Voltar" volta ao menu principal', async ({ page }) => {
     await abrirComProjeto(page, umCanteiro(), 'De cima');
     await abrirMenuComMouse(page, await pontoDaPeca(page, 'c1'));
