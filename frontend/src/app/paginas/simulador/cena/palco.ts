@@ -4,7 +4,7 @@
  * (amortecimento da câmera, animação de soltar a peça).
  */
 import {
-  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial,
+  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, CylinderGeometry, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial,
   LineSegments, LinearSRGBColorSpace, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Scene, TorusGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -210,6 +210,7 @@ export class Palco {
     r.pipes.forEach(({ o, r: rt }) => {
       const d = descreverCano(ctx, o, rt, opc);
       adicionarDescricao(this.grp, d, mats);
+      if (rt && !e.arrastando) this.adicionarAlvoDoCano(o.id, rt.segs as Array<[number, number, number][]>, +o.dm || 25);
     });
 
     for (const o of ctx.objs) {
@@ -240,6 +241,22 @@ export class Palco {
     m.userData['id'] = id;
     m.userData['alvo'] = 1;
     this.grp.add(m);
+  }
+
+  /** Área de toque do corpo do cano (Hortiva): um tubo invisível mais grosso em cada trecho reto. */
+  private adicionarAlvoDoCano(id: string, segs: Array<[number, number, number][]>, dm: number): void {
+    const raio = dm / 20 + MARGEM_DE_TOQUE, cima = new Vector3(0, 1, 0);
+    for (const [u, v] of segs) {
+      const a = new Vector3(...u), b = new Vector3(...v), dir = b.clone().sub(a), l = dir.length();
+      if (l < 0.5) continue;
+      const m = new Mesh(new CylinderGeometry(raio, raio, l, 8, 1, true), this.mats.contorno(0xffffff));
+      m.visible = false;
+      m.position.copy(a.add(b).multiplyScalar(0.5));
+      m.quaternion.setFromUnitVectors(cima, dir.normalize());
+      m.userData['id'] = id;
+      m.userData['alvo'] = 1;
+      this.grp.add(m);
+    }
   }
 
   /**

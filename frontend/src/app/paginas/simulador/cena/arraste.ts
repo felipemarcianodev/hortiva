@@ -27,6 +27,8 @@ export interface Raio {
 export interface EstadoArraste {
   /** Alça do cano: 'a' saída, 'w' curva, 'b' chegada, 'y' altura da curva. */
   cano?: 'a' | 'w' | 'b' | 'y';
+  /** Trecho reto do cano pego pelo corpo: só a profundidade (`wz`) ou só o lado (`wx`) muda. */
+  trecho?: 'wx' | 'wz';
   /** Alça de altura: diferença entre a altura da curva e o ponto tocado. */
   dy?: number;
   hy?: number;
@@ -74,7 +76,28 @@ export function iniciarArrasteCano(ctx: Contexto, o: Peca, alca: 'a' | 'w' | 'b'
   }
   const hy = alca === 'w' ? rt.ry : rt.ends[alca][1];
   const q = centroDaAlca ?? raio?.plano('y', hy) ?? ponto;
-  return { cano: alca, hy, py: 0, wasOn: false, gy: 0, dx: rt.ends[alca][0] - q[0], dz: rt.ends[alca][2] - q[2], moved: false };
+  const trecho = alca === 'w' && !centroDaAlca ? trechoDoPonto(rt, ponto) : undefined;
+  return { cano: alca, hy, py: 0, wasOn: false, gy: 0, dx: rt.ends[alca][0] - q[0], dz: rt.ends[alca][2] - q[2], moved: false, ...(trecho ? { trecho } : {}) };
+}
+
+/**
+ * Trecho do corpo do cano mais perto do ponto tocado (Hortiva). O que corre no comprimento (eixo x) na profundidade
+ * da curva desliza só para a frente e para trás (`wz`); o que corre na profundidade ou sobe na linha da curva
+ * desliza só para os lados (`wx`). Os trechos presos às peças seguem a bolinha da curva livre.
+ */
+function trechoDoPonto(rt: NonNullable<ReturnType<typeof route>>, p: Vet): 'wx' | 'wz' | undefined {
+  const [wx, , wz] = rt.ends.w;
+  let melhor: { d: number; t: 'wx' | 'wz' | undefined } = { d: Infinity, t: undefined };
+  for (const [u, v] of rt.segs) {
+    const s = [v[0] - u[0], v[1] - u[1], v[2] - u[2]], l2 = s[0] ** 2 + s[1] ** 2 + s[2] ** 2;
+    const k = l2 ? Math.max(0, Math.min(1, ((p[0] - u[0]) * s[0] + (p[1] - u[1]) * s[1] + (p[2] - u[2]) * s[2]) / l2)) : 0;
+    const d = Math.hypot(u[0] + s[0] * k - p[0], u[1] + s[1] * k - p[1], u[2] + s[2] * k - p[2]);
+    if (d >= melhor.d) continue;
+    const eixo = Math.abs(s[0]) > 0.5 ? 'x' : Math.abs(s[2]) > 0.5 ? 'z' : 'y';
+    const t = eixo === 'x' && Math.abs(u[2] - wz) < 0.5 ? 'wz' : eixo !== 'x' && Math.abs(u[0] - wx) < 0.5 ? 'wx' : undefined;
+    melhor = { d, t };
+  }
+  return melhor.t;
 }
 
 const posNaParede = (cfg: Contexto['cfg'], parede: string, desvio: number, raio: Raio): Vet | null =>
@@ -268,8 +291,8 @@ export function moverCano(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio)
   } else if (st.cano === 'w') {
     const q = raio.plano('y', st.hy ?? 0);
     if (!q) return false;
-    o.wx = Math.min(Math.max(0, snap(q[0] + st.dx)), c.rw);
-    o.wz = Math.min(Math.max(0, snap(q[2] + st.dz)), c.rd);
+    if (st.trecho !== 'wz') o.wx = Math.min(Math.max(0, snap(q[0] + st.dx)), c.rw);
+    if (st.trecho !== 'wx') o.wz = Math.min(Math.max(0, snap(q[2] + st.dz)), c.rd);
   } else {
     const t = porId(ctx, st.cano === 'a' ? o.de : o.para);
     if (!t) return false;
@@ -341,7 +364,7 @@ function aplicarGiro(ctx: Contexto, o: Peca, g: NonNullable<EstadoArraste['giro'
 
 export function patchDoArraste(o: Peca, st: EstadoArraste): Record<string, unknown> {
   if (st.giro) return o.apoio ? { rot: o.rot } : { rot: o.rot, x: o.x, z: o.z };
-  const campos = st.cano ? (st.cano === 'w' ? ['wx', 'wz'] : st.cano === 'y' ? ['ry'] : st.cano === 'a' ? ['ap'] : ['bp']) : CAMPOS_PARA_PECA(o);
+  const campos = st.cano ? (st.cano === 'w' ? (st.trecho ? [st.trecho] : ['wx', 'wz']) : st.cano === 'y' ? ['ry'] : st.cano === 'a' ? ['ap'] : ['bp']) : CAMPOS_PARA_PECA(o);
   const patch: Record<string, unknown> = {};
   for (const k of campos) patch[k] = structuredClone(o[k]);
   return patch;

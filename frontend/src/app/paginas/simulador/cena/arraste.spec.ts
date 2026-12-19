@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcular } from '../../../../dominio';
+import { calcular, route } from '../../../../dominio';
 import { peca, projetoCom } from '../../../../dominio/auxiliar';
 import { iniciarArrasteCano, iniciarArrastePeca, gradeDasTeclas, alternarGiro, iniciarGiro, moverCano, moverGiro, moverPeca, naGrade, patchDoArraste, snap5, type Raio } from './arraste';
 
@@ -124,6 +124,31 @@ describe('arraste', () => {
     moverCano(proj, o, st, raioFalso({ x: -500, z: -500 }));
     const bp = o['bp'] as number[];
     expect([bp[0], bp[2]]).toEqual([-45, -15]);
+  });
+
+  it('corpo do cano: o trecho no comprimento desliza só na profundidade; o da profundidade, só para o lado', () => {
+    const proj = calcular(projetoCom(
+      peca('t1', 'tambor', { x: 10, z: 10 }),
+      peca('t2', 'tambor', { x: 200, z: 150 }),
+      peca('p1', 'cano', { de: 't1', para: 't2', wx: 100, wz: 80 }),
+    )).projeto;
+    const o = proj.objs[2], o2 = structuredClone(o);
+    const rt = route(proj, o)!;
+    const ry = rt.ry;
+    // trecho de (100, ry, 80) até a chegada, no eixo x
+    const st = iniciarArrasteCano(proj, o, 'w', [150, ry, 80], raioFalso({ x: 150, z: 80 }))!;
+    expect(st.trecho).toBe('wz');
+    moverCano(proj, o, st, raioFalso({ x: 300, z: 120 }));
+    expect([o['wx'], o['wz']]).toEqual([100, 120]);
+    expect(patchDoArraste(o, st)).toEqual({ wz: 120 });
+    // trecho na profundidade, em x = 100
+    const st2 = iniciarArrasteCano(proj, o2, 'w', [100, ry, 50], raioFalso({ x: 100, z: 50 }))!;
+    expect(st2.trecho).toBe('wx');
+    moverCano(proj, o2, st2, raioFalso({ x: 130, z: 200 }));
+    expect([o2['wx'], o2['wz']]).toEqual([130, 80]);
+    expect(patchDoArraste(o2, st2)).toEqual({ wx: 130 });
+    // pela bolinha (com centro), anda livre
+    expect(iniciarArrasteCano(proj, o, 'w', [0, 0, 0], null, [100, ry, 80])!.trecho).toBeUndefined();
   });
 
   it('bolinha da curva desenhada afastada guarda a distância até o ponto real', () => {
