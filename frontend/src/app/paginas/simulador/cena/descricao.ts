@@ -86,6 +86,8 @@ export const descVazia = (): DescCena => ({ malhas: [], linhas: [], sprites: [],
 export interface OpcoesDescricao {
   selId: string | null;
   soEmCotacao: boolean;
+  /** Canos e tanque translúcidos, para a água e os peixes da animação aparecerem. */
+  verAgua?: boolean;
   /** Cor da seleção (#rrggbb); sem ela, a do padrão. */
   corSelecao?: string;
 }
@@ -220,6 +222,7 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
     } else {
       geo = { t: 'caixa', s: vet(size) };
       mat = materialDaCaixa(p, o);
+      if (opc.verAgua && p.k === 'concreto') mat = { ...mat, op: 0.4 };
       if (typeof p['rz'] === 'number') rot = [0, 0, p['rz']];
     }
     const bordas = ['tabua', 'caibro', 'isopor', 'vidro', 'concreto', 'bandeja'].includes(p.k) ? { cor: p.k === 'vidro' || p.k === 'bandeja' ? 0x8fc3d6 : p.k === 'concreto' ? 0x5d5f5b : 0x5a3d12, op: 0.6 } : undefined;
@@ -339,7 +342,8 @@ export function descreverCano(ctx: Contexto, o: Peca, rt: Rota | null, opc: Opco
   const dim = opc.soEmCotacao && +o.st !== 1;
   const selP = o.id === opc.selId && !dim;
   const col = corDoCano(o, o.id === opc.selId, dim, opc.corSelecao);
-  const mat: MatDesc = selP ? { cor: col, op: 1, em: corEmNumero(col) & 0x3f3f3f } : { cor: col, op: dim ? 0.12 : 1 };
+  const vidro = opc.verAgua ? 0.35 : 1;
+  const mat: MatDesc = selP ? { cor: col, op: vidro, em: corEmNumero(col) & 0x3f3f3f } : { cor: col, op: dim ? 0.12 : vidro };
 
   rt.segs.forEach(([u, v]) => {
     const L = Math.hypot(v[0] - u[0], v[1] - u[1], v[2] - u[2]);

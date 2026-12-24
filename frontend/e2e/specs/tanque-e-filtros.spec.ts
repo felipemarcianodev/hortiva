@@ -33,3 +33,12 @@ test.describe('sementeiras como filtro', () => {
     });
   }
 });
+
+test('animar a água: mostra o estado do circuito e desliga', async ({ page }) => {
+  await abrirComProjeto(page, projeto());
+  await page.locator('#kitFiltroV').click();
+  await page.locator('#animar').check();
+  await expect(page.getByTestId('estado-da-agua')).toContainText('Água correndo');
+  await page.locator('#animar').uncheck();
+  await expect(page.getByTestId('estado-da-agua')).toHaveCount(0);
+});

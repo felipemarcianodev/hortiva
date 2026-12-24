@@ -27,6 +27,7 @@ import { adicionarContorno, adicionarDescricao, adicionarGuias, limpar } from '.
 import { corEmNumero, ESPESSURAS, ESTADOS, SELECAO_PADRAO, VEU } from './estados';
 import type { ModoEscolha, OpcoesDaCena } from './eventos';
 import { descreverGuias } from './guias';
+import { AnimacaoDaAgua } from './animacao';
 import { Materiais } from './materiais';
 import { calcularVista, type NomeDaVista } from './superficie';
 
@@ -54,6 +55,8 @@ export class Palco {
   readonly grp = new Group();
   readonly sala = new Group();
   readonly mats = new Materiais();
+  /** Fora do `grp`: não recebe toque nem entra na caixa das peças. */
+  private readonly animacao = new AnimacaoDaAgua();
 
   private readonly grupos = new Map<string, Group>();
   private readonly ajudantes = new Map<string, BoxHelper>();
@@ -94,7 +97,7 @@ export class Palco {
     const dl = new DirectionalLight(0xffffff, 0.75 * LUZ_DO_R128);
     dl.position.set(1, 2, 1.5);
     this.cena.add(dl);
-    this.cena.add(this.grp, this.sala);
+    this.cena.add(this.grp, this.sala, this.animacao.grupo);
 
     this.observador = new ResizeObserver(() => this.redimensionar());
     this.observador.observe(host);
@@ -133,8 +136,11 @@ export class Palco {
     const voando = this.passoDoVoo();
     const mudou = this.controles.update();
     this.ajustarAlcas();
+    const animando = this.animacao.ativa;
+    if (animando) this.animacao.passo(performance.now() / 1000);
     this.renderer.render(this.cena, this.camera);
-    if (mudou || voando || this.tarefas.length) this.pedir();
+    // Com a aba oculta o navegador não entrega quadros, então a animação pausa sozinha.
+    if (mudou || voando || animando || this.tarefas.length) this.pedir();
   };
 
   /** Câmera numa das vistas do protótipo (`view`). */
@@ -175,7 +181,7 @@ export class Palco {
 
     const partes = agruparPartes(r);
     const sel = e.opcoes.selecao ?? SELECAO_PADRAO, corSel = corEmNumero(sel.cor), esp = ESPESSURAS[sel.contorno];
-    const opc = { selId: e.selId, soEmCotacao: e.opcoes.soEmCotacao, corSelecao: sel.cor };
+    const opc = { selId: e.selId, soEmCotacao: e.opcoes.soEmCotacao, corSelecao: sel.cor, verAgua: !!e.opcoes.animar };
     const realcar = (id: string, g: Object3D): void => { adicionarContorno(g, corSel, esp, mats, 1, VEU[sel.contorno]); this.ajudar(id, g, corSel); };
     const levantar = (id: string): number => e.viz && e.viz.id === id ? e.viz.lift : e.elevacao && e.elevacao.id === id ? e.elevacao.lift : 0;
 
@@ -220,6 +226,7 @@ export class Palco {
       m.position.set(...rot.pos);
       this.grp.add(m);
     }
+    if (e.opcoes.animar) this.animacao.montar(ctx); else this.animacao.limpar();
     this.grp.updateMatrixWorld(true);
     if (this.passagemId) this.desenharPassagem(this.passagemId);
     if (enquadrar) this.vista('iso');
@@ -396,6 +403,7 @@ export class Palco {
     this.controles.dispose();
     limpar(this.grp);
     limpar(this.sala);
+    this.animacao.destruir();
     this.mats.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();

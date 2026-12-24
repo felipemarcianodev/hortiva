@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, inject, viewChild } from '@angular/core';
+import { circuitoDaAgua, resumoDoCircuito } from '../../../dominio';
 import { CenaComponent } from './cena/cena';
 import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
 import { BarraEscolhaComponent } from './painel/barra-escolha';
@@ -19,6 +20,13 @@ import { AjustesSelecaoComponent } from './ajustes/ajustes-selecao';
 export class Simulador {
   protected readonly store = inject(ProjetoStore);
   private readonly cena = viewChild(CenaComponent);
+
+  /** Com a animação ligada, diz se a água corre ou por que está parada. */
+  protected readonly textoDaAgua = computed(() => {
+    if (!this.store.opcoes().animar) return '';
+    const p = this.store.normalizado();
+    return resumoDoCircuito(p, circuitoDaAgua(p));
+  });
 
   protected readonly vistas: Array<{ v: 'iso' | 'top' | 'front' | 'sel'; rotulo: string }> = [
     { v: 'iso', rotulo: '3D' }, { v: 'top', rotulo: 'De cima' }, { v: 'front', rotulo: 'De frente' }, { v: 'sel', rotulo: 'Peça' },

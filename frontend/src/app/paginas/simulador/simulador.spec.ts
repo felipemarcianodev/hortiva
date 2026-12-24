@@ -28,6 +28,23 @@ describe('Simulador (página)', () => {
     TestBed.overrideComponent(Simulador, { remove: { imports: [CenaComponent] }, add: { imports: [CenaFalsa] } });
   });
 
+  it('"Animar" começa desligado e, ligado, diz se a água corre ou por que está parada', async () => {
+    const fx = TestBed.createComponent(Simulador);
+    await fx.whenStable();
+    fx.detectChanges();
+    const el = fx.nativeElement as HTMLElement, store = TestBed.inject(ProjetoStore), estado = () => el.querySelector('[data-testid=estado-da-agua]')?.textContent;
+    expect(el.querySelector<HTMLInputElement>('#animar')!.checked).toBe(false);
+    expect(estado()).toBeUndefined();
+    el.querySelector<HTMLInputElement>('#animar')!.click();
+    fx.detectChanges();
+    expect(store.opcoes().animar).toBe(true);
+    expect(estado()).toContain('Água correndo');
+    store.selecionar('o7');
+    store.excluirSelecionada();
+    fx.detectChanges();
+    expect(estado()).toContain('precisa de uma bomba dentro de');
+  });
+
   it('o botão "Peça" fica desativado sem seleção, e a barra do 3D tem o ⚙ da seleção', async () => {
     const fx = TestBed.createComponent(Simulador);
     await fx.whenStable();

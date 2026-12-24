@@ -22,6 +22,8 @@
 .over > * { pointer-events: auto; }
 .views { display: flex; gap: 6px; flex-wrap: wrap; }
 .views button, .chip { background: rgba(10, 20, 14, .75); color: #eef3ee; border: 1px solid rgba(255, 255, 255, .2); border-radius: 10px; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+/* Estado da água com a animação ligada: linha própria acima dos botões do 3D. */
+.estado-da-agua { flex: 0 0 auto; margin: 0 100% 0 0; margin-right: max(0px, calc(100% - 560px)); padding: 8px 12px; min-height: 0; max-width: min(100%, 560px); line-height: 1.35; }
 .chip input { accent-color: var(--pine); }
 @media (max-width: 560px) { .chip .lg { display: none; } .chip { padding: 0 9px !important; gap: 6px !important; } }
 

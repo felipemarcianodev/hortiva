@@ -1,5 +1,7 @@
 # Plano: tanque de cimento, sementeiras como filtro e água em movimento
 
+> **EXECUTADO** em 24/12/2026 (fases 0 a 4). Pendências no fim da Fase 4.
+
 > Pedido do Felipe em 24/12/2026, aprovado no mesmo dia para execução até a última fase. Funcionalidade nova, que **não existe no protótipo**: cada diferença em relação ao `docs/referencia/simulador.html` está registrada aqui como decisão do dono.
 > Execução fase a fase com a skill `executar-plano-faseado`. Portões em cada fase: `npm run build`, `ng test` com o piso de 90% em `src/dominio`, gabaritos sem divergência e `tsc` dos E2E limpo. O backend não muda, porque não valida os tipos de peça.
 
@@ -77,7 +79,20 @@
 
 ### Fase 4: animação
 
-- [ ] Peixes no aquário e no tanque, água nos canos, caindo no recipiente e pingando entre as bandejas.
-- [ ] Botão "Animar", desligado por padrão, sem redesenho contínuo enquanto estiver desligado ou com a aba oculta.
+- [x] Peixes no aquário e no tanque, água nos canos, caindo no recipiente e pingando entre as bandejas.
+- [x] Botão "Animar", desligado por padrão, sem redesenho contínuo enquanto estiver desligado ou com a aba oculta.
 
 **Pronto quando:** a animação é conferida no Chrome com os dois arranjos.
+
+> **Feita em 24/12/2026.** 496 testes do front; cobertura do domínio de 98,7% (instruções) e 92,9% (desvios). Os dois arranjos foram conferidos no Chrome, no computador e em tela de 390 px, com cerca de 20 quadros por segundo sem placa de vídeo. Com a animação desligada, a cena volta a não pedir quadros.
+>
+> - **O que se vê:** gotas dentro dos canos, a queda na chegada, seis pingos por bandeja e os peixes. Canos e tanque ficam translúcidos enquanto a animação está ligada.
+> - **Velocidade:** as gotas andam entre 25 e 90 cm/s na tela, conforme a vazão. É uma representação, não física de fluidos.
+> - **Peixes:** um a cada 15 L, de 1 a 8, ou o número do campo "Peixes na animação" (até 40). É escolha visual, não cálculo de lotação.
+> - **Estado da água:** com a animação ligada, uma linha acima dos botões diz se a água corre ou por que está parada.
+
+#### Pendências
+
+- [ ] Conferir a fluidez num celular de verdade.
+- [ ] Caixa d'água e tambor são opacos, então os peixes só aparecem no aquário e no tanque.
+- [ ] Medir na obra o peso da massa leve e a vazão real dos recheios, que hoje são estimativas.

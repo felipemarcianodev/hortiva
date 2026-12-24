@@ -4,6 +4,8 @@ import type { PreferenciasDeSelecao } from './estados';
 export interface OpcoesDaCena {
   guias: boolean;
   soEmCotacao: boolean;
+  /** Peixes e água em movimento; desligado, a cena só redesenha quando algo muda. */
+  animar?: boolean;
   /** Aparência da seleção (preferência do usuário); sem ela, vale o padrão. */
   selecao?: PreferenciasDeSelecao;
 }

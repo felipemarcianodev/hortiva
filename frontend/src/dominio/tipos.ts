@@ -50,6 +50,8 @@ export interface PecaBase {
   formato?: any;
   // tanque de cimento (a espessura é `esp`)
   folga?: any; massa?: any; metodo?: any; molde?: any;
+  // aquário e tanque: peixes na animação (vazio = automático)
+  peixes?: any;
   // sementeira usada como filtro
   recheio?: any; camada?: any;
   // andares de bancada no canteiro
