@@ -24,14 +24,22 @@
 
 ### Fase 1: tanque de cimento
 
-- [ ] Peça `tanque`: medidas externas, espessura, folga no topo, massa comum ou leve, ferrocimento ou contramolde.
-- [ ] Litros até a borda e litros úteis, peso vazio e cheio, carga sobre a bancada e os rodízios.
-- [ ] Compras: cimento, areia, agregado leve, tela, impermeabilizante atóxico, lona e tábuas do molde.
-- [ ] Molde: usar o vão interno de um canteiro, sem cobrar tábuas novas.
-- [ ] Avisos: parede fina, peso acima do suportado, água rasa, cura e pH.
-- [ ] Recebe bomba, luz e canos, e serve como tanque dos peixes no botão de recirculação.
+- [x] Peça `tanque`: medidas externas, espessura, folga no topo, massa comum ou leve, ferrocimento ou contramolde.
+- [x] Litros até a borda e litros úteis, peso vazio e cheio, carga sobre a bancada e os rodízios.
+- [x] Compras: cimento, areia, agregado leve, tela, impermeabilizante atóxico, lona e tábuas do molde.
+- [x] Molde: usar o vão interno de um canteiro, sem cobrar tábuas novas.
+- [x] Avisos: parede fina, peso acima do suportado, água rasa, cura e pH.
+- [x] Recebe bomba, luz e canos, e serve como tanque dos peixes no botão de recirculação.
 
 **Pronto quando:** o tanque de 138 × 48 × 30 cm mostra uns 150 L até a borda e 122 L úteis, e os materiais entram na lista de compras.
+
+> **Feita em 24/12/2026.** 453 testes do front; cobertura do domínio de 98,5% (instruções) e 92,6% (desvios). Conferida no Chrome, com o tanque no chão e sobre uma bancada.
+>
+> - **Números (estimativas, em `constantes.ts`):** massa comum de 2,1 kg/L no traço 1:3; massa leve de 1,3 kg/L; perda de 10%; impermeabilizante a 3 kg/m².
+> - **Parede mínima:** 2,5 cm no ferrocimento com massa comum; 3 cm na massa leve ou com contramolde.
+> - **Água rasa:** o aviso sai abaixo de 25 cm de profundidade, então o tanque padrão, com 22 cm, já mostra o aviso.
+> - **Cura e pH:** a orientação fica sempre no editor e vira aviso nos status "Para montar", "Montando" e "Montado".
+> - **Bancada e estante:** a capacidade do tampo passa a ser estimada, mas o aviso só sai quando há um tanque ou uma sementeira em cima, para não mudar os projetos do protótipo.
 
 ### Fase 2: sementeiras como filtro
 

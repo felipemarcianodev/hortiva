@@ -1,7 +1,8 @@
-import { RODS, WOOD } from './constantes';
+import { RODS, TANQUE, WOOD } from './constantes';
 import { afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, height, levels, lvIdx, porId } from './geometria';
-import { cargasDosAndares, minFlow, pumpOf, rodInfo } from './calculos';
+import { cargasDosAndares, cargasDosNiveis, minFlow, pumpOf, rodInfo } from './calculos';
 import { route } from './canos';
+import { canteiroDoMolde, espessuraMinima, medidasDoTanque, vaoDoCanteiro } from './tanque';
 import type { Aviso, Contexto, Peca, Rota } from './tipos';
 import { fmt } from './util';
 
@@ -56,6 +57,8 @@ export function avisosDaPeca(ctx: Contexto, o: Peca): Aviso[] {
   }
   if (o.type === 'caixa') w.push(...avisosDosAndares(ctx, o));
   if (o.type === 'luz') w.push(...avisosDaLuzNoAndar(ctx, o));
+  if (o.type === 'tanque') w.push(...avisosDoTanque(ctx, o));
+  w.push(...avisosDeCargaNoTampo(ctx, o));
   const B = box(ctx, o);
   if (B.x0 < 0 || B.z0 < 0 || B.x0 + B.w > c.rw + 0.1 || B.z0 + B.d > c.rd + 0.1 || B.y1 > c.rh + 0.1) w.push(aviso(o.id, `${o.name} passa dos limites do cômodo.`));
   return w;
@@ -78,7 +81,33 @@ export function avisosDosAndares(ctx: Contexto, o: Peca): Aviso[] {
   return w;
 }
 
-const AGUA = ['aquario', 'tambor', 'caixad'];
+const AGUA = ['aquario', 'tambor', 'caixad', 'tanque'];
+/** Peças novas do Hortiva cujo peso é conferido no tampo da bancada ou da estante (sem elas, valem os avisos do protótipo). */
+const CONFERE_CARGA = ['tanque'];
+
+/** Tampo de bancada ou estante com tanque em cima e carga acima da capacidade estimada (Hortiva). */
+export function avisosDeCargaNoTampo(ctx: Contexto, o: Peca): Aviso[] {
+  return cargasDosNiveis(ctx, o).filter(n => !n.ok && n.pecas.some(x => CONFERE_CARGA.includes(x.type))).map(n => aviso(o.id,
+    `${o.name}: o peso ${n.nivel.em} é de uns ${fmt(n.kg, 0)} kg e a madeira aguenta uns ${fmt(n.capacidade, 0)} kg. Use tábuas e caibros mais grossos, diminua o vão ou tire peso. A conta considera a carga espalhada: confira na montagem.`));
+}
+
+/** Tanque de cimento (Hortiva): vão impossível, parede fina, água rasa, molde que não bate e cura antes dos peixes. */
+export function avisosDoTanque(ctx: Contexto, o: Peca): Aviso[] {
+  const m = medidasDoTanque(o), w: Aviso[] = [], min = espessuraMinima(o), st = +o.st;
+  if (!(m.li > 0 && m.wi > 0 && m.agua > 0)) return [aviso(o.id, `${o.name}: com essas medidas não sobra espaço para a água. Diminua a espessura ou a folga, ou aumente o tanque.`)];
+  if (m.e < min) w.push(aviso(o.id, `${o.name}: a parede de ${fmt(m.e)} cm é fina para esse tipo de massa e molde. Use pelo menos ${fmt(min)} cm.`));
+  if (m.agua < TANQUE.raso) w.push(aviso(o.id, `${o.name}: a água fica com ${fmt(m.agua)} cm de profundidade e esquenta rápido. Serve para peixes pequenos, como lebiste e plati.`));
+  const h = canteiroDoMolde(ctx, o);
+  if (o.molde && !h) w.push(aviso(o.id, `${o.name}: o canteiro escolhido como molde não existe mais. Escolha outro ou use tábuas novas.`));
+  if (h) {
+    const v = vaoDoCanteiro(ctx, h);
+    if (Math.abs(v.L - m.L) > 0.1 || Math.abs(v.W - m.W) > 0.1 || m.H > v.H + 0.1)
+      w.push(aviso(o.id, `${o.name}: as medidas por fora não batem com o vão interno de ${h.name}, que é de ${fmt(v.L)} × ${fmt(v.W)} × ${fmt(v.H)} cm. Escolha o molde de novo para copiar as medidas.`));
+  }
+  if (st >= 4 && st <= 6) w.push(aviso(o.id, `${o.name}: espere uns ${TANQUE.cura} dias de cura, impermeabilize, troque a água algumas vezes e meça o pH antes de colocar os peixes.`));
+  return w;
+}
+
 
 /** Luz embaixo de um andar do canteiro (Hortiva): perto do furo, com água em cima ou muito perto da peça de baixo. */
 export function avisosDaLuzNoAndar(ctx: Contexto, o: Peca): Aviso[] {

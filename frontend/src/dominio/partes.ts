@@ -1,5 +1,6 @@
 import { FURO, FUNC, RODS, WOOD } from './constantes';
 import { andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
+import { medidasDoTanque } from './tanque';
 import type { Contexto, Parte, Peca, Ponto } from './tipos';
 
 /** Peças físicas (tábuas, caibros, visuais) que compõem uma peça do projeto. */
@@ -105,6 +106,13 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
     vis('terra', [D * 0.86, 1, D * 0.86], [0, A * 0.85, 0], { formato: o.formato });
   }
   if (o.type === 'aquario') { vis('vidro', [o.L, o.H, o.W], [0, o.H / 2, 0]); vis('agua', [o.L - 1, o.H * 0.85, o.W - 1], [0, o.H * 0.425 + 0.5, 0]); }
+  if (o.type === 'tanque') {
+    const m = medidasDoTanque(o), massa = { massa: o.massa };
+    vis('concreto', [m.L, m.e, m.W], [0, m.e / 2, 0], massa);
+    for (const s of [-1, 1]) vis('concreto', [m.L, m.hi, m.e], [0, m.e + m.hi / 2, s * (m.W / 2 - m.e / 2)], massa);
+    for (const s of [-1, 1]) vis('concreto', [m.e, m.hi, m.wi], [s * (m.L / 2 - m.e / 2), m.e + m.hi / 2, 0], massa);
+    if (m.agua > 0 && m.li > 0 && m.wi > 0) vis('agua', [m.li, m.agua, m.wi], [0, m.e + m.agua / 2, 0]);
+  }
   if (o.type === 'bomba') vis('bomba', [10, 10, 8], [0, 5, 0]);
   if (o.type === 'janela') {
     const L = Math.max(20, +o.L || 120), H = Math.max(20, +o.H || 100), f = 5, out = o.parede === 'dir' ? 1 : -1;

@@ -1,7 +1,8 @@
 import { RODS, ROT, VASO_MAT } from './constantes';
-import { pumpOf, vol } from './calculos';
+import { pack, pumpOf, vol } from './calculos';
 import { route } from './canos';
 import { furInfo, porId } from './geometria';
+import { materiaisDoTanque, tabuasDoMolde } from './tanque';
 import type { ItemDeCompra, Resultado } from './tipos';
 import { fmt } from './util';
 
@@ -85,6 +86,23 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
     add('cano|100', 'Cano de esgoto 100 mm', Math.ceil(pv / (+c.pb || 600)), 'barra', `${fmt(pv, 0)} cm para o jardim de PVC`);
     add('tampao|100', 'Tampão (cap) de 100 mm', rows * 2, 'un.', 'nas pontas de cada cano do jardim');
     add('abracadeira|100', 'Abraçadeira ou suporte para cano de 100 mm', rows * 2, 'un.', 'para prender os canos do jardim');
+  }
+  {
+    // Tanque de cimento (Hortiva): os materiais de todos os tanques somados, em estimativa.
+    const ts = r.objs.filter(o => o.type === 'tanque'), nomes = ts.map(o => o.name).join(', ');
+    const soma = (k: keyof ReturnType<typeof materiaisDoTanque>): number => ts.reduce((s, o) => s + materiaisDoTanque(o)[k], 0);
+    const cimento = soma('cimento'), areia = soma('areia'), leve = soma('leve');
+    add('cimento', 'Cimento', Math.ceil(cimento / 50), 'saco de 50 kg', `uns ${fmt(cimento, 0)} kg para ${nomes}`);
+    add('areia', 'Areia média lavada', Math.ceil(areia / 20), 'saco de 20 L', `uns ${fmt(areia, 0)} L para a massa`);
+    add('leve', 'Vermiculita ou isopor em pérolas', Math.ceil(leve / 100), 'saco de 100 L', `uns ${fmt(leve, 0)} L para a massa leve`);
+    add('telatanque', 'Tela metálica de malha fina', Math.ceil(soma('tela')), 'm²', 'armação das paredes e do fundo do tanque, em duas camadas no ferrocimento');
+    add('impermeabilizante', 'Impermeabilizante atóxico, próprio para água potável', Math.ceil(soma('imper')), 'kg', 'por dentro do tanque, depois da cura');
+    add('lonamolde', 'Lona plástica', Math.ceil(soma('lona')), 'm²', 'entre a madeira e a massa, para desmoldar');
+    const cortes = ts.flatMap(o => tabuasDoMolde(ctx, o)).flatMap(l => {
+      const n = Math.ceil(l / c.th - 1e-9);
+      return Array.from({ length: n }, (_, k) => ({ len: Math.min(c.th, l - k * c.th) }));
+    });
+    add(`moldetabua|${c.th}x${c.tw}x${c.tt}`, 'Tábua para o molde', pack(cortes, c.th, (+c.kerf || 0) / 10).length, 'peça', `${fmt(c.th)} × ${fmt(c.tw)} × ${fmt(c.tt)} cm; dá para reaproveitar depois de desmoldar`);
   }
   add('pote', 'Vaso pequeno', r.potes, 'un.', 'para o painel');
   add('terra', 'Terra adubada', Math.ceil(r.lit / 20), 'saco de 20 L', `${fmt(r.lit, 0)} L, cerca de ${fmt(r.lit * 1.3, 0)} kg molhada`);

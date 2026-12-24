@@ -11,6 +11,7 @@
 import { adicionarPeca as adicionarPecaNoProjeto, isoCut, isoTile, wallObs } from './isopor';
 import { CONT, ETAPAS_DE_STATUS, FIELDS, MAX_ANDARES, PLACE, PUMPS, ROT, STATUS, TAMB, TYPES, AQ, CXD } from './constantes';
 import { pecasDaCotacao } from './cotacao';
+import { canteiroDoMolde, vaoDoCanteiro } from './tanque';
 import { cobrirComIsopor } from './isopor';
 import { route } from './canos';
 import { minFlow } from './calculos';
@@ -103,7 +104,7 @@ export function adicionarPeloBotao(projeto: Projeto, botao: string, selecionadaI
   }
   if (t === 'bomba') {
     const cs = S.objs.filter(o => CONT.includes(o.type));
-    if (!cs.length) return { projeto, aviso: 'Adicione antes um aquário, uma caixa d\'água ou um tambor para colocar a bomba dentro.' };
+    if (!cs.length) return { projeto, aviso: 'Adicione antes um aquário, um tanque, uma caixa d\'água ou um tambor para colocar a bomba dentro.' };
     const h = sel && CONT.includes(sel.type) ? sel : cs[0], ok = PUMPS.find(p => p[0] >= minFlow(h));
     if (!ok) return { projeto, aviso: `Nenhuma bomba da lista atende ${h.name}.` };
     x['em'] = h.id; x['vz'] = ok[0];
@@ -204,7 +205,7 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo 
   if (!o) return { projeto };
   if (m === 'del') {
     S.objs = S.objs.filter(x => x !== o);
-    S.objs.forEach((x: any) => { for (const k of ['de', 'para', 'em', 'host', 'sobre', 'cano']) if (x[k] === o.id) x[k] = ''; });
+    S.objs.forEach((x: any) => { for (const k of ['de', 'para', 'em', 'host', 'sobre', 'cano', 'molde']) if (x[k] === o.id) x[k] = ''; });
     S.objs = S.objs.filter((x: any) => !(['chuveiro', 'timer'].includes(x.type) && !x.cano) && !(x.type === 'bomba' && !x.em) && !(x.type === 'arco' && !x.host));
     aplicarSel(S, S.objs[0]?.id || null);
     return { projeto: S };
@@ -303,6 +304,11 @@ export function alterarCampo(projeto: Projeto, pecaId: string, campo: string, va
   if (['vao', 'esa', 'esb', 'mea', 'meb'].includes(k)) o[k] = Math.max(1, o[k]);
   if (PREDEFINIDOS[o.type as TipoPeca] && ['L', 'W', 'H', 'D', 'A'].includes(k)) o.vol = '';
   if (k === 'y') o.apoio = '';
+  if (k === 'molde') {
+    // Molde num canteiro: o tanque copia o vão interno dele.
+    const h = canteiroDoMolde(S, o);
+    if (h) Object.assign(o, vaoDoCanteiro(S, h));
+  }
   if (k === 'em') {
     const h = achar(S, o.em), ok = h && PUMPS.find(p => p[0] >= minFlow(h));
     if (ok && +o.vz < ok[0]) o.vz = ok[0];
@@ -377,7 +383,7 @@ export function kitDeAquaponia(projeto: Projeto, selecionadaId?: string | null):
   const S = clonar(projeto);
   aplicarSel(S, selecionadaId);
   let tank: any = achar(S, S.sel);
-  if (!tank || !['aquario', 'caixad'].includes(tank.type)) {
+  if (!tank || !['aquario', 'caixad', 'tanque'].includes(tank.type)) {
     tank = adicionarPecaNoProjeto(S, 'caixad', { name: 'Tanque dos peixes', vol: 310, D: 103, A: 61, x: 10, z: 20, y: 40 });
   }
   let x = tank.x + box(S, tank).w + 10;
@@ -422,7 +428,7 @@ export function escolherModoDaCotacao(projeto: Projeto, modo: 'all' | 'st1' | 'n
 const PUTL: Record<string, string> = {
   luz: 'Luz em cima', arco: 'Arco para trepadeira', bomba: 'Bomba dentro', chuveiro: 'Chuveiro na chegada',
   furado: 'Cano com furos na chegada', timer: 'Timer', caixa: 'Canteiro em cima', aquario: 'Aquário em cima',
-  tambor: 'Tambor em cima', caixad: 'Caixa d\'água em cima', vaso: 'Vaso em cima',
+  tambor: 'Tambor em cima', caixad: 'Caixa d\'água em cima', vaso: 'Vaso em cima', tanque: 'Tanque de cimento em cima',
 };
 const NOME_DA_PAREDE: Record<string, string> = { fundo: 'Parede do fundo', esq: 'Parede da esquerda', dir: 'Parede da direita' };
 
@@ -445,7 +451,7 @@ export function opcoesDoMenuDaSuperficie(projeto: Projeto, sf: SuperficieTocada,
     return {
       titulo: 'Piso: colocar aqui',
       itens: [
-        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'caixad', 'tambor', 'jardim'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
+        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'tanque', 'caixad', 'tambor', 'jardim'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
         sep(), btn('Placa de isopor aqui', 'new:iso1'), btn('Isopor no piso inteiro', 'new:isofull'),
         sep(), tit('No teto, acima daqui'),
         btn('Luz', 'new:luzteto'), btn('Vaso suspenso', 'new:susteto'), btn('Placa de isopor no teto', 'new:isoteto1'), btn('Isopor no teto inteiro', 'new:isotetofull'),
@@ -510,6 +516,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     case 'estante': nums('andares', 'Andares', 1, 6); break;
     case 'tambor': fsel('func'); pre(); break;
     case 'aquario': case 'caixad': pre(); break;
+    case 'tanque': fsel('massa'); fsel('metodo'); break;
     case 'jardim': fsel('tipo'); nums('n', 'Níveis', 2, 8); break;
     case 'bomba': {
       const h = achar(S, o.em), mf = h ? minFlow(h) : 0;

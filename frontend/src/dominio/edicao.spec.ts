@@ -326,11 +326,11 @@ describe('cotação', () => {
 });
 
 describe('menu de contexto da superfície', () => {
-  it('piso: oito peças, isopor e itens do teto', () => {
+  it('piso: nove peças, isopor e itens do teto', () => {
     const m = opcoesDoMenuDaSuperficie(projetoCom(), { kind: 'piso', p: [0, 0, 0] });
     expect(m.titulo).toBe('Piso: colocar aqui');
     const rot = m.itens.filter(i => i.tipo === 'item').map(i => i.rotulo);
-    expect(rot.slice(0, 8)).toEqual(['Canteiro', 'Vaso', 'Bancada', 'Estante', 'Aquário', 'Caixa d\'água', 'Tambor', 'Jardim vertical']);
+    expect(rot.slice(0, 9)).toEqual(['Canteiro', 'Vaso', 'Bancada', 'Estante', 'Aquário', 'Tanque de cimento', 'Caixa d\'água', 'Tambor', 'Jardim vertical']);
     expect(rot).toContain('Isopor no teto inteiro');
     expect(m.itens.some(i => i.tipo === 'titulo' && i.rotulo === 'No teto, acima daqui')).toBe(true);
   });

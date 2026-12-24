@@ -222,7 +222,7 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
       mat = materialDaCaixa(p, o);
       if (typeof p['rz'] === 'number') rot = [0, 0, p['rz']];
     }
-    const bordas = ['tabua', 'caibro', 'isopor', 'vidro'].includes(p.k) ? { cor: p.k === 'vidro' ? 0x8fc3d6 : 0x5a3d12, op: 0.6 } : undefined;
+    const bordas = ['tabua', 'caibro', 'isopor', 'vidro', 'concreto'].includes(p.k) ? { cor: p.k === 'vidro' ? 0x8fc3d6 : p.k === 'concreto' ? 0x5d5f5b : 0x5a3d12, op: 0.6 } : undefined;
     d.malhas.push({ id, geo, mat, pos, rot, esc, bordas });
 
     if (p.k === 'suspenso') {
@@ -294,6 +294,7 @@ export function materialDaCaixa(p: Parte, o: Peca): MatDesc {
       : { cor: '#f3f5f7', op: 1, em: 0x8c9196 };
     case 'vidro': return { cor: '#cdeef8', op: 0.25 };
     case 'agua': return { cor: '#3aa0d8', op: 0.45 };
+    case 'concreto': return { cor: p['massa'] === 'leve' ? '#b9bab3' : '#9a9c98' };
     case 'bomba': return { cor: '#26292c' };
     case 'luz': return { cor: '#2b2f33' };
     case 'timer': return { cor: '#e8e9ea' };
@@ -421,7 +422,7 @@ export function descreverRotulo(ctx: Contexto, o: Peca, opc: OpcoesDescricao, li
   const B = box(ctx, o), h = B.y1 - B.y0;
   const dim = opc.soEmCotacao && +o.st !== 1;
   const t = textoDoRotulo(o);
-  const redondo = o.type !== 'aquario', nl = t.split('\n').length;
+  const redondo = o.type !== 'aquario' && o.type !== 'tanque', nl = t.split('\n').length;
   const maxW = Math.max(B.w * (redondo ? 0.72 : 0.86), Math.min(34, B.w * 0.95));
   const maxH = Math.max(5, Math.min(h * (redondo ? 0.42 : 0.34), B.w * 0.24 * nl));
   return { texto: t, dim, maxW, maxH, pos: [B.cx, B.y0 + h * (o.type === 'aquario' ? 0.5 : 0.62) + lift, B.z0 + B.d + 0.6] };
@@ -447,7 +448,7 @@ export function agruparPartes(r: Resultado): Map<string, Parte[]> {
 }
 
 /** Tipos de peça que ganham etiqueta de nome. */
-export const COM_ROTULO = ['tambor', 'aquario', 'caixad'];
+export const COM_ROTULO = ['tambor', 'aquario', 'caixad', 'tanque'];
 
 /**
  * Caixa que a vista "Peça" enquadra: a da peça; para o cano, a das pontas e curvas da rota; para o arco, a da peça

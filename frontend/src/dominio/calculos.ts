@@ -1,13 +1,15 @@
 import { MADEIRA_TAMPO, PUMPS, RODS, VASO_MAT, VASO_PET } from './constantes';
-import { andaresDoCanteiro, lvIdx, medidasDoVaso } from './geometria';
+import { andaresDoCanteiro, levels, lvIdx, medidasDoVaso } from './geometria';
 import { parts } from './partes';
-import type { Barra, CargaDoAndar, Contexto, Corte, InfoRodizio, Peca } from './tipos';
+import { litrosUteis, pesoDoTanqueVazio } from './tanque';
+import type { Barra, CargaDoAndar, Contexto, Corte, InfoRodizio, Nivel, Peca } from './tipos';
 
 export const vol = (o: Peca): number =>
   o.vol ? +o.vol
     : o.type === 'aquario' ? o.L * o.W * o.H / 1000
     : o.type === 'caixad' ? Math.PI * (o.D / 2) ** 2 * o.A / 1000 * 0.85
     : o.type === 'tambor' ? Math.PI * (o.D / 2) ** 2 * o.A / 1000
+    : o.type === 'tanque' ? litrosUteis(o)
     : 0;
 
 /** Vazão mínima (L/h) da bomba de um recipiente: o aquário troca a água 4 vezes por hora. */
@@ -38,6 +40,7 @@ export function pesoProprio(ctx: Contexto, o: Peca): number {
   if (o.type === 'tambor') kg += vol(o) + 10;
   if (o.type === 'caixad') kg += vol(o) + 20;
   if (o.type === 'aquario') kg += vol(o) * 1.3;
+  if (o.type === 'tanque') kg += vol(o) + pesoDoTanqueVazio(o);
   if (o.type === 'jardim') kg += o.tipo === 'pet' ? Math.max(1, Math.round(o.n)) * 2.5
     : o.tipo === 'pvc' ? Math.max(1, Math.round(o.n)) * o.L / 100 * (3 + 6)
     : o.tipo === 'ripasc' ? Math.max(1, Math.round(o.n)) * Math.max(1, Math.round(o.col)) * 3.5 + o.L * o.H / 1500
@@ -90,5 +93,22 @@ export function cargasDosAndares(ctx: Contexto, o: Peca): CargaDoAndar[] {
     const kgPecas = ctx.objs.filter(x => x.apoio === o.id && x !== o && lvIdx(ctx, x, o) === n).reduce((s, x) => s + peso(ctx, x), 0);
     const kg = kgMadeira + kgPecas;
     return { andar: n, kg, capacidade, vao, ok: kg <= capacidade };
+  });
+}
+
+/**
+ * Carga e capacidade estimada de cada nível de uma bancada ou estante (Hortiva), com a mesma conta dos andares do
+ * canteiro: carga espalhada, madeira de pinus e flecha de vão/200. Na bancada, as duas travessas compridas ajudam as tábuas;
+ * na estante, as tábuas vencem o vão sozinhas.
+ */
+export function cargasDosNiveis(ctx: Contexto, o: Peca): Array<{ nivel: Nivel; kg: number; capacidade: number; ok: boolean; pecas: Peca[] }> {
+  if (o.type !== 'bancada' && o.type !== 'estante') return [];
+  const T = ctx.cfg.tt, cs = ctx.cfg.cs, { tensao, modulo, flecha } = MADEIRA_TAMPO, vao = Math.max(1, o.L - cs), W = Math.max(1, +o.W || 1);
+  const travessas = o.type === 'bancada' ? 2 * cs ** 4 / 12 : 0, inercia = W * T ** 3 / 12 + travessas;
+  const flexao = 8 * tensao * inercia / ((travessas ? Math.max(cs, T) : T) / 2 * vao);
+  const capacidade = Math.min(flexao, 384 * modulo * inercia / (5 * flecha * vao ** 2));
+  return levels(ctx, o).map((nivel, i) => {
+    const pecas = ctx.objs.filter(x => x.apoio === o.id && x !== o && lvIdx(ctx, x, o) === i), kg = pecas.reduce((s, x) => s + peso(ctx, x), 0);
+    return { nivel, kg, capacidade, ok: kg <= capacidade, pecas };
   });
 }

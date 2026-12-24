@@ -3,6 +3,7 @@ export * from './constantes';
 export * from './util';
 export * from './geometria';
 export * from './partes';
+export * from './tanque';
 export * from './canos';
 export * from './posicionamento';
 export * from './calculos';
