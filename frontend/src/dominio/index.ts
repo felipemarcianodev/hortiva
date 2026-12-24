@@ -9,6 +9,7 @@ export * from './canos';
 export * from './posicionamento';
 export * from './calculos';
 export * from './avisos';
+export * from './circuito';
 export * from './calcular';
 export * from './compras';
 export * from './carga';

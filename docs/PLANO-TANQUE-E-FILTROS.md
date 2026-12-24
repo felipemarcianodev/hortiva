@@ -61,11 +61,19 @@
 
 ### Fase 3: circuito da água
 
-- [ ] Função pura em `src/dominio` que devolve os trechos com água, o sentido e a vazão.
-- [ ] Trecho parado com o motivo: sem bomba, bomba fraca, sem água ou circuito aberto.
-- [ ] Aviso de vazão acima da capacidade do filtro.
+- [x] Função pura em `src/dominio` que devolve os trechos com água, o sentido e a vazão.
+- [x] Trecho parado com o motivo: sem bomba, bomba fraca, sem água ou circuito aberto.
+- [x] Aviso de vazão acima da capacidade do filtro.
 
 **Pronto quando:** o circuito do exemplo, o da recirculação e os dois arranjos de filtro correm, e tirar a bomba para a água.
+
+> **Feita em 24/12/2026.** 485 testes do front. O exemplo, a recirculação da Embrapa e os dois filtros correm; sem a bomba, todos param.
+>
+> - **Conta:** balanço de vazões em L/h, sem física de fluidos. A bomba divide a vazão entre os canos dela e perde com a altura; o que chega numa peça se divide igualmente entre as saídas que descem.
+> - **Circuito aberto:** a água bombeada que termina num recipiente sem saída fica parada. Canteiro, jardim e vaso consomem a água, então regar não exige volta.
+> - **Timer:** não entra na conta; o cano com timer aparece como ligado.
+> - **Água que só desce de uma caixa cheia, sem bomba,** aparece parada, porque o circuito não a repõe.
+> - **Avisos:** os do circuito só aparecem nos canos e bandejas ligados ao tanque ou à sementeira. Nos projetos do protótipo, o motivo aparece só ao lado do botão "Animar" (Fase 4).
 
 ### Fase 4: animação
 

@@ -1,6 +1,7 @@
 import { PLACE } from './constantes';
 import { avisoDeEmenda, avisosDaPeca, avisosDeVao, avisosDoCano } from './avisos';
 import { litrosDoVaso, pack, pumpOf } from './calculos';
+import { avisosDoCircuito } from './circuito';
 import { route } from './canos';
 import { furInfo, height, jw, placeOn, porId } from './geometria';
 import { parts } from './partes';
@@ -79,6 +80,7 @@ export function calcular(projeto: Projeto, ids?: string[]): Resultado {
       while (L > 0.5) { const s = Math.min(L, c.pb); pcuts.push({ o, len: s, dm: o.dm }); L -= s; if (k++) { luvas++; luvD[o.dm] = (luvD[o.dm] || 0) + 1; } }
     });
   });
+  avisos.push(...avisosDoCircuito(ctx).filter(a => objs.some(o => o.id === a.pecaId)));
   const byDm: Record<string, Corte[]> = {};
   pcuts.forEach(x => (byDm[x.dm] = byDm[x.dm] || []).push(x));
   const pb = Object.entries(byDm).map(([dm, l]) => ({ dm, bins: pack(l, c.pb, K) }));
