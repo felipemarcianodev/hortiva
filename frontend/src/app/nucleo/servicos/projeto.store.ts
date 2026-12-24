@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { switchMap, type Observable } from 'rxjs';
+import { switchMap, type Observable, of } from 'rxjs';
 import {
   acaoDoEditor, adicionarPeloBotao, alternarNaCotacao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, aplicarPatch, calcular, carregarProjeto,
   elegiveisDaEscolha, giravel, movivelPorPasso, escolherPonta, escolherModoDaCotacao, example, executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes,
@@ -19,6 +19,15 @@ export const ESPERA_PARA_SALVAR_MS = 2000;
 export const ESPERA_NOVA_TENTATIVA_MS = 10000;
 const NOME_PADRAO = 'Meu projeto';
 const NOME_MAXIMO = 200;
+
+/** Nome do clone: "X (cópia)", depois "X (cópia 2)", "X (cópia 3)"..., sem repetir os que já existem nem passar do limite. */
+export function nomeDoClone(nome: string, existentes: string[]): string {
+  const base = nome.replace(/ \(cópia(?: \d+)?\)$/, ''), usados = new Set(existentes.map(n => n.toLocaleLowerCase('pt-BR')));
+  for (let i = 1; ; i++) {
+    const sufixo = i === 1 ? ' (cópia)' : ` (cópia ${i})`, n = base.slice(0, NOME_MAXIMO - sufixo.length).trimEnd() + sufixo;
+    if (!usados.has(n.toLocaleLowerCase('pt-BR'))) return n;
+  }
+}
 
 export type EstadoDeSalvamento = 'salvo' | 'salvando' | 'sem-conexao' | 'conflito';
 
@@ -766,6 +775,31 @@ export class ProjetoStore {
     this.api.obter(id).pipe(switchMap(r => this.api.atualizar(id, n, r.dados, r.versao))).subscribe({
       next: r => { this.projetosDoServidor.update(l => l.map(p => (p.id === id ? { ...p, nome: r.nome, versao: r.versao, atualizadoEm: r.atualizadoEm } : p))); this.mensagemDoProjeto.set(`Projeto renomeado para "${r.nome}".`); },
       error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
+    });
+  }
+
+  /** Projeto da lista que está sendo clonado: enquanto isso, os botões de clonar esperam. */
+  readonly clonando = signal<string | null>(null);
+
+  /**
+   * Clona um projeto da lista: as peças, as medidas, os status e as cotações vão para um projeto novo, na versão 1, sem o
+   * histórico. O aberto é copiado como está na tela, mesmo com mudança ainda não salva, e continua aberto.
+   */
+  clonarProjeto(id: string): void {
+    if (this.clonando()) return;
+    this.clonando.set(id);
+    const origem = id === this.vinculo?.id ? of({ nome: this.nomeDoProjeto(), dados: this.dadosParaOServidor() }) : this.api.obter(id);
+    let nome = '';
+    origem.pipe(switchMap(o => {
+      nome = o.nome;
+      return this.api.criar(nomeDoClone(o.nome, this.projetosDoServidor().map(p => p.nome)), o.dados);
+    })).subscribe({
+      next: r => {
+        this.clonando.set(null);
+        this.projetosDoServidor.update(l => [{ id: r.id, nome: r.nome, versao: r.versao, atualizadoEm: r.atualizadoEm }, ...l]);
+        this.mensagemDoProjeto.set(`Projeto "${nome}" clonado como "${r.nome}".`);
+      },
+      error: (e: ErroDaApi) => { this.clonando.set(null); this.mensagemDoProjeto.set(`Não deu para clonar o projeto: ${e.mensagem}`); },
     });
   }
 

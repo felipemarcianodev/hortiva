@@ -52,6 +52,7 @@
           </button>
           <div class="projeto-acoes">
             <button type="button" data-testid="renomear-projeto" [attr.aria-label]="'Renomear o projeto ' + p.nome" (click)="editando.set(p.id)">Renomear</button>
+            <button type="button" data-testid="clonar-projeto" [disabled]="!!store.clonando()" [attr.aria-label]="'Clonar o projeto ' + p.nome" (click)="store.clonarProjeto(p.id)">{{ store.clonando() === p.id ? 'Clonando…' : 'Clonar' }}</button>
             <button type="button" class="perigo" data-testid="excluir-projeto" [attr.aria-label]="'Excluir o projeto ' + p.nome" (click)="store.excluirProjeto(p.id)">Excluir</button>
           </div>
         }

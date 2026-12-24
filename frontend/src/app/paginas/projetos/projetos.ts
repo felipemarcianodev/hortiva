@@ -6,7 +6,7 @@ import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
 
 const DATA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
-/** Tela principal: os projetos guardados no servidor, com pesquisa, e as ações de criar, abrir, renomear e excluir. */
+/** Tela principal: os projetos guardados no servidor, com pesquisa, e as ações de criar, abrir, renomear, clonar e excluir. */
 @Component({
   selector: 'app-projetos',
   imports: [CabecalhoAbasComponent, DialogoConfirmacaoComponent],

@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
+import { ProjetoStore, nomeDoClone } from '../../nucleo/servicos/projeto.store';
 import { Projetos } from './projetos';
 
 const lista = [
@@ -113,6 +113,49 @@ describe('tela de projetos', () => {
     vi.runOnlyPendingTimers();
     vi.useRealTimers();
     http.match(() => true).forEach(r => r.flush({ id: 'a', nome: 'Varanda', versao: 4, dados: { cfg: {}, objs: [], seq: 1 }, criadoEm: 'x', atualizadoEm: 'x' }));
+  });
+
+  it('clonar outro projeto lê do servidor, cria a cópia no topo da lista e não troca o projeto aberto', async () => {
+    const { fx, el } = await montar();
+    const botao = (i: number) => itens(el)[i].querySelector<HTMLButtonElement>('[data-testid=clonar-projeto]')!;
+    botao(1).click();
+    fx.detectChanges();
+    expect(botao(1).textContent).toContain('Clonando');
+    expect(botao(0).disabled).toBe(true);
+    store.clonarProjeto('a'); // já há um clone em andamento: não dispara outro
+    const dados = { cfg: { rw: 400 }, objs: [{ id: 'o1', st: 3 }], seq: 2, quotes: { ids: ['o1'] } };
+    http.expectOne(r => r.method === 'GET' && r.url === '/api/projetos/b').flush({ id: 'b', nome: 'Aquaponia do quintal', versao: 7, dados, criadoEm: 'x', atualizadoEm: 'x' });
+    const post = http.expectOne(r => r.method === 'POST' && r.url === '/api/projetos');
+    expect(post.request.body).toEqual({ nome: 'Aquaponia do quintal (cópia)', dados });
+    post.flush({ id: 'c', nome: 'Aquaponia do quintal (cópia)', versao: 1, dados, criadoEm: 'x', atualizadoEm: '2026-12-24T00:00:00Z' });
+    fx.detectChanges();
+    expect(itens(el).map(i => i.dataset['id'])).toEqual(['c', 'a', 'b']);
+    expect(store.projetoDoServidorId()).toBe('a');
+    expect(navegar).not.toHaveBeenCalled();
+    expect(el.querySelector('[data-testid=mensagem-projetos]')!.textContent).toContain('clonado como "Aquaponia do quintal (cópia)"');
+    expect(botao(0).disabled).toBe(false);
+  });
+
+  it('clonar o projeto aberto copia o que está na tela; se falhar, avisa e libera o botão', async () => {
+    const { fx, el } = await montar();
+    store.adicionar('vaso');
+    store.clonarProjeto('a');
+    const post = http.expectOne(r => r.method === 'POST' && r.url === '/api/projetos');
+    expect(post.request.body.nome).toBe('Horta da varanda (cópia)');
+    expect(post.request.body.dados.objs.at(-1).type).toBe('vaso');
+    post.flush(null, { status: 0, statusText: 'erro' });
+    fx.detectChanges();
+    expect(el.querySelector('[data-testid=mensagem-projetos]')!.textContent).toContain('Não deu para clonar o projeto');
+    expect(store.clonando()).toBeNull();
+    expect(itens(el)).toHaveLength(2);
+    store['cancelarTemporizadores']();
+  });
+
+  it('nome do clone: numera sem repetir, não acumula "(cópia)" e respeita o limite', () => {
+    expect(nomeDoClone('Horta', ['Horta'])).toBe('Horta (cópia)');
+    expect(nomeDoClone('Horta', ['Horta', 'horta (CÓPIA)', 'Horta (cópia 2)'])).toBe('Horta (cópia 3)');
+    expect(nomeDoClone('Horta (cópia)', ['Horta (cópia)'])).toBe('Horta (cópia 2)');
+    expect(nomeDoClone('x'.repeat(200), [])).toHaveLength(200);
   });
 
   it('excluir pede confirmação no diálogo do app', async () => {

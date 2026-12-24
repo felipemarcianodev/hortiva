@@ -48,4 +48,20 @@ test.describe('tela de projetos', () => {
     await expect.poll(async () => (await request.get(`/api/projetos/${id}`)).status()).toBe(404);
     await expect(page.locator(`[data-testid=lista-de-projetos] > li[data-id="${id}"]`)).toHaveCount(0);
   });
+
+  test('clona um projeto com as peças; a cópia é independente do original', async ({ page, request }) => {
+    const nome = unico('Canteiro'), dados = { cfg: {}, seq: 5, objs: [{ id: 'o1', type: 'tanque', name: 'Tanque', x: 10, y: 0, z: 10, st: 3 }] };
+    const original = (await (await request.post('/api/projetos', { data: { nome, dados } })).json()).id as string;
+    await page.goto('/');
+    await page.getByTestId('busca-projetos').fill(nome);
+    await page.locator(`li[data-id="${original}"]`).getByTestId('clonar-projeto').click();
+    const copia = page.locator('[data-testid=lista-de-projetos] > li[data-id]').filter({ hasText: `${nome} (cópia)` });
+    await expect(copia).toHaveCount(1);
+    const id = (await copia.getAttribute('data-id'))!;
+    expect(id).not.toBe(original);
+    expect((await (await request.get(`/api/projetos/${id}`)).json()).dados).toEqual(dados);
+    await request.delete(`/api/projetos/${id}`);
+    expect((await request.get(`/api/projetos/${original}`)).status()).toBe(200);
+    await request.delete(`/api/projetos/${original}`);
+  });
 });
