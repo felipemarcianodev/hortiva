@@ -43,13 +43,21 @@
 
 ### Fase 2: sementeiras como filtro
 
-- [ ] Peça `sementeira`: medidas, recheio (vazia, lã, argila expandida ou pedras) e altura do recheio.
-- [ ] Empilhada ou lado a lado, ligada por cano.
-- [ ] Botões que montam o filtro completo, com um reservatório de água livre no fim.
-- [ ] Água retida, peso molhado, capacidade de vazão e itens de compra.
-- [ ] Avisos: bandeja sem saída, bomba em bandeja com recheio e bancada sobrecarregada.
+- [x] Peça `sementeira`: medidas, recheio (vazia, lã, argila expandida ou pedras) e altura do recheio.
+- [x] Empilhada ou lado a lado, ligada por cano.
+- [x] Botões que montam o filtro completo, com um reservatório de água livre no fim.
+- [x] Água retida, peso molhado, capacidade de vazão e itens de compra.
+- [x] Avisos: bandeja sem saída, bomba em bandeja com recheio e bancada sobrecarregada.
 
 **Pronto quando:** os dois arranjos são montados com um toque e não geram avisos no projeto vazio.
+
+> **Feita em 24/12/2026.** 474 testes do front; cobertura do domínio de 98,6% (instruções) e 93,0% (desvios). Os dois arranjos foram conferidos no Chrome, a partir do projeto vazio e sem avisos.
+>
+> - **Números (estimativas):** vazão de 4.000 L/h por m² na lã, 6.000 na argila e 10.000 nas pedras; água entre os grãos de 90%, 45% e 40%.
+> - **Saída da água:** sem cano de saída, a bandeja pinga pelo fundo na peça de baixo (outra bandeja, tanque, aquário, caixa d'água ou tambor).
+> - **Lugar da bomba:** uma bomba só. Com o tanque mais alto que a entrada do filtro, a água desce sozinha e a bomba fica no reservatório. Com o tanque baixo, o filtro vai para uma bancada, a bomba fica no tanque e a volta desce sozinha.
+> - **Bomba:** a vazão cai em linha reta com a altura; o botão escolhe a menor bomba que ainda entrega a vazão mínima do tanque lá em cima.
+> - **Apoios:** a altura das peças empilhadas passa a ser resolvida em até 6 níveis (o protótipo resolve 3).
 
 ### Fase 3: circuito da água
 

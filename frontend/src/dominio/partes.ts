@@ -1,5 +1,6 @@
 import { FURO, FUNC, RODS, WOOD } from './constantes';
 import { andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
+import { medidasDaSementeira, temAguaLivre } from './sementeira';
 import { medidasDoTanque } from './tanque';
 import type { Contexto, Parte, Peca, Ponto } from './tipos';
 
@@ -112,6 +113,13 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
     for (const s of [-1, 1]) vis('concreto', [m.L, m.hi, m.e], [0, m.e + m.hi / 2, s * (m.W / 2 - m.e / 2)], massa);
     for (const s of [-1, 1]) vis('concreto', [m.e, m.hi, m.wi], [s * (m.L / 2 - m.e / 2), m.e + m.hi / 2, 0], massa);
     if (m.agua > 0 && m.li > 0 && m.wi > 0) vis('agua', [m.li, m.agua, m.wi], [0, m.e + m.agua / 2, 0]);
+  }
+  if (o.type === 'sementeira') {
+    const m = medidasDaSementeira(o), e = 0.6, li = Math.max(0.1, m.L - 2 * e), wi = Math.max(0.1, m.W - 2 * e), h = Math.min(m.camada, m.H - e);
+    vis('bandeja', [m.L, e, m.W], [0, e / 2, 0]);
+    for (const s of [-1, 1]) vis('bandeja', [m.L, m.H - e, e], [0, e + (m.H - e) / 2, s * (m.W / 2 - e / 2)]);
+    for (const s of [-1, 1]) vis('bandeja', [e, m.H - e, wi], [s * (m.L / 2 - e / 2), e + (m.H - e) / 2, 0]);
+    if (h > 0) vis(temAguaLivre(o) ? 'agua' : 'recheio', [li - 0.2, h, wi - 0.2], [0, e + h / 2, 0], { recheio: o.recheio });
   }
   if (o.type === 'bomba') vis('bomba', [10, 10, 8], [0, 5, 0]);
   if (o.type === 'janela') {

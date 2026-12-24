@@ -1,7 +1,8 @@
-import { RODS, ROT, VASO_MAT } from './constantes';
+import { RODS, ROT, SEMENTEIRA, VASO_MAT } from './constantes';
 import { pack, pumpOf, vol } from './calculos';
 import { route } from './canos';
 import { furInfo, porId } from './geometria';
+import { litrosDoRecheio, medidasDaSementeira } from './sementeira';
 import { materiaisDoTanque, tabuasDoMolde } from './tanque';
 import type { ItemDeCompra, Resultado } from './tipos';
 import { fmt } from './util';
@@ -103,6 +104,16 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
       return Array.from({ length: n }, (_, k) => ({ len: Math.min(c.th, l - k * c.th) }));
     });
     add(`moldetabua|${c.th}x${c.tw}x${c.tt}`, 'Tábua para o molde', pack(cortes, c.th, (+c.kerf || 0) / 10).length, 'peça', `${fmt(c.th)} × ${fmt(c.tw)} × ${fmt(c.tt)} cm; dá para reaproveitar depois de desmoldar`);
+  }
+  {
+    // Sementeiras usadas como filtro (Hortiva): as bandejas por medida e os recheios somados.
+    const med = (o: any): string => { const m = medidasDaSementeira(o); return `${fmt(m.L)} × ${fmt(m.W)} × ${fmt(m.H)} cm`; };
+    grp('sementeira', o => { const m = medidasDaSementeira(o); return `sementeira|${m.L}x${m.W}x${m.H}`; }, o => `Sementeira (bandeja) de ${med(o)}`);
+    const de = (k: string) => r.objs.filter(o => o.type === 'sementeira' && o.recheio === k), litros = (k: string): number => de(k).reduce((s, o) => s + litrosDoRecheio(o), 0);
+    const la = de('la').reduce((s, o) => { const m = medidasDaSementeira(o); return s + m.L * m.W / 1e4 * Math.ceil(m.camada / SEMENTEIRA.manta - 1e-9); }, 0);
+    add('lafiltro', 'Lã de filtro (manta de 3 cm)', Math.ceil(la), 'm²', `uns ${fmt(la)} m², contando as camadas`);
+    add('argila', 'Argila expandida', Math.ceil(litros('argila') / 50), 'saco de 50 L', `uns ${fmt(litros('argila'), 0)} L para o filtro`);
+    add('pedras', 'Pedras para filtro, lavadas', Math.ceil(litros('pedras') / 10), 'saco de 10 L', `uns ${fmt(litros('pedras'), 0)} L para o filtro`);
   }
   add('pote', 'Vaso pequeno', r.potes, 'un.', 'para o painel');
   add('terra', 'Terra adubada', Math.ceil(r.lit / 20), 'saco de 20 L', `${fmt(r.lit, 0)} L, cerca de ${fmt(r.lit * 1.3, 0)} kg molhada`);

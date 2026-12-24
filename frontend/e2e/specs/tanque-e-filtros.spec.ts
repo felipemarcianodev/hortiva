@@ -20,3 +20,16 @@ test.describe('tanque de cimento', () => {
     await expect.poll(async () => (await pecaDe(page, 't1')).massa).toBe('leve');
   });
 });
+
+test.describe('sementeiras como filtro', () => {
+  for (const [botao, nome] of [['#kitFiltroV', 'em pilha'], ['#kitFiltroH', 'lado a lado']] as const) {
+    test(`montar o filtro ${nome} com um toque, sem avisos`, async ({ page }) => {
+      await abrirComProjeto(page, projeto());
+      await page.locator(botao).click();
+      await expect.poll(async () => (await estado(page))?.objs.filter(o => o.type === 'sementeira').length).toBe(4);
+      expect(await avisos(page)).toEqual([]);
+      await page.locator('[data-st=mat]').click();
+      await expect(page.getByTestId('compras')).toContainText('Lã de filtro');
+    });
+  }
+});

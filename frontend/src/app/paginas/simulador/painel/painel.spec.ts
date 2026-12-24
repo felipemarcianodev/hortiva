@@ -63,7 +63,7 @@ describe('painel', () => {
       store.selecionar('o1');
       const { el } = await montar(EditorPecaComponent);
       expect(el.textContent).toMatch(/Carga dos andares \(estimativa, com a carga espalhada\): andar 1 com \d+ de \d+ kg; andar 2 com \d+ de \d+ kg\./);
-      expect(el.textContent).toContain('Recebe: vaso, aquário, tambor, caixa d\'água, luz ou arco para trepadeira.');
+      expect(el.textContent).toContain('Recebe: vaso, aquário, tambor, caixa d\'água, sementeira (filtro), luz ou arco para trepadeira.');
       expect(el.querySelector('[data-k=vao]')).not.toBeNull();
       expect(el.querySelector('[data-k=mea]')).toBeNull();
     });

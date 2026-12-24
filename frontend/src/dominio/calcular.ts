@@ -21,7 +21,8 @@ export function calcular(projeto: Projeto, ids?: string[]): Resultado {
   const objs: Peca[] = ids ? proj.objs.filter(o => ids.includes(o.id)) : proj.objs;
 
   proj.objs.forEach(o => { if (o.type === 'luz') o.W = Math.max(20, +o.W || 20); });
-  for (let i = 0; i < 3; i++) proj.objs.forEach(o => PLACE.includes(o.type) && o.apoio && placeOn(ctx, o));
+  // Uma volta por nível de apoio: bancada, reservatório e as bandejas empilhadas passam dos 3 níveis do protótipo.
+  for (let i = 0; i < 6; i++) proj.objs.forEach(o => PLACE.includes(o.type) && o.apoio && placeOn(ctx, o));
   avisos.push(...avisosDeVao(ctx));
   proj.objs.forEach(o => (['isopor', 'bomba', 'chuveiro', 'timer', 'suspenso', 'janela'].includes(o.type) || jw(o)) && place(ctx, o));
   proj.objs.forEach(o => o.type === 'luz' && place(ctx, o));

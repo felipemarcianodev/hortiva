@@ -9,7 +9,7 @@
 
 export type TipoPeca =
   | 'caixa' | 'bancada' | 'estante' | 'arco' | 'jardim' | 'aquario' | 'caixad' | 'tambor'
-  | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor' | 'vaso' | 'tanque';
+  | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor' | 'vaso' | 'tanque' | 'sementeira';
 
 /** Ponto 3D [x, y, z] em centímetros. */
 export type Ponto = number[];
@@ -50,6 +50,8 @@ export interface PecaBase {
   formato?: any;
   // tanque de cimento (a espessura é `esp`)
   folga?: any; massa?: any; metodo?: any; molde?: any;
+  // sementeira usada como filtro
+  recheio?: any; camada?: any;
   // andares de bancada no canteiro
   nband?: any; vao?: any; esa?: any; esb?: any; meio?: any; mea?: any; meb?: any;
   // arco e luz nos andares
@@ -87,12 +89,13 @@ export interface PecaIsopor extends PecaBase { type: 'isopor' }
 export interface PecaVaso extends PecaBase { type: 'vaso' }
 
 export interface PecaTanque extends PecaBase { type: 'tanque' }
+export interface PecaSementeira extends PecaBase { type: 'sementeira' }
 
 /** União discriminada por `type`. */
 export type Peca =
   | PecaCaixa | PecaBancada | PecaEstante | PecaArco | PecaJardim | PecaAquario | PecaCaixaD
   | PecaTambor | PecaBomba | PecaCano | PecaLuz | PecaJanela | PecaSuspenso | PecaChuveiro
-  | PecaTimer | PecaIsopor | PecaVaso | PecaTanque;
+  | PecaTimer | PecaIsopor | PecaVaso | PecaTanque | PecaSementeira;
 
 /** Preços por chave: [loja 1, loja 2, loja 3] (texto vazio = sem preço). */
 export type PrecosDaCotacao = Record<string, Array<number | string | null>>;

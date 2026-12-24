@@ -1,6 +1,7 @@
 import { MADEIRA_TAMPO, PUMPS, RODS, VASO_MAT, VASO_PET } from './constantes';
 import { andaresDoCanteiro, levels, lvIdx, medidasDoVaso } from './geometria';
 import { parts } from './partes';
+import { aguaRetida, pesoDaSementeira } from './sementeira';
 import { litrosUteis, pesoDoTanqueVazio } from './tanque';
 import type { Barra, CargaDoAndar, Contexto, Corte, InfoRodizio, Nivel, Peca } from './tipos';
 
@@ -10,12 +11,19 @@ export const vol = (o: Peca): number =>
     : o.type === 'caixad' ? Math.PI * (o.D / 2) ** 2 * o.A / 1000 * 0.85
     : o.type === 'tambor' ? Math.PI * (o.D / 2) ** 2 * o.A / 1000
     : o.type === 'tanque' ? litrosUteis(o)
+    : o.type === 'sementeira' ? aguaRetida(o)
     : 0;
 
 /** Vazão mínima (L/h) da bomba de um recipiente: o aquário troca a água 4 vezes por hora. */
 export const minFlow = (o: Peca): number => Math.ceil(vol(o) * (o.type === 'aquario' ? 4 : 1));
 
 export const pumpOf = (v: any): number[] => PUMPS.find(p => p[0] === +v) || PUMPS[0];
+
+/** Vazão (L/h) que sobra da bomba depois de subir `metros` (Hortiva, estimativa em linha reta até a altura máxima dela). */
+export function vazaoNaAltura(v: any, metros: number): number {
+  const p = pumpOf(v);
+  return Math.max(0, p[0] * (1 - Math.max(0, metros) / p[1]));
+}
 
 /** Litros de terra de um vaso (85% do volume, como no canteiro). */
 export function litrosDoVaso(o: Peca): number {
@@ -40,6 +48,7 @@ export function pesoProprio(ctx: Contexto, o: Peca): number {
   if (o.type === 'tambor') kg += vol(o) + 10;
   if (o.type === 'caixad') kg += vol(o) + 20;
   if (o.type === 'aquario') kg += vol(o) * 1.3;
+  if (o.type === 'sementeira') kg += pesoDaSementeira(o);
   if (o.type === 'tanque') kg += vol(o) + pesoDoTanqueVazio(o);
   if (o.type === 'jardim') kg += o.tipo === 'pet' ? Math.max(1, Math.round(o.n)) * 2.5
     : o.tipo === 'pvc' ? Math.max(1, Math.round(o.n)) * o.L / 100 * (3 + 6)

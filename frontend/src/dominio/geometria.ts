@@ -150,7 +150,7 @@ export function placeOn(ctx: Contexto, o: Peca): void {
 export function oQueRecebe(ctx: Contexto, o: Peca): string[] {
   const base = ALLOW[o.type]?.recebe ?? [];
   if (o.type !== 'caixa' || !andaresDoCanteiro(ctx, o).n) return base;
-  return ['vaso', 'aquario', 'tambor', 'caixad', 'luz', 'arco'];
+  return ['vaso', 'aquario', 'tambor', 'caixad', 'sementeira', 'luz', 'arco'];
 }
 
 /** Ao ganhar andares, o canteiro recebe os padrões das medidas que ainda não tem (muta `o`). */

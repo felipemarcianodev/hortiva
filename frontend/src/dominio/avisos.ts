@@ -2,6 +2,7 @@ import { RODS, TANQUE, WOOD } from './constantes';
 import { afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, height, levels, lvIdx, porId } from './geometria';
 import { cargasDosAndares, cargasDosNiveis, minFlow, pumpOf, rodInfo } from './calculos';
 import { route } from './canos';
+import { medidasDaSementeira, recebeAgua, temAguaLivre, temSaida } from './sementeira';
 import { canteiroDoMolde, espessuraMinima, medidasDoTanque, vaoDoCanteiro } from './tanque';
 import type { Aviso, Contexto, Peca, Rota } from './tipos';
 import { fmt } from './util';
@@ -46,7 +47,8 @@ export function avisosDaPeca(ctx: Contexto, o: Peca): Aviso[] {
   if (o.type === 'bomba') {
     const h = porId(ctx, o.em);
     if (!h) w.push(aviso(o.id, `${o.name}: escolha em qual recipiente ela fica.`));
-    else { const mf = minFlow(h); if (+o.vz < mf) w.push(aviso(o.id, `${o.name}: a vazão é pequena para ${h.name}, o mínimo é ${fmt(mf, 0)} L/h.`)); }
+    else { const mf = minFlow(h); if (+o.vz < mf) w.push(aviso(o.id, `${o.name}: a vazão é pequena para ${h.name}, o mínimo é ${fmt(mf, 0)} L/h.`));
+      if (h.type === 'sementeira' && !temAguaLivre(h)) w.push(aviso(o.id, `${o.name}: ${h.name} tem recheio e a bomba entope. Coloque a bomba numa bandeja vazia, com água livre.`)); }
     return w;
   }
   {
@@ -58,6 +60,7 @@ export function avisosDaPeca(ctx: Contexto, o: Peca): Aviso[] {
   if (o.type === 'caixa') w.push(...avisosDosAndares(ctx, o));
   if (o.type === 'luz') w.push(...avisosDaLuzNoAndar(ctx, o));
   if (o.type === 'tanque') w.push(...avisosDoTanque(ctx, o));
+  if (o.type === 'sementeira') w.push(...avisosDaSementeira(ctx, o));
   w.push(...avisosDeCargaNoTampo(ctx, o));
   const B = box(ctx, o);
   if (B.x0 < 0 || B.z0 < 0 || B.x0 + B.w > c.rw + 0.1 || B.z0 + B.d > c.rd + 0.1 || B.y1 > c.rh + 0.1) w.push(aviso(o.id, `${o.name} passa dos limites do cômodo.`));
@@ -81,14 +84,22 @@ export function avisosDosAndares(ctx: Contexto, o: Peca): Aviso[] {
   return w;
 }
 
-const AGUA = ['aquario', 'tambor', 'caixad', 'tanque'];
+const AGUA = ['aquario', 'tambor', 'caixad', 'tanque', 'sementeira'];
 /** Peças novas do Hortiva cujo peso é conferido no tampo da bancada ou da estante (sem elas, valem os avisos do protótipo). */
-const CONFERE_CARGA = ['tanque'];
+const CONFERE_CARGA = ['tanque', 'sementeira'];
 
 /** Tampo de bancada ou estante com tanque em cima e carga acima da capacidade estimada (Hortiva). */
 export function avisosDeCargaNoTampo(ctx: Contexto, o: Peca): Aviso[] {
   return cargasDosNiveis(ctx, o).filter(n => !n.ok && n.pecas.some(x => CONFERE_CARGA.includes(x.type))).map(n => aviso(o.id,
     `${o.name}: o peso ${n.nivel.em} é de uns ${fmt(n.kg, 0)} kg e a madeira aguenta uns ${fmt(n.capacidade, 0)} kg. Use tábuas e caibros mais grossos, diminua o vão ou tire peso. A conta considera a carga espalhada: confira na montagem.`));
+}
+
+/** Sementeira usada como filtro (Hortiva): sem saída para a água que chega ou recheio até a borda. */
+export function avisosDaSementeira(ctx: Contexto, o: Peca): Aviso[] {
+  const w: Aviso[] = [], m = medidasDaSementeira(o);
+  if (recebeAgua(ctx, o) && !temSaida(ctx, o)) w.push(aviso(o.id, `${o.name} recebe água e não tem por onde ela sair, então vai transbordar. Ligue um cano nela ou apoie a bandeja em cima de outra ou do tanque.`));
+  if (m.camada > m.H - 3) w.push(aviso(o.id, `${o.name}: deixe pelo menos 3 cm livres até a borda da bandeja, para a água não transbordar.`));
+  return w;
 }
 
 /** Tanque de cimento (Hortiva): vão impossível, parede fina, água rasa, molde que não bate e cura antes dos peixes. */

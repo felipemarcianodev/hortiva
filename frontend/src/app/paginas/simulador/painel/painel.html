@@ -19,7 +19,9 @@
             @for (b of g.botoes; track b.t) {
               <button type="button" [attr.data-t]="b.t" (click)="adicionar(b.t)">{{ b.rotulo }}</button>
             }
-            @if (g.kit) { <button type="button" id="kit" (click)="store.kit()">Sistema de recirculação (Embrapa)</button> }
+            @if (g.kit) { <button type="button" id="kit" (click)="store.kit()">Sistema de recirculação (Embrapa)</button>
+              <button type="button" id="kitFiltroV" (click)="store.kitDeFiltro('vertical')">Filtro de sementeiras em pilha</button>
+              <button type="button" id="kitFiltroH" (click)="store.kitDeFiltro('horizontal')">Filtro de sementeiras lado a lado</button> }
             @if (g.iso) { <button type="button" id="isoAll" (click)="store.isoporEmTudo()">Isopor nas 3 paredes</button> }
           </div>
         }

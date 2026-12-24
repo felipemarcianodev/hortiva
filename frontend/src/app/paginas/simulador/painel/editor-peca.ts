@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
-  ALLOW, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, litrosAteABorda, minFlow, peso, pesoDoTanqueVazio, pumpOf, rodInfo,
+  ALLOW, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, litrosAteABorda, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -153,6 +153,11 @@ export class EditorPecaComponent {
             : !porId(o.de) ? 'Este cano não aparece no desenho porque falta a saída. Escolha em "Sai de" ou exclua o cano.'
               : 'A saída e a chegada são a mesma peça. Escolha peças diferentes.',
       });
+    }
+    if (o.type === 'sementeira') {
+      const q = capacidadeDeVazao(o);
+      out.push({ texto: `Segura uns ${fmt(aguaRetida(o), 0)} L de água e pesa uns ${fmt(pesoDaSementeira(o), 0)} kg molhada.${isFinite(q) ? ` O recheio deixa passar uns ${fmt(q, 0)} L/h.` : ''}` });
+      out.push({ texto: 'Sem cano de saída, a água pinga pelo fundo na bandeja ou no tanque de baixo. Lado a lado, ligue um cano de uma bandeja à outra.' });
     }
     if (o.type === 'tanque') {
       out.push({ texto: `Cabem uns ${fmt(litrosAteABorda(o), 0)} L até a borda e ${fmt(vol(o), 0)} L com a folga. Vazio pesa uns ${fmt(pesoDoTanqueVazio(o), 0)} kg.` });

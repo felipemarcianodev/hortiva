@@ -28,7 +28,7 @@ describe('andares do canteiro: medidas', () => {
     expect(a).toMatchObject({ n: 2, yb: 5, borda: 40, tampos: [80, 120], esa: 7, esb: 7, meio: false });
     expect(height(p, o)).toBe(120);
     expect(levels(p, o).map(l => [l.em, l.y])).toEqual([['na terra do canteiro', 40], ['no andar 1', 80], ['no andar 2', 120]]);
-    expect(oQueRecebe(p, o)).toEqual(['vaso', 'aquario', 'tambor', 'caixad', 'luz', 'arco']);
+    expect(oQueRecebe(p, o)).toEqual(['vaso', 'aquario', 'tambor', 'caixad', 'sementeira', 'luz', 'arco']);
   });
 
   it('limita a 4 andares e usa os padrões quando a medida falta ou é inválida', () => {

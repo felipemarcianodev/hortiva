@@ -3,7 +3,7 @@ import { switchMap, type Observable } from 'rxjs';
 import {
   acaoDoEditor, adicionarPeloBotao, alternarNaCotacao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, aplicarPatch, calcular, carregarProjeto,
   elegiveisDaEscolha, giravel, movivelPorPasso, escolherPonta, escolherModoDaCotacao, example, executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes,
-  itensDeCompra, kitDeAquaponia, mudaOComodo, precosParaExportar, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
+  itensDeCompra, kitDeAquaponia, kitDeFiltro, type ArranjoDoFiltro, mudaOComodo, precosParaExportar, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
 } from '../../../dominio';
 import { ArmazenamentoLocal } from './armazenamento-local.service';
 import { PreferenciasService } from './preferencias.service';
@@ -319,6 +319,9 @@ export class ProjetoStore {
   }
 
   kit(): void { this.registrar(kitDeAquaponia(this.base(), this.selecionadaId())); }
+
+  /** Botões do filtro de sementeiras, em pilha ou lado a lado. */
+  kitDeFiltro(arranjo: ArranjoDoFiltro): void { this.registrar(kitDeFiltro(this.base(), arranjo, this.selecionadaId())); }
 
   /** Botão "Isopor nas 3 paredes": pergunta antes de apagar placas que já existem. */
   isoporEmTudo(): void {
