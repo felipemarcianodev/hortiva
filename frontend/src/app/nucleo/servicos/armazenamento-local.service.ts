@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import type { CadernoDoProjeto } from '../modelos/caderno';
 import type { Loja } from '../modelos/catalogo';
 
 /** Chaves antigas do localStorage: só lidas na migração (e usadas como reserva quando o navegador não tem IndexedDB). */
@@ -19,7 +20,10 @@ export interface CatalogoLocal { lojas: Loja[]; precos: Record<string, Array<num
 /** Edição de preço feita sem rede: a célula (item e loja) e o último texto digitado nela. */
 export interface PrecoNaFila { celula: string; item: { chave: string; nome: string; unidade: string }; loja: number; texto: string }
 
-type ChaveDeDados = 'projeto' | 'vinculo' | 'catalogo';
+type ChaveDeDados = 'projeto' | 'vinculo' | 'catalogo' | 'cadernos';
+
+/** Quantos cadernos, dos últimos abertos, ficam guardados para ler sem internet. */
+const CADERNOS_GUARDADOS = 30;
 
 const pedido = <T>(r: IDBRequest<T>): Promise<T> => new Promise((ok, erro) => { r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); });
 
@@ -55,6 +59,8 @@ export class ArmazenamentoLocal {
   private projetoLocal: unknown = null;
   private vinculoLocal: VinculoLocal | null = null;
   private catalogoLocal: CatalogoLocal | null = null;
+  /** Do aberto há mais tempo para o mais recente. */
+  private cadernosLocais: CadernoDoProjeto[] = [];
   private readonly filaLocal = new Map<string, PrecoNaFila>();
 
   private readonly dadosPendentes = new Map<ChaveDeDados, unknown>();
@@ -73,13 +79,15 @@ export class ArmazenamentoLocal {
     try {
       this.banco = await abrirBanco();
       const tx = this.banco.transaction([DADOS, FILA], 'readonly');
-      const [projeto, vinculo, catalogo, fila] = await Promise.all([
+      const [projeto, vinculo, catalogo, cadernos, fila] = await Promise.all([
         pedido(tx.objectStore(DADOS).get('projeto')), pedido(tx.objectStore(DADOS).get('vinculo')),
-        pedido(tx.objectStore(DADOS).get('catalogo')), pedido(tx.objectStore(FILA).getAll()),
+        pedido(tx.objectStore(DADOS).get('catalogo')), pedido(tx.objectStore(DADOS).get('cadernos')),
+        pedido(tx.objectStore(FILA).getAll()),
       ]);
       this.projetoLocal = projeto ?? null;
       this.vinculoLocal = (vinculo as VinculoLocal | undefined) ?? null;
       this.catalogoLocal = (catalogo as CatalogoLocal | undefined) ?? null;
+      this.cadernosLocais = Array.isArray(cadernos) ? cadernos as CadernoDoProjeto[] : [];
       (fila as PrecoNaFila[]).forEach(p => this.filaLocal.set(p.celula, p));
       await this.migrarDoLocalStorage();
     } catch {
@@ -134,6 +142,13 @@ export class ArmazenamentoLocal {
     this.gravarDado('catalogo', c);
   }
 
+  caderno(projetoId: string): CadernoDoProjeto | null { return this.cadernosLocais.find(c => c.projetoId === projetoId) ?? null; }
+
+  gravarCaderno(c: CadernoDoProjeto): void {
+    this.cadernosLocais = [...this.cadernosLocais.filter(x => x.projetoId !== c.projetoId), c].slice(-CADERNOS_GUARDADOS);
+    this.gravarDado('cadernos', this.cadernosLocais);
+  }
+
   /** Preços digitados que o servidor ainda não recebeu (a última digitação de cada célula). */
   fila(): PrecoNaFila[] { return [...this.filaLocal.values()]; }
 
@@ -163,7 +178,7 @@ export class ArmazenamentoLocal {
 
   private gravarNoLocalStorage(chave: ChaveDeDados, valor: unknown): void {
     const nome = chave === 'projeto' ? CHAVE_DO_PROJETO : chave === 'vinculo' ? CHAVE_DO_SERVIDOR : null;
-    if (!nome) return; // catálogo e fila só existem na memória sem IndexedDB
+    if (!nome) return; // catálogo, cadernos e fila só existem na memória sem IndexedDB
     try {
       if (valor == null) globalThis.localStorage?.removeItem(nome);
       else globalThis.localStorage?.setItem(nome, JSON.stringify(valor));

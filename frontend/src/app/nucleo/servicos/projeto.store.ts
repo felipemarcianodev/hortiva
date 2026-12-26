@@ -759,6 +759,16 @@ export class ProjetoStore {
     });
   }
 
+  /** Cria uma ideia (projeto só com o nome, sem peças) e abre; `aoCriar` roda depois. */
+  criarIdeia(nome: string, aoCriar?: () => void): void {
+    const n = nome.trim().slice(0, NOME_MAXIMO);
+    if (!n) return;
+    this.trocarComCuidado(() => this.api.criarIdeia(n).subscribe({
+      next: r => { this.geracao++; this.aplicarDoServidor(r); this.mensagemDoProjeto.set('Ideia criada.'); aoCriar?.(); },
+      error: (e: ErroDaApi) => this.mensagemDoProjeto.set(e.mensagem),
+    }));
+  }
+
   /**
    * Renomeia qualquer projeto da lista (tela de projetos). O aberto segue o salvamento normal; outro é lido do
    * servidor e gravado com o nome novo, numa versão nova.
@@ -783,7 +793,7 @@ export class ProjetoStore {
 
   /**
    * Clona um projeto da lista: as peças, as medidas, os status e as cotações vão para um projeto novo, na versão 1, sem o
-   * histórico. O aberto é copiado como está na tela, mesmo com mudança ainda não salva, e continua aberto.
+   * histórico e com o caderno vazio. O aberto é copiado como está na tela, mesmo com mudança ainda não salva, e continua aberto.
    */
   clonarProjeto(id: string): void {
     if (this.clonando()) return;
@@ -811,7 +821,7 @@ export class ProjetoStore {
     const nome = this.projetosDoServidor().find(p => p.id === id)?.nome ?? 'este projeto';
     this.pedirConfirmacao({
       titulo: 'Excluir projeto',
-      texto: `O projeto "${nome}" e todas as versões dele serão apagados do servidor. Isso não pode ser desfeito. Excluir?`,
+      texto: `O projeto "${nome}" com todas as versões e o caderno serão apagados do servidor. Isso não pode ser desfeito. Excluir?`,
       rotuloConfirmar: 'Excluir projeto',
       aoConfirmar: () => {
         const eraOAberto = id === this.vinculo?.id;

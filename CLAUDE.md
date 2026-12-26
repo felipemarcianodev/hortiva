@@ -59,6 +59,7 @@ hortiva/
 │           ├── layout/                # moldura da tela (cabeçalho com as abas)
 │           ├── paginas/               # uma pasta por tela, com os subcomponentes em subpastas
 │           │   ├── projetos/          # tela principal: lista de projetos com pesquisa
+│           │   ├── caderno/           # situação, próximo passo e registros do projeto aberto
 │           │   ├── simulador/         # cena/ (three.js) e painel/, na rota /montagem
 │           │   ├── cotacoes/
 │           │   └── saude/

@@ -16,6 +16,9 @@ export class ProjetosApiService {
     return this.chamar(this.http.post<ProjetoDoServidor>(this.base, { nome, dados }));
   }
 
+  /** Projeto só com o nome, sem montagem, na situação "ideia". */
+  criarIdeia(nome: string): Observable<ProjetoDoServidor> { return this.chamar(this.http.post<ProjetoDoServidor>(`${this.base}/ideias`, { nome })); }
+
   obter(id: string): Observable<ProjetoDoServidor> { return this.chamar(this.http.get<ProjetoDoServidor>(`${this.base}/${id}`)); }
 
   atualizar(id: string, nome: string, dados: DadosDoProjeto, versao: number): Observable<ProjetoDoServidor> {

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, comp
 import { Router } from '@angular/router';
 import { CabecalhoAbasComponent } from '../../layout/cabecalho-abas/cabecalho-abas';
 import { DialogoConfirmacaoComponent } from '../../compartilhado/componentes/dialogo-confirmacao/dialogo-confirmacao';
+import { SITUACAO_ATIVO, SITUACAO_IDEIA, SITUACOES, dataCurta, estaAtrasado, rotuloDaSituacao } from '../../nucleo/modelos/caderno';
 import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
 
 const DATA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -18,15 +19,23 @@ export class Projetos {
   private readonly router = inject(Router);
 
   protected readonly busca = signal('');
-  protected readonly criando = signal(false);
+  /** Situação escolhida no filtro; 0 mostra todas. */
+  protected readonly situacao = signal(0);
+  protected readonly situacoes = SITUACOES;
+  /** Formulário aberto: projeto com montagem ou só a ideia. */
+  protected readonly criando = signal<'projeto' | 'ideia' | null>(null);
   /** Projeto com o nome em edição. */
   protected readonly editando = signal<string | null>(null);
 
   protected readonly lista = computed(() => {
     const f = this.busca().trim().toLocaleLowerCase('pt-BR');
     return this.store.projetosDoServidor()
-      .filter(p => !f || p.nome.toLocaleLowerCase('pt-BR').includes(f))
-      .map(p => ({ ...p, quando: this.data(p.atualizadoEm), aberto: p.id === this.store.projetoDoServidorId() }));
+      .map(p => ({ ...p, situacao: p.situacao ?? SITUACAO_ATIVO }))
+      .filter(p => (!f || p.nome.toLocaleLowerCase('pt-BR').includes(f)) && (!this.situacao() || p.situacao === this.situacao()))
+      .map(p => ({
+        ...p, rotulo: rotuloDaSituacao(p.situacao), dataDoPasso: dataCurta(p.proximoPasso?.data), atrasado: estaAtrasado(p.proximoPasso, p.situacao),
+        quando: this.data(p.atualizadoEm), aberto: p.id === this.store.projetoDoServidorId(),
+      }));
   });
 
   private readonly el = inject(ElementRef);
@@ -43,8 +52,13 @@ export class Projetos {
     });
   }
 
-  protected abrir(id: string): void {
-    this.store.abrirProjeto(id, () => void this.router.navigateByUrl('/montagem'));
+  /** Ideia abre no caderno; os outros, na montagem. */
+  protected abrir(id: string, situacao?: number): void {
+    this.store.abrirProjeto(id, () => void this.router.navigateByUrl(situacao === SITUACAO_IDEIA ? '/caderno' : '/montagem'));
+  }
+
+  protected abrirCaderno(id: string): void {
+    this.store.abrirProjeto(id, () => void this.router.navigateByUrl('/caderno'));
   }
 
   /** Sem servidor: segue com o projeto guardado neste aparelho. */
@@ -55,8 +69,9 @@ export class Projetos {
   protected criar(ev: Event): void {
     ev.preventDefault();
     const campo = (ev.target as HTMLFormElement).elements.namedItem('nome') as HTMLInputElement;
-    this.store.criarNovoProjeto(campo.value, () => void this.router.navigateByUrl('/montagem'));
-    this.criando.set(false);
+    if (this.criando() === 'ideia') this.store.criarIdeia(campo.value, () => void this.router.navigateByUrl('/caderno'));
+    else this.store.criarNovoProjeto(campo.value, () => void this.router.navigateByUrl('/montagem'));
+    this.criando.set(null);
   }
 
   protected renomear(id: string, ev: Event): void {
@@ -67,7 +82,7 @@ export class Projetos {
   }
 
   protected aoTeclarNoNome(ev: KeyboardEvent): void {
-    if (ev.key === 'Escape') { ev.stopPropagation(); this.editando.set(null); this.criando.set(false); }
+    if (ev.key === 'Escape') { ev.stopPropagation(); this.editando.set(null); this.criando.set(null); }
   }
 
   private data(iso: string): string {

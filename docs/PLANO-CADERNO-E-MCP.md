@@ -83,15 +83,25 @@ O caderno fica em **tabelas próprias**, ligadas ao projeto. O JSON da montagem 
 
 ### Fase 2: caderno na tela
 
-- [ ] Aba Caderno, com situação, próximo passo, registros por data e o botão de desfazer.
-- [ ] Lista de projetos com situação e próximo passo, e filtro por situação.
-- [ ] "Nova ideia", que abre no caderno; a montagem 3D começa quando o Felipe quiser.
-- [ ] Clonar copia só a montagem; excluir avisa que o caderno vai junto.
-- [ ] Sem internet, o caderno mostra a última cópia, só para leitura.
-- [ ] Texto do caderno sempre exibido como texto, nunca como HTML.
-- [ ] Conferência no Chrome, no computador e em 390 px.
+- [x] Aba Caderno, com situação, próximo passo, registros por data e o botão de desfazer.
+- [x] Lista de projetos com situação e próximo passo, e filtro por situação.
+- [x] "Nova ideia", que abre no caderno; a montagem 3D começa quando o Felipe quiser.
+- [x] Clonar copia só a montagem; excluir avisa que o caderno vai junto.
+- [x] Sem internet, o caderno mostra a última cópia, só para leitura.
+- [x] Texto do caderno sempre exibido como texto, nunca como HTML.
+- [x] Conferência no Chrome, no computador e em 390 px.
 
 **Pronto quando:** dá para criar uma ideia, registrar nela e ver o próximo passo na lista. A partir daqui, o Felipe já pode cadastrar os projetos dele.
+
+> **Feita em 26/12/2026.** 507 testes do front. Telas conferidas no Chromium, em 1.100 e 390 px e nos temas claro e escuro, com a API simulada.
+>
+> - **Ao abrir pela lista:** a ideia abre no caderno; os outros projetos, na montagem. Todos têm também o botão "Caderno".
+> - **Sem internet:** ficam guardados os 30 últimos cadernos abertos no aparelho.
+> - **Celular:** com quatro abas, a barra passa a rolar de lado.
+>
+> **Pendências:**
+> - [ ] Rodar a suíte de ponta a ponta, que ganhou o `caderno.spec.ts` (só quando o Felipe pedir).
+> - [ ] Conferir com a API e o banco reais, quando os containers subirem.
 
 ### Fase 3: MCP do caderno
 

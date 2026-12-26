@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 /** Códigos de erro do contrato, mais os dois que só existem no cliente. */
 export type CodigoDeErro =
-  | 'validacao' | 'nao-encontrado' | 'conflito-de-versao' | 'contrato-invalido'
+  | 'validacao' | 'nao-encontrado' | 'conflito-de-versao' | 'contrato-invalido' | 'operacao-recusada'
   | 'corpo-muito-grande' | 'sem-conexao' | 'erro-do-servidor';
 
 /** Erro da API já convertido: `codigo` e `mensagem` em português e, no conflito, a `versaoAtual` do servidor. */
@@ -18,7 +18,7 @@ export class ErroDaApi extends Error {
   get transitorio(): boolean { return this.codigo === 'sem-conexao' || this.codigo === 'erro-do-servidor'; }
 }
 
-const CODIGOS_DO_CONTRATO = ['validacao', 'nao-encontrado', 'conflito-de-versao', 'contrato-invalido', 'corpo-muito-grande'];
+const CODIGOS_DO_CONTRATO = ['validacao', 'nao-encontrado', 'conflito-de-versao', 'contrato-invalido', 'operacao-recusada', 'corpo-muito-grande'];
 
 export function converterErro(e: unknown): ErroDaApi {
   if (e instanceof ErroDaApi) return e;

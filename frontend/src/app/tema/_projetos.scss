@@ -2,11 +2,13 @@
 .projetos { max-width: 820px; padding-top: 16px; padding-bottom: 32px;
   .projetos-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   .projetos-topo h2 { margin: 0; }
+  .projetos-topo .act { margin: 0; }
   button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; min-height: 44px; padding: 0 16px; font-weight: 600; font-size: 14px; cursor: pointer; }
   button:disabled { opacity: .5; cursor: default; }
   .act { display: flex; gap: 8px; flex-wrap: wrap; }
   button.primario { background: var(--acc); color: #fff; border-color: var(--acc); font-weight: 700; }
-  button.perigo { color: #c0392b; }
+  button.opcao[aria-pressed=true] { background: var(--marcado); color: #fff; border-color: var(--marcado); }
+  button.perigo { color: var(--alerta); }
   button.perigo:hover { border-color: #c0392b; }
   .projeto-form { display: flex; flex-direction: column; gap: 8px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
   .projeto-form input { width: 100%; }
@@ -21,11 +23,13 @@
   .projeto-abrir .nome { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .projeto-abrir small { color: var(--mut); }
   .projeto-abrir .marca-aberto { color: var(--acc); font-weight: 700; }
-  .projeto-acoes { display: flex; gap: 6px; flex: none; }
+  .projeto-acoes { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
 }
 @media (max-width: 560px) {
   .lista-projetos > li { flex-wrap: wrap; }
-  .lista-projetos .projeto-acoes { width: 100%; justify-content: flex-end; }
+  .lista-projetos .projeto-acoes { width: 100%; flex-wrap: nowrap; }
+  .projetos .lista-projetos .projeto-acoes button { flex: 1 1 auto; padding: 0 6px; font-size: 13px; }
+  .projetos .projetos-topo { flex-wrap: wrap; }
 }
 .topo .projeto-atual { margin: -4px 0 6px; font-size: 13px; opacity: .85; }
 .act .ver-todos { align-self: center; margin-left: 8px; color: var(--acc); font-weight: 700; }

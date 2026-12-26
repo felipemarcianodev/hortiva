@@ -1,0 +1,98 @@
+<app-cabecalho-abas />
+<section class="wrap caderno" data-testid="tela-caderno">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2>Caderno: {{ projeto.nomeDoProjeto() }}</h2>
+    <button type="button" data-testid="atualizar-caderno" [disabled]="store.carregando()" (click)="atualizar()">Atualizar</button>
+  </div>
+
+  @if (store.daCopia()) {
+    <p class="aviso-copia" role="status" data-testid="caderno-da-copia">Sem conexão com o servidor: esta é a última cópia guardada neste aparelho, só para leitura.</p>
+  }
+  @if (store.erro(); as e) { <p class="aviso-erro" role="alert" data-testid="erro-caderno">{{ e }}</p> }
+
+  @if (store.caderno(); as c) {
+    <div class="cartao" role="group" aria-labelledby="tit-situacao">
+      <h3 id="tit-situacao">Situação</h3>
+      <div class="flex flex-wrap gap-2">
+        @for (s of situacoes; track s.valor) {
+          <button type="button" class="opcao" [attr.aria-pressed]="c.situacao === s.valor" [disabled]="!store.podeGravar()" [attr.data-testid]="'situacao-' + s.valor" (click)="store.mudarSituacao(s.valor)">{{ s.rotulo }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="cartao">
+      <h3>Próximo passo</h3>
+      @if (editandoPasso()) {
+        <form data-testid="form-passo" (submit)="salvarPasso($event)">
+          <label>O que fazer<input name="texto" type="text" maxlength="300" [value]="c.proximoPasso?.texto ?? ''" placeholder="Ex.: medir a parede da varanda"></label>
+          <label>Data (opcional)<input name="data" type="date" [value]="c.proximoPasso?.data ?? ''"></label>
+          <small>Para tirar o próximo passo, deixe o texto em branco.</small>
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" class="primario" [disabled]="!store.podeGravar()" data-testid="salvar-passo">Salvar</button>
+            <button type="button" (click)="editandoPasso.set(false)">Cancelar</button>
+          </div>
+        </form>
+      } @else {
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          @if (c.proximoPasso; as p) {
+            <p class="passo-atual" data-testid="proximo-passo">{{ p.texto }}
+              @if (p.data) { <span class="data" [class.atrasado]="atrasado()">{{ dataCurta(p.data) }}{{ atrasado() ? ' · atrasado' : '' }}</span> }
+            </p>
+          } @else { <p class="passo-atual vazio" data-testid="proximo-passo">Nenhum próximo passo definido.</p> }
+          <button type="button" [disabled]="!store.podeGravar()" data-testid="editar-passo" (click)="editandoPasso.set(true)">{{ c.proximoPasso ? 'Mudar' : 'Definir' }}</button>
+        </div>
+      }
+    </div>
+
+    <form class="cartao" data-testid="form-registro" (submit)="acrescentar($event)">
+      <h3>Registrar</h3>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Tipo do registro">
+        @for (n of novos; track n.tipo) {
+          <button type="button" class="opcao" [attr.aria-pressed]="novo().tipo === n.tipo" [attr.data-testid]="'novo-' + n.tipo" (click)="novo.set(n)">{{ n.rotulo }}</button>
+        }
+      </div>
+      @if (novo().tipo === tipos.link) {
+        <label>Endereço<input name="url" type="url" maxlength="2000" required placeholder="https://"></label>
+      }
+      <label>{{ novo().campo }}<textarea name="texto" rows="3" maxlength="4000" [required]="novo().tipo !== tipos.link" [placeholder]="novo().exemplo"></textarea></label>
+      @if (novo().tipo === tipos.decisao) {
+        <label>Motivo<textarea name="motivo" rows="2" maxlength="2000" required placeholder="Ex.: sai de graça e aguenta o peso"></textarea></label>
+      }
+      <div><button type="submit" class="primario" [disabled]="!store.podeGravar()" data-testid="acrescentar">Guardar no caderno</button></div>
+    </form>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h3>Histórico</h3>
+      <label class="filtro">Mostrar
+        <select data-testid="filtro-registros" [value]="filtro()" (change)="filtro.set(+$any($event.target).value)">
+          <option value="0">Tudo</option>
+          <option value="1">Anotações</option>
+          <option value="2">Decisões</option>
+          <option value="3">Links</option>
+          <option value="4">Situação</option>
+          <option value="5">Próximo passo</option>
+        </select>
+      </label>
+    </div>
+    <ul class="registros" data-testid="registros">
+      @for (r of registros(); track r.id) {
+        <li [class.desfeito]="r.desfeito" [attr.data-tipo]="r.tipo">
+          <div class="cabeca">
+            <b>{{ r.rotulo }}</b>
+            <small>{{ r.quando }}@if (r.peloClaude) { · <span class="claude" [title]="r.origemNome ?? ''">pelo Claude</span> }@if (r.desfeito) { · desfeito em {{ r.desfeito }} }</small>
+            @if (r.podeDesfazer) {
+              <button type="button" data-testid="desfazer-registro" [disabled]="!store.podeGravar()" [attr.aria-label]="'Desfazer ' + r.rotulo + ' de ' + r.quando" (click)="store.desfazer(r.id)">Desfazer</button>
+            }
+          </div>
+          @if (r.conteudo) { <p>{{ r.conteudo }}</p> }
+          @if (r.motivo) { <p><b>Motivo:</b> {{ r.motivo }}</p> }
+          @if (r.url) { <p><a [href]="r.url" target="_blank" rel="noopener noreferrer">{{ r.url }}</a></p> }
+        </li>
+      } @empty { <li class="vazio" data-testid="sem-registros">{{ filtro() ? 'Nada deste tipo ainda.' : 'Nada registrado ainda.' }}</li> }
+    </ul>
+  } @else if (store.carregando()) {
+    <p role="status">Abrindo o caderno…</p>
+  } @else if (!store.erro()) {
+    <p role="status" data-testid="caderno-sem-projeto">O caderno aparece quando o projeto chega ao servidor pela primeira vez.</p>
+  }
+</section>

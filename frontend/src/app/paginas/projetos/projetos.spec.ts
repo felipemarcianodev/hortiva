@@ -86,6 +86,34 @@ describe('tela de projetos', () => {
     expect(store.projetoDoServidorId()).toBe('c');
   });
 
+  it('nova ideia: cria só com o nome e abre no caderno; a lista mostra situação e próximo passo e filtra', async () => {
+    const { fx, el } = await montar();
+    store.projetosDoServidor.set([
+      { ...lista[0], situacao: 1, proximoPasso: { texto: 'Medir a parede', data: '2020-01-10' } },
+      { ...lista[1], situacao: 3 },
+    ]);
+    fx.detectChanges();
+    expect(itens(el)[0].textContent).toContain('Ideia');
+    expect(itens(el)[0].textContent).toContain('Medir a parede');
+    expect(itens(el)[0].textContent).toContain('10/01/2020 · atrasado');
+    itens(el)[0].querySelector<HTMLButtonElement>('[data-testid=abrir-projeto]')!.click();
+    expect(navegar).toHaveBeenLastCalledWith('/caderno');
+    el.querySelector<HTMLButtonElement>('[data-testid=filtro-3]')!.click();
+    fx.detectChanges();
+    expect(itens(el).map(i => i.dataset['id'])).toEqual(['b']);
+
+    el.querySelector<HTMLButtonElement>('[data-testid=nova-ideia]')!.click();
+    fx.detectChanges();
+    const form = el.querySelector<HTMLFormElement>('[data-testid=form-novo-projeto]')!;
+    form.querySelector<HTMLInputElement>('input[name=nome]')!.value = ' Minhocário ';
+    form.dispatchEvent(new Event('submit'));
+    const post = http.expectOne('/api/projetos/ideias');
+    expect(post.request.body).toEqual({ nome: 'Minhocário' });
+    post.flush({ id: 'i', nome: 'Minhocário', versao: 1, dados: { cfg: {}, objs: [], seq: 1, quotes: {} }, criadoEm: 'x', atualizadoEm: 'x' });
+    expect(store.projetoDoServidorId()).toBe('i');
+    expect(navegar).toHaveBeenLastCalledWith('/caderno');
+  });
+
   it('renomear outro projeto lê do servidor e grava com o nome novo; o aberto só troca o nome', async () => {
     const { fx, el } = await montar();
     itens(el)[1].querySelector<HTMLButtonElement>('[data-testid=renomear-projeto]')!.click();

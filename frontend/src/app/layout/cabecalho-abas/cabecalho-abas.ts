@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ConexaoService } from '../../nucleo/servicos/conexao.service';
 import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
 
-/** Cabeçalho com o título e as abas: Projetos (`/`), Montagem 3D (`/montagem`) e Cotações e status (`/cotacoes`). */
+/** Cabeçalho com o título e as abas: Projetos (`/`), Caderno (`/caderno`), Montagem 3D (`/montagem`) e Cotações e status (`/cotacoes`). */
 @Component({
   selector: 'app-cabecalho-abas',
   imports: [RouterLink, RouterLinkActive],
@@ -15,6 +15,7 @@ import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
         <p class="projeto-atual" data-testid="projeto-atual">Projeto aberto: <b>{{ store.nomeDoProjeto() }}</b></p>
         <nav class="tabs" aria-label="Abas">
           <a routerLink="/" routerLinkActive ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" data-testid="aba-projetos">Projetos</a>
+          <a routerLink="/caderno" routerLinkActive ariaCurrentWhenActive="page" data-testid="aba-caderno">Caderno</a>
           <a routerLink="/montagem" routerLinkActive ariaCurrentWhenActive="page" data-testid="aba-montagem">Montagem 3D</a>
           <a routerLink="/cotacoes" routerLinkActive ariaCurrentWhenActive="page" data-testid="aba-cotacoes">Cotações e status</a>
         </nav>
