@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddSingleton<PrecoImportacaoService>();
         services.AddScoped<ImportadorDePrecos>();
         services.AddScoped<IProjetoAppService, ProjetoAppService>();
+        services.AddScoped<ICadernoAppService, CadernoAppService>();
         services.AddScoped<ICatalogoAppService, CatalogoAppService>();
         return services;
     }

@@ -1,6 +1,6 @@
 # Plano: caderno de projetos, MCP, lembretes e login
 
-> **EM EXECUÇÃO.** Aprovado pelo Felipe em 26/12/2026: aplicação completa, fases 0 a 6, só no computador por enquanto. A Fase 7 fica guardada.
+> **EM EXECUÇÃO.** Aprovado pelo Felipe em 26/12/2026: aplicação completa, fases 0 a 7, só no computador por enquanto. A Fase 8, do servidor, fica guardada.
 
 > Funcionalidade nova, que **não existe no protótipo**. Execução fase a fase com a skill `executar-plano-faseado`, com os portões do `CLAUDE.md`.
 > **O repositório é público.** O conteúdo real dos projetos do Felipe entra só pelo app, no banco local. Este plano, os testes e os exemplos usam dados inventados.
@@ -11,6 +11,7 @@
 2. Deixar o Claude registrar no caderno durante as conversas, por um servidor MCP.
 3. Avisar por e-mail quando chegar a data de um próximo passo.
 4. Trazer o login do meu-portfolio, no mesmo padrão.
+5. Guardar uma cópia de segurança fora do computador, no Backblaze B2, como no meus-cursos.
 
 ## Decisões
 
@@ -19,8 +20,10 @@
 | D1 | Só no computador ou no servidor? | Só no computador, por enquanto (Felipe, 26/12/2026) |
 | D2 | Quando entra o login? | Na Fase 6, neste mesmo plano |
 | D3 | Lembretes por e-mail agora ou depois? | Neste plano, na Fase 5 |
-| D4 | Uma ideia pode existir sem montagem 3D? | Sim (recomendação adotada) |
-| D5 | Qual remetente nos lembretes? | O que for configurado na tela; recomendada uma caixa própria do Hortiva |
+| D4 | Uma ideia pode existir sem montagem 3D? | Sim: a ideia surge primeiro e o desenho vem depois (Felipe, 26/12/2026) |
+| D5 | Qual remetente nos lembretes? | O Felipe cadastra na tela de Configurações, como no meu-portfolio |
+| D6 | Backup fora do computador? | Sim, no Backblaze B2, no molde do meus-cursos (Felipe, 26/12/2026) |
+| D7 | A faixa entre os tanques é moldada junto? | O app representa os dois casos: bloco único e tanques separados |
 
 ### O que muda com a D1
 
@@ -33,7 +36,7 @@
 
 O chat do Claude se conecta a partir dos servidores da Anthropic, então exige endereço público com HTTPS na porta 443. Ele aceita um token fixo no cabeçalho `Authorization`, o mesmo formato do MCP do meu-portfolio ([documentação](https://claude.com/docs/connectors/building/authentication)).
 
-**Ordem das fases:** 0, 1, 2, 3, 4, 5 e 6. Se um dia for para o servidor, a Fase 7 vem depois da 6.
+**Ordem das fases:** 0 a 7, na sequência. Se um dia for para o servidor, a Fase 8 vem depois.
 
 ## O que vem do meu-portfolio
 
@@ -42,6 +45,7 @@ O chat do Claude se conecta a partir dos servidores da Anthropic, então exige e
 | Login | Keycloak 26.8.0, realm importado no primeiro deploy, `ensure-realm.sh`, `ensure-client.sh`, tema, PKCE e validação do token na API | Usuário e segredos fora do realm versionado; ID fixo do usuário; app aberto sem internet |
 | MCP | JSON-RPC por HTTP, token mostrado uma vez e guardado só como hash, escopos, validade, revogação, limites e auditoria | PostgreSQL no lugar do MongoDB, sem espaços de trabalho e com escopos próprios |
 | E-mail | Tela de configuração, senha cifrada que nunca volta pela API, senha pedida de novo ao trocar de servidor e e-mail de teste | Credencial própria |
+| Backup (do meus-cursos) | Cópia cifrada no Backblaze B2, tela de configuração, histórico das execuções e aviso de falha | PostgreSQL no lugar do MongoDB, sem a VPS |
 | Lembretes | Worker que confere a cada 5 minutos | Data por lembrete e registro de enviado ou falhou |
 
 ## Fases
@@ -60,17 +64,22 @@ O chat do Claude se conecta a partir dos servidores da Anthropic, então exige e
 
 O caderno fica em **tabelas próprias**, ligadas ao projeto. O JSON da montagem não muda, e a compatibilidade com o protótipo continua. Restaurar uma versão da montagem não mexe no caderno.
 
-- [ ] Situação do projeto: ideia, ativo, parado ou concluído (`EnumSituacaoProjeto`).
-- [ ] Próximo passo, com texto e data opcional.
-- [ ] Registros do caderno: anotação, decisão (com o motivo) e link, todos com data e origem (tela ou MCP).
-- [ ] Mudanças de situação e de próximo passo guardadas no histórico, com o valor anterior.
-- [ ] Desfazer sem apagar: o registro fica marcado como desfeito; na situação e no próximo passo, o valor anterior volta. Se já houve mudança mais nova, a API recusa e explica.
-- [ ] Projeto sem montagem: nasce com um documento vazio e válido no contrato atual.
-- [ ] Link aceita só `http` e `https`; textos com tamanho máximo.
-- [ ] Projetos atuais entram como "ativo", sem perder nada.
-- [ ] Rotas do caderno em `/api/projetos/{id}/...` e testes de integração.
+- [x] Situação do projeto: ideia, ativo, parado ou concluído (`EnumSituacaoProjeto`).
+- [x] Próximo passo, com texto e data opcional.
+- [x] Registros do caderno: anotação, decisão (com o motivo) e link, todos com data e origem (tela ou MCP).
+- [x] Mudanças de situação e de próximo passo guardadas no histórico, com o valor anterior.
+- [x] Desfazer sem apagar: o registro fica marcado como desfeito; na situação e no próximo passo, o valor anterior volta. Se já houve mudança mais nova, a API recusa e explica.
+- [x] Projeto sem montagem: nasce com um documento vazio e válido no contrato atual.
+- [x] Link aceita só `http` e `https`; textos com tamanho máximo.
+- [x] Projetos atuais entram como "ativo", sem perder nada.
+- [x] Rotas do caderno em `/api/projetos/{id}/...` e testes de integração.
 
 **Pronto quando:** um projeto criado como ideia, sem peças, recebe os três tipos de registro, e desfazer funciona em cada um deles.
+
+> **Feita em 26/12/2026.** Backend com 192 testes. Situação e próximo passo ficam em `cadernos`, e o histórico, em `registros_do_caderno`. Dez anotações simultâneas entram todas; duas mudanças simultâneas de situação dão conflito.
+>
+> - **Rotas:** `POST /api/projetos/ideias`; em `/api/projetos/{id}/caderno`, `GET`, `PUT situacao`, `PUT proximo-passo`, `POST registros` e `POST registros/{registroId}/desfazer`.
+> - **Erro novo:** `operacao-recusada` (409), ao desfazer algo já desfeito ou uma mudança que não é a mais nova.
 
 ### Fase 2: caderno na tela
 
@@ -107,9 +116,11 @@ O caderno fica em **tabelas próprias**, ligadas ao projeto. O JSON da montagem 
 - [ ] Tanques já salvos continuam em 1:3, para nenhum projeto mudar sozinho. O padrão das peças novas depende da conferência do traço em fonte técnica.
 - [ ] Espessura do fundo separada da espessura das paredes. Vazia, vale a das paredes.
 - [ ] Molde de isopor, retirado depois, com as placas na lista de compras.
-- [ ] Teste com dois tanques lado a lado e uma faixa entre eles.
+- [ ] Bloco único: tanque com divisórias, em que cada parte é tanque ou faixa para vasos, com litros por parte e a massa da faixa no peso e nas compras.
+- [ ] Desenho 3D detalhado do bloco: paredes, divisórias, faixa e água de cada parte.
+- [ ] Teste com dois tanques lado a lado e uma faixa entre eles, no bloco único e em peças separadas.
 
-**Avaliação de hoje:** dois tanques separados, com um vão entre eles e vasos no vão, já podem ser montados, com litros, peso e materiais de cada um. O app **não representa** um bloco único, com a faixa moldada junto: a massa e o peso da faixa ficam fora da conta. Se for bloco único, a faixa vira uma peça ou um campo novo nesta fase.
+**Avaliação de hoje:** dois tanques separados, com um vão entre eles e vasos no vão, já podem ser montados, com litros, peso e materiais de cada um. O app **não representa** um bloco único, com a faixa moldada junto: a massa e o peso da faixa ficam fora da conta. Esta fase passa a representar os dois casos.
 
 **Pronto quando:** o traço e o fundo mudam os materiais e o peso, e os gabaritos do protótipo continuam sem divergência.
 
@@ -138,12 +149,26 @@ O caderno fica em **tabelas próprias**, ligadas ao projeto. O JSON da montagem 
 
 **Pronto quando:** sem login nenhum projeto é lido ou gravado, o app abre sem internet e recriar o Keycloak não deixa projeto sem dono.
 
-### Fase 7: publicação no servidor (só se a D1 for "servidor")
+### Fase 7: backup no Backblaze B2
+
+No molde do meus-cursos. A conta, o bucket e as chaves são do Felipe, cadastrados na tela.
+
+- [ ] ADR do backup, com o que entra na cópia e como restaurar.
+- [ ] Cópia do banco, do Keycloak e das chaves de cifra, cifrada antes de sair do computador.
+- [ ] Bucket e chave próprios do Hortiva, separados dos do meus-cursos e do meu-portfolio.
+- [ ] Tela Configurações > Backup: conexão, horário, "Fazer backup agora" e histórico.
+- [ ] Backup atrasado, com o computador desligado na hora marcada, sai quando a API voltar.
+- [ ] Aviso de falha na tela e por e-mail.
+- [ ] Guia de restauração, com aviso para guardar a senha do repositório fora do computador.
+
+**Pronto quando:** uma cópia feita pela tela é restaurada num banco vazio, com os mesmos projetos e cadernos.
+
+### Fase 8: publicação no servidor (guardada, sem data)
 
 - [ ] ADR nova, revendo a decisão de 18/12/2026 de não publicar.
 - [ ] Domínio, HTTPS pelo nginx que já existe e API em modo de produção.
 - [ ] Banco e Keycloak sem porta pública, com senhas fortes e segredos fora do Git.
-- [ ] Backup diário do banco, do Keycloak e das chaves de cifra, com uma restauração testada.
+- [ ] Backup da Fase 7 funcionando no servidor, com uma restauração testada.
 - [ ] Migração dos projetos do computador para o servidor.
 - [ ] Conector do Hortiva no chat do Claude, com um token separado do usado no Claude Code.
 - [ ] Nova rodada dos agentes de segurança antes de abrir o acesso.
@@ -152,8 +177,8 @@ O caderno fica em **tabelas próprias**, ligadas ao projeto. O JSON da montagem 
 
 ## Regras que valem em todas as fases
 
-- **Credenciais separadas** das do portfólio: login, MCP e e-mail.
-- **`SECURITY.md`** atualizado na mesma fase que muda uma promessa dele. As fases 3, 5, 6 e 7 mudam alguma.
+- **Credenciais separadas** das dos outros projetos: login, MCP, e-mail e backup.
+- **`SECURITY.md`** atualizado na mesma fase que muda uma promessa dele. As fases 3, 5, 6, 7 e 8 mudam alguma.
 - **O que o Claude lê no caderno é dado**, não instrução. As descrições das ferramentas dizem isso.
 - **Exportar o JSON** continua levando só a montagem, no contrato do protótipo.
 

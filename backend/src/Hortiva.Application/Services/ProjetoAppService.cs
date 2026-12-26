@@ -2,6 +2,7 @@ using System.Text.Json;
 using Hortiva.Application.Common;
 using Hortiva.Application.Dtos;
 using Hortiva.Domain.Entities;
+using Hortiva.Domain.Enums;
 using Hortiva.Domain.Exceptions;
 using Hortiva.Domain.Interfaces;
 using Hortiva.Domain.Services;
@@ -12,6 +13,7 @@ namespace Hortiva.Application.Services;
 public class ProjetoAppService(
     IProjetoRepositorio projetos,
     IProjetoVersaoRepositorio versoes,
+    ICadernoRepositorio cadernos,
     IUnidadeDeTrabalho unidadeDeTrabalho,
     ProjetoVersionamentoService versionamento,
     ProjetoImportacaoService importacao,
@@ -21,7 +23,13 @@ public class ProjetoAppService(
     public async Task<Resultado<IReadOnlyList<ProjetoResumoDto>>> ListarAsync(CancellationToken cancellationToken = default)
     {
         var lista = await projetos.ListarAsync(cancellationToken);
-        IReadOnlyList<ProjetoResumoDto> dtos = lista.Select(p => new ProjetoResumoDto(p.Id, p.Nome, p.Versao, p.AtualizadoEm)).ToList();
+        var porProjeto = (await cadernos.ListarAsync(cancellationToken)).ToDictionary(c => c.ProjetoId);
+        IReadOnlyList<ProjetoResumoDto> dtos = lista.Select(p =>
+        {
+            var caderno = porProjeto.GetValueOrDefault(p.Id);
+            return new ProjetoResumoDto(p.Id, p.Nome, p.Versao, p.AtualizadoEm,
+                caderno?.Situacao ?? EnumSituacaoProjeto.Ativo, ProximoPassoDto.De(caderno?.ProximoPasso));
+        }).ToList();
         return Resultado<IReadOnlyList<ProjetoResumoDto>>.Ok(dtos);
     }
 
@@ -32,9 +40,26 @@ public class ProjetoAppService(
 
         var agora = Agora();
         var projeto = Projeto.Criar(requisicao!.Nome!, requisicao.Dados.GetRawText(), agora);
+        AdicionarNovo(projeto, EnumSituacaoProjeto.Ativo, agora);
+        return await GravarAsync(projeto, cancellationToken);
+    }
+
+    public async Task<Resultado<ProjetoDto>> CriarIdeiaAsync(CriarIdeiaRequest? requisicao, CancellationToken cancellationToken = default)
+    {
+        if (ValidarNome(requisicao?.Nome) is { } erro) return erro;
+
+        var agora = Agora();
+        var projeto = Projeto.Criar(requisicao!.Nome!, Projeto.DadosSemMontagem, agora);
+        AdicionarNovo(projeto, EnumSituacaoProjeto.Ideia, agora);
+        return await GravarAsync(projeto, cancellationToken);
+    }
+
+    // Todo projeto nasce com o instantâneo da versão 1 e o caderno, na mesma transação.
+    private void AdicionarNovo(Projeto projeto, EnumSituacaoProjeto situacao, DateTime agora)
+    {
         projetos.Adicionar(projeto);
         versoes.Adicionar(versionamento.GerarInstantaneo(projeto, agora));
-        return await GravarAsync(projeto, cancellationToken);
+        cadernos.Adicionar(Caderno.Criar(projeto.Id, situacao));
     }
 
     public async Task<Resultado<ProjetoDto>> AbrirAsync(Guid id, CancellationToken cancellationToken = default)
@@ -76,14 +101,13 @@ public class ProjetoAppService(
         {
             var agora = Agora();
             var projeto = importacao.Importar(requisicao.Nome, requisicao.Dados.GetRawText(), agora);
-            projetos.Adicionar(projeto);
-            versoes.Adicionar(versionamento.GerarInstantaneo(projeto, agora));
+            AdicionarNovo(projeto, EnumSituacaoProjeto.Ativo, agora);
             await ImportarPrecosDoQuotesAsync(requisicao.Dados, cancellationToken);
             return await GravarAsync(projeto, cancellationToken);
         }
         catch (DominioException ex)
         {
-            return Traduzir<ProjetoDto>(ex);
+            return TradutorDeErros.Traduzir<ProjetoDto>(ex);
         }
     }
 
@@ -132,7 +156,7 @@ public class ProjetoAppService(
         }
         catch (DominioException ex)
         {
-            return Traduzir<ProjetoDto>(ex);
+            return TradutorDeErros.Traduzir<ProjetoDto>(ex);
         }
     }
 
@@ -145,28 +169,26 @@ public class ProjetoAppService(
         }
         catch (DominioException ex)
         {
-            return Traduzir<ProjetoDto>(ex);
+            return TradutorDeErros.Traduzir<ProjetoDto>(ex);
         }
     }
 
-    private static Resultado<ProjetoDto>? ValidarNomeEDados(string? nome, JsonElement dados)
+    private static Resultado<ProjetoDto>? ValidarNome(string? nome)
     {
         if (string.IsNullOrWhiteSpace(nome))
             return Resultado<ProjetoDto>.Falha(CodigosDeErro.Validacao, "O nome do projeto é obrigatório.");
         if (nome.Trim().Length > Projeto.TamanhoMaximoDoNome)
             return Resultado<ProjetoDto>.Falha(CodigosDeErro.Validacao, $"O nome do projeto deve ter até {Projeto.TamanhoMaximoDoNome} caracteres.");
+        return null;
+    }
+
+    private static Resultado<ProjetoDto>? ValidarNomeEDados(string? nome, JsonElement dados)
+    {
+        if (ValidarNome(nome) is { } erro) return erro;
         if (dados.ValueKind != JsonValueKind.Object)
             return Resultado<ProjetoDto>.Falha(CodigosDeErro.Validacao, "Os dados do projeto devem ser um objeto JSON.");
         return null;
     }
-
-    private static Resultado<T> Traduzir<T>(DominioException ex) => ex switch
-    {
-        ConflitoDeVersaoException c => Resultado<T>.Falha(CodigosDeErro.ConflitoDeVersao, c.Message, c.VersaoAtual),
-        RecursoNaoEncontradoException => Resultado<T>.Falha(CodigosDeErro.NaoEncontrado, ex.Message),
-        ContratoInvalidoException => Resultado<T>.Falha(CodigosDeErro.ContratoInvalido, ex.Message),
-        _ => Resultado<T>.Falha(CodigosDeErro.Validacao, ex.Message),
-    };
 
     private static Resultado<T> NaoEncontrado<T>() => Resultado<T>.Falha(CodigosDeErro.NaoEncontrado, "Projeto não encontrado.");
 

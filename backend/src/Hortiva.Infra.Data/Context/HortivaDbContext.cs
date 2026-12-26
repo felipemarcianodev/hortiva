@@ -8,6 +8,9 @@ public class HortivaDbContext(DbContextOptions<HortivaDbContext> options) : DbCo
     public DbSet<Projeto> Projetos => Set<Projeto>();
     public DbSet<ProjetoVersao> ProjetoVersoes => Set<ProjetoVersao>();
 
+    public DbSet<Caderno> Cadernos => Set<Caderno>();
+    public DbSet<RegistroDoCaderno> RegistrosDoCaderno => Set<RegistroDoCaderno>();
+
     public DbSet<Loja> Lojas => Set<Loja>();
     public DbSet<ItemCatalogo> ItensCatalogo => Set<ItemCatalogo>();
     public DbSet<Preco> Precos => Set<Preco>();

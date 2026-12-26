@@ -13,6 +13,8 @@ public class HortivaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         .WithPassword("hortiva")
         .Build();
 
+    public string Conexao => _postgres.GetConnectionString();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testes");

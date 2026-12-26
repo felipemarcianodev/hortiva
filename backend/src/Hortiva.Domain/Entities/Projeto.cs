@@ -10,6 +10,9 @@ public class Projeto
 {
     public const int TamanhoMaximoDoNome = 200;
 
+    /// <summary>Documento de um projeto que ainda não tem montagem: vazio e válido no contrato do simulador.</summary>
+    public const string DadosSemMontagem = """{"cfg":{},"seq":1,"objs":[],"quotes":{}}""";
+
     public Guid Id { get; private set; }
     public string Nome { get; private set; } = string.Empty;
     public string Dados { get; private set; } = "{}";

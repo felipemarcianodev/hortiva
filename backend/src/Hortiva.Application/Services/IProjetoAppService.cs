@@ -7,6 +7,9 @@ public interface IProjetoAppService
 {
     Task<Resultado<IReadOnlyList<ProjetoResumoDto>>> ListarAsync(CancellationToken cancellationToken = default);
     Task<Resultado<ProjetoDto>> CriarAsync(CriarProjetoRequest? requisicao, CancellationToken cancellationToken = default);
+
+    /// <summary>Cria um projeto do tipo ideia, sem montagem.</summary>
+    Task<Resultado<ProjetoDto>> CriarIdeiaAsync(CriarIdeiaRequest? requisicao, CancellationToken cancellationToken = default);
     Task<Resultado<ProjetoDto>> AbrirAsync(Guid id, CancellationToken cancellationToken = default);
     Task<Resultado<bool>> ExcluirAsync(Guid id, CancellationToken cancellationToken = default);
     Task<Resultado<ProjetoDto>> SalvarAsync(Guid id, SalvarProjetoRequest? requisicao, CancellationToken cancellationToken = default);

@@ -15,7 +15,7 @@ public static class RespostaExtensions
         var status = erro.Codigo switch
         {
             CodigosDeErro.NaoEncontrado => StatusCodes.Status404NotFound,
-            CodigosDeErro.ConflitoDeVersao => StatusCodes.Status409Conflict,
+            CodigosDeErro.ConflitoDeVersao or CodigosDeErro.OperacaoRecusada => StatusCodes.Status409Conflict,
             CodigosDeErro.ContratoInvalido => StatusCodes.Status422UnprocessableEntity,
             _ => StatusCodes.Status400BadRequest,
         };

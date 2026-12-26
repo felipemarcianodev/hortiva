@@ -160,7 +160,7 @@ public class ProjetosApiTests(HortivaApiFactory factory)
         var datas = lista.Select(i => i!["atualizadoEm"]!.GetValue<DateTime>()).ToList();
         Assert.Equal(datas.OrderByDescending(d => d), datas);
         var resumo = lista.First(i => i!["id"]!.GetValue<Guid>() == Id(a))!.AsObject();
-        Assert.Equal(["atualizadoEm", "id", "nome", "versao"], resumo.Select(p => p.Key).Order());
+        Assert.Equal(["atualizadoEm", "id", "nome", "situacao", "versao"], resumo.Select(p => p.Key).Order());
         Assert.Equal(2, (int?)resumo["versao"]);
     }
 

@@ -22,6 +22,36 @@ namespace Hortiva.Infra.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Hortiva.Domain.Entities.Caderno", b =>
+                {
+                    b.Property<Guid>("ProjetoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("projeto_id");
+
+                    b.Property<DateOnly?>("PassoData")
+                        .HasColumnType("date")
+                        .HasColumnName("passo_data");
+
+                    b.Property<string>("PassoTexto")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("passo_texto");
+
+                    b.Property<int>("Revisao")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revisao");
+
+                    b.Property<int>("Situacao")
+                        .HasColumnType("integer")
+                        .HasColumnName("situacao");
+
+                    b.HasKey("ProjetoId")
+                        .HasName("pk_cadernos");
+
+                    b.ToTable("cadernos", (string)null);
+                });
+
             modelBuilder.Entity("Hortiva.Domain.Entities.ItemCatalogo", b =>
                 {
                     b.Property<Guid>("Id")
@@ -215,6 +245,105 @@ namespace Hortiva.Infra.Data.Migrations
                     b.ToTable("projeto_versoes", (string)null);
                 });
 
+            modelBuilder.Entity("Hortiva.Domain.Entities.RegistroDoCaderno", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<DateOnly?>("DataAnterior")
+                        .HasColumnType("date")
+                        .HasColumnName("data_anterior");
+
+                    b.Property<DateOnly?>("DataNova")
+                        .HasColumnType("date")
+                        .HasColumnName("data_nova");
+
+                    b.Property<DateTime?>("DesfeitoEm")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("desfeito_em");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("motivo");
+
+                    b.Property<long>("Ordem")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("ordem");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Ordem"));
+
+                    b.Property<int>("Origem")
+                        .HasColumnType("integer")
+                        .HasColumnName("origem");
+
+                    b.Property<string>("OrigemNome")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("origem_nome");
+
+                    b.Property<string>("PassoAnterior")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("passo_anterior");
+
+                    b.Property<string>("PassoNovo")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("passo_novo");
+
+                    b.Property<Guid>("ProjetoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("projeto_id");
+
+                    b.Property<int?>("SituacaoAnterior")
+                        .HasColumnType("integer")
+                        .HasColumnName("situacao_anterior");
+
+                    b.Property<int?>("SituacaoNova")
+                        .HasColumnType("integer")
+                        .HasColumnName("situacao_nova");
+
+                    b.Property<string>("Texto")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("texto");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer")
+                        .HasColumnName("tipo");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id")
+                        .HasName("pk_registros_do_caderno");
+
+                    b.HasIndex("ProjetoId", "Ordem")
+                        .HasDatabaseName("ix_registros_do_caderno_projeto_id_ordem");
+
+                    b.ToTable("registros_do_caderno", (string)null);
+                });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.Caderno", b =>
+                {
+                    b.HasOne("Hortiva.Domain.Entities.Projeto", null)
+                        .WithOne()
+                        .HasForeignKey("Hortiva.Domain.Entities.Caderno", "ProjetoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cadernos_projetos_projeto_id");
+                });
+
             modelBuilder.Entity("Hortiva.Domain.Entities.Preco", b =>
                 {
                     b.HasOne("Hortiva.Domain.Entities.ItemCatalogo", null)
@@ -240,6 +369,16 @@ namespace Hortiva.Infra.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_projeto_versoes_projetos_projeto_id");
+                });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.RegistroDoCaderno", b =>
+                {
+                    b.HasOne("Hortiva.Domain.Entities.Projeto", null)
+                        .WithMany()
+                        .HasForeignKey("ProjetoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_registros_do_caderno_projetos_projeto_id");
                 });
 
             modelBuilder.Entity("Hortiva.Domain.Entities.ItemCatalogo", b =>

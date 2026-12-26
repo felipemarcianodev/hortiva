@@ -25,6 +25,15 @@ public class ProjetosController(IProjetoAppService appService) : ControllerBase
             : this.Erro(resultado.Erro!);
     }
 
+    [HttpPost("ideias")]
+    public async Task<IActionResult> CriarIdeia([FromBody] CriarIdeiaRequest? requisicao, CancellationToken cancellationToken)
+    {
+        var resultado = await appService.CriarIdeiaAsync(requisicao, cancellationToken);
+        return resultado.Sucesso
+            ? CreatedAtAction(nameof(Abrir), new { id = resultado.Valor!.Id }, resultado.Valor)
+            : this.Erro(resultado.Erro!);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Abrir(Guid id, CancellationToken cancellationToken) =>
         this.Responder(await appService.AbrirAsync(id, cancellationToken));

@@ -6,6 +6,7 @@ public static class CodigosDeErro
     public const string Validacao = "validacao";
     public const string NaoEncontrado = "nao-encontrado";
     public const string ConflitoDeVersao = "conflito-de-versao";
+    public const string OperacaoRecusada = "operacao-recusada";
     public const string ContratoInvalido = "contrato-invalido";
 }
 

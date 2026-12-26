@@ -1,8 +1,9 @@
 using System.Text.Json;
+using Hortiva.Domain.Enums;
 
 namespace Hortiva.Application.Dtos;
 
-public sealed record ProjetoResumoDto(Guid Id, string Nome, int Versao, DateTime AtualizadoEm);
+public sealed record ProjetoResumoDto(Guid Id, string Nome, int Versao, DateTime AtualizadoEm, EnumSituacaoProjeto Situacao, ProximoPassoDto? ProximoPasso);
 
 public sealed record ProjetoDto(Guid Id, string Nome, int Versao, JsonElement Dados, DateTime CriadoEm, DateTime AtualizadoEm);
 
