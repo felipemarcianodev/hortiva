@@ -1,5 +1,6 @@
 import { ALLOW, ANDARES_PADRAO, FURO, MAX_ANDARES, RODS, ROT, VASO_PET } from './constantes';
 import { centrosDoBloco, medidasDoTanque } from './tanque';
+import { CAIXOTE, EMPILHAVEIS } from './bases';
 import { alturaDosPes, temPes } from './pes';
 import type { Caixa3D, Contexto, Nivel, Peca } from './tipos';
 
@@ -87,6 +88,7 @@ export function height0(ctx: Contexto, o: Peca): number {
   if (o.type === 'suspenso') return Math.round((+o.D || 25) * 0.8);
   if (o.type === 'chuveiro') return 4;
   if (o.type === 'timer') return 12;
+  if (o.type === 'caixote' && o.ref) return (+o.H || 0) + c.tt;
   return o.H || 0;
 }
 
@@ -131,6 +133,7 @@ export function levels0(ctx: Contexto, t: Peca): Nivel[] {
     ];
   }
   const cima = { lab: 'em cima', em: 'em cima', y: height0(ctx, t) };
+  if (t.type === 'caixote' && t.boca !== 'baixo') return [{ lab: 'dentro do caixote', em: 'dentro do caixote', y: CAIXOTE.ripa }, cima];
   if (t.type === 'tanque') {
     // A faixa vem depois da borda, para as peças já apoiadas no tanque não mudarem de nível.
     const m = medidasDoTanque(t);
@@ -144,6 +147,37 @@ export const lvIdx = (ctx: Contexto, o: Peca, s: Peca): number => {
   const i = o.apoioN === undefined || o.apoioN === '' ? n - 1 : +o.apoioN;
   return Math.min(Math.max(0, i), n - 1);
 };
+
+const area = (a: Caixa3D, b: { x0: number; z0: number; w: number; d: number }): number =>
+  Math.max(0, Math.min(a.x0 + a.w, b.x0 + b.w) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.z0 + a.d, b.z0 + b.d) - Math.max(a.z0, b.z0));
+
+/**
+ * Peças que seguram `o` (Hortiva): a de baixo e, se for palete ou caixote, os outros com o topo na mesma altura que também
+ * ficam embaixo dela. O projeto continua guardando um apoio só; os demais saem da posição. `parte` é a fração do peso.
+ */
+export function apoiosDe(ctx: Contexto, o: Peca): Array<{ peca: Peca; parte: number }> {
+  const s = o.apoio ? porId(ctx, o.apoio) : undefined;
+  if (!s || s === o) return [];
+  const topo = (x: Peca): number => { const L = levels(ctx, x); return x.y + L[L.length - 1].y; };
+  if (!EMPILHAVEIS.includes(s.type) || lvIdx(ctx, o, s) < levels(ctx, s).length - 1) return [{ peca: s, parte: 1 }];
+  const A = box(ctx, o), y = topo(s);
+  const juntos = ctx.objs.filter(x => x === s || (x !== o && EMPILHAVEIS.includes(x.type) && Math.abs(topo(x) - y) < 0.5)).map(x => ({ peca: x, a: area(A, box(ctx, x)) })).filter(x => x.a > 0 || x.peca === s);
+  const total = juntos.reduce((t, x) => t + x.a, 0);
+  return total ? juntos.filter(x => x.a > 0).map(x => ({ peca: x.peca, parte: x.a / total })) : [{ peca: s, parte: 1 }];
+}
+
+/** Retângulo do conjunto de paletes ou caixotes encostados em `s` (até 2 cm de vão), com o topo na mesma altura. */
+export function conjuntoEncostado(ctx: Contexto, s: Peca, fora: ReadonlySet<string> = new Set()): { x0: number; z0: number; w: number; d: number } {
+  const B = box(ctx, s);
+  if (!EMPILHAVEIS.includes(s.type)) return B;
+  const resto = ctx.objs.filter(x => x !== s && EMPILHAVEIS.includes(x.type) && !fora.has(x.id)).map(x => box(ctx, x)).filter(x => Math.abs(x.y1 - B.y1) < 0.5), dentro = [B];
+  for (let i = 0; i < dentro.length; i++) for (let k = resto.length - 1; k >= 0; k--) {
+    const r = resto[k];
+    if (area(dentro[i], { x0: r.x0 - 2, z0: r.z0 - 2, w: r.w + 4, d: r.d + 4 }) > 0) { dentro.push(r); resto.splice(k, 1); }
+  }
+  const x0 = Math.min(...dentro.map(b => b.x0)), z0 = Math.min(...dentro.map(b => b.z0));
+  return { x0, z0, w: Math.max(...dentro.map(b => b.x0 + b.w)) - x0, d: Math.max(...dentro.map(b => b.z0 + b.d)) - z0 };
+}
 
 /** Apoia a peça `o` no nível escolhido da peça de apoio (muta `o`). */
 export function placeOn(ctx: Contexto, o: Peca): void {

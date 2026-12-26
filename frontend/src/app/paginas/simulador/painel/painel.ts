@@ -49,6 +49,9 @@ export class PainelComponent {
     { titulo: 'Madeira', botoes: [
       { t: 'caixa', rotulo: 'Canteiro' }, { t: 'vaso', rotulo: 'Vaso' }, { t: 'bancada', rotulo: 'Bancada' }, { t: 'estante', rotulo: 'Estante de andares' },
       { t: 'arco', rotulo: 'Arco para trepadeira' }, { t: 'jardim', rotulo: 'Jardim vertical' } ] },
+    { titulo: 'Mesas e bases', botoes: [
+      { t: 'mesa', rotulo: 'Mesa de cavalete' }, { t: 'caixote', rotulo: 'Caixote' }, { t: 'palete', rotulo: 'Palete' }, { t: 'tampo', rotulo: 'Tampo envernizado' },
+      { id: 'kitIlha', rotulo: 'Ilha de caixotes com tampo', faz: () => this.store.kitIlha() } ] },
     { titulo: 'Água', botoes: [
       { t: 'aquario', rotulo: 'Aquário' }, { t: 'tanque', rotulo: 'Tanque de cimento' }, { t: 'sementeira', rotulo: 'Sementeira (filtro)' }, { t: 'caixad', rotulo: 'Caixa d\'água' }, { t: 'tambor', rotulo: 'Tambor' },
       { t: 'bomba', rotulo: 'Bomba submersível' }, { t: 'cano', rotulo: 'Cano' }, { t: 'chuveiro', rotulo: 'Chuveiro' },

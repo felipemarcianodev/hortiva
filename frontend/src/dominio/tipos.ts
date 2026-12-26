@@ -9,7 +9,8 @@
 
 export type TipoPeca =
   | 'caixa' | 'bancada' | 'estante' | 'arco' | 'jardim' | 'aquario' | 'caixad' | 'tambor'
-  | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor' | 'vaso' | 'tanque' | 'sementeira';
+  | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor' | 'vaso' | 'tanque' | 'sementeira'
+  | 'mesa' | 'palete' | 'caixote' | 'tampo';
 
 /** Ponto 3D [x, y, z] em centímetros. */
 export type Ponto = number[];
@@ -56,6 +57,8 @@ export interface PecaBase {
   peixes?: any;
   // pés do tanque e do aquário (pes, no canteiro, são os caibros por baixo) e passos da montagem já feitos
   pe?: any; peh?: any; pesm?: any; pesf?: any; pen?: any; perec?: any; mont?: any;
+  // mesa de cavalete, caixote e tampo pronto
+  cav?: any; montantes?: any; maos?: any; boca?: any; cor?: any; ref?: any;
   // sementeira usada como filtro
   recheio?: any; camada?: any;
   // andares de bancada no canteiro
@@ -96,12 +99,17 @@ export interface PecaVaso extends PecaBase { type: 'vaso' }
 
 export interface PecaTanque extends PecaBase { type: 'tanque' }
 export interface PecaSementeira extends PecaBase { type: 'sementeira' }
+export interface PecaMesa extends PecaBase { type: 'mesa' }
+export interface PecaPalete extends PecaBase { type: 'palete' }
+export interface PecaCaixote extends PecaBase { type: 'caixote' }
+export interface PecaTampo extends PecaBase { type: 'tampo' }
 
 /** União discriminada por `type`. */
 export type Peca =
   | PecaCaixa | PecaBancada | PecaEstante | PecaArco | PecaJardim | PecaAquario | PecaCaixaD
   | PecaTambor | PecaBomba | PecaCano | PecaLuz | PecaJanela | PecaSuspenso | PecaChuveiro
-  | PecaTimer | PecaIsopor | PecaVaso | PecaTanque | PecaSementeira;
+  | PecaTimer | PecaIsopor | PecaVaso | PecaTanque | PecaSementeira
+  | PecaMesa | PecaPalete | PecaCaixote | PecaTampo;
 
 /** Preços por chave: [loja 1, loja 2, loja 3] (texto vazio = sem preço). */
 export type PrecosDaCotacao = Record<string, Array<number | string | null>>;
@@ -148,6 +156,8 @@ export interface Parte {
   ax?: string;
   /** Seção própria [largura, espessura] da madeira (estacas dos andares); sem ela, é caibro do cômodo. */
   sec?: number[];
+  /** Giro em volta do eixo Z, em radianos (travamentos e mãos-francesas). */
+  rz?: number;
   o?: Peca;
   split?: number;
   b?: number;

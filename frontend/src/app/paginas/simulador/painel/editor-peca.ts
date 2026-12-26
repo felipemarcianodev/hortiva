@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
-  ALLOW, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargasDosNiveis, COM_PES, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, litrosDeCadaTanque, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
+  ALLOW, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, litrosDeCadaTanque, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -106,7 +106,7 @@ export class EditorPecaComponent {
         if (t === 'numo') {
           const rt = o.type === 'cano' && route(S, o);
           c.t = 'numo';
-          c.placeholder = k === 'espf' ? 'a da parede' : k === 'perec' ? `automático, ${fmt(infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
+          c.placeholder = k === 'espf' ? 'a da parede' : k === 'perec' ? `automático, ${fmt(o.type === 'mesa' ? medidasDaMesa(S, { ...o, perec: '' }).recuo : infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
         } else if (t === 'chk') c.t = 'chk';
         else if (t === 'sel') { c.t = 'sel'; c.opcoes = (opts as any[][]).map(([a, b]) => ({ v: String(a), l: String(b) })); c.valor = String(v); }
         else if (t === 'obj') { c.t = 'lista'; c.opcoes = lst(x => PLACE.includes(x.type), 'Escolha'); }
@@ -181,9 +181,11 @@ export class EditorPecaComponent {
         texto: `Base de ${perfil.material}: ${a.pares * 2} pés de ${fmt(perfil.a)} × ${fmt(perfil.a)} cm, a ${fmt(a.recuo, 0)} cm de cada ponta e com ${fmt(a.vao, 0)} cm entre eles. Leva uns ${fmt(kg, 0)} kg e aguenta uns ${fmt(capacidade, 0)} kg${ok ? '.' : ': reforce antes de montar.'} É uma estimativa, com a carga parada e espalhada.`,
       });
     }
-    const sobra = COM_PES.includes(o.type) || o.type === 'sementeira' ? sobraNoApoio(S, o) : null;
+    const propria = cargaDaBase(S, o) ?? (o.type === 'mesa' ? cargasDosNiveis(S, o)[0] : null);
+    if (propria) out.push({ ...(propria.ok ? {} : { erro: true }), texto: `Aguenta uns ${fmt(propria.capacidade, 0)} kg em cima, espalhados, e recebe agora uns ${fmt(propria.kg, 0)} kg. É uma estimativa: confira com quem vende e teste antes.` });
+    const sobra = COM_PES.includes(o.type) || ['sementeira', 'caixa', 'tampo'].includes(o.type) ? sobraNoApoio(S, o) : null;
     if (sobra) {
-      const maior = Math.max(sobra.esq, sobra.dir, sobra.tras, sobra.frente), nome = sobra.apoio.name, carga = cargasDosNiveis(S, sobra.apoio).find(n => n.pecas.some(x => x.id === o.id));
+      const maior = Math.max(sobra.esq, sobra.dir, sobra.tras, sobra.frente), nome = sobra.nome, carga = cargasDosNiveis(S, sobra.apoios[0]).find(n => n.pecas.some(x => x.id === o.id));
       out.push({
         ...(sobra.ok ? {} : { erro: true }),
         texto: (maior ? `Passa da borda de ${nome}: ${[['esquerda', sobra.esq], ['direita', sobra.dir], ['fundo', sobra.tras], ['frente', sobra.frente]].filter(x => +x[1] > 0).map(x => `${fmt(+x[1])} cm (${x[0]})`).join(', ')}. ` : `Cabe inteiro em cima de ${nome}. `)
@@ -225,6 +227,10 @@ export class EditorPecaComponent {
     if (o.type === 'cano') b.push({ m: 'pick-de', rotulo: 'Tocar na saída no 3D' }, { m: 'pick-para', rotulo: 'Tocar na chegada no 3D' });
     else if (PLACE.includes(o.type)) b.push({ m: 'pipe', rotulo: 'Ligar um cano daqui' });
     if (COM_PES.includes(o.type) && !o.apoio) b.push({ m: 'embaixo', rotulo: 'Pôr sobre uma bancada nova' });
+    if (VAI_SOBRE_BASE.includes(o.type) && !o.apoio) {
+      if (o.type !== 'tampo') b.push({ m: 'base:mesa', rotulo: 'Pôr sobre uma mesa' });
+      b.push({ m: 'base:caixote', rotulo: 'Pôr sobre caixotes' }, { m: 'base:palete', rotulo: 'Pôr sobre paletes' });
+    }
     const sup: any = o.apoio && S.objs.find(x => x.id === o.apoio);
     if (sup && levels(S, sup).length > 1) b.push({ m: 'lv+', rotulo: 'Nível acima' }, { m: 'lv-', rotulo: 'Nível abaixo' });
     if (o.type === 'isopor') {
@@ -309,6 +315,11 @@ export class EditorPecaComponent {
     if (ruim) s.add(c.k); else s.delete(c.k);
     this.invalidos.set(s);
   }
+
+  /** Repetir palete ou caixote: quantos lado a lado e quantos andares, contando o próprio. */
+  protected readonly repete = computed(() => EMPILHAVEIS.includes(this.peca()?.type as TipoPeca));
+  protected readonly limites = LIMITE_REPETIR;
+  protected repetir(colunas: string, andares: string): void { const id = this.store.selecionadaId(); if (id) this.store.repetirPeca(id, +colunas, +andares); }
 
   /** Passo dos botões de mover, em cm. */
   protected readonly passo = signal(5);

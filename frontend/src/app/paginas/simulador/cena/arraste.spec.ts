@@ -48,6 +48,17 @@ describe('arraste', () => {
     expect(r.viz?.lift).toBe(20);
   });
 
+  it('o caixote gruda na borda do vizinho e o tanque cai em cima de dois paletes', () => {
+    const p1 = calcular(projetoCom(peca('a', 'caixote', { x: 52, z: 41, L: 50, W: 30, H: 30 }), peca('b', 'caixote', { x: 200, z: 0, L: 50, W: 30, H: 30 }))).projeto;
+    const b = p1.objs[1];
+    moverPeca(p1, b, iniciarArrastePeca(p1, b, [200, 0, 0]), raioFalso({ x: 130, z: 55 }));
+    expect([b.x, b.z]).toEqual([102, 41]);
+    const p2 = calcular(projetoCom(peca('a', 'palete', { x: 50, z: 50, L: 70, W: 70, H: 7 }), peca('b', 'palete', { x: 120, z: 50, L: 70, W: 70, H: 7 }), peca('t', 'tanque', { x: 0, z: 0, L: 150, W: 70, H: 33 }))).projeto;
+    const t = p2.objs[2];
+    moverPeca(p2, t, iniciarArrastePeca(p2, t, [0, 0, 0]), raioFalso({ acertos: [{ id: 'a', ponto: [80, 7, 80] }], clienteY: 493 }));
+    expect([t.apoio, t.x, t.y]).toEqual(['a', 45, 7]);
+  });
+
   it('empilha a peça no nível do tampo da bancada, com apoio e apoioN', () => {
     const proj = calcular(projetoCom(
       peca('b1', 'bancada', { x: 50, z: 50, L: 120, W: 60 }),

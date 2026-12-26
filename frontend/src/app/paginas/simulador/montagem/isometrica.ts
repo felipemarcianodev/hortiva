@@ -8,7 +8,7 @@ const C = Math.cos(Math.PI / 6), S = 0.5, CILINDROS = ['tambor', 'caixad', 'vaso
 const proj = ([x, y, z]: Ponto): [number, number] => [(x - z) * C, (x + z) * S - y];
 const n1 = (v: number): string => v.toFixed(1);
 
-interface Solido { min: Ponto; max: Ponto; p: Parte; nova: boolean }
+interface Solido { min: Ponto; max: Ponto; p: Parte; nova: boolean; rz?: number }
 
 /** De trás para a frente: `a` é desenhado antes de `b` quando está inteiro atrás dele em algum eixo. */
 function ordenar(ss: Solido[]): Solido[] {
@@ -35,17 +35,27 @@ export function desenharIso(antes: Parte[], novas: Parte[]): DesenhoIso {
     p.lines?.forEach(l => linha(l, p, nova, 1));
     const rz = p['rz' as keyof Parte] as unknown;
     if (p.pos && p.size && typeof rz === 'number') {
-      const dx = p.size[0] / 2 * Math.cos(rz), dy = p.size[0] / 2 * Math.sin(rz), [x, y, z] = p.pos;
-      linha([[x - dx, y - dy, z], [x + dx, y + dy, z]], p, nova, 4);
+      // Peça inclinada: entra na ordem pela caixa que a envolve e é desenhada girada.
+      const [l, a, e] = p.size.map(v => v / 2), cs = Math.abs(Math.cos(rz)), sn = Math.abs(Math.sin(rz)), dx = l * cs + a * sn, dy = l * sn + a * cs, [x, y, z] = p.pos;
+      solidos.push({ min: [x - dx, y - dy, z - e], max: [x + dx, y + dy, z + e], p, nova, rz });
     } else if (p.pos && p.size) {
       const h = p.size.map(v => v / 2), a = p.pos;
       solidos.push({ min: [a[0] - h[0], a[1] - h[1], a[2] - h[2]], max: [a[0] + h[0], a[1] + h[1], a[2] + h[2]], p, nova });
     }
   }
   const faces: FaceIso[] = [];
-  for (const { min: a, max: b, p, nova } of ordenar(solidos)) {
+  for (const { min: a, max: b, p, nova, rz } of ordenar(solidos)) {
     const f = (tom: FaceIso['tom'], d: string): void => { faces.push({ d, tom, nova, tipo: p.k }); };
-    if (CILINDROS.includes(p.k)) {
+    if (rz !== undefined) {
+      const [l, h] = p.size!.map(v => v / 2), c = Math.cos(rz), s = Math.sin(rz), [x, y] = p.pos!;
+      const cantos = [[-l, -h], [l, -h], [l, h], [-l, h]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]);
+      cantos.forEach(([ax, ay], i) => {
+        const [bx, by] = cantos[(i + 1) % 4], nx = by - ay, ny = ax - bx;
+        // Só as faces viradas para quem olha.
+        if (nx + ny > 0) f(ny > Math.abs(nx) ? 'topo' : 'lado', 'M' + ([[ax, ay, a[2]], [bx, by, a[2]], [bx, by, b[2]], [ax, ay, b[2]]] as Ponto[]).map(ver).join('L') + 'Z');
+      });
+      f('frente', 'M' + cantos.map(([u, v]) => ver([u, v, b[2]])).join('L') + 'Z');
+    } else if (CILINDROS.includes(p.k)) {
       const cx = (a[0] + b[0]) / 2, cz = (a[2] + b[2]) / 2, r = (b[0] - a[0]) / 2;
       const anel = (y: number, de: number, ate: number): string[] => Array.from({ length: 25 }, (_, i) => { const t = de + (ate - de) * i / 24; return ver([cx + r * Math.cos(t), y, cz + r * Math.sin(t)]); });
       // Metade da frente: de -45° a 135°, vista de +x e +z.

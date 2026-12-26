@@ -4,7 +4,7 @@
  * que mutam a cópia de trabalho da peça (o rascunho) e dizem o que flutua e onde cai.
  * No fim do arraste, `patchDoArraste`/`patchDoCano` devolvem os campos que o `drop()` gravaria.
  */
-import { AX, box, fp, furInfo, height, jw, levels, PLACE, placeOn, porId, route } from '../../../../dominio';
+import { AX, box, conjuntoEncostado, EMPILHAVEIS, fp, furInfo, height, jw, levels, PLACE, placeOn, porId, route } from '../../../../dominio';
 import type { Contexto, Peca } from '../../../../dominio';
 import type { VisualArraste, Vet } from './descricao';
 
@@ -109,6 +109,21 @@ export interface PassoArraste {
   viz: VisualArraste | null;
 }
 
+const BASES = ['mesa', 'palete', 'caixote', 'tampo'];
+/** Distância, em cm, em que um palete ou caixote gruda na borda do vizinho. */
+const IMA = 6;
+
+/** Encosta ou alinha o palete ou caixote com os vizinhos da mesma altura e com o de baixo. */
+function encostarNosVizinhos(ctx: Contexto, o: Peca, x: number, z: number, y: number, fora: ReadonlySet<string>): [number, number] {
+  const [w, d] = fp(ctx, o), vs = ctx.objs.filter(v => !fora.has(v.id) && EMPILHAVEIS.includes(v.type) && (v.id === o.apoio || Math.abs(v.y - y) < 0.5)).map(v => box(ctx, v));
+  const grudar = (v: number, tam: number, de: (b: typeof vs[number]) => [number, number], perto: (b: typeof vs[number]) => boolean, max: number): number => {
+    const cs = vs.filter(perto).flatMap(b => { const [a, l] = de(b); return [a - tam, a + l, a, a + l - tam]; }).filter(c => c >= 0 && c <= max - tam + 0.1 && Math.abs(c - v) <= IMA);
+    return cs.length ? cs.reduce((m, c) => Math.abs(c - v) < Math.abs(m - v) ? c : m) : v;
+  };
+  const nx = grudar(x, w, b => [b.x0, b.w], b => z < b.z0 + b.d + IMA && z + d > b.z0 - IMA, ctx.cfg.rw);
+  return [nx, grudar(z, d, b => [b.z0, b.d], b => nx < b.x0 + b.w + IMA && nx + w > b.x0 - IMA, ctx.cfg.rd)];
+}
+
 /** Move a cópia de trabalho `o` (que está dentro de `ctx`) segundo o ponteiro. Port de `pointermove` do protótipo. */
 export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio, empilhar = true): PassoArraste {
   const snap = (v: number): number => naGrade(v, st.grade);
@@ -161,17 +176,19 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
   ];
 
   if ((PLACE as string[]).includes(o.type)) {
+    const deCima = new Set<string>([o.id]);
     let alvo: Peca | null = null, bi = -1, hx = 0, hz = 0, landY: number;
     if (empilhar) {
-      const up = new Set<string>([o.id]);
+      const up = deCima;
       for (let i = 0; i < 4; i++) ctx.objs.forEach(x => { if (up.has(x.apoio)) up.add(x.id); });
       for (const h of raio.acertos()) {
         if (!h.id || h.fantasma || up.has(h.id)) continue;
         const t = porId(ctx, h.id);
         if (t && jw(t)) continue;
         if (t && (PLACE as string[]).includes(t.type)) {
-          const B = box(ctx, t);
-          if (B.w * B.d < w * d) continue;
+          // Mesa, palete, caixote e tampo aceitam peça maior, até o limite de sobra.
+          const B = conjuntoEncostado(ctx, t, up);
+          if (B.w * B.d < w * d * (BASES.includes(t.type) ? 0.34 : 1)) continue;
           const L = levels(ctx, t);
           let li = -1, bd = t.y < 1 ? Math.abs(raio.telaY([h.ponto[0], 0, h.ponto[2]]) - raio.clienteY) : 1e9;
           L.forEach((lv, i) => {
@@ -185,7 +202,7 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
     }
     let cx: number, cz: number;
     if (alvo) {
-      const L = levels(ctx, alvo), B = box(ctx, alvo);
+      const L = levels(ctx, alvo), B = bi === L.length - 1 ? conjuntoEncostado(ctx, alvo, deCima) : box(ctx, alvo);
       const cl = (v: number, a: number, len: number, sz: number) => sz >= len ? a + len / 2 : Math.min(Math.max(v, a + sz / 2), a + len - sz / 2);
       landY = alvo.y + L[bi].y;
       cx = cl(hx, B.x0, B.w, w);
@@ -206,7 +223,8 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
       if (!q) return nada;
       cx = q[0]; cz = q[2];
     }
-    const [nx, nz] = encaixar(cx, cz);
+    let [nx, nz] = encaixar(cx, cz);
+    if (EMPILHAVEIS.includes(o.type) && st.grade !== 1) [nx, nz] = encostarNosVizinhos(ctx, o, nx, nz, landY, deCima);
     o.x = nx; o.z = nz;
     if (o.apoio) placeOn(ctx, o); else o.y = landY;
     return { moveu: true, viz: { id: o.id, lift: 20, landY: o.y, target: alvo ? alvo.id : '', w, d, cx: nx + w / 2, cz: nz + d / 2 } };

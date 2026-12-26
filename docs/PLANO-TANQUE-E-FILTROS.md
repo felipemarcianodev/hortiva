@@ -1,6 +1,6 @@
 # Plano: tanque de cimento, sementeiras como filtro e água em movimento
 
-> **EXECUTADO** em 24/12/2026 (fases 0 a 4) e em 26/12/2026 (Fase 5). Pendências no fim.
+> **EXECUTADO** em 24/12/2026 (fases 0 a 4) e em 26/12/2026 (fases 5 e 6). Pendências no fim.
 
 > Pedido do Felipe em 24/12/2026, aprovado no mesmo dia para execução até a última fase. Funcionalidade nova, que **não existe no protótipo**: cada diferença em relação ao `docs/referencia/simulador.html` está registrada aqui como decisão do dono.
 > Execução fase a fase com a skill `executar-plano-faseado`. Portões em cada fase: `npm run build`, `ng test` com o piso de 90% em `src/dominio`, gabaritos sem divergência e `tsc` dos E2E limpo. O backend não muda, porque não valida os tipos de peça.
@@ -15,7 +15,7 @@
 ## Diferenças em relação ao protótipo (aceitas)
 
 - O protótipo não tem tanque, sementeira, circuito nem animação.
-- **JSON com tanque ou sementeira não abre direito no protótipo.** O caminho contrário continua valendo: todo JSON do protótipo abre no Hortiva sem perder nada.
+- **JSON com tanque, sementeira, mesa, palete, caixote ou tampo não abre direito no protótipo.** O caminho contrário continua valendo: todo JSON do protótipo abre no Hortiva sem perder nada.
 - Os avisos novos só aparecem em projetos com as peças novas; os projetos do protótipo mantêm os mesmos avisos, conferidos pelos gabaritos.
 
 ## Fases
@@ -105,9 +105,65 @@
 > - **Cura:** 10 dias úmidos, como na cartilha de cisternas do MDS, que também usa o traço 1:2; mais a espera de 28 dias que o app já pedia.
 > - **Estimativas:** quantidades de parafusos e buchas e capacidade da base são estimativas, sem projeto de engenheiro.
 
+### Fase 6: mesa, paletes e caixotes para montar livremente (EXECUTADA em 26/12/2026)
+
+> Pedido do Felipe em 26/12/2026. Não existe no protótipo.
+
+**6.1 Peças novas**
+
+- [x] Peça `palete`: comprimento, largura, altura e espessura das ripas. Padrão de 70 × 70 × 7 cm; outras medidas, como 100 × 120 cm, são digitadas.
+- [x] Peça `caixote`: caixote de madeira ripada, com medidas, posição (boca para a frente, para trás, para cima ou para baixo) e cor.
+- [x] Os dois aparecem no 3D com as ripas, no grupo "Mesas e bases", e entram na cotação e na lista de compras por unidade.
+
+**6.2 Montagem livre**
+
+- [x] Empilhar e encostar paletes e caixotes em qualquer arranjo, com encaixe nas bordas do vizinho ao arrastar.
+- [x] Botão "Repetir", que cria fileiras e andares de uma vez (por exemplo, 3 × 2 caixotes).
+- [x] Caixote com a boca para a frente recebe peças dentro, como uma prateleira.
+
+**6.3 Base de paletes ou caixotes**
+
+- [x] O tanque, o aquário, o canteiro e a bancada podem ficar em cima de várias peças juntas. Antes, cada peça tinha um apoio só.
+- [x] Botão "Pôr sobre paletes" e "Pôr sobre caixotes", que calcula quantos cabem embaixo e monta a base.
+- [x] O limite de sobra da Fase 5 passa a valer para o conjunto, e o app avisa quando há vão sem apoio no meio.
+- [x] Carga estimada por palete e por caixote, com aviso. Caixote com água em cima pede reforço: tampo por cima e caibro nos cantos.
+
+**6.4 Passo a passo**
+
+- [x] Receita na aba "Montar": lixar, tratar a madeira, unir as peças, nivelar, reforçar e pôr rodízios.
+- [x] Cuidado com palete usado: procurar o carimbo HT (tratado com calor) e recusar o MB (brometo de metila), por causa das plantas e dos peixes.
+
+**6.5 Mesa de cavalete**
+
+- [x] Peça `mesa`: comprimento, largura, altura e distância da ponta até o cavalete. A espessura do tampo é a da tábua do projeto.
+- [x] Estrutura: dois cavaletes, cada um com dois montantes juntos, uma travessa em cima e um pé deitado no chão, unidos por uma travessa comprida presa entre os montantes. Tampo de tábuas no comprimento.
+- [x] Serve de base para tanque, aquário, canteiro, vaso, tambor e bandejas, com o limite de sobra da Fase 5.
+- [x] Carga própria: tampo entre os cavaletes, ponta em balanço, montantes e risco de tombar de lado, porque o apoio fica no meio da largura.
+- [x] Reforço opcional para peso com água: terceiro cavalete, montantes afastados e mãos-francesas.
+- [x] Plano de corte, parafusos e passo a passo: cavaletes, travessa comprida, tampo e acabamento.
+
+**6.6 Caixotes empilhados com tampo (acréscimo do Felipe durante a execução)**
+
+- [x] Caixotes empilhados com a boca para fora guardam coisas dentro e servem de pé para o que fica em cima.
+- [x] Peça `tampo`: tábua envernizada, em três acabamentos, apoiada em vários caixotes ou paletes.
+- [x] Botão "Ilha de caixotes com tampo": 3 × 2 caixotes e um tampo de 160 × 36 cm.
+
+**Pronto quando:** uma mesa de 150 × 70 cm recebe uma peça em cima, mostra quanto aguenta e tem corte e passo a passo; um tanque de 150 × 70 cm fica em cima de 2 paletes de 70 × 70 cm, com 5 cm de sobra em cada ponta e a carga conferida, e uma ilha de 3 × 2 caixotes é montada com um toque e tem passo a passo.
+
+**Decisões e estimativas:**
+
+- O JSON continua com um apoio por peça (`apoio`). Quando ele é palete ou caixote, os outros com o topo na mesma altura e embaixo da peça também contam, e o peso é dividido pela área de contato.
+- "Pôr sobre caixotes" monta dois andares com a boca para fora e liga o reforço quando o peso pede. O vidro do aquário fica apoiado por inteiro.
+- O vão aceito entre apoios separados é de 40 cm (2 cm sob o aquário).
+- As cargas da mesa, do palete e do caixote são estimativas pela flexão da madeira, não ensaio. O caixote com a boca para cima usa 60 kg fixos.
+- O aviso de mesa que pode tombar de lado aparece acima de 100 kg com os montantes juntos.
+- Campos novos: `cav`, `montantes`, `maos`, `boca`, `cor` e `ref`. O backend não mudou.
+
 #### Pendências
 
 - [ ] Conferir na obra a capacidade da base e as quantidades de parafusos do passo a passo.
+- [ ] Conferir na prática a carga da mesa, dos paletes e dos caixotes antes de pôr água em cima.
+- [ ] O tampo envernizado não tem cálculo próprio de carga; só a sobra e o vão são conferidos.
 - [ ] Conferir a fluidez num celular de verdade.
 - [ ] Caixa d'água e tambor são opacos, então os peixes só aparecem no aquário e no tanque.
 - [ ] Medir na obra o peso da massa leve e a vazão real dos recheios, que hoje são estimativas.

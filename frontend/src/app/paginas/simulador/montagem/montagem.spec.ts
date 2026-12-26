@@ -51,5 +51,7 @@ describe('passo a passo da montagem', () => {
     const ps = parts(p, p.objs[1]);
     expect(desenharIso([], ps).faces).toHaveLength(ps.length * 3);
     expect(desenharIso([], []).faces).toEqual([]);
+    const inclinada = desenharIso([], [{ k: 'caibro', size: [35, 5, 5], pos: [0, 50, 0], rz: Math.PI / 6 } as any]).faces;
+    expect(inclinada.map(f => f.tom)).toEqual(['lado', 'topo', 'frente']);
   });
 });

@@ -26,6 +26,15 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   grp('bomba', o => 'bomba|' + o.vz, o => { const p = pumpOf(o.vz); return `Bomba submersível ${p[0]} L/h (sobe ${fmt(p[1])} m, ${p[2]} W)`; });
   grp('vaso', o => o.formato === 'pet' ? 'vaso|pet' : `vaso|${o.formato === 'quadrado' ? 'quadrado' : 'redondo'}|${Math.round(+o.D || 30)}|${VASO_MAT[o.mat] ? o.mat : 'plastico'}`,
     o => o.formato === 'pet' ? 'Garrafa PET de 2 L para vaso' : `Vaso ${o.formato === 'quadrado' ? 'quadrado' : 'redondo'} de ${(VASO_MAT[o.mat] || VASO_MAT['plastico'])[0]} de ${Math.round(+o.D || 30)} cm`);
+  grp('palete', o => `palete|${+o.L}x${+o.W}x${+o.H}`, o => `Palete de madeira de ${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm`);
+  grp('caixote', o => `caixote|${+o.L}x${+o.W}x${+o.H}`, o => `Caixote de madeira de ${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm`);
+  grp('tampo', o => `tampo|${+o.L}x${+o.W}x${+o.H}`, o => `Painel de madeira para tampo de ${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm`);
+  {
+    const uniao = r.objs.filter(o => o.type === 'caixote' || o.type === 'palete').length;
+    add('uniao', 'Parafuso de união com porca (M6 × 40 mm)', uniao > 1 ? (uniao - 1) * 4 : 0, 'un.', 'para prender os caixotes e paletes uns nos outros');
+    const m2 = r.objs.filter(o => o.type === 'tampo' && o.cor !== 'sem').reduce((s, o) => s + 2 * o.L * o.W / 1e4, 0);
+    add('verniz', 'Verniz marítimo para madeira', Math.ceil(m2 * 3 / 10), 'litro', 'três demãos nos dois lados do tampo, a uns 10 m² por litro');
+  }
   grp('suspenso', o => 'suspenso|' + (+o.D || 25), o => `Vaso suspenso de ${+o.D || 25} cm`);
   {
     const su = r.objs.filter(o => o.type === 'suspenso'), tt = su.filter(o => o.fix !== 'parede').length;

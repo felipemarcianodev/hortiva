@@ -3,7 +3,7 @@ import { switchMap, type Observable, of } from 'rxjs';
 import {
   acaoDoEditor, adicionarPeloBotao, alternarNaCotacao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, aplicarPatch, calcular, carregarProjeto,
   elegiveisDaEscolha, giravel, movivelPorPasso, escolherPonta, escolherModoDaCotacao, example, executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes,
-  itensDeCompra, kitDeAquaponia, kitDeFiltro, type ArranjoDoFiltro, mudaOComodo, precosParaExportar, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
+  itensDeCompra, kitDeAquaponia, kitDeFiltro, kitIlhaDeCaixotes, repetirPeca, type ArranjoDoFiltro, mudaOComodo, precosParaExportar, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
 } from '../../../dominio';
 import { ArmazenamentoLocal } from './armazenamento-local.service';
 import { PreferenciasService } from './preferencias.service';
@@ -306,6 +306,8 @@ export class ProjetoStore {
     this.aplicar(acaoDoEditor(this.base(), pecaId, m, passo), chave);
   }
 
+  repetirPeca(pecaId: string, colunas: number, andares: number): void { this.aplicar(repetirPeca(this.base(), pecaId, colunas, andares)); }
+
   excluirSelecionada(): void {
     const id = this.selecionadaId();
     if (id) this.excluir(id);
@@ -331,6 +333,9 @@ export class ProjetoStore {
   }
 
   kit(): void { this.registrar(kitDeAquaponia(this.base(), this.selecionadaId())); }
+
+  /** Botão da ilha de caixotes com tampo. */
+  kitIlha(): void { this.aplicar(kitIlhaDeCaixotes(this.base())); }
 
   /** Botões do filtro de sementeiras, em pilha ou lado a lado. */
   kitDeFiltro(arranjo: ArranjoDoFiltro): void { this.registrar(kitDeFiltro(this.base(), arranjo, this.selecionadaId())); }

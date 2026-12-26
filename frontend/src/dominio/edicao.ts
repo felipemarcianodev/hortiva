@@ -17,8 +17,10 @@ import { canteiroDoMolde, vaoDoCanteiro } from './tanque';
 import { cobrirComIsopor } from './isopor';
 import { route } from './canos';
 import { cargasDosNiveis, minFlow } from './calculos';
+import { EMPILHAVEIS } from './bases';
+import { ilhaDeCaixotes, porSobreBase, repetirNoProjeto, VAI_SOBRE_BASE } from './montar-base';
 import { COM_PES, PES, PES_FERRO, PES_MADEIRA, temPes } from './pes';
-import { andaresDoCanteiro, box, completarAndares, flat, fp, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn, vaosDoBloco } from './geometria';
+import { andaresDoCanteiro, apoiosDe, box, completarAndares, flat, fp, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn, vaosDoBloco } from './geometria';
 import { fmt } from './util';
 import type { Peca, Projeto, TipoPeca } from './tipos';
 
@@ -210,6 +212,11 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo 
   const S = clonar(projeto), o = achar(S, pecaId);
   if (!o) return { projeto };
   if (m === 'del') {
+    // Palete ou caixote a menos: o que estava em cima passa para um dos que continuam embaixo.
+    if (EMPILHAVEIS.includes(o.type)) {
+      const trocas = S.objs.filter(x => x.apoio === o.id).map(x => [x, apoiosDe(S, x).find(a => a.peca !== o)?.peca] as const);
+      trocas.forEach(([x, s]) => { if (s) { x.apoio = s.id; x.apoioN = levels(S, s).length - 1; } });
+    }
     S.objs = S.objs.filter(x => x !== o);
     S.objs.forEach((x: any) => { for (const k of ['de', 'para', 'em', 'host', 'sobre', 'cano', 'molde']) if (x[k] === o.id) x[k] = ''; });
     S.objs = S.objs.filter((x: any) => !(['chuveiro', 'timer'].includes(x.type) && !x.cano) && !(x.type === 'bomba' && !x.em) && !(x.type === 'arco' && !x.host));
@@ -256,6 +263,12 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo 
     S.sel = v.id;
     return { projeto: S };
   }
+  if (/^base:(palete|caixote|mesa)$/.test(m) && VAI_SOBRE_BASE.includes(o.type)) {
+    const aviso = porSobreBase(S, o, m.slice(5) as 'palete' | 'caixote' | 'mesa');
+    if (aviso) return { projeto, aviso };
+    S.sel = o.id;
+    return { projeto: S };
+  }
   if (m === 'embaixo' && COM_PES.includes(o.type)) {
     // Bancada nova na medida da peça. Se o tampo não aguenta, encurta o vão até o limite do balanço (o vidro não pode sobrar).
     let b: any;
@@ -280,6 +293,22 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo 
     return { projeto: S };
   }
   return { projeto };
+}
+
+/** Botão "Repetir" do palete e do caixote: `colunas` lado a lado e `andares` empilhados, contando a própria peça. */
+export function repetirPeca(projeto: Projeto, pecaId: string, colunas: number, andares: number): ResultadoEdicao {
+  const S = clonar(projeto), o = achar(S, pecaId);
+  if (!o) return { projeto };
+  const r = repetirNoProjeto(S, o, colunas, andares);
+  return typeof r === 'string' ? { projeto, aviso: r } : { projeto: S };
+}
+
+/** Botão "Ilha de caixotes com tampo". */
+export function kitIlhaDeCaixotes(projeto: Projeto): ResultadoEdicao {
+  const S = clonar(projeto), r = ilhaDeCaixotes(S);
+  if (typeof r === 'string') return { projeto, aviso: r };
+  S.sel = r.id;
+  return { projeto: S };
 }
 
 /** Peça que os botões de mover (e as setas do teclado) deslocam: as posicionáveis, o isopor e a luz solta. */
@@ -466,6 +495,7 @@ const PUTL: Record<string, string> = {
   luz: 'Luz em cima', arco: 'Arco para trepadeira', bomba: 'Bomba dentro', chuveiro: 'Chuveiro na chegada',
   furado: 'Cano com furos na chegada', timer: 'Timer', caixa: 'Canteiro em cima', aquario: 'Aquário em cima',
   tambor: 'Tambor em cima', caixad: 'Caixa d\'água em cima', vaso: 'Vaso em cima', tanque: 'Tanque de cimento em cima', sementeira: 'Sementeira em cima',
+  caixote: 'Caixote em cima', palete: 'Palete em cima', tampo: 'Tampo em cima', bancada: 'Bancada em cima',
 };
 const NOME_DA_PAREDE: Record<string, string> = { fundo: 'Parede do fundo', esq: 'Parede da esquerda', dir: 'Parede da direita' };
 
@@ -488,7 +518,7 @@ export function opcoesDoMenuDaSuperficie(projeto: Projeto, sf: SuperficieTocada,
     return {
       titulo: 'Piso: colocar aqui',
       itens: [
-        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'tanque', 'sementeira', 'caixad', 'tambor', 'jardim'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
+        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'tanque', 'sementeira', 'caixad', 'tambor', 'jardim', 'mesa', 'palete', 'caixote', 'tampo'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
         sep(), btn('Placa de isopor aqui', 'new:iso1'), btn('Isopor no piso inteiro', 'new:isofull'),
         sep(), tit('No teto, acima daqui'),
         btn('Luz', 'new:luzteto'), btn('Vaso suspenso', 'new:susteto'), btn('Placa de isopor no teto', 'new:isoteto1'), btn('Isopor no teto inteiro', 'new:isotetofull'),
@@ -550,6 +580,9 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
       if (o.formato !== 'pet') { sel('D', 'Diâmetro ou lado', [15, 20, 25, 30, 40, 50, 60].map(v => [v, v + ' cm'])); fsel('mat'); }
       break;
     case 'bancada': nums('nprat', 'Prateleiras embaixo', 0, 3); break;
+    case 'caixote': fsel('boca'); fsel('cor'); chk('ref', 'Reforço'); break;
+    case 'mesa': fsel('cav'); fsel('montantes'); chk('maos', 'Mãos-francesas'); break;
+    case 'tampo': fsel('cor'); break;
     case 'estante': nums('andares', 'Andares', 1, 6); break;
     case 'tambor': fsel('func'); pre(); break;
     case 'aquario': case 'caixad': pre(); break;

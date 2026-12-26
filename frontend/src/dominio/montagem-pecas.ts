@@ -4,6 +4,7 @@ import { infoDosPes, litrosDoVaso, minFlow, pumpOf, vol } from './calculos';
 import { RODS } from './constantes';
 import { andaresDoCanteiro, flat, furInfo, porId } from './geometria';
 import type { PassoDaMontagem } from './montagem';
+import { CAIXOTE, medidasDaMesa } from './bases';
 import { parts } from './partes';
 import { temPes } from './pes';
 import type { Contexto, Parte, Peca } from './tipos';
@@ -122,6 +123,34 @@ export function passosDaPeca(ctx: Contexto, o: Peca): PassoDaMontagem[] {
       conferir(['Prenda na parede pelo andar de cima, para não tombar.'], ['Cantoneira de aço: 2', 'Bucha de nylon de 8 mm com parafuso: 4']);
       break;
     }
+    case 'mesa': {
+      const m = medidasDaMesa(ctx, o), cav = m.xs.length;
+      preparar(/^(tabua|caibro):/);
+      R.passo(/:(Pé do cavalete|Montante|Travessa de cima|Travessa baixa)$/, { id: 'cavaletes', titulo: `Monte os ${cav} cavaletes`, fazer: [
+        m.juntos ? `Deite os dois montantes lado a lado, com ${fmt(c.cs)} cm entre eles: é o vão onde a travessa comprida vai entrar.` : 'Deite os dois montantes nas pontas do pé, no esquadro.',
+        'Parafuse o pé embaixo e a travessa em cima, os dois centralizados. Passe cola de madeira em cada encontro.', ...(m.juntos ? [] : ['Parafuse a travessa baixa entre os montantes.']), 'Confira se os cavaletes ficaram iguais, um em cima do outro.'],
+        materiais: [...R.cortes(/:(Pé do cavalete|Montante|Travessa de cima|Travessa baixa)$/), `Parafuso sextavado soberbo de 8 × 120 mm com arruela: ${cav * 8}`, 'Cola para madeira à prova d\'água'], ferramentas: [...MARCENARIA, 'Broca de 5 mm para madeira', 'Chave de 13 mm', 'Sargento (grampo)'] });
+      R.passo(/:(Travessa comprida|Mão-francesa)$/, { id: 'travessa', titulo: 'Una os cavaletes', fazer: [`Ponha os cavaletes em pé, com o meio de cada um a ${fmt(m.recuo, 0)} cm da ponta do tampo.`, m.juntos ? 'Passe a travessa comprida pelo vão entre os montantes e parafuse dos dois lados.' : 'Apoie a travessa comprida em cima das travessas baixas e parafuse.', ...(o.maos ? ['Corte as pontas das mãos-francesas em 45° e prenda no cavalete e, depois, no tampo.'] : []), 'Meça as diagonais para a mesa não ficar torta.'],
+        materiais: [...R.cortes(/:(Travessa comprida|Mão-francesa)$/), `Parafuso francês de 8 × ${m.juntos ? fmt((2 * m.a + c.cs) * 10 + 20, 0) : fmt(2 * c.cs * 10 + 20, 0)} mm com porca e arruela: ${cav * (m.juntos ? 1 : 2)}`, ...(o.maos ? [chip(R.acha(/:Mão-francesa/).length * 4, caibroEmCaibro, 'nas mãos-francesas')] : [])], ferramentas: [...MARCENARIA, 'Broca de 8 mm para madeira', 'Chave de 13 mm', 'Régua de nível'] });
+      R.passo(/^tabua:Tampo/, { id: 'tampo', titulo: 'Feche o tampo', fazer: ['Comece pelas tábuas das bordas e acerte as pontas numa linha só.', 'Deixe 2 a 3 mm entre as tábuas e ponha 2 parafusos em cada encontro com o cavalete.', 'Esconda a cabeça dos parafusos.'], materiais: [...R.cortes(/^tabua:Tampo/), chip(R.acha(/^tabua:Tampo/).length * cav * 2, tabuaEmCaibro, 'no tampo')], ferramentas: [...MARCENARIA, 'Escareador'] });
+      rodizios();
+      R.passo(null, { id: 'acabamento', titulo: 'Dê o acabamento e teste', fazer: ['Lixe o tampo no sentido da madeira e tire o pó.', 'Passe três demãos de verniz, lixando de leve entre elas.', `Coloque ${local}, confira o nível e empurre de lado: não pode balançar.`, 'Ponha o peso aos poucos, no meio da largura.'], materiais: ['Lixa grão 120 e 220', 'Verniz marítimo'], ferramentas: ['Pincel ou rolo de espuma', 'Régua de nível'], espera: 'a secagem que a embalagem manda entre as demãos' });
+      break;
+    }
+    case 'palete': case 'caixote': {
+      const pal = o.type === 'palete', vizinhos = ctx.objs.filter(x => x !== o && (x.type === 'palete' || x.type === 'caixote')).length;
+      R.passo(null, { id: 'conferir', titulo: pal ? 'Escolha e confira o palete' : 'Escolha e confira o caixote', fazer: [...(pal ? ['Procure o carimbo na lateral: HT é tratado com calor e pode usar. MB é brometo de metila, veneno: não use.'] : ['Prefira caixote novo ou de fruta, sem mancha de produto químico.']), 'Descarte ripa rachada, mofo e cupim.', 'Bata os pregos soltos e troque por parafuso os que não firmarem.'], materiais: [`${pal ? 'Palete' : 'Caixote'} de ${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm: 1`, 'Parafuso chipboard de 3,5 × 30 mm'], ferramentas: ['Martelo', 'Parafusadeira'] });
+      R.passo(/^pronta:/, { id: 'lixar', titulo: 'Lixe e proteja', fazer: ['Lixe tudo, com atenção às bordas onde a mão passa.', 'Tire o pó e passe duas demãos de stain ou tinta à base de água.', 'Capriche no fundo, que pega umidade do piso.'], materiais: ['Lixa grão 80 e 120', o.type === 'caixote' && o.cor && o.cor !== 'natural' ? 'Tinta esmalte à base de água' : 'Stain impregnante para madeira'], ferramentas: ['Lixadeira ou taco de lixa', 'Pincel'], espera: 'a secagem que a embalagem manda', cuidado: 'Use óculos e máscara PFF2 para lixar.' });
+      if (o.ref) R.passo(/^(caibro|tabua):/, { id: 'reforco', titulo: 'Reforce', fazer: ['Ponha um caibro em pé em cada canto de dentro, encostado no fundo e no topo.', 'Parafuse de fora para dentro, 2 por lado.', 'Parafuse o tampo em cima, preso nos quatro caibros.'], materiais: [...R.cortes(/^(caibro|tabua):/), chip(16, `4,5 × ${Math.round(CAIXOTE.ripa * 10 + 28)} mm`, 'nos cantos'), chip(8, tabuaEmCaibro, 'no tampo')], ferramentas: MARCENARIA });
+      rodizios();
+      R.passo(null, { id: 'juntar', titulo: 'Coloque e prenda nos outros', fazer: [`Coloque ${local}${pal ? '' : `, com a abertura ${o.boca === 'cima' ? 'para cima' : o.boca === 'baixo' ? 'para baixo' : 'para fora'}`}.`, 'Confira o nível e calce antes de empilhar.', ...(vizinhos ? ['Encoste nos vizinhos, prenda com grampos e ponha 2 parafusos de união em cada lado que encosta.', 'Prenda também o de cima no de baixo.'] : []), 'Se a pilha passar de 90 cm, prenda na parede.'], materiais: [...(vizinhos ? ['Parafuso de união com porca (M6 × 40 mm): 4 por vizinho'] : []), 'Calços de madeira ou borracha'], ferramentas: ['Régua de nível', ...(vizinhos ? ['Broca de 6 mm para madeira', 'Chave de 10 mm', 'Sargento (grampo)'] : [])] });
+      break;
+    }
+    case 'tampo':
+      R.passo(null, { id: 'lixar', titulo: 'Corte e lixe a tábua', fazer: ['Corte na medida e arredonde os cantos.', 'Lixe no sentido da madeira, com grão 80, 120 e 220.', 'Tire o pó com pano quase seco.'], materiais: [`Painel de madeira maciça ou tábua colada de ${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm`, 'Lixa grão 80, 120 e 220'], ferramentas: ['Serra circular', 'Lixadeira ou taco de lixa', 'Trena'], cuidado: 'Use óculos e máscara PFF2.' });
+      if (o.cor !== 'sem') R.passo(/^pronta:/, { id: 'verniz', titulo: 'Envernize os dois lados', fazer: ['Passe a primeira demão diluída, como manda a embalagem.', 'Dê mais duas demãos, com lixa 220 de leve entre elas.', 'Envernize também embaixo e nas bordas: só de um lado, a tábua empena.'], materiais: [`Verniz marítimo: uns ${fmt(Math.max(0.1, 2 * o.L * o.W / 1e4 * 3 / 10), 1)} L`], ferramentas: ['Rolo de espuma', 'Pincel'], espera: 'a secagem que a embalagem manda; uns 7 dias antes de pôr peso com água' });
+      R.passo(o.cor === 'sem' ? /^pronta:/ : null, { id: 'fixar', titulo: 'Apoie e prenda', fazer: [`Coloque ${local}, com a mesma sobra dos dois lados.`, 'Prenda por baixo, com furo mais largo que o parafuso, para a madeira poder dilatar.', 'Confira o nível antes de pôr peso.'], materiais: ['Cantoneira de aço zincado de 5 cm: 6', `Parafuso de 4 × ${Math.max(16, Math.round(+o.H * 10 * 0.7))} mm: 12`], ferramentas: ['Parafusadeira', 'Broca de 3 mm para madeira', 'Régua de nível'] });
+      break;
     case 'arco': {
       const h = porId(ctx, o.host)?.name ?? 'o canteiro', ferro = R.acha(/^ferro:/);
       if (ferro.length) R.passo(/^ferro:/, { id: 'arco', titulo: 'Dobre e prenda o arco', fazer: ['Dobre o vergalhão em volta de um gabarito redondo, aos poucos.', `Prenda as pontas por dentro de ${h}, na mesma altura dos dois lados.`], materiais: [`Vergalhão ou tubo: ${fmt(ferro.reduce((s, p) => s + p.len!, 0) / 100, 1)} m`, 'Abraçadeira tipo U de aço zincado: 4', 'Parafuso de 4 × 25 mm: 8'], ferramentas: ['Arco de serra', 'Parafusadeira', 'Luvas de raspa'] });

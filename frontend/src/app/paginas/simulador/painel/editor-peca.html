@@ -69,6 +69,13 @@
       <p class="hint full" [class.erro]="d.erro">{{ d.texto }}</p>
     }
   </div>
+  @if (repete()) {
+    <div class="repetir" data-testid="repetir">
+      <label>Lado a lado <input type="number" inputmode="numeric" min="1" [max]="limites.fileira" value="3" #col></label>
+      <label>Andares <input type="number" inputmode="numeric" min="1" [max]="limites.andares" value="2" #and></label>
+      <button type="button" (click)="repetir(col.value, and.value)">Repetir</button>
+    </div>
+  }
   @if (temMover()) {
     <div class="passo" role="radiogroup" aria-label="Passo dos botões de mover">
       <span>Passo</span>

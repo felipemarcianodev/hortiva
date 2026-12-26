@@ -42,7 +42,7 @@ export function passosDaMontagem(ctx: Contexto, o: Peca): PassoDaMontagem[] {
 }
 
 /** Ordem de montar por tipo: o cômodo, as estruturas, os recipientes, a parte hidráulica, a elétrica e as plantas. */
-const ORDEM: TipoPeca[] = ['janela', 'isopor', 'bancada', 'estante', 'caixa', 'tanque', 'caixad', 'tambor', 'aquario', 'sementeira', 'jardim', 'arco', 'cano', 'chuveiro', 'bomba', 'timer', 'luz', 'vaso', 'suspenso'];
+const ORDEM: TipoPeca[] = ['janela', 'isopor', 'palete', 'caixote', 'mesa', 'tampo', 'bancada', 'estante', 'caixa', 'tanque', 'caixad', 'tambor', 'aquario', 'sementeira', 'jardim', 'arco', 'cano', 'chuveiro', 'bomba', 'timer', 'luz', 'vaso', 'suspenso'];
 
 /** Peças do projeto na ordem de montagem; quem apoia vem antes de quem fica em cima. */
 export function ordemDeMontagem(ctx: Contexto): Peca[] {

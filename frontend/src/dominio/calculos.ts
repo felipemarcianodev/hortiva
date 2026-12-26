@@ -1,7 +1,8 @@
 import { MADEIRA_TAMPO, PUMPS, RODS, VASO_MAT, VASO_PET } from './constantes';
-import { andaresDoCanteiro, box, levels, lvIdx, medidasDoVaso, porId } from './geometria';
+import { andaresDoCanteiro, apoiosDe, box, levels, lvIdx, medidasDoVaso, porId } from './geometria';
 import { cargaNosPes, parts } from './partes';
 import { arranjoDosPes, BALANCO, capacidadeDosPes, paresDePes, perfilDosPes, temPes, type ArranjoDosPes, type PerfilDosPes } from './pes';
+import { capacidadeDaBase, capacidadeDaMesa, EMPILHAVEIS } from './bases';
 import { aguaRetida, pesoDaSementeira } from './sementeira';
 import { litrosUteis, pesoDoTanqueVazio } from './tanque';
 import type { Barra, CargaDoAndar, Contexto, Corte, InfoRodizio, Nivel, Peca } from './tipos';
@@ -42,7 +43,7 @@ export function pesoDoVasoVazio(o: Peca): number {
 
 export function pesoProprio(ctx: Contexto, o: Peca): number {
   let kg = 0;
-  try { parts(ctx, o).forEach(p => { if (p.k === 'tabua' || p.k === 'caibro') kg += p.size![0] * p.size![1] * p.size![2] * 0.00055; else if (p.k === 'metalon') { const q = perfilDosPes(o); kg += (q.a ** 2 - q.b ** 2) * p.len! * 0.00785; } }); } catch { /* como no protótipo */ }
+  try { parts(ctx, o).forEach(p => { if (p.k === 'tabua' || p.k === 'caibro' || p.k === 'pronta') kg += p.size![0] * p.size![1] * p.size![2] * 0.00055; else if (p.k === 'metalon') { const q = perfilDosPes(o); kg += (q.a ** 2 - q.b ** 2) * p.len! * 0.00785; } }); } catch { /* como no protótipo */ }
   const T = ctx.cfg.tt;
   if (o.type === 'caixa') kg += Math.max(0, (o.L - 2 * T) * (o.W - 2 * T) * (o.H - (o.fundo ? T : 0))) / 1000 * 1.3;
   if (o.type === 'vaso') kg += litrosDoVaso(o) * 1.3 + pesoDoVasoVazio(o);
@@ -60,7 +61,25 @@ export function pesoProprio(ctx: Contexto, o: Peca): number {
 
 /** Peso da peça somado ao de tudo o que está apoiado nela (até 6 níveis). */
 export function peso(ctx: Contexto, o: Peca, d = 0): number {
+  // Palete e caixote dividem com os vizinhos o que está em cima, pela área de contato.
+  if (EMPILHAVEIS.includes(o.type)) return pesoProprio(ctx, o) + (d < 6 ? pesoEmCima(ctx, o, d) : 0);
   return pesoProprio(ctx, o) + (d < 6 ? ctx.objs.filter(x => x.apoio === o.id && x !== o).reduce((s, x) => s + peso(ctx, x, d + 1), 0) : 0);
+}
+
+/** Parcela do peso das peças apoiadas em `o` que chega nela. */
+function pesoEmCima(ctx: Contexto, o: Peca, d = 0, soNoTopo = false): number {
+  return ctx.objs.filter(x => x.apoio && x !== o).reduce((s, x) => {
+    if (soNoTopo && x.apoio === o.id && lvIdx(ctx, x, o) < levels(ctx, o).length - 1) return s;
+    const a = apoiosDe(ctx, x).find(y => y.peca === o);
+    return a ? s + a.parte * peso(ctx, x, d + 1) : s;
+  }, 0);
+}
+
+/** Carga em cima de um palete ou caixote e o que ele aguenta (Hortiva, estimativa). */
+export function cargaDaBase(ctx: Contexto, o: Peca): { kg: number; capacidade: number; ok: boolean } | null {
+  if (!EMPILHAVEIS.includes(o.type)) return null;
+  const kg = pesoEmCima(ctx, o, 0, true), capacidade = capacidadeDaBase(ctx, o);
+  return { kg, capacidade, ok: kg <= capacidade };
 }
 
 export function rodInfo(ctx: Contexto, o: Peca): InfoRodizio | null {
@@ -112,6 +131,10 @@ export function cargasDosAndares(ctx: Contexto, o: Peca): CargaDoAndar[] {
  * na estante, as tábuas vencem o vão sozinhas.
  */
 export function cargasDosNiveis(ctx: Contexto, o: Peca): Array<{ nivel: Nivel; kg: number; capacidade: number; ok: boolean; pecas: Peca[] }> {
+  if (o.type === 'mesa') {
+    const pecas = ctx.objs.filter(x => x.apoio === o.id && x !== o), kg = pecas.reduce((s, x) => s + peso(ctx, x), 0), capacidade = capacidadeDaMesa(ctx, o);
+    return [{ nivel: levels(ctx, o)[0], kg, capacidade, ok: kg <= capacidade, pecas }];
+  }
   if (o.type !== 'bancada' && o.type !== 'estante') return [];
   const T = ctx.cfg.tt, cs = ctx.cfg.cs, { tensao, modulo, flecha } = MADEIRA_TAMPO, vao = Math.max(1, o.L - cs), W = Math.max(1, +o.W || 1);
   const travessas = o.type === 'bancada' ? 2 * cs ** 4 / 12 : 0, inercia = W * T ** 3 / 12 + travessas;
@@ -131,22 +154,40 @@ export function infoDosPes(ctx: Contexto, o: Peca): { arranjo: ArranjoDosPes; pe
 }
 
 export interface SobraNoApoio {
-  apoio: Peca;
-  /** Quanto a peça passa da peça de baixo em cada lado, em cm (0 = não passa). */
+  /** Nome do apoio, ou de quantos são quando a peça fica em cima de vários. */
+  nome: string;
+  apoios: Peca[];
+  /** Quanto a peça passa do apoio em cada lado, em cm (0 = não passa). */
   esq: number; dir: number; tras: number; frente: number;
   /** Maior sobra aceita em cada lado e menor apoio, no comprimento (x) e na profundidade (z) do cômodo. */
   limiteX: number; limiteZ: number; minimoX: number; minimoZ: number;
+  /** Maior vão sem apoio no meio, em cm, quando há mais de um apoio. */
+  vao: number;
   ok: boolean;
 }
-/** Sobra de uma peça para fora da bancada, da estante ou do canteiro onde ela está. O aquário de vidro não pode sobrar. */
+/** Vão aceito no meio, entre dois apoios separados. */
+export const VAO_ENTRE_APOIOS = 40;
+const APOIOS_COM_SOBRA = ['bancada', 'estante', 'caixa', 'mesa', 'palete', 'caixote', 'tampo'];
+
+/** Maior trecho descoberto entre faixas [início, fim]. */
+function maiorVao(fs: Array<[number, number]>): number {
+  const o = [...fs].sort((a, b) => a[0] - b[0]);
+  let fim = o[0][1], v = 0;
+  for (const [a, b] of o) { v = Math.max(v, a - fim); fim = Math.max(fim, b); }
+  return v;
+}
+
+/** Sobra de uma peça para fora do que está embaixo dela. O aquário de vidro não pode sobrar. */
 export function sobraNoApoio(ctx: Contexto, o: Peca): SobraNoApoio | null {
-  const s = o.apoio ? porId(ctx, o.apoio) : undefined;
-  if (!s || !['bancada', 'estante', 'caixa'].includes(s.type)) return null;
-  const A = box(ctx, o), B = box(ctx, s), f = o.type === 'aquario' ? 0 : BALANCO, fora = (v: number): number => Math.max(0, Math.round(v * 10) / 10);
-  const esq = fora(B.x0 - A.x0), dir = fora(A.x0 + A.w - B.x0 - B.w), tras = fora(B.z0 - A.z0), frente = fora(A.z0 + A.d - B.z0 - B.d);
-  const limiteX = A.w * f, limiteZ = A.d * f;
+  const apoios = apoiosDe(ctx, o).map(a => a.peca);
+  if (!apoios.length || !APOIOS_COM_SOBRA.includes(apoios[0].type)) return null;
+  const A = box(ctx, o), Bs = apoios.map(s => box(ctx, s)), f = o.type === 'aquario' ? 0 : BALANCO, fora = (v: number): number => Math.max(0, Math.round(v * 10) / 10);
+  const x0 = Math.min(...Bs.map(b => b.x0)), x1 = Math.max(...Bs.map(b => b.x0 + b.w)), z0 = Math.min(...Bs.map(b => b.z0)), z1 = Math.max(...Bs.map(b => b.z0 + b.d));
+  const esq = fora(x0 - A.x0), dir = fora(A.x0 + A.w - x1), tras = fora(z0 - A.z0), frente = fora(A.z0 + A.d - z1);
+  const limiteX = A.w * f, limiteZ = A.d * f, vao = Math.max(maiorVao(Bs.map(b => [b.x0, b.x0 + b.w])), maiorVao(Bs.map(b => [b.z0, b.z0 + b.d])));
+  const tipo = apoios[0].type === 'palete' ? 'paletes' : 'caixotes', nome = apoios.length === 1 ? apoios[0].name : `${apoios.length} ${apoios.every(a => a.type === apoios[0].type) ? tipo : 'apoios'}`;
   return {
-    apoio: s, esq, dir, tras, frente, limiteX, limiteZ, minimoX: A.w - 2 * limiteX, minimoZ: A.d - 2 * limiteZ,
-    ok: Math.max(esq, dir) <= limiteX + 0.05 && Math.max(tras, frente) <= limiteZ + 0.05,
+    nome, apoios, esq, dir, tras, frente, limiteX, limiteZ, minimoX: A.w - 2 * limiteX, minimoZ: A.d - 2 * limiteZ, vao,
+    ok: Math.max(esq, dir) <= limiteX + 0.05 && Math.max(tras, frente) <= limiteZ + 0.05 && vao <= (o.type === 'aquario' ? 2 : VAO_ENTRE_APOIOS),
   };
 }
