@@ -1,7 +1,8 @@
 # Stack isolada dos testes de ponta a ponta (Playwright). Nada aqui conversa com o ambiente de desenvolvimento:
 # outro nome de projeto, outros containers (hortiva-e2e-*), outras portas e banco em memória.
-#   Web  http://localhost:4310  (build de produção do front, com o /api levado para a API)
+#   Web  http://localhost:4310  (build de produção do front, com o /api levado para a API e o /sso para o Keycloak)
 #   API  http://localhost:5150
+#   Keycloak só pelo front (/sso), com um usuário que só existe aqui
 #   Postgres sem porta publicada, com os dados em tmpfs (somem quando o container para).
 # Uso: veja .claude/skills/rodar-e2e/SKILL.md. Rodar a partir da raiz do repositório:
 #   docker compose -f docker/docker-compose.e2e.yml up -d --build --wait
@@ -23,6 +24,53 @@ services:
       timeout: 3s
       retries: 20
 
+  banco-do-login:
+    # Cria o banco do Keycloak no mesmo PostgreSQL, se ainda não existe, e termina.
+    image: postgres:16-alpine
+    container_name: hortiva-e2e-banco-do-login
+    environment:
+      PGHOST: postgres
+      PGUSER: hortiva
+      PGPASSWORD: hortiva-e2e
+    command: sh -c "psql -d hortiva -tAc \"SELECT 1 FROM pg_database WHERE datname = 'keycloak'\" | grep -q 1 || createdb keycloak"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  keycloak:
+    image: hortiva-keycloak:26.8.0
+    build:
+      context: .
+      dockerfile: Dockerfile.keycloak
+    container_name: hortiva-e2e-keycloak
+    environment:
+      # O administrador e o usuário só são criados num banco novo (realm-hortiva.json).
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-e2e
+      HORTIVA_USUARIO: e2e
+      HORTIVA_SENHA: senha-dos-testes
+      HORTIVA_EMAIL: e2e@exemplo.com.br
+      HORTIVA_NOME: Teste
+      HORTIVA_SOBRENOME: Automático
+      KC_HTTP_ENABLED: "true"
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: hortiva
+      KC_DB_PASSWORD: hortiva-e2e
+      # O navegador chega pelo front (/sso); a API busca as chaves direto, pela rede do Docker.
+      KC_HOSTNAME: http://localhost:4310/sso
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      HORTIVA_ENDERECO: http://localhost:4310
+    depends_on:
+      banco-do-login:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080 && echo OK || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    mem_limit: 768m
+
   api:
     build:
       context: ../backend
@@ -34,10 +82,14 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Hortiva: Host=postgres;Port=5432;Database=hortiva;Username=hortiva;Password=hortiva-e2e
       Banco__AplicarMigracoesAoIniciar: "true"
+      Login__Servidor: http://keycloak:8080/sso/realms/hortiva
+      Login__Emissor: http://localhost:4310/sso/realms/hortiva
     ports:
       - "127.0.0.1:5150:8080"
     depends_on:
       postgres:
+        condition: service_healthy
+      keycloak:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost:8080/api/health || exit 1"]
@@ -52,6 +104,7 @@ services:
     container_name: hortiva-e2e-web
     environment:
       API_URL: http://api:8080
+      KEYCLOAK_URL: http://keycloak:8080
     ports:
       - "127.0.0.1:4310:4310"
     depends_on:

@@ -1,3 +1,4 @@
+using Hortiva.Application.Common;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
@@ -161,8 +162,8 @@ public class CadernoApiTests(HortivaApiFactory factory)
     public async Task SalvarAsync_DoisContextosNoMesmoCaderno_SegundoRecebeConflito()
     {
         var id = await CriarIdeiaAsync();
-        using var a = factory.Services.CreateScope();
-        using var b = factory.Services.CreateScope();
+        using var a = factory.Services.CriarEscopoDeSistema();
+        using var b = factory.Services.CriarEscopoDeSistema();
         var cadernoA = (await a.ServiceProvider.GetRequiredService<ICadernoRepositorio>().ObterAsync(id))!;
         var cadernoB = (await b.ServiceProvider.GetRequiredService<ICadernoRepositorio>().ObterAsync(id))!;
         cadernoA.MudarSituacao(EnumSituacaoProjeto.Ativo, OrigemDoRegistro.Tela, DateTime.UtcNow);
@@ -182,7 +183,7 @@ public class CadernoApiTests(HortivaApiFactory factory)
         Assert.Equal(HttpStatusCode.NoContent, (await _cliente.DeleteAsync($"/api/projetos/{id}")).StatusCode);
 
         await ErroAsync(_cliente.GetAsync(Url(id)), HttpStatusCode.NotFound, "nao-encontrado");
-        using var escopo = factory.Services.CreateScope();
+        using var escopo = factory.Services.CriarEscopoDeSistema();
         var contexto = escopo.ServiceProvider.GetRequiredService<HortivaDbContext>();
         Assert.False(await contexto.Cadernos.AnyAsync(c => c.ProjetoId == id));
         Assert.False(await contexto.RegistrosDoCaderno.AnyAsync(r => r.ProjetoId == id));
@@ -192,12 +193,12 @@ public class CadernoApiTests(HortivaApiFactory factory)
     public async Task Migration_ProjetoAnteriorAoCaderno_GanhaCadernoAtivoSemPerderDados()
     {
         // Banco próprio no mesmo PostgreSQL: para na migration anterior, grava um projeto e só então sobe a do caderno.
-        using var escopo = factory.Services.CreateScope();
+        using var escopo = factory.Services.CriarEscopoDeSistema();
         var principal = escopo.ServiceProvider.GetRequiredService<HortivaDbContext>();
         var conexao = new NpgsqlConnectionStringBuilder(factory.Conexao) { Database = "migracao_" + Guid.NewGuid().ToString("N") }.ConnectionString;
         await using var contexto = new HortivaDbContext(new DbContextOptionsBuilder<HortivaDbContext>(
             principal.GetService<IDbContextOptions>() as DbContextOptions<HortivaDbContext> ?? throw new InvalidOperationException())
-            .UseNpgsql(conexao).Options);
+            .UseNpgsql(conexao).Options, escopo.ServiceProvider.GetRequiredService<UsuarioAtual>());
         var migrador = contexto.GetService<IMigrator>();
         await migrador.MigrateAsync("Catalogo");
         var id = Guid.NewGuid();
@@ -207,7 +208,9 @@ public class CadernoApiTests(HortivaApiFactory factory)
         await migrador.MigrateAsync();
 
         Assert.Equal(EnumSituacaoProjeto.Ativo, (await contexto.Cadernos.SingleAsync(c => c.ProjetoId == id)).Situacao);
-        Assert.Equal(3, (await contexto.Projetos.SingleAsync(p => p.Id == id)).Versao);
+        var projeto = await contexto.Projetos.SingleAsync(p => p.Id == id);
+        Assert.Equal(3, projeto.Versao);
+        Assert.Equal(HortivaApiFactory.IdDoDono, projeto.DonoId);
         await contexto.Database.EnsureDeletedAsync();
     }
 }

@@ -1,0 +1,92 @@
+{
+  "realm": "hortiva",
+  "enabled": true,
+  "displayName": "Hortiva",
+  "loginTheme": "hortiva",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["pt-BR"],
+  "defaultLocale": "pt-BR",
+  "accessTokenLifespan": 900,
+  "accessCodeLifespanLogin": 1800,
+  "ssoSessionIdleTimeout": 604800,
+  "ssoSessionMaxLifespan": 2592000,
+  "passwordPolicy": "length(10)",
+  "sslRequired": "external",
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "failureFactor": 5,
+  "eventsEnabled": true,
+  "eventsExpiration": 7776000,
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Muda o que vale para todos: e-mail dos lembretes e backup" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "hortiva-web",
+      "name": "Hortiva",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "fullScopeAllowed": true,
+      "protocol": "openid-connect",
+      "rootUrl": "${HORTIVA_ENDERECO}",
+      "baseUrl": "${HORTIVA_ENDERECO}",
+      "redirectUris": ["${HORTIVA_ENDERECO}/*"],
+      "webOrigins": ["${HORTIVA_ENDERECO}"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${HORTIVA_ENDERECO}/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-hortiva-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "hortiva-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "papeis",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "b6a1f0c2-7d3e-4c58-9a41-2f8e5d7c1a90",
+      "username": "${HORTIVA_USUARIO}",
+      "email": "${HORTIVA_EMAIL}",
+      "firstName": "${HORTIVA_NOME}",
+      "lastName": "${HORTIVA_SOBRENOME}",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "${HORTIVA_SENHA}", "temporary": false }],
+      "realmRoles": ["admin", "default-roles-hortiva"]
+    }
+  ]
+}

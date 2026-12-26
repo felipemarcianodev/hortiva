@@ -8,10 +8,11 @@ description: Roda a suíte E2E (Playwright) do Hortiva do jeito combinado — LO
 > A suíte nasceu na Fase 8 do `docs/PLANO-HORTIVA.md`. O Hortiva **não vai para produção**: os E2E rodam só na máquina do dono (quando ele pedir) e no GitHub Actions (`.github/workflows/ci.yml`, job `e2e`, 4 workers).
 
 ## O que existe
-- **Stack isolada:** `docker/docker-compose.e2e.yml`, projeto `hortiva-e2e`, containers `hortiva-e2e-postgres` (dados em tmpfs, sem porta publicada), `hortiva-e2e-api` (porta 5150) e `hortiva-e2e-web` (porta 4310, build de produção do front pelo `frontend/Dockerfile`, com o `/api` levado para a API). Não colide com o ambiente de desenvolvimento (5433, 5140 e 4210).
+- **Stack isolada:** `docker/docker-compose.e2e.yml`, projeto `hortiva-e2e`, containers `hortiva-e2e-postgres` (dados em tmpfs, sem porta publicada), `hortiva-e2e-keycloak` (só pelo `/sso` do front, com um usuário de teste), `hortiva-e2e-api` (porta 5150) e `hortiva-e2e-web` (porta 4310, build de produção do front pelo `frontend/Dockerfile`, com o `/api` levado para a API). Não colide com o ambiente de desenvolvimento (5433, 5140 e 4210).
 - **Playwright:** `frontend/e2e/` (`playwright.config.ts`, `tsconfig.json`, `apoio/`, `specs/`). Relatório html em `frontend/e2e/results/html`, rastros em `frontend/e2e/results/artefatos`.
 - **Gancho de teste da cena:** com `localStorage['hortiva-e2e'] = '1'` (ligado pelo fixture em `apoio/base.ts`), a cena publica `window.__hortivaE2E` com funções só de leitura (`projeto()`, `avisos()`, `pecaNaTela()`, `nivelNaTela()`, `alcaNaTela()`, `pontoNaTela()`). É por ele que o teste sabe onde clicar no WebGL e lê o estado. Sem a chave, nada é publicado. Código em `frontend/src/app/paginas/simulador/cena/gancho-e2e.ts`.
-- **Specs** (um por tema): `arrastar-e-empilhar`, `pecas-de-parede`, `canos`, `menus-de-contexto` (mouse e toque), `isopor-na-parede`, `rodizios-e-avisos`, `salvamento-e-conflito`, `cotacoes`, `sem-rede`.
+- **Login:** o projeto `login` do Playwright entra uma vez pela tela do Keycloak e grava a sessão em `e2e/results/sessao.json`; os testes a reaproveitam, e o `request` do fixture já leva o token (`apoio/login.ts`).
+- **Specs** (um por tema): `login`, `caderno`, `arrastar-e-empilhar`, `pecas-de-parede`, `canos`, `menus-de-contexto` (mouse e toque), `isopor-na-parede`, `rodizios-e-avisos`, `salvamento-e-conflito`, `cotacoes`, `sem-rede`.
 
 ## Regras fixas
 - **Local = `--workers=3`. Sempre.** Com `CI=true` o `playwright.config.ts` usa 4 workers, por isso o `--workers=3` vai **explícito** na linha de comando (a flag vence a config). 4 workers local gera falso vermelho por contenção e já derrubou a máquina.

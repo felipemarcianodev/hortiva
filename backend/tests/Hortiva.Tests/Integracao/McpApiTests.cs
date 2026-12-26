@@ -157,7 +157,7 @@ public class McpApiTests(HortivaApiFactory factory)
         const string ping = """{"jsonrpc":"2.0","id":1,"method":"ping"}""";
         var (id, token) = await CriarTokenAsync();
         var (idVencido, vencido) = await CriarTokenAsync();
-        using (var escopo = factory.Services.CreateScope())
+        using (var escopo = factory.Services.CriarEscopoDeSistema())
             await escopo.ServiceProvider.GetRequiredService<HortivaDbContext>().TokensDeAgente.Where(t => t.Id == idVencido)
                 .ExecuteUpdateAsync(s => s.SetProperty(t => t.ExpiraEm, DateTime.UtcNow.AddMinutes(-1)));
         Assert.Equal(HttpStatusCode.OK, (await EnviarAsync(_cliente, token, ping)).StatusCode);
@@ -200,7 +200,7 @@ public class McpApiTests(HortivaApiFactory factory)
         var (id, texto) = await CriarTokenAsync();
 
         Assert.DoesNotContain(texto, await _cliente.GetStringAsync("/api/agentes/tokens"));
-        using var escopo = factory.Services.CreateScope();
+        using var escopo = factory.Services.CriarEscopoDeSistema();
         var token = await escopo.ServiceProvider.GetRequiredService<HortivaDbContext>().TokensDeAgente.SingleAsync(t => t.Id == id);
         Assert.Equal(TokenDeAgente.CalcularHash(texto), token.Hash);
         Assert.Equal(texto[..12], token.Prefixo);
@@ -235,7 +235,7 @@ public class McpApiTests(HortivaApiFactory factory)
     public async Task ToolsCall_NoTetoDiario_RecusaSemGravar()
     {
         var (id, token) = await CriarTokenAsync();
-        using (var escopo = factory.Services.CreateScope())
+        using (var escopo = factory.Services.CriarEscopoDeSistema())
         {
             var contexto = escopo.ServiceProvider.GetRequiredService<HortivaDbContext>();
             contexto.ChamadasDeAgente.AddRange(Enumerable.Range(0, ChamadaDeAgente.MaximoPorDia)

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { ARQUIVO_DA_SESSAO } from './apoio/login';
 
 /**
  * Testes de ponta a ponta do Hortiva. A stack isolada vem de docker/docker-compose.e2e.yml
@@ -30,10 +31,14 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   projects: [
+    // Entra uma vez pela tela do Keycloak; os testes reaproveitam a sessão.
+    { name: 'login', testMatch: /login\.setup\.ts/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'chromium',
+      dependencies: ['login'],
       use: {
         ...devices['Desktop Chrome'],
+        storageState: ARQUIVO_DA_SESSAO,
         viewport: { width: 1280, height: 800 },
         launchOptions: {
           // WebGL por software (SwiftShader): o headless do CI e das máquinas sem GPU não tem placa de vídeo.

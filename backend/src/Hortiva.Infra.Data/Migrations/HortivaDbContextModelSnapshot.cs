@@ -17,7 +17,7 @@ namespace Hortiva.Infra.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.7")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -365,7 +365,7 @@ namespace Hortiva.Infra.Data.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("dados");
 
-                    b.Property<Guid?>("DonoId")
+                    b.Property<Guid>("DonoId")
                         .HasColumnType("uuid")
                         .HasColumnName("dono_id");
 
@@ -522,6 +522,10 @@ namespace Hortiva.Infra.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("criado_em");
 
+                    b.Property<Guid>("DonoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dono_id");
+
                     b.Property<int>("Escopo")
                         .HasColumnType("integer")
                         .HasColumnName("escopo");
@@ -558,6 +562,9 @@ namespace Hortiva.Infra.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_tokens_de_agente");
+
+                    b.HasIndex("DonoId")
+                        .HasDatabaseName("ix_tokens_de_agente_dono_id");
 
                     b.HasIndex("Hash")
                         .IsUnique()

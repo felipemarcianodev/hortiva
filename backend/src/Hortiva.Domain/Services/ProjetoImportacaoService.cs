@@ -9,7 +9,7 @@ public class ProjetoImportacaoService
 {
     public const string NomePadrao = "Projeto importado";
 
-    public Projeto Importar(string? nome, string dadosJson, DateTime agoraUtc, Guid? donoId = null)
+    public Projeto Importar(string? nome, string dadosJson, DateTime agoraUtc, Guid donoId)
     {
         ValidarContrato(dadosJson);
         var nomeFinal = string.IsNullOrWhiteSpace(nome) ? NomePadrao : nome;

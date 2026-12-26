@@ -19,6 +19,8 @@ public class TokenDeAgente
     public const int MaximoDeAtivos = 20;
 
     public Guid Id { get; private set; }
+    /// <summary>Quem criou o token: o agente só alcança os projetos dessa pessoa.</summary>
+    public Guid DonoId { get; private set; }
     public string Nome { get; private set; } = string.Empty;
     public string Hash { get; private set; } = string.Empty;
     public string Prefixo { get; private set; } = string.Empty;
@@ -31,7 +33,7 @@ public class TokenDeAgente
     private TokenDeAgente() { }
 
     /// <summary>Devolve o registro e o texto do token, que não pode ser lido de novo.</summary>
-    public static (TokenDeAgente Token, string Texto) Criar(string? nome, EnumEscopoDoAgente? escopo, int? validadeEmDias, DateTime agoraUtc)
+    public static (TokenDeAgente Token, string Texto) Criar(string? nome, EnumEscopoDoAgente? escopo, int? validadeEmDias, DateTime agoraUtc, Guid donoId)
     {
         var limpo = TextoDoCaderno.Obrigatorio(nome, NomeMaximo, "Nome do token");
         if (limpo.Length < NomeMinimo) throw new EntradaInvalidaException($"Nome do token: use pelo menos {NomeMinimo} caracteres.");
@@ -44,6 +46,7 @@ public class TokenDeAgente
         var token = new TokenDeAgente
         {
             Id = Guid.NewGuid(),
+            DonoId = donoId,
             Nome = limpo,
             Hash = CalcularHash(texto),
             Prefixo = texto[..(PrefixoFixo.Length + 4)],

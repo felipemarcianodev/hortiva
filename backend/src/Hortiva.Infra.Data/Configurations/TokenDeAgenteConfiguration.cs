@@ -14,6 +14,7 @@ public class TokenDeAgenteConfiguration : IEntityTypeConfiguration<TokenDeAgente
         builder.Property(t => t.Nome).HasMaxLength(TokenDeAgente.NomeMaximo).IsRequired();
         builder.Property(t => t.Hash).HasMaxLength(64).IsRequired();
         builder.Property(t => t.Prefixo).HasMaxLength(20).IsRequired();
+        builder.HasIndex(t => t.DonoId);
         builder.HasIndex(t => t.Hash).IsUnique();
     }
 }

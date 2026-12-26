@@ -1,0 +1,16 @@
+# Keycloak do Hortiva: a imagem oficial já compilada (kc.sh build), no molde do meu-portfolio e do meus-cursos, com a mesma
+# versão e o mesmo digest. Ficam fixos aqui o health, o caminho /sso e o tipo do banco; endereço,
+# banco e administrador são do compose. Trocar a versão = mudar a tag e o digest abaixo e a tag da imagem nos compose.
+ARG KEYCLOAK_IMAGE=quay.io/keycloak/keycloak:26.8.0@sha256:b0f60d489d51c5d113390bdf5461d4c06e6051be026c05549f2e1e10ec352bcc
+
+FROM ${KEYCLOAK_IMAGE} AS build
+ENV KC_HEALTH_ENABLED=true KC_HTTP_RELATIVE_PATH=/sso KC_DB=postgres
+RUN /opt/keycloak/bin/kc.sh build
+
+FROM ${KEYCLOAK_IMAGE}
+COPY --from=build /opt/keycloak/ /opt/keycloak/
+COPY keycloak/realm-hortiva.json /opt/keycloak/data/import/realm-hortiva.json
+COPY keycloak/themes/hortiva /opt/keycloak/themes/hortiva
+ENV KC_HEALTH_ENABLED=true KC_HTTP_RELATIVE_PATH=/sso KC_DB=postgres
+ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
+CMD ["start", "--optimized", "--import-realm"]

@@ -17,16 +17,17 @@ public class Projeto
     public string Nome { get; private set; } = string.Empty;
     public string Dados { get; private set; } = "{}";
     public int Versao { get; private set; }
-    public Guid? DonoId { get; private set; }
+    public Guid DonoId { get; private set; }
     public DateTime CriadoEm { get; private set; }
     public DateTime AtualizadoEm { get; private set; }
 
     private Projeto() { }
 
-    public static Projeto Criar(string nome, string dados, DateTime agoraUtc, Guid? donoId = null)
+    public static Projeto Criar(string nome, string dados, DateTime agoraUtc, Guid donoId)
     {
         var nomeValido = ValidarNome(nome);
         ValidarDados(dados);
+        if (donoId == Guid.Empty) throw new ArgumentException("O projeto precisa de um dono.", nameof(donoId));
 
         return new Projeto
         {

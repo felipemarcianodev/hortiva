@@ -4,6 +4,7 @@ using Hortiva.API.Dtos;
 using Hortiva.API.Mcp;
 using Hortiva.Application.Mcp;
 using Hortiva.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -14,6 +15,7 @@ namespace Hortiva.API.Controllers;
 /// fluxo de eventos, então o GET responde 405. A autenticação é o token de agente, no cabeçalho Authorization.
 /// </summary>
 [ApiController]
+[AllowAnonymous]
 [Route("api/mcp")]
 public class McpController(IAgenteAppService agentes, IServidorMcp servidor, IConfiguration configuracao) : ControllerBase
 {

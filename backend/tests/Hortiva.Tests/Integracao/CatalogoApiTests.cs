@@ -20,7 +20,7 @@ public class CatalogoApiTests(HortivaApiFactory factory)
 
     private async Task RestaurarLojasPadraoAsync()
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = factory.Services.CriarEscopoDeSistema();
         var contexto = scope.ServiceProvider.GetRequiredService<HortivaDbContext>();
         foreach (var loja in await contexto.Lojas.ToListAsync())
             loja.Renomear($"Loja {loja.Ordem}");
@@ -146,7 +146,7 @@ public class CatalogoApiTests(HortivaApiFactory factory)
         Assert.Equal(12.5m, (decimal)valores[1]!);
         Assert.Null(valores[2]);
 
-        using var scope = factory.Services.CreateScope();
+        using var scope = factory.Services.CriarEscopoDeSistema();
         var item = await scope.ServiceProvider.GetRequiredService<HortivaDbContext>().ItensCatalogo.SingleAsync(i => i.Chave == chave);
         Assert.Equal("Cano 25 mm", item.Nome);
         Assert.Equal("barra", item.Unidade);
@@ -166,7 +166,7 @@ public class CatalogoApiTests(HortivaApiFactory factory)
         var valores = (await resposta.Content.ReadFromJsonAsync<JsonNode>())!["valores"]!.AsArray();
         Assert.Equal(11.99m, (decimal)valores[0]!);
         Assert.Equal(30m, (decimal)valores[2]!);
-        using var scope = factory.Services.CreateScope();
+        using var scope = factory.Services.CriarEscopoDeSistema();
         var contexto = scope.ServiceProvider.GetRequiredService<HortivaDbContext>();
         Assert.Equal(1, await contexto.ItensCatalogo.CountAsync(i => i.Chave == chave));
         var item = await contexto.ItensCatalogo.Include(i => i.Precos).SingleAsync(i => i.Chave == chave);
@@ -199,7 +199,7 @@ public class CatalogoApiTests(HortivaApiFactory factory)
         var resposta = await DefinirAsync(chave, await IdDaLojaAsync(1), "null");
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
-        using var scope = factory.Services.CreateScope();
+        using var scope = factory.Services.CriarEscopoDeSistema();
         Assert.False(await scope.ServiceProvider.GetRequiredService<HortivaDbContext>().ItensCatalogo.AnyAsync(i => i.Chave == chave));
     }
 
@@ -344,7 +344,7 @@ public class CatalogoApiTests(HortivaApiFactory factory)
 
         var corpo = (await resposta.Content.ReadFromJsonAsync<JsonNode>())!;
         Assert.Equal(0, (int?)corpo["precosCriados"]);
-        using var scope = factory.Services.CreateScope();
+        using var scope = factory.Services.CriarEscopoDeSistema();
         Assert.False(await scope.ServiceProvider.GetRequiredService<HortivaDbContext>().ItensCatalogo.AnyAsync(i => i.Chave == chave));
     }
 

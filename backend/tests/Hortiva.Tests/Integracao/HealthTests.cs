@@ -23,7 +23,7 @@ public class HealthTests(HortivaApiFactory factory)
     [Fact]
     public async Task Migrations_AoIniciar_CriamTabelaProjetosComDadosEmJsonb()
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = factory.Services.CriarEscopoDeSistema();
         var contexto = scope.ServiceProvider.GetRequiredService<HortivaDbContext>();
 
         var tipo = await contexto.Database

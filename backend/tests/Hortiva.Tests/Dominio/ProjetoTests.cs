@@ -10,14 +10,13 @@ public class ProjetoTests
     [Fact]
     public void Criar_DadosValidos_ComecaNaVersaoUmComDatasIguais()
     {
-        var projeto = Projeto.Criar("  Estufa da varanda ", """{"cfg":{},"seq":0,"objs":[]}""", Agora);
+        var projeto = Projeto.Criar("  Estufa da varanda ", """{"cfg":{},"seq":0,"objs":[]}""", Agora, Guid.NewGuid());
 
         Assert.NotEqual(Guid.Empty, projeto.Id);
         Assert.Equal("Estufa da varanda", projeto.Nome);
         Assert.Equal(1, projeto.Versao);
         Assert.Equal(Agora, projeto.CriadoEm);
         Assert.Equal(Agora, projeto.AtualizadoEm);
-        Assert.Null(projeto.DonoId);
     }
 
     [Theory]
@@ -26,15 +25,15 @@ public class ProjetoTests
     [InlineData("Estufa", "")]
     public void Criar_NomeOuDadosVazios_LancaArgumentException(string nome, string dados)
     {
-        Assert.Throws<ArgumentException>(() => Projeto.Criar(nome, dados, Agora));
+        Assert.Throws<ArgumentException>(() => Projeto.Criar(nome, dados, Agora, Guid.NewGuid()));
     }
 
-    private static Projeto NovoProjeto() => Projeto.Criar("Estufa", """{"cfg":{},"objs":[]}""", Agora);
+    private static Projeto NovoProjeto() => Projeto.Criar("Estufa", """{"cfg":{},"objs":[]}""", Agora, Guid.NewGuid());
 
     [Fact]
     public void Criar_NomeComMaisDe200Caracteres_LancaArgumentException()
     {
-        Assert.Throws<ArgumentException>(() => Projeto.Criar(new string('a', 201), "{}", Agora));
+        Assert.Throws<ArgumentException>(() => Projeto.Criar(new string('a', 201), "{}", Agora, Guid.NewGuid()));
     }
 
     [Fact]

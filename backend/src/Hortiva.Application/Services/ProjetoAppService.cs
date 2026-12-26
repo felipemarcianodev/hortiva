@@ -18,6 +18,7 @@ public class ProjetoAppService(
     ProjetoVersionamentoService versionamento,
     ProjetoImportacaoService importacao,
     ImportadorDePrecos importadorDePrecos,
+    IUsuarioAtual usuario,
     TimeProvider relogio) : IProjetoAppService
 {
     public async Task<Resultado<IReadOnlyList<ProjetoResumoDto>>> ListarAsync(CancellationToken cancellationToken = default)
@@ -39,7 +40,7 @@ public class ProjetoAppService(
         if (erro is not null) return erro;
 
         var agora = Agora();
-        var projeto = Projeto.Criar(requisicao!.Nome!, requisicao.Dados.GetRawText(), agora);
+        var projeto = Projeto.Criar(requisicao!.Nome!, requisicao.Dados.GetRawText(), agora, usuario.Exigir());
         AdicionarNovo(projeto, EnumSituacaoProjeto.Ativo, agora);
         return await GravarAsync(projeto, cancellationToken);
     }
@@ -49,7 +50,7 @@ public class ProjetoAppService(
         if (ValidarNome(requisicao?.Nome) is { } erro) return erro;
 
         var agora = Agora();
-        var projeto = Projeto.Criar(requisicao!.Nome!, Projeto.DadosSemMontagem, agora);
+        var projeto = Projeto.Criar(requisicao!.Nome!, Projeto.DadosSemMontagem, agora, usuario.Exigir());
         AdicionarNovo(projeto, EnumSituacaoProjeto.Ideia, agora);
         if (autor.Origem.Tipo == EnumOrigemRegistro.Mcp)
             cadernos.AdicionarRegistro(RegistroDoCaderno.Anotacao(projeto.Id, "Ideia criada pelo Claude.", autor.Origem, agora));
@@ -102,7 +103,7 @@ public class ProjetoAppService(
         try
         {
             var agora = Agora();
-            var projeto = importacao.Importar(requisicao.Nome, requisicao.Dados.GetRawText(), agora);
+            var projeto = importacao.Importar(requisicao.Nome, requisicao.Dados.GetRawText(), agora, usuario.Exigir());
             AdicionarNovo(projeto, EnumSituacaoProjeto.Ativo, agora);
             await ImportarPrecosDoQuotesAsync(requisicao.Dados, cancellationToken);
             return await GravarAsync(projeto, cancellationToken);

@@ -24,6 +24,7 @@ proxy do front nem pelo compose. Esta skill cobre esse vão.
 |---|---|---|---|
 | Front | `hortiva-web` | `4210` | `ng serve` (Node 22, Debian, com o usuário da máquina) com proxy `/api` para a API (`proxy.conf.js`, variável `API_URL`); usa o `node_modules` da pasta `frontend` |
 | API | `hortiva-api` | `5140` | `/api/health` confere a conexão com o banco; aplica as migrations ao iniciar |
+| Keycloak | `hortiva-keycloak` | `8290` | login; o navegador usa `/sso` pelo front; exige o `.env` (`docker/preparar-env.sh`); dados no banco `keycloak` do mesmo Postgres |
 | Postgres | `hortiva-postgres` | `5433` | volume `hortiva-postgres`; projetos como JSONB |
 
 As portas só escutam em `127.0.0.1` e não colidem com as do Planuz. Fora do Docker, a API roda com `dotnet run` na mesma `5140` e o front com `npm start` na `4210`, usando o Postgres do compose.
@@ -36,6 +37,7 @@ As portas só escutam em `127.0.0.1` e não colidem com as do Planuz. Fora do Do
 | front responde e serve os assets | build ou base href errados |
 | rota profunda cai no index | F5 numa rota do Angular dá 404 |
 | `/api/health` direto e pelo proxy do front | API fora, banco fora ou proxy quebrado |
+| login pelo proxy do front e API recusando quem não entrou | Keycloak fora, `/sso` sem proxy ou rota aberta |
 | projeto de exemplo abre (a partir da Fase 5) | persistência ou contrato do JSON quebrados |
 
 1. **Rodar** (na raiz do repositório): `python .claude/skills/verificar-docker/scripts/smoke.py --rebuild`.
@@ -45,6 +47,7 @@ As portas só escutam em `127.0.0.1` e não colidem com as do Planuz. Fora do Do
    (skill `modo-frontend`); sem elas, entregue a lista ao usuário:
    - o front abre e o 3D aparece;
    - o console não mostra erros 404 nem de CORS;
+   - o login aparece, entra e volta para a página pedida;
    - abrir, mudar e salvar um projeto, e ver o "salvo" (a partir da Fase 5).
 4. **Ao terminar**, se o usuário não for continuar testando, ofereça `docker compose stop` (na raiz) para liberar a máquina.
 

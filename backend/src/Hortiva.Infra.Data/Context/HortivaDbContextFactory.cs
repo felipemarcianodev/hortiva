@@ -1,3 +1,4 @@
+using Hortiva.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -13,6 +14,13 @@ public class HortivaDbContextFactory : IDesignTimeDbContextFactory<HortivaDbCont
                 npgsql => npgsql.MigrationsAssembly(typeof(HortivaDbContext).Assembly.GetName().Name))
             .UseSnakeCaseNamingConvention()
             .Options;
-        return new HortivaDbContext(options);
+        return new HortivaDbContext(options, new SemUsuario());
+    }
+
+    private sealed class SemUsuario : IUsuarioAtual
+    {
+        public Guid? Id => null;
+        public bool Sistema => false;
+        public Guid Exigir() => throw new InvalidOperationException("O dotnet ef não tem usuário.");
     }
 }

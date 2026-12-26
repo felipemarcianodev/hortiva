@@ -1,0 +1,39 @@
+/* Cores do Hortiva sobre o tema padrão do Keycloak. */
+:root {
+  --pf-v5-global--primary-color--100: #b4431a;
+  --pf-v5-global--primary-color--200: #8f3413;
+  --pf-v5-global--active-color--100: #1f3b2d;
+  --pf-v5-global--link--Color: #1f3b2d;
+  --pf-v5-global--link--Color--hover: #16291f;
+}
+
+.pf-v5-theme-dark {
+  --pf-v5-global--link--Color: #8fc7a6;
+  --pf-v5-global--link--Color--hover: #b5dcc5;
+}
+
+.login-pf body {
+  background: #f3f6f0;
+}
+
+.login-pf .pf-v5-theme-dark body,
+.login-pf.pf-v5-theme-dark body {
+  background: #0f1713;
+}
+
+#kc-header-wrapper {
+  color: #1f3b2d;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pf-v5-theme-dark #kc-header-wrapper {
+  color: #eaf2ec;
+}
+
+.pf-v5-c-login__main {
+  border-top: 4px solid #1f3b2d;
+  border-radius: 12px;
+  overflow: hidden;
+}

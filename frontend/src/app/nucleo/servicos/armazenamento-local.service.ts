@@ -27,8 +27,8 @@ const CADERNOS_GUARDADOS = 30;
 
 const pedido = <T>(r: IDBRequest<T>): Promise<T> => new Promise((ok, erro) => { r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); });
 
-const abrirBanco = (): Promise<IDBDatabase> => new Promise((ok, erro) => {
-  const r = indexedDB.open(NOME_DO_BANCO, VERSAO_DO_BANCO);
+const abrirBanco = (nome: string): Promise<IDBDatabase> => new Promise((ok, erro) => {
+  const r = indexedDB.open(nome, VERSAO_DO_BANCO);
   r.onupgradeneeded = () => {
     r.result.createObjectStore(DADOS);
     r.result.createObjectStore(FILA, { keyPath: 'celula' });
@@ -37,6 +37,19 @@ const abrirBanco = (): Promise<IDBDatabase> => new Promise((ok, erro) => {
   r.onerror = () => erro(r.error);
   r.onblocked = () => erro(new Error('banco bloqueado'));
 });
+
+/** Abre o banco de antes do login, que era um só. Nulo se ele não existe: abrir não pode criar um vazio. */
+const abrirBancoAntigo = (): Promise<IDBDatabase | null> => new Promise(ok => {
+  const r = indexedDB.open(NOME_DO_BANCO);
+  r.onupgradeneeded = () => r.transaction?.abort();
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => ok(null);
+});
+
+const lerTudo = async (loja: IDBObjectStore): Promise<Array<[IDBValidKey, unknown]>> => {
+  const [chaves, valores] = await Promise.all([pedido(loja.getAllKeys()), pedido(loja.getAll())]);
+  return chaves.map((c, i) => [c, valores[i]]);
+};
 
 const lerJson = (chave: string): unknown => {
   try { const t = globalThis.localStorage?.getItem(chave); return t ? JSON.parse(t) : null; } catch { return null; }
@@ -55,6 +68,8 @@ export class ArmazenamentoLocal {
   private usaBanco = typeof indexedDB !== 'undefined';
   private banco: IDBDatabase | null = null;
   private abertura: Promise<void> | null = null;
+  /** Separa por usuário também as chaves do localStorage, usadas quando não há IndexedDB. */
+  private sufixo = '';
 
   private projetoLocal: unknown = null;
   private vinculoLocal: VinculoLocal | null = null;
@@ -71,13 +86,37 @@ export class ArmazenamentoLocal {
     if (!this.usaBanco) this.lerDoLocalStorage();
   }
 
-  /** Lê o banco (e migra o que ainda está no localStorage na primeira abertura). Pode ser chamada mais de uma vez. */
-  abrir(): Promise<void> { return this.abertura ??= this.fazerAbertura(); }
+  /**
+   * Lê o banco do usuário (e migra o que ainda está no localStorage na primeira abertura). Cada usuário tem o seu, para um não
+   * ver nem enviar o que é do outro. Pode ser chamada mais de uma vez: vale o usuário da primeira.
+   */
+  abrir(usuario?: string): Promise<void> { return this.abertura ??= this.fazerAbertura(usuario); }
 
-  private async fazerAbertura(): Promise<void> {
-    if (!this.usaBanco) return;
+  /** Quem entra primeiro leva a cópia de antes do login: até ali o Hortiva tinha uma pessoa só. O antigo é esvaziado só depois de copiado, e não apagado: apagar esperaria outra aba que ainda o tivesse aberto. */
+  private async adotarBancoAntigo(banco: IDBDatabase): Promise<void> {
+    const leitura = banco.transaction([DADOS, FILA], 'readonly');
+    const [dados, fila] = await Promise.all([pedido(leitura.objectStore(DADOS).count()), pedido(leitura.objectStore(FILA).count())]);
+    if (dados + fila > 0) return;
+    const antigo = await abrirBancoAntigo();
+    if (!antigo) return;
+    const origem = antigo.transaction([DADOS, FILA], 'readonly');
+    const [dadosAntigos, filaAntiga] = await Promise.all([lerTudo(origem.objectStore(DADOS)), lerTudo(origem.objectStore(FILA))]);
+    const tx = banco.transaction([DADOS, FILA], 'readwrite');
+    dadosAntigos.forEach(([k, v]) => tx.objectStore(DADOS).put(v, k));
+    filaAntiga.forEach(([, v]) => tx.objectStore(FILA).put(v));
+    await new Promise<void>((ok, erro) => { tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => erro(tx.error); });
+    const limpeza = antigo.transaction([DADOS, FILA], 'readwrite');
+    limpeza.objectStore(DADOS).clear();
+    limpeza.objectStore(FILA).clear();
+    antigo.close();
+  }
+
+  private async fazerAbertura(usuario?: string): Promise<void> {
+    if (usuario) this.sufixo = `-${usuario}`;
+    if (!this.usaBanco) { this.lerDoLocalStorage(); return; }
     try {
-      this.banco = await abrirBanco();
+      this.banco = await abrirBanco(usuario ? `${NOME_DO_BANCO}-${usuario}` : NOME_DO_BANCO);
+      if (usuario) await this.adotarBancoAntigo(this.banco);
       const tx = this.banco.transaction([DADOS, FILA], 'readonly');
       const [projeto, vinculo, catalogo, cadernos, fila] = await Promise.all([
         pedido(tx.objectStore(DADOS).get('projeto')), pedido(tx.objectStore(DADOS).get('vinculo')),
@@ -111,9 +150,22 @@ export class ArmazenamentoLocal {
     } catch { /* sem permissão: as chaves antigas ficam, o banco passa na frente */ }
   }
 
+  /** Como no banco: quem entra primeiro leva a cópia de antes do login. */
+  private adotarChavesAntigas(): void {
+    try {
+      const ls = globalThis.localStorage, chaves = [CHAVE_DO_PROJETO, CHAVE_DO_SERVIDOR];
+      if (chaves.some(c => ls.getItem(c + this.sufixo) != null)) return;
+      for (const c of chaves) {
+        const antigo = ls.getItem(c);
+        if (antigo != null) { ls.setItem(c + this.sufixo, antigo); ls.removeItem(c); }
+      }
+    } catch { /* sem espaço ou sem permissão: as chaves antigas ficam como estão */ }
+  }
+
   private lerDoLocalStorage(): void {
-    this.projetoLocal = lerJson(CHAVE_DO_PROJETO);
-    const v = lerJson(CHAVE_DO_SERVIDOR) as VinculoLocal | null;
+    if (this.sufixo) this.adotarChavesAntigas();
+    this.projetoLocal = lerJson(CHAVE_DO_PROJETO + this.sufixo);
+    const v = lerJson(CHAVE_DO_SERVIDOR + this.sufixo) as VinculoLocal | null;
     this.vinculoLocal = v && typeof v.id === 'string' ? v : null;
   }
 
@@ -177,8 +229,9 @@ export class ArmazenamentoLocal {
   }
 
   private gravarNoLocalStorage(chave: ChaveDeDados, valor: unknown): void {
-    const nome = chave === 'projeto' ? CHAVE_DO_PROJETO : chave === 'vinculo' ? CHAVE_DO_SERVIDOR : null;
-    if (!nome) return; // catálogo, cadernos e fila só existem na memória sem IndexedDB
+    const base = chave === 'projeto' ? CHAVE_DO_PROJETO : chave === 'vinculo' ? CHAVE_DO_SERVIDOR : null;
+    if (!base) return; // catálogo, cadernos e fila só existem na memória sem IndexedDB
+    const nome = base + this.sufixo;
     try {
       if (valor == null) globalThis.localStorage?.removeItem(nome);
       else globalThis.localStorage?.setItem(nome, JSON.stringify(valor));

@@ -26,6 +26,8 @@ Para trocar o token, rode `claude mcp remove --scope user hortiva`, crie outro e
 
 Nenhuma ferramenta exclui, desfaz ou mexe na montagem, no catálogo ou nas configurações. O que o Claude grava aparece no caderno com a marca "pelo Claude" e pode ser desfeito na tela.
 
+O token só alcança os projetos de quem o criou. Trocar a senha ou desativar o usuário no Keycloak **não** o cancela: nesses casos, revogue os tokens na tela.
+
 ## Limites
 
 - 30 requisições por minuto, contadas por IP, e 500 chamadas de ferramenta por dia, contadas por token. O dia vira à meia-noite no horário UTC.

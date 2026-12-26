@@ -31,7 +31,7 @@ Simulador 3D de espaço de cultivo: monta um cômodo e coloca nele canteiros, ba
 
 - **Backend:** ASP.NET Core 10 com controllers, C#, PostgreSQL 16 via EF Core e Npgsql (projeto guardado como JSONB).
 - **Frontend:** Angular 21 (standalone e signals), three.js na camada de cena, Vitest no domínio TypeScript e Playwright nos testes de ponta a ponta.
-- **Infra:** Docker Compose local (Postgres, API e front).
+- **Infra:** Docker Compose local (Postgres, Keycloak, API e front). Login em `docs/login.md`.
 
 ## Estrutura de pastas
 
@@ -61,7 +61,7 @@ hortiva/
 │           │   ├── projetos/          # tela principal: lista de projetos com pesquisa
 │           │   ├── caderno/           # situação, próximo passo e registros do projeto aberto
 │           │   ├── simulador/         # cena/ (three.js) e painel/, na rota /montagem
-│           │   ├── configuracoes/     # e-mail dos lembretes e acesso de agentes (tokens do MCP)
+│           │   ├── configuracoes/     # conta, e-mail dos lembretes e acesso de agentes (tokens do MCP)
 │           │   ├── cotacoes/
 │           │   └── saude/
 │           ├── compartilhado/
@@ -100,7 +100,8 @@ Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bo
 
 - A `API` **nunca** referencia a `Infra.Data` direto, e o controller não usa `DbContext`.
 - **Registro de DI:** cada camada registra os próprios tipos (`AddApplication` na Application, `AddInfraData` na Infra.Data); o `Infra.Ioc` só compõe os dois no `AddHortiva`, sem usar tipos do Domain. A API chama apenas o `AddHortiva`.
-- **Erros da API:** corpo `{ codigo, mensagem, versaoAtual? }`, com os códigos `validacao` (400), `nao-encontrado` (404), `conflito-de-versao` (409), `operacao-recusada` (409), `corpo-muito-grande` (413) e `contrato-invalido` (422). A Application devolve `Resultado<T>` e não conhece HTTP; o controller converte.
+- **Login e dono (ADR-009):** rota nova já nasce fechada (só saúde e MCP dispensam login); entidade nova ligada a projeto ganha filtro por dono no `HortivaDbContext`; o que vale para todos exige a política `LoginDoKeycloak.Administrador`. Rotina interna usa `UsuarioAtual.AgirComoSistema()`, nunca numa requisição.
+- **Erros da API:** corpo `{ codigo, mensagem, versaoAtual? }`, com os códigos `validacao` (400), `nao-autenticado` (401), `sem-permissao` (403), `nao-encontrado` (404), `conflito-de-versao` (409), `operacao-recusada` (409), `corpo-muito-grande` (413) e `contrato-invalido` (422). A Application devolve `Resultado<T>` e não conhece HTTP; o controller converte.
 - O teste de arquitetura em `Hortiva.Tests` cobra essas dependências: dependência nova que quebre a tabela não passa.
 - Regra de negócio fica no `Domain` (entidade ou serviço de domínio), não no controller nem no repositório.
 - **Migrations** ficam na `Hortiva.Infra.Data` (não na API, como no Planuz: lá a API dependeria do `DbContext`). Para gerar: `dotnet ef migrations add <Nome> --project backend/src/Hortiva.Infra.Data --startup-project backend/src/Hortiva.API -o Migrations`. O `dotnet-ef` é ferramenta local (`dotnet-tools.json`): `dotnet tool restore` uma vez por clone.

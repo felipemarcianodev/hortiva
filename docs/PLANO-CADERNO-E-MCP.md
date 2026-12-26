@@ -173,16 +173,26 @@ O caderno fica em **tabelas próprias**, ligadas ao projeto. O JSON da montagem 
 
 ### Fase 6: login com Keycloak
 
-- [ ] ADR-009 e container `hortiva-keycloak`, com volume e porta próprios.
-- [ ] Realm `hortiva` importado no primeiro deploy, com cadastro fechado, client `hortiva-web` e audience `hortiva-api`.
-- [ ] Usuário criado por script a partir do `.env`, com ID fixo. O realm versionado não leva usuário, e-mail, senha nem segredo.
-- [ ] Todas as rotas exigem login por padrão. Ficam de fora só a saúde e o MCP, que tem o próprio token.
-- [ ] Projetos atuais atribuídos ao Felipe e consultas filtradas pelo dono, inclusive no MCP.
-- [ ] Sem internet, o app abre com a cópia local e só pede login quando a rede volta. A cópia é separada por usuário.
-- [ ] Testes de ponta a ponta adaptados ao login.
-- [ ] Agentes `seguranca-owasp-dotnet` e `seguranca-angular`, e `SECURITY.md` atualizado.
+- [x] ADR-009 e container `hortiva-keycloak`, com volume e porta próprios.
+- [x] Realm `hortiva` importado no primeiro deploy, com cadastro fechado, client `hortiva-web` e audience `hortiva-api`.
+- [x] Usuário criado por script a partir do `.env`, com ID fixo. O realm versionado não leva usuário, e-mail, senha nem segredo.
+- [x] Todas as rotas exigem login por padrão. Ficam de fora só a saúde e o MCP, que tem o próprio token.
+- [x] Projetos atuais atribuídos ao Felipe e consultas filtradas pelo dono, inclusive no MCP.
+- [x] Sem internet, o app abre com a cópia local e só pede login quando a rede volta. A cópia é separada por usuário.
+- [x] Testes de ponta a ponta adaptados ao login.
+- [x] Agentes `seguranca-owasp-dotnet` e `seguranca-angular`, e `SECURITY.md` atualizado.
 
 **Pronto quando:** sem login nenhum projeto é lido ou gravado, o app abre sem internet e recriar o Keycloak não deixa projeto sem dono.
+
+> **Feita em 26/12/2026.** Backend com 248 testes e front com 548. Dois dos testes do backend sobem o Keycloak de verdade, com o realm do repositório, e entram pela tela dele até a API.
+>
+> - **Usuário pelo `.env`, sem script:** o próprio Keycloak preenche as variáveis ao importar o realm. O `docker/preparar-env.sh` cria o `.env` com as senhas sorteadas.
+> - **Keycloak no PostgreSQL do Hortiva**, num banco separado, e não em H2 como nos irmãos: o backup da Fase 7 copia tudo sem parar o login.
+> - **Auditoria:** nenhum achado crítico ou alto. Os três do front foram corrigidos. Os dois do backend só pesam com mais de um usuário e estão no `SECURITY.md` e no `docs/servidor-mcp.md`.
+>
+> **Pendências:**
+> - [ ] O dono cria o `.env`, sobe os containers e entra pela primeira vez.
+> - [ ] Rodar a suíte de ponta a ponta com o login, quando o dono pedir.
 
 ### Fase 7: backup no Backblaze B2
 

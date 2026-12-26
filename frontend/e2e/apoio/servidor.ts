@@ -1,14 +1,15 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect } from './base';
 import type { ProjetoJson } from './cena';
+import { USUARIO_E2E } from './login';
 
 export interface Vinculo { id: string; versao: number; nome?: string; pendente?: boolean }
 export interface ProjetoDoServidor { id: string; nome: string; versao: number; dados: ProjetoJson }
 
-/** Vínculo da cópia local (IndexedDB `hortiva-local`) com o projeto do servidor. Só chamar depois de o app abrir o banco. */
+/** Vínculo da cópia local (IndexedDB `hortiva-local-<usuário>`) com o projeto do servidor. Só chamar depois de o app abrir o banco. */
 export async function lerVinculo(page: Page): Promise<Vinculo | null> {
-  return page.evaluate(() => new Promise<Vinculo | null>(ok => {
-    const pedido = indexedDB.open('hortiva-local');
+  return page.evaluate(nome => new Promise<Vinculo | null>(ok => {
+    const pedido = indexedDB.open(nome);
     pedido.onerror = () => ok(null);
     pedido.onsuccess = () => {
       const banco = pedido.result;
@@ -18,7 +19,7 @@ export async function lerVinculo(page: Page): Promise<Vinculo | null> {
         leitura.onerror = () => { banco.close(); ok(null); };
       } catch { banco.close(); ok(null); }
     };
-  }));
+  }), `hortiva-local-${USUARIO_E2E.id}`);
 }
 
 /** Espera o app gravar o vínculo (a gravação no IndexedDB é feita em segundo plano) e o devolve. */

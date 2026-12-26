@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Hortiva.API.Dtos;
 using Hortiva.API.Filters;
+using Hortiva.API.Login;
 using Hortiva.API.Mcp;
 using Hortiva.API.Workers;
 using Hortiva.Infra.Ioc;
@@ -26,6 +27,7 @@ builder.Services.AddControllers()
     });
 builder.Services.AddOpenApi();
 builder.Services.AddLimiteDoMcp();
+builder.Services.AddLoginDoKeycloak(builder.Configuration);
 if (builder.Configuration.GetValue("Lembretes:Ligados", true)) builder.Services.AddHostedService<LembretesWorker>();
 builder.Services.AddHortiva(builder.Configuration);
 
@@ -41,6 +43,8 @@ if (app.Configuration.GetValue<bool>("Banco:AplicarMigracoesAoIniciar"))
     await app.Services.AplicarMigracoesAsync();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapHealthChecks("/api/health", new HealthCheckOptions
@@ -54,7 +58,7 @@ app.MapHealthChecks("/api/health", new HealthCheckOptions
             verificacoes = relatorio.Entries.ToDictionary(e => e.Key, e => e.Value.Status.ToString()),
         }));
     },
-});
+}).AllowAnonymous();
 
 app.MapControllers();
 

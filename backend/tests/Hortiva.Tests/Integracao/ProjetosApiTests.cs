@@ -37,7 +37,7 @@ public class ProjetosApiTests(HortivaApiFactory factory)
 
     private async Task<int> ContarVersoesNoBancoAsync(Guid id)
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = factory.Services.CriarEscopoDeSistema();
         var contexto = scope.ServiceProvider.GetRequiredService<HortivaDbContext>();
         return await contexto.ProjetoVersoes.CountAsync(v => v.ProjetoId == id);
     }
@@ -502,7 +502,7 @@ public class ProjetosApiTests(HortivaApiFactory factory)
     [Fact]
     public async Task Migrations_AoIniciar_CriamIndiceUnicoDeProjetoEVersaoEFkComCascade()
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = factory.Services.CriarEscopoDeSistema();
         var contexto = scope.ServiceProvider.GetRequiredService<HortivaDbContext>();
 
         var indice = await contexto.Database

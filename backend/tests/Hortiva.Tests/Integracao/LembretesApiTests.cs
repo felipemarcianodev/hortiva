@@ -57,13 +57,13 @@ public class LembretesApiTests : IAsyncLifetime
 
     private async Task NoBancoAsync(Func<HortivaDbContext, Task> acao)
     {
-        using var escopo = _api.Services.CreateScope();
+        using var escopo = _api.Services.CriarEscopoDeSistema();
         await acao(escopo.ServiceProvider.GetRequiredService<HortivaDbContext>());
     }
 
     private async Task<int> CicloAsync()
     {
-        using var escopo = _api.Services.CreateScope();
+        using var escopo = _api.Services.CriarEscopoDeSistema();
         return await escopo.ServiceProvider.GetRequiredService<ILembreteAppService>().EnviarVencidosAsync();
     }
 

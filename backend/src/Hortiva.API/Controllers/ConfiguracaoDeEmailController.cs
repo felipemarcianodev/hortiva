@@ -1,11 +1,14 @@
+using Hortiva.API.Login;
 using Hortiva.Application.Dtos;
 using Hortiva.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Hortiva.API.Controllers;
 
 /// <summary>Configurações > E-mail. A senha entra cifrada no banco e nunca volta.</summary>
 [ApiController]
+[Authorize(LoginDoKeycloak.Administrador)]
 [Route("api/configuracoes/email")]
 public class ConfiguracaoDeEmailController(IEmailAppService appService) : ControllerBase
 {

@@ -10,7 +10,7 @@ public class ProjetoVersionamentoServiceTests
     [Fact]
     public void GerarInstantaneo_ProjetoRecemCriado_CopiaVersaoUmEOsDados()
     {
-        var projeto = Projeto.Criar("Estufa", """{"cfg":{},"objs":[]}""", Agora);
+        var projeto = Projeto.Criar("Estufa", """{"cfg":{},"objs":[]}""", Agora, Guid.NewGuid());
 
         var instantaneo = new ProjetoVersionamentoService().GerarInstantaneo(projeto, Agora.AddSeconds(1));
 
@@ -24,7 +24,7 @@ public class ProjetoVersionamentoServiceTests
     [Fact]
     public void GerarInstantaneo_ProjetoSalvoDuasVezes_UsaAVersaoResultante()
     {
-        var projeto = Projeto.Criar("Estufa", "{}", Agora);
+        var projeto = Projeto.Criar("Estufa", "{}", Agora, Guid.NewGuid());
         projeto.Salvar("Estufa", """{"a":1}""", 1, Agora);
         projeto.Salvar("Estufa", """{"a":2}""", 2, Agora);
 

@@ -1,10 +1,14 @@
 using Hortiva.Domain.Entities;
+using Hortiva.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace Hortiva.Infra.Data.Context;
 
-public class HortivaDbContext(DbContextOptions<HortivaDbContext> options) : DbContext(options)
+public class HortivaDbContext(DbContextOptions<HortivaDbContext> options, IUsuarioAtual usuario) : DbContext(options)
 {
+    private Guid? DonoId => usuario.Id;
+    private bool VeTudo => usuario.Sistema;
+
     public DbSet<Projeto> Projetos => Set<Projeto>();
     public DbSet<ProjetoVersao> ProjetoVersoes => Set<ProjetoVersao>();
 
@@ -24,5 +28,15 @@ public class HortivaDbContext(DbContextOptions<HortivaDbContext> options) : DbCo
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HortivaDbContext).Assembly);
+
+        // Cada um só enxerga o que é seu, em toda consulta. Sem usuário definido, nada aparece.
+        // O catálogo de preços e o e-mail valem para todos e ficam sem filtro.
+        modelBuilder.Entity<Projeto>().HasQueryFilter(p => VeTudo || p.DonoId == DonoId);
+        modelBuilder.Entity<ProjetoVersao>().HasQueryFilter(v => VeTudo || Projetos.Any(p => p.Id == v.ProjetoId));
+        modelBuilder.Entity<Caderno>().HasQueryFilter(c => VeTudo || Projetos.Any(p => p.Id == c.ProjetoId));
+        modelBuilder.Entity<RegistroDoCaderno>().HasQueryFilter(r => VeTudo || Projetos.Any(p => p.Id == r.ProjetoId));
+        modelBuilder.Entity<Lembrete>().HasQueryFilter(l => VeTudo || Projetos.Any(p => p.Id == l.ProjetoId));
+        modelBuilder.Entity<TokenDeAgente>().HasQueryFilter(t => VeTudo || t.DonoId == DonoId);
+        modelBuilder.Entity<ChamadaDeAgente>().HasQueryFilter(c => VeTudo || TokensDeAgente.Any(t => t.Id == c.TokenId));
     }
 }

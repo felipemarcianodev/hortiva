@@ -8,7 +8,7 @@ using Hortiva.Domain.Interfaces;
 
 namespace Hortiva.Application.Services;
 
-public class AgenteAppService(IAgenteRepositorio agentes, IUnidadeDeTrabalho unidadeDeTrabalho, TimeProvider relogio) : IAgenteAppService
+public class AgenteAppService(IAgenteRepositorio agentes, IUnidadeDeTrabalho unidadeDeTrabalho, UsuarioAtual usuario, TimeProvider relogio) : IAgenteAppService
 {
     private const int ChamadasNaLista = 50;
 
@@ -24,7 +24,7 @@ public class AgenteAppService(IAgenteRepositorio agentes, IUnidadeDeTrabalho uni
         try
         {
             var agora = Agora();
-            var (token, texto) = TokenDeAgente.Criar(requisicao?.Nome, requisicao?.Escopo, requisicao?.ValidadeEmDias, agora);
+            var (token, texto) = TokenDeAgente.Criar(requisicao?.Nome, requisicao?.Escopo, requisicao?.ValidadeEmDias, agora, usuario.Exigir());
             if ((await agentes.ListarTokensAsync(cancellationToken)).Count(t => t.Vale(agora)) >= TokenDeAgente.MaximoDeAtivos)
                 throw new OperacaoRecusadaException($"Já existem {TokenDeAgente.MaximoDeAtivos} tokens ativos. Revogue os que não usa mais.");
             agentes.AdicionarToken(token);
@@ -64,6 +64,7 @@ public class AgenteAppService(IAgenteRepositorio agentes, IUnidadeDeTrabalho uni
         var agora = Agora();
         var token = await agentes.ObterTokenPorHashAsync(TokenDeAgente.CalcularHash(texto), cancellationToken);
         if (token is null || !token.Vale(agora)) return null;
+        usuario.Definir(token.DonoId);
 
         // O último uso tem precisão de um minuto, para não gravar a cada chamada.
         if (token.UltimoUsoEm is null || agora - token.UltimoUsoEm > TimeSpan.FromMinutes(1))

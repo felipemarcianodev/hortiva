@@ -19,7 +19,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[4]
 WEB = 'http://localhost:4210'
 API = 'http://localhost:5140'
-CONTAINERS = ('hortiva-postgres', 'hortiva-api', 'hortiva-web')
+CONTAINERS = ('hortiva-postgres', 'hortiva-keycloak', 'hortiva-api', 'hortiva-web')
 
 resultados: list[tuple[bool, str, str]] = []
 
@@ -83,6 +83,11 @@ def main() -> int:
         checar('assets do front servidos', status == 200, f'{script}: HTTP {status}')
         status, _, corpo = get(f'{WEB}/api/health')
         checar('proxy /api do front para a API', status == 200 and 'Healthy' in corpo, f'HTTP {status}')
+        status, _, corpo = get(f'{WEB}/sso/realms/hortiva/.well-known/openid-configuration')
+        emissor = json.loads(corpo).get('issuer') if status == 200 else None
+        checar('login pelo proxy do front', emissor == f'{WEB}/sso/realms/hortiva', f'HTTP {status}, emissor {emissor}')
+        status = get(f'{WEB}/api/projetos')[0]
+        checar('API recusa quem não entrou', status == 401, f'HTTP {status}')
 
     falhas = [r for r in resultados if not r[0]]
     print(f'\n{len(resultados) - len(falhas)} OK, {len(falhas)} falha(s).')

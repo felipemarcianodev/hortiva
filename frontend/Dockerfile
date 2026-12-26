@@ -15,7 +15,7 @@ WORKDIR /app
 # servir-dist.mjs serve o dist com volta ao index.html nas rotas do Angular e leva o /api para a API (API_URL).
 COPY --from=build /app/dist/hortiva-web/browser dist/hortiva-web/browser
 COPY ferramentas/servir-dist.mjs ferramentas/servir-dist.mjs
-ENV API_URL=http://api:8080
+ENV API_URL=http://api:8080 HOST=0.0.0.0
 USER node
 EXPOSE 4310
 CMD ["node", "ferramentas/servir-dist.mjs", "4310"]

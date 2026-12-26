@@ -43,6 +43,46 @@ describe('ArmazenamentoLocal (IndexedDB)', () => {
     expect(b.vinculo()).toMatchObject({ id: 'p9', versao: 4 });
   });
 
+  it('separa a cópia por usuário; quem entra primeiro leva a de antes do login', async () => {
+    const antes = novo();
+    await antes.abrir();
+    antes.gravarProjeto({ objs: [], seq: 7 });
+    antes.gravarVinculo({ id: 'p1', versao: 2, pendente: true });
+    antes.enfileirarPreco(preco('10'));
+    await antes.descarregar();
+
+    const ana = novo();
+    await ana.abrir('ana');
+    expect(ana.projeto()).toEqual({ objs: [], seq: 7 });
+    expect(ana.vinculo()).toMatchObject({ id: 'p1', pendente: true });
+    expect(ana.fila()).toHaveLength(1);
+
+    const bia = novo();
+    await bia.abrir('bia');
+    expect(bia.projeto()).toBeNull();
+    expect(bia.fila()).toHaveLength(0);
+
+    const anaDeNovo = novo();
+    await anaDeNovo.abrir('ana');
+    expect(anaDeNovo.projeto()).toEqual({ objs: [], seq: 7 });
+  });
+
+  it('sem IndexedDB, o localStorage também separa por usuário', async () => {
+    vi.spyOn(globalThis.indexedDB, 'open').mockImplementation(() => { throw new Error('indisponível'); });
+    localStorage.setItem(CHAVE_DO_PROJETO, JSON.stringify({ objs: [], seq: 3 }));
+    const ana = novo();
+    await ana.abrir('ana');
+    expect(ana.projeto()).toEqual({ objs: [], seq: 3 });
+    ana.gravarProjeto({ objs: [], seq: 4 });
+
+    const bia = novo();
+    await bia.abrir('bia');
+    expect(bia.projeto()).toBeNull();
+    const anaDeNovo = novo();
+    await anaDeNovo.abrir('ana');
+    expect(anaDeNovo.projeto()).toEqual({ objs: [], seq: 4 });
+  });
+
   it('o banco tem prioridade sobre chaves antigas que sobraram', async () => {
     const a = novo();
     await a.abrir();

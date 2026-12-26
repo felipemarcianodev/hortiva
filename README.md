@@ -24,9 +24,18 @@ O projeto nasce de um protótipo em HTML e three.js, que continua sendo a especi
 - **Front:** Angular 21 e three.js. Os cálculos do simulador ficam em TypeScript puro, testados com Vitest.
 - **API:** ASP.NET Core 10 em camadas (API, Application, Domain, Infra.Data, Infra.Ioc).
 - **Banco:** PostgreSQL 16, com cada projeto guardado como JSONB.
+- **Login:** Keycloak próprio, com cada projeto visível só para o dono.
 - **Ambiente:** Docker Compose.
 
 ## Como rodar
+
+Na primeira vez, crie o `.env` com o seu login (detalhes em `docs/login.md`):
+
+```bash
+bash docker/preparar-env.sh
+```
+
+Depois:
 
 ```bash
 docker compose up
@@ -35,8 +44,9 @@ docker compose up
 - Front: http://localhost:4210
 - API: http://localhost:5140/api/health
 - PostgreSQL: localhost:5433 (usuário e banco `hortiva`)
+- Login (Keycloak): http://localhost:4210/sso
 
-Sem Docker para a API e o front: `dotnet run --project backend/src/Hortiva.API` e `npm start` em `frontend/`, com o Postgres do compose no ar.
+Sem Docker para a API e o front: `dotnet run --project backend/src/Hortiva.API` e `npm start` em `frontend/`, com o Postgres e o Keycloak do compose no ar.
 
 Testes: `dotnet test backend/hortiva.slnx` (precisa do Docker, por causa do Testcontainers) e `npx ng test --watch=false` em `frontend/`.
 
@@ -48,7 +58,7 @@ Testes: `dotnet test backend/hortiva.slnx` (precisa do Docker, por causa do Test
 
 ## Segurança
 
-O Hortiva foi feito para rodar na sua máquina: as portas do Docker escutam só em `127.0.0.1` e a API não tem login. O que ele protege e como relatar uma falha estão em [SECURITY.md](SECURITY.md).
+O Hortiva foi feito para rodar na sua máquina: as portas do Docker escutam só em `127.0.0.1`, e a API exige login. O que ele protege e como relatar uma falha estão em [SECURITY.md](SECURITY.md).
 
 ## Contribuir
 

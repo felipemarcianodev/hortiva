@@ -1,3 +1,4 @@
+using Hortiva.Application.Common;
 using Hortiva.Application.Services;
 
 namespace Hortiva.API.Workers;
@@ -15,6 +16,7 @@ public class LembretesWorker(IServiceScopeFactory escopos, ILogger<LembretesWork
             try
             {
                 await using var escopo = escopos.CreateAsyncScope();
+                escopo.ServiceProvider.GetRequiredService<UsuarioAtual>().AgirComoSistema();
                 await escopo.ServiceProvider.GetRequiredService<ILembreteAppService>().EnviarVencidosAsync(stoppingToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
