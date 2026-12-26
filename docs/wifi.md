@@ -27,7 +27,7 @@ No Android, use o Chrome. No iPhone e no iPad, use o Safari. O Android passa a a
 ## No dia a dia
 
 - O computador precisa estar ligado e com o Docker no ar. Sem ele, o aparelho abre a cópia local e envia as mudanças quando a conexão voltar.
-- Se o mesmo projeto for mudado em dois aparelhos, o Hortiva avisa do conflito e pergunta qual versão fica.
+- Se o mesmo projeto for mudado em dois aparelhos, o Hortiva avisa sobre o conflito e pergunta qual versão fica.
 - Depois de atualizar o código, rode `docker compose up -d --build` de novo.
 
 ## Não abriu

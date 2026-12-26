@@ -12,7 +12,7 @@ Num gerenciador de senhas ou no papel:
 
 ## Preparar o Backblaze
 
-1. Na conta do **B2 Cloud Storage**, crie um bucket **privado**, só do Hortiva, com o **Object Lock** ligado na criação. Depois, defina a retenção padrão, por exemplo de 30 dias em Governance. Nas regras de ciclo de vida, mantenha **todas as versões**: outra opção apagaria com o tempo os arquivos ocultados.
+1. Na conta do **B2 Cloud Storage**, crie um bucket **privado**, só do Hortiva, com o **Object Lock** ligado na criação. Depois, defina a retenção padrão, por exemplo de 30 dias em Governance. Nas regras de ciclo de vida, mantenha **todas as versões**: outra opção apagaria, com o tempo, os arquivos ocultados.
 2. Crie a chave pela linha de comando, porque o site não cria uma chave sem a permissão de apagar:
 
    ```bash

@@ -212,7 +212,7 @@ No molde do meus-cursos. A conta, o bucket e as chaves são do Felipe, cadastrad
 >
 > **Decisões:**
 > - **Dentro da API**, com `pg_dump` e restic na imagem dela, em vez de outro container.
-> - **Restauração por script**, fora da API. Ela recusa banco com dados e tem um modo de ensaio, em bancos separados.
+> - **Restauração por script**, fora da API. O script recusa banco com dados e tem um modo de ensaio, em bancos separados.
 > - **Auditoria:** nenhum achado crítico ou alto. O médio e os baixos foram corrigidos ou estão no `docs/backup.md`.
 >
 > **Pendências:**
