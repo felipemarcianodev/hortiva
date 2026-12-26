@@ -52,6 +52,61 @@ namespace Hortiva.Infra.Data.Migrations
                     b.ToTable("cadernos", (string)null);
                 });
 
+            modelBuilder.Entity("Hortiva.Domain.Entities.ChamadaDeAgente", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<int>("DuracaoMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("duracao_ms");
+
+                    b.Property<string>("Ferramenta")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("ferramenta");
+
+                    b.Property<string>("Mensagem")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("mensagem");
+
+                    b.Property<Guid?>("ProjetoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("projeto_id");
+
+                    b.Property<bool>("Sucesso")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sucesso");
+
+                    b.Property<Guid>("TokenId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("token_id");
+
+                    b.Property<string>("TokenNome")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("token_nome");
+
+                    b.HasKey("Id")
+                        .HasName("pk_chamadas_de_agente");
+
+                    b.HasIndex("TokenId", "CriadoEm")
+                        .HasDatabaseName("ix_chamadas_de_agente_token_id_criado_em");
+
+                    b.ToTable("chamadas_de_agente", (string)null);
+                });
+
             modelBuilder.Entity("Hortiva.Domain.Entities.ItemCatalogo", b =>
                 {
                     b.Property<Guid>("Id")
@@ -334,6 +389,60 @@ namespace Hortiva.Infra.Data.Migrations
                     b.ToTable("registros_do_caderno", (string)null);
                 });
 
+            modelBuilder.Entity("Hortiva.Domain.Entities.TokenDeAgente", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<int>("Escopo")
+                        .HasColumnType("integer")
+                        .HasColumnName("escopo");
+
+                    b.Property<DateTime>("ExpiraEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expira_em");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("hash");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("nome");
+
+                    b.Property<string>("Prefixo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("prefixo");
+
+                    b.Property<DateTime?>("RevogadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revogado_em");
+
+                    b.Property<DateTime?>("UltimoUsoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ultimo_uso_em");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tokens_de_agente");
+
+                    b.HasIndex("Hash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tokens_de_agente_hash");
+
+                    b.ToTable("tokens_de_agente", (string)null);
+                });
+
             modelBuilder.Entity("Hortiva.Domain.Entities.Caderno", b =>
                 {
                     b.HasOne("Hortiva.Domain.Entities.Projeto", null)
@@ -342,6 +451,16 @@ namespace Hortiva.Infra.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_cadernos_projetos_projeto_id");
+                });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.ChamadaDeAgente", b =>
+                {
+                    b.HasOne("Hortiva.Domain.Entities.TokenDeAgente", null)
+                        .WithMany()
+                        .HasForeignKey("TokenId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_chamadas_de_agente_tokens_de_agente_token_id");
                 });
 
             modelBuilder.Entity("Hortiva.Domain.Entities.Preco", b =>

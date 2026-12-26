@@ -20,6 +20,7 @@ public class HortivaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testes");
         builder.UseSetting("ConnectionStrings:Hortiva", _postgres.GetConnectionString());
         builder.UseSetting("Banco:AplicarMigracoesAoIniciar", "true");
+        builder.UseSetting("Mcp:RequisicoesPorMinuto", "100000");
     }
 
     public Task InitializeAsync() => _postgres.StartAsync();

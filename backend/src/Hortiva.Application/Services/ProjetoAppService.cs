@@ -44,13 +44,15 @@ public class ProjetoAppService(
         return await GravarAsync(projeto, cancellationToken);
     }
 
-    public async Task<Resultado<ProjetoDto>> CriarIdeiaAsync(CriarIdeiaRequest? requisicao, CancellationToken cancellationToken = default)
+    public async Task<Resultado<ProjetoDto>> CriarIdeiaAsync(CriarIdeiaRequest? requisicao, AutorDaGravacao autor, CancellationToken cancellationToken = default)
     {
         if (ValidarNome(requisicao?.Nome) is { } erro) return erro;
 
         var agora = Agora();
         var projeto = Projeto.Criar(requisicao!.Nome!, Projeto.DadosSemMontagem, agora);
         AdicionarNovo(projeto, EnumSituacaoProjeto.Ideia, agora);
+        if (autor.Origem.Tipo == EnumOrigemRegistro.Mcp)
+            cadernos.AdicionarRegistro(RegistroDoCaderno.Anotacao(projeto.Id, "Ideia criada pelo Claude.", autor.Origem, agora));
         return await GravarAsync(projeto, cancellationToken);
     }
 

@@ -1,4 +1,4 @@
-// Aba Caderno (Hortiva): situação, próximo passo, formulário e histórico.
+// Aba Caderno e Configurações (Hortiva): situação, próximo passo, formulário e histórico.
 .caderno { max-width: 820px; padding-top: 16px; padding-bottom: 32px; display: flex; flex-direction: column; gap: 14px;
   h2, .passo-atual, .registros p, .registros a { overflow-wrap: anywhere; }
   h3 { font-size: 17px; }
@@ -13,6 +13,9 @@
   input, textarea, select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-weight: 400; }
   textarea { resize: vertical; }
   small { color: var(--mut); }
+  label.marcar { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; font-weight: 400; input { width: 20px; height: 20px; } }
+  .token-criado { border-color: var(--acc); }
+  pre { margin: 0; padding: 10px; border-radius: 8px; background: var(--bg); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .filtro { flex-direction: row; align-items: center; gap: 8px; select { width: auto; } }
   .passo-atual { flex: 1 1 200px; font-size: 17px; font-weight: 600; }
   .passo-atual.vazio { color: var(--mut); font-weight: 400; }

@@ -110,15 +110,23 @@ O caderno fica em **tabelas próprias**, ligadas ao projeto. O JSON da montagem 
 | `listar_projetos`, `ler_caderno` | `leitura` |
 | `criar_ideia`, `acrescentar_registro`, `mudar_situacao`, `definir_proximo_passo` | `caderno` |
 
-- [ ] Nenhuma ferramenta exclui, desfaz, mexe na montagem, no catálogo, em usuários ou em configuração. Desfazer é só na tela.
-- [ ] Token próprio do Hortiva, com validade e revogação, criado em Configurações > Acesso de agentes. Sem escopo marcado, só lê.
-- [ ] 30 requisições por minuto e 500 chamadas de ferramenta por dia, por token.
-- [ ] Auditoria de cada chamada, sem o texto gravado.
-- [ ] Marca "pelo Claude" nos registros vindos do MCP.
-- [ ] Conferência de `Host` e `Origin`, para um site aberto no navegador não alcançar a API local.
-- [ ] Guia em `docs/` para ligar o Claude Code, com o token fora do Git.
+- [x] Nenhuma ferramenta exclui, desfaz, mexe na montagem, no catálogo, em usuários ou em configuração. Desfazer é só na tela.
+- [x] Token próprio do Hortiva, com validade e revogação, criado em Configurações > Acesso de agentes. Sem escopo marcado, só lê.
+- [x] 30 requisições por minuto e 500 chamadas de ferramenta por dia: o limite por minuto é por IP, como no meu-portfolio, e o diário, por token.
+- [x] Auditoria de cada chamada, sem o texto gravado.
+- [x] Marca "pelo Claude" nos registros vindos do MCP.
+- [x] Conferência de `Host` e `Origin`, para um site aberto no navegador não alcançar a API local.
+- [x] Guia em `docs/` para ligar o Claude Code, com o token fora do Git.
 
 **Pronto quando:** o Claude Code desta máquina cria uma ideia e acrescenta uma anotação, o Felipe desfaz pela tela, e um token só de leitura não grava.
+
+> **Feita em 26/12/2026.** Backend com 215 testes e front com 510. Guia em `docs/servidor-mcp.md`.
+>
+> - **Além do planejado:** a conferência de `Host` vale para a API inteira, não só para o MCP.
+> - **Ideia criada pelo Claude** já nasce com uma anotação que diz isso, para a origem aparecer no caderno.
+>
+> **Pendência:**
+> - [ ] Ligar o Claude Code desta máquina ao MCP real e repetir o critério de pronto (exige os containers no ar).
 
 ### Fase 4: ajustes no tanque de cimento
 

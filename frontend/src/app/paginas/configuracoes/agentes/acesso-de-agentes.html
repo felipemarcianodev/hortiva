@@ -1,0 +1,48 @@
+<h3>Acesso de agentes</h3>
+<p>Um token deixa o Claude ler os cadernos e registrar neles durante as conversas. Ele nunca exclui, nem desfaz, nem mexe na montagem. Enquanto o Hortiva roda só neste computador, vale para o Claude Code daqui.</p>
+@if (erro(); as e) { <p class="aviso-erro" role="alert" data-testid="erro-agentes">{{ e }}</p> }
+
+<form class="cartao" data-testid="form-token" (submit)="criar($event)">
+  <h3>Novo token</h3>
+  <label>Nome<input name="nome" type="text" minlength="3" maxlength="60" required placeholder="Ex.: Claude Code do notebook"></label>
+  <label>Validade em dias<input name="validade" type="number" required [min]="validade.minima" [max]="validade.maxima" step="1" [attr.value]="validade.padrao"></label>
+  <label class="marcar"><input name="registra" type="checkbox"> Pode registrar no caderno (sem marcar, só lê)</label>
+  <div><button type="submit" class="primario" data-testid="criar-token" [disabled]="criando()">{{ criando() ? 'Criando…' : 'Criar token' }}</button></div>
+</form>
+
+@if (criado(); as c) {
+  <div class="cartao token-criado" role="status" data-testid="token-criado">
+    <h3>Copie agora: o token não aparece de novo</h3>
+    <p>Cole este comando no terminal para ligar o Claude Code ao Hortiva:</p>
+    <pre data-testid="comando-mcp">{{ comando() }}</pre>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="primario" data-testid="copiar-comando" (click)="copiar()">{{ copiado() ? 'Copiado' : 'Copiar o comando' }}</button>
+      <button type="button" (click)="criado.set(null)">Já guardei</button>
+    </div>
+  </div>
+}
+
+<h3>Tokens</h3>
+<ul class="registros" data-testid="tokens">
+  @for (t of lista(); track t.id) {
+    <li>
+      <div class="cabeca">
+        <b>{{ t.nome }}</b>
+        <small><code>{{ t.prefixo }}…</code>@if (t.estado) { · <span class="claude">{{ t.estado }}</span> }</small>
+        @if (!t.estado) { <button type="button" data-testid="revogar-token" [attr.aria-label]="'Revogar o token ' + t.nome" (click)="revogar(t)">Revogar</button> }
+      </div>
+      <p>{{ t.permissao }}</p>
+      <small>{{ t.datas }}</small>
+    </li>
+  } @empty { <li class="vazio">Nenhum token criado.</li> }
+</ul>
+
+<h3>Últimas chamadas</h3>
+<ul class="registros" data-testid="chamadas">
+  @for (c of historico(); track c.id) {
+    <li>
+      <div class="cabeca"><b>{{ c.ferramenta }}</b><small>{{ c.quando }} · {{ c.tokenNome }}</small></div>
+      @if (!c.sucesso) { <p class="data atrasado">{{ c.mensagem }}</p> }
+    </li>
+  } @empty { <li class="vazio">Nenhuma chamada ainda.</li> }
+</ul>

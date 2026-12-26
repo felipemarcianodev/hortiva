@@ -1,3 +1,4 @@
+using Hortiva.Application.Mcp;
 using Hortiva.Application.Services;
 using Hortiva.Domain.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,9 @@ public static class DependencyInjection
         services.AddScoped<ImportadorDePrecos>();
         services.AddScoped<IProjetoAppService, ProjetoAppService>();
         services.AddScoped<ICadernoAppService, CadernoAppService>();
+        services.AddScoped<IAgenteAppService, AgenteAppService>();
+        services.AddScoped<FerramentasDoCaderno>();
+        services.AddScoped<IServidorMcp, ServidorMcp>();
         services.AddScoped<ICatalogoAppService, CatalogoAppService>();
         return services;
     }

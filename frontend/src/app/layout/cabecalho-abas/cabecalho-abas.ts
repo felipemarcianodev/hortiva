@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ConexaoService } from '../../nucleo/servicos/conexao.service';
 import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
 
-/** Cabeçalho com o título e as abas: Projetos (`/`), Caderno (`/caderno`), Montagem 3D (`/montagem`) e Cotações e status (`/cotacoes`). */
+/** Cabeçalho com o título e as abas: Projetos (`/`), Caderno (`/caderno`), Montagem 3D (`/montagem`), Cotações e status (`/cotacoes`) e Configurações (`/configuracoes`). */
 @Component({
   selector: 'app-cabecalho-abas',
   imports: [RouterLink, RouterLinkActive],
@@ -18,6 +18,7 @@ import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
           <a routerLink="/caderno" routerLinkActive ariaCurrentWhenActive="page" data-testid="aba-caderno">Caderno</a>
           <a routerLink="/montagem" routerLinkActive ariaCurrentWhenActive="page" data-testid="aba-montagem">Montagem 3D</a>
           <a routerLink="/cotacoes" routerLinkActive ariaCurrentWhenActive="page" data-testid="aba-cotacoes">Cotações e status</a>
+          <a routerLink="/configuracoes" routerLinkActive ariaCurrentWhenActive="page" data-testid="aba-configuracoes">Configurações</a>
         </nav>
       </div>
       @if (!conexao.online()) {

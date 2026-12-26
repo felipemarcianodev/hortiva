@@ -8,11 +8,14 @@ Inclua o commit ou a versão (arquivo `VERSION`), o passo a passo para reproduzi
 
 ## Para que o Hortiva foi feito
 
-O Hortiva roda na sua máquina, pelo Docker Compose, e **não foi feito para ficar exposto na internet**: a API não tem login nem controle de acesso. Quem alcança a API pode ler, alterar e excluir todos os projetos e o catálogo de preços.
+O Hortiva roda na sua máquina, pelo Docker Compose, e **não foi feito para ficar exposto na internet**: a API não tem login nem controle de acesso. Quem alcança a API pode ler, alterar e excluir todos os projetos e o catálogo de preços, além de criar tokens para o servidor MCP. O login está planejado na Fase 6 do `docs/PLANO-CADERNO-E-MCP.md`.
 
 ## O que o Hortiva promete
 
 - **Só na sua máquina:** o `docker-compose.yml` publica o banco (5433), a API (5140) e o front (4210) apenas em `127.0.0.1`; outro aparelho da rede não alcança essas portas. A pilha dos testes de ponta a ponta (`docker/docker-compose.e2e.yml`) segue a mesma regra.
+- **Só com o nome certo:** a API recusa pedido com `Host` diferente de `localhost`, do IP local e do nome interno do Docker, para um site aberto no navegador não alcançá-la com um domínio que aponte para esta máquina.
+- **Acesso do Claude (MCP):** o servidor MCP exige um token próprio, com validade, revogação e permissão só de leitura por padrão. O banco guarda apenas o hash. As ferramentas alcançam só o caderno: nenhuma exclui, desfaz, mexe na montagem, no catálogo ou nas configurações. Há limite de chamadas, auditoria sem o texto gravado e recusa de origem desconhecida. Os detalhes estão em `docs/servidor-mcp.md`.
+- **Caderno:** o texto é exibido como texto, nunca como HTML, e o link só aceita `http` e `https`.
 - **Senha do banco:** o padrão `hortiva` serve só para a máquina local. Para trocar, defina `POSTGRES_PASSWORD` antes de subir o compose; ela vale para o banco e para a string de conexão da API.
 - **Tamanho do pedido:** a API recusa corpo acima de 5 MiB, com o erro `corpo-muito-grande` (413), tanto pelo limite do Kestrel quanto pelo filtro das rotas de projeto e de preços.
 - **Projeto importado:** o JSON do projeto é conferido antes de ser gravado: precisa ser um objeto, com `objs` como lista e `cfg` como objeto; fora disso, o erro é `contrato-invalido` (422). O backend guarda o JSON como dado (JSONB) e não executa nada do que vem nele. Os cálculos do simulador rodam no navegador, em TypeScript, e só leem o projeto.

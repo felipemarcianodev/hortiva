@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Hortiva.API.Dtos;
 using Hortiva.API.Filters;
+using Hortiva.API.Mcp;
 using Hortiva.Infra.Ioc;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
@@ -23,6 +24,7 @@ builder.Services.AddControllers()
             new ErroDto("validacao", "A requisição é inválida: confira o formato do JSON enviado."));
     });
 builder.Services.AddOpenApi();
+builder.Services.AddLimiteDoMcp();
 builder.Services.AddHortiva(builder.Configuration);
 
 var app = builder.Build();
@@ -36,6 +38,8 @@ if (app.Configuration.GetValue<bool>("Banco:AplicarMigracoesAoIniciar"))
 {
     await app.Services.AplicarMigracoesAsync();
 }
+
+app.UseRateLimiter();
 
 app.MapHealthChecks("/api/health", new HealthCheckOptions
 {
