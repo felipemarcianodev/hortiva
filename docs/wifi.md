@@ -1,8 +1,10 @@
 # Hortiva no celular e no tablet, pelo Wi-Fi
 
-Com o computador ligado, o Hortiva abre em qualquer aparelho da casa ligado no mesmo Wi-Fi. Nada vai para a internet. A decisão está na ADR-011.
+Com o computador ligado, o Hortiva abre em qualquer aparelho da casa ligado no mesmo Wi-Fi. Nada vai para a internet. O acesso já vem ligado quando o `docker/preparar-env.sh` cria o `.env`. A decisão está na ADR-011.
 
 ## Ligar
+
+Rode em casa: o acesso abre na rede em que o computador estiver. Só é preciso se o `.env` já existia, se o acesso foi desligado ou se o endereço do computador mudou.
 
 1. **Reserve o endereço no roteador.** Na página do roteador, procure por "reserva de DHCP" ou "IP fixo" e prenda o endereço atual ao computador. Sem isso, o endereço pode mudar, e o certificado teria de ser instalado de novo.
 2. Na raiz do repositório:
@@ -46,7 +48,7 @@ Nos aparelhos, dá para remover o certificado "Hortiva em casa" nas configuraç�
 
 ## Segurança
 
-- Use só no Wi-Fi de casa, com senha. Se levar o computador para outra rede, desligue antes: ela pode usar o mesmo endereço. Nunca crie um redirecionamento de porta no roteador para o Hortiva.
+- Use só no Wi-Fi de casa, com senha. Como o acesso vem ligado, desligue antes de levar o computador para outra rede: ela pode usar o mesmo endereço. Nunca crie um redirecionamento de porta no roteador para o Hortiva.
 - Troque a senha sorteada na primeira entrada e saia da conta antes de emprestar um aparelho.
 - Ao sair da conta, a cópia local continua guardada no aparelho, sem abrir para outra pessoa pelo app. Para apagá-la de vez, limpe os dados do site no navegador.
 - Alguém no Wi-Fi que saiba o seu usuário pode errar a senha de propósito e bloquear o seu login por até 15 minutos. Se acontecer, desligue o acesso e desbloqueie o usuário na administração do Keycloak, no computador.

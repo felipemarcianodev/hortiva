@@ -1,5 +1,6 @@
 #!/bin/bash
-# Cria o .env na raiz do repositório, com as senhas sorteadas e os dados do seu login. Nunca sobrescreve um .env que já existe.
+# Cria o .env na raiz do repositório, com as senhas sorteadas e os dados do seu login, e liga o acesso pelo Wi-Fi de casa.
+# Nunca sobrescreve um .env que já existe.
 # Uso: bash docker/preparar-env.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -36,3 +37,5 @@ HORTIVA_SOBRENOME="$sobrenome"
 KEYCLOAK_ADMIN_PASSWORD=$(sortear)
 FIM
 echo "Pronto: o .env foi criado, só para o seu usuário ler. A senha do primeiro acesso está em HORTIVA_SENHA."
+echo
+bash docker/wifi.sh ligar || echo "O Wi-Fi ficou desligado. O Hortiva funciona neste computador; para ligar depois, veja docs/wifi.md."

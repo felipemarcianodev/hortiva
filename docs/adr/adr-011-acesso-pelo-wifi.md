@@ -13,7 +13,7 @@ O Hortiva só atendia no próprio computador. O dono quer abrir o app em outros 
 ## Decisão
 
 - **Uma porta de entrada só**, um Caddy com o build de produção do front, que leva o `/api` e o `/sso` para os containers. Banco, API e Keycloak continuam sem porta na rede.
-- **Desligado por padrão.** O `docker/wifi.sh` liga e desliga. As portas abrem apenas no endereço do computador na rede de casa: em outra rede, com outro endereço, o container não sobe. Se a outra rede der o mesmo endereço, ele sobe: fora de casa, é preciso desligar.
+- **Ligado por padrão** (decisão do dono em 26/12/2026; antes vinha desligado). O `docker/preparar-env.sh` liga o acesso ao criar o `.env`, e o `docker/wifi.sh` serve para desligar e ligar de novo. As portas abrem apenas no endereço que o computador tem na rede quando o script roda, e uma VPN é recusada. O script não sabe se a rede é a de casa: rode-o em casa. Em outra rede, com outro endereço, o container não sobe. Se a outra rede der o mesmo endereço, ele sobe: fora de casa, é preciso desligar.
 - **Certificado próprio**, criado no computador. A chave da autoridade é descartada logo depois de assinar o único certificado do Hortiva: o que se instala no aparelho não serve para se passar por outro site.
 - **Endereço do login dinâmico:** o Keycloak monta o endereço pelos cabeçalhos de quem repassa o pedido e só devolve o usuário para esse mesmo endereço. A API aceita dois emissores, o do computador e o do Wi-Fi.
 - **Pelo Wi-Fi, só o necessário:** o app, a API e o login do realm `hortiva`. A administração e a página de conta do Keycloak, o realm `master` e o MCP respondem 404.

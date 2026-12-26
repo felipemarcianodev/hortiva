@@ -141,7 +141,7 @@ services:
         condition: service_healthy
 
   wifi:
-    # Desligado por padrão. Liga com bash docker/wifi.sh ligar (docs/wifi.md). As portas abrem só no endereço da rede de casa.
+    # Vem ligado pelo docker/preparar-env.sh; desliga com bash docker/wifi.sh desligar (docs/wifi.md). As portas abrem só no endereço da rede de casa.
     image: hortiva-wifi
     build:
       context: ./frontend
