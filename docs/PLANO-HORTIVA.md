@@ -268,6 +268,7 @@ Testes unitários (Vitest) para cada cálculo e cada regra de aviso. Use como ca
 
 - `docs/PLANO-ANDARES-E-VASO.md`: vaso separado do canteiro e andares de bancada (não existem no protótipo).
 - `docs/PLANO-TANQUE-E-FILTROS.md`: tanque de cimento, sementeiras como filtro, circuito e animação da água (não existem no protótipo; decisão do Felipe em 24/12/2026).
+- `docs/PLANO-CADERNO-E-MCP.md`: caderno de projetos, MCP, lembretes e login (não existem no protótipo; decisão do Felipe em 26/12/2026).
 
 ## Como trabalhar
 
