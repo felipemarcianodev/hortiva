@@ -1,0 +1,21 @@
+import { test, expect } from '../apoio/base';
+import { abrirComProjeto, clicarNaCena, peca, pecaDe, pontoDaPeca, projeto } from '../apoio/cena';
+
+test.describe('zoom no celular', () => {
+  test.use({ hasTouch: true });
+
+  test('pinçar em cima da peça selecionada muda só a vista, sem tirar a peça do lugar', async ({ page, context }) => {
+    await abrirComProjeto(page, projeto(peca('c1', 'caixa', { L: 100, W: 40, H: 35, x: 100, z: 80 })));
+    await clicarNaCena(page, await pontoDaPeca(page, 'c1'));
+    const p = await pontoDaPeca(page, 'c1'), antes = await pecaDe(page, 'c1');
+    const cdp = await context.newCDPSession(page);
+    const dedos = (type: 'touchStart' | 'touchMove', d: number, n = 2) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: p.x - d, y: p.y, id: 0 }, { x: p.x + d, y: p.y, id: 1 }].slice(0, n) });
+    await dedos('touchStart', 10, 1);
+    await dedos('touchStart', 10);
+    for (let d = 15; d <= 80; d += 5) await dedos('touchMove', d);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const depois = await pecaDe(page, 'c1');
+    expect([depois.x, depois.z]).toEqual([antes.x, antes.z]);
+  });
+});

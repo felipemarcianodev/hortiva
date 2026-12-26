@@ -4,7 +4,7 @@
  * (amortecimento da câmera, animação de soltar a peça).
  */
 import {
-  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, CylinderGeometry, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial,
+  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, CylinderGeometry, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial, MOUSE, TOUCH,
   LineSegments, LinearSRGBColorSpace, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Scene, TorusGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -114,6 +114,12 @@ export class Palco {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.pedir();
+  }
+
+  /** Um dedo ou o botão esquerdo levam a vista para o lado (`true`) ou giram a câmera. */
+  arrastarMoveAVista(mover: boolean): void {
+    this.controles.touches.ONE = mover ? TOUCH.PAN : TOUCH.ROTATE;
+    this.controles.mouseButtons.LEFT = mover ? MOUSE.PAN : MOUSE.ROTATE;
   }
 
   /** Pede um quadro (no máximo um por vez), fora da zona do Angular. */

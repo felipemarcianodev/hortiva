@@ -6,6 +6,8 @@ export interface OpcoesDaCena {
   soEmCotacao: boolean;
   /** Peixes e água em movimento; desligado, a cena só redesenha quando algo muda. */
   animar?: boolean;
+  /** Arrastar com um dedo (ou o botão esquerdo) leva a vista para o lado, em vez de girar ou mover peças. */
+  moverVista?: boolean;
   /** Aparência da seleção (preferência do usuário); sem ela, vale o padrão. */
   selecao?: PreferenciasDeSelecao;
 }

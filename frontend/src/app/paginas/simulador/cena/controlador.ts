@@ -108,6 +108,7 @@ export class ControladorCena {
 
   atualizar(e: Entradas): void {
     this.entradas = e;
+    this.palco.arrastarMoveAVista(!!e.opcoes.moverVista);
     // Chegou um resultado novo (a store aplicou o `alterar`): o rascunho cumpriu o papel.
     if (!this.arraste && this.rascunho && e.resultado !== this.rascunho.base) this.descartarRascunho();
     this.redesenhar();
@@ -296,6 +297,16 @@ export class ControladorCena {
   private readonly aoPressionar = (e: PointerEvent): void => {
     if (!this.entradas || e.button === 2) return;
     if (this.troca) { clearTimeout(this.troca); this.troca = null; }
+    if (e.pointerType === 'touch' && !e.isPrimary) {
+      // Segundo dedo: o gesto é da câmera (zoom e mover a vista). A peça que o primeiro dedo pegou fica onde estava.
+      this.pararToqueLongo();
+      this.terminarArraste(false);
+      this.abaixo = null;
+      this.toqueNoVazio = false;
+      this.idPressionado = null;
+      this.selecionarAoSoltar = null;
+      return;
+    }
     this.abaixo = [e.clientX, e.clientY];
     this.limite = e.pointerType === 'mouse' ? LIMITE_TOQUE_PX : LIMITE_DEDO_PX;
     this.selAntes = this.entradas.selId;
@@ -339,6 +350,8 @@ export class ControladorCena {
     if (!hit || !ho) return;
     const o = ho;
     if (!hh) this.idPressionado = o.id;
+    // Movendo a vista, o toque só seleciona; o arraste é da câmera.
+    if (this.entradas.opcoes.moverVista) { this.selecionarAoSoltar = o.id; return; }
     // No dedo, só a peça já selecionada se arrasta: noutra, o toque seleciona ao soltar e o arraste gira a câmera.
     if (e.pointerType !== 'mouse' && !hh && o.id !== this.entradas.selId) { this.selecionarAoSoltar = o.id; return; }
     const cv = this.palco.tela;
@@ -379,9 +392,16 @@ export class ControladorCena {
     const peca = projeto.objs.find(x => x.id === id)!;
     this.rascunho = { base: this.rascunho?.base ?? res, projeto, res };
     this.arraste = { peca, st, iniciado: false };
-    this.palco.controles.enabled = false;
+    // No dedo, a câmera continua contando os toques, para o segundo dedo virar zoom.
+    if (e.pointerType === 'touch') this.palco.controles.enableRotate = false;
+    else this.palco.controles.enabled = false;
     this.palco.tela.style.cursor = 'grabbing';
     try { this.palco.tela.setPointerCapture(e.pointerId); } catch { /* ponteiro já liberado */ }
+  }
+
+  private liberarCamera(): void {
+    this.palco.controles.enabled = true;
+    this.palco.controles.enableRotate = true;
   }
 
   private readonly aoMover = (e: PointerEvent): void => {
@@ -500,7 +520,7 @@ export class ControladorCena {
     if (!a) return;
     this.arraste = null;
     this.pendente = null;
-    this.palco.controles.enabled = true;
+    this.liberarCamera();
     this.palco.tela.style.cursor = '';
     if (!(confirmar && a.st.moved)) {
       this.descartarRascunho();
@@ -562,7 +582,7 @@ export class ControladorCena {
       // O gesto virou menu: abandona o arraste sem gravar nada.
       this.arraste = null;
       this.pendente = null;
-      this.palco.controles.enabled = true;
+      this.liberarCamera();
       this.palco.tela.style.cursor = '';
       this.descartarRascunho();
       this.redesenhar();
