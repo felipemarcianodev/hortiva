@@ -160,6 +160,10 @@ export class EditorPecaComponent {
       out.push({ texto: `Segura uns ${fmt(aguaRetida(o), 0)} L de água e pesa uns ${fmt(pesoDaSementeira(o), 0)} kg molhada.${isFinite(q) ? ` O recheio deixa passar uns ${fmt(q, 0)} L/h.` : ''}` });
       out.push({ texto: 'Sem cano de saída, a água pinga pelo fundo na bandeja ou no tanque de baixo. Lado a lado, ligue um cano de uma bandeja à outra.' });
     }
+    if (vol(o) > 0 && ['aquario', 'caixad', 'tambor'].includes(o.type)) {
+      // Com tamanho de fábrica vale o volume nominal; com medidas digitadas, a conta cheia até a borda.
+      out.push({ texto: `Cabem uns ${fmt(vol(o), 0)} L${o.vol ? ', o volume de fábrica' : o.type === 'aquario' ? ' até a borda, com as medidas por dentro' : ' com as medidas digitadas'}.` });
+    }
     if (o.type === 'tanque') {
       out.push({ texto: `Cabem uns ${fmt(litrosAteABorda(o), 0)} L até a borda e ${fmt(vol(o), 0)} L com a folga. Vazio pesa uns ${fmt(pesoDoTanqueVazio(o), 0)} kg.` });
       const n = medidasDoTanque(o).n;

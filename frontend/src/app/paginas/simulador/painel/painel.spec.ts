@@ -36,6 +36,29 @@ describe('painel', () => {
       expect(el.textContent).toContain('Adicione uma peça ou toque numa delas no 3D para editar.');
     });
 
+    it('aquário, caixa d\'água e tambor mostram os litros, que mudam com as medidas digitadas', async () => {
+      store.importar(JSON.stringify({ cfg: {}, objs: [
+        { id: 'a', type: 'aquario', name: 'Aquário', vol: 50, L: 60, W: 30, H: 30 },
+        { id: 'd', type: 'caixad', name: 'Caixa', vol: '', D: 100, A: 60 }, { id: 't', type: 'tambor', name: 'Tambor', vol: '', D: 58, A: 93 },
+      ] }));
+      store.selecionar('a');
+      const { fx, el } = await montar(EditorPecaComponent);
+      expect(el.textContent).toContain('Cabem uns 50 L, o volume de fábrica.');
+      for (const [k, v] of [['L', '150'], ['W', '70'], ['H', '30']]) {
+        const campo = el.querySelector<HTMLInputElement>(`[data-k=${k}]`)!;
+        campo.value = v;
+        campo.dispatchEvent(new Event('input'));
+        fx.detectChanges();
+      }
+      expect(el.textContent).toContain('Cabem uns 315 L até a borda, com as medidas por dentro.');
+      store.selecionar('d');
+      fx.detectChanges();
+      expect(el.textContent).toContain('Cabem uns 401 L com as medidas digitadas.');
+      store.selecionar('t');
+      fx.detectChanges();
+      expect(el.textContent).toContain('Cabem uns 246 L com as medidas digitadas.');
+    });
+
     it('desenha um controle para cada campo de FIELDS da peça (canteiro)', async () => {
       store.selecionar('o1');
       const { el } = await montar(EditorPecaComponent);
