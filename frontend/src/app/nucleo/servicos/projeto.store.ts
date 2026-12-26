@@ -35,7 +35,7 @@ interface Vinculo { id: string; versao: number }
 const LIMITE_DE_PASSOS = 150;
 const JANELA_DE_AGRUPAMENTO_MS = 500;
 
-export type AbaDoPainel = 'pecas' | 'comodo' | 'mat';
+export type AbaDoPainel = 'pecas' | 'comodo' | 'mat' | 'montar';
 
 export type MenuAberto =
   | { tipo: 'peca'; pecaId: string; x: number; y: number; vista?: string }
@@ -76,6 +76,9 @@ export class ProjetoStore {
   readonly opcoesDaCena = computed<OpcoesDaCena>(() => ({ ...this.opcoes(), selecao: this.preferencias.selecao() }));
   readonly enquadrar = signal(0);
   readonly aba = signal<AbaDoPainel>('pecas');
+  /** Peça com o passo a passo da montagem aberto e o passo que a pessoa escolheu ver (null = o próximo a fazer). */
+  readonly montagemDe = signal<string | null>(null);
+  readonly passoDaMontagem = signal<number | null>(null);
   readonly mensagem = signal('');
   /** Aviso curto sobre o 3D (recusa, peça adicionada, peça empilhada); some sozinho. */
   readonly aviso3d = signal<{ texto: string; n: number; desfazer?: boolean } | null>(null);
@@ -350,6 +353,8 @@ export class ProjetoStore {
   escolherModoDaCotacao(modo: 'all' | 'st1' | 'none'): void { this.registrar(escolherModoDaCotacao(this.base(), modo)); }
 
   alternarOpcao(chave: keyof OpcoesDaCena): void { this.opcoes.update(o => ({ ...o, [chave]: !o[chave] })); }
+
+  abrirMontagem(pecaId: string | null): void { this.passoDaMontagem.set(null); this.montagemDe.set(pecaId); }
 
   pedirEnquadrar(): void { this.enquadrar.update(n => n + 1); }
 

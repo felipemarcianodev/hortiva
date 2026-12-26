@@ -1,6 +1,6 @@
 import { RODS, TANQUE, WOOD } from './constantes';
 import { afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, dentroDeUmVao, height, levels, lvIdx, porId, vaosDoBloco } from './geometria';
-import { cargasDosAndares, cargasDosNiveis, minFlow, pumpOf, rodInfo } from './calculos';
+import { cargasDosAndares, cargasDosNiveis, infoDosPes, minFlow, pumpOf, rodInfo, sobraNoApoio } from './calculos';
 import { route } from './canos';
 import { medidasDaSementeira, recebeAgua, temAguaLivre, temSaida } from './sementeira';
 import { canteiroDoMolde, espessuraMinima, medidasDoTanque, moldeDeIsopor, vaoDoCanteiro } from './tanque';
@@ -61,7 +61,7 @@ export function avisosDaPeca(ctx: Contexto, o: Peca): Aviso[] {
   if (o.type === 'luz') w.push(...avisosDaLuzNoAndar(ctx, o));
   if (o.type === 'tanque') w.push(...avisosDoTanque(ctx, o));
   if (o.type === 'sementeira') w.push(...avisosDaSementeira(ctx, o));
-  w.push(...avisosDeCargaNoTampo(ctx, o));
+  w.push(...avisosDeCargaNoTampo(ctx, o), ...avisosDosPes(ctx, o), ...avisosDaSobra(ctx, o));
   const B = box(ctx, o);
   if (B.x0 < 0 || B.z0 < 0 || B.x0 + B.w > c.rw + 0.1 || B.z0 + B.d > c.rd + 0.1 || B.y1 > c.rh + 0.1) w.push(aviso(o.id, `${o.name} passa dos limites do cômodo.`));
   return w;
@@ -87,6 +87,23 @@ export function avisosDosAndares(ctx: Contexto, o: Peca): Aviso[] {
 const AGUA = ['aquario', 'tambor', 'caixad', 'tanque', 'sementeira'];
 /** Peças novas do Hortiva cujo peso é conferido no tampo da bancada ou da estante (sem elas, valem os avisos do protótipo). */
 const CONFERE_CARGA = ['tanque', 'sementeira'];
+
+/** Base com pés (Hortiva): carga acima do que ela aguenta e peça alta demais para a largura da base. */
+export function avisosDosPes(ctx: Contexto, o: Peca): Aviso[] {
+  const i = infoDosPes(ctx, o), w: Aviso[] = [];
+  if (!i) return w;
+  if (!i.ok) w.push(aviso(o.id, `${o.name}: a base leva uns ${fmt(i.kg, 0)} kg e aguenta uns ${fmt(i.capacidade, 0)} kg. Use um perfil mais grosso, ponha mais pés ou deixe a distância da ponta até o pé no automático.`));
+  const H = height(ctx, o), base = Math.min(+o.W, o.L - 2 * i.arranjo.recuo);
+  if (H > 3 * base) w.push(aviso(o.id, `${o.name} pode tombar: a altura (${fmt(H, 0)} cm) passa de 3 vezes a menor medida entre os pés (${fmt(base, 0)} cm). Baixe os pés ou prenda na parede.`));
+  return w;
+}
+
+/** Tanque ou sementeira que passa demais da borda da peça de baixo (Hortiva). */
+export function avisosDaSobra(ctx: Contexto, o: Peca): Aviso[] {
+  const s = CONFERE_CARGA.includes(o.type) ? sobraNoApoio(ctx, o) : null;
+  if (!s || s.ok) return [];
+  return [aviso(o.id, `${o.name} passa demais da borda de ${s.apoio.name}. O máximo é ${fmt(Math.floor(s.limiteX))} cm de cada lado no comprimento do cômodo e ${fmt(Math.floor(s.limiteZ))} cm na profundidade: centralize a peça ou use um apoio de pelo menos ${fmt(Math.ceil(s.minimoX))} × ${fmt(Math.ceil(s.minimoZ))} cm.`)];
+}
 
 /** Tampo de bancada ou estante com tanque em cima e carga acima da capacidade estimada (Hortiva). */
 export function avisosDeCargaNoTampo(ctx: Contexto, o: Peca): Aviso[] {

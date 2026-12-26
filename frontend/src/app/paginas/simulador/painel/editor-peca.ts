@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
-  ALLOW, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, litrosAteABorda, litrosDeCadaTanque, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
+  ALLOW, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargasDosNiveis, COM_PES, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, litrosDeCadaTanque, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -23,6 +23,7 @@ export interface CampoDoEditor {
 export interface SecaoDoEditor { titulo: string; campos: Array<CampoDoEditor & { rotulo: string; unidade: string; medida: boolean }> }
 
 const POSICAO = new Set(['apoio', 'x', 'y', 'z', 'rot', 'pos', 'parede', 'fix', 'teto', 'afast', 'dist', 'ry', 'saida', 'alt', 'nivel']);
+const PES = new Set(['pe', 'peh', 'pesm', 'pesf', 'pen', 'perec', 'rod', 'nrod']);
 const LIGACOES = new Set(['de', 'para', 'em', 'host', 'sobre', 'cano', 'chuveiro', 'vaso', 'caixa', 'molde']);
 /** Unidade no fim do rótulo, como "Comprimento (cm)"; "(0 a 4)" não é unidade. */
 const UNIDADE = /\s*\(([A-Za-z/%°]{1,4})\)$/;
@@ -84,6 +85,7 @@ export class EditorPecaComponent {
     const lst = (filtro: (x: any) => boolean, vazio: string): OpcaoDoCampo[] =>
       [{ v: '', l: vazio }, ...objs.filter(filtro).map(x => ({ v: x.id as string, l: x.name as string }))];
     return (FIELDS[o.type as TipoPeca] || [])
+      .filter(f => !temPes(o) ? !['peh', 'pesm', 'pesf', 'pen', 'perec'].includes(f[0]) : !['rod', 'nrod', o.pe === 'ferro' ? 'pesm' : 'pesf'].includes(f[0]))
       .filter(f => f[0] !== 'nrod' || (RODS[o.rod] && !RODS[o.rod].base))
       .filter(f => o.dob || !['hq', 'hl', 'hb'].includes(f[0]))
       .filter(f => o.type !== 'jardim' || ((f[0] !== 'col' || o.tipo === 'ripasc') && (f[0] !== 'n' || o.tipo !== 'ripas')
@@ -104,7 +106,7 @@ export class EditorPecaComponent {
         if (t === 'numo') {
           const rt = o.type === 'cano' && route(S, o);
           c.t = 'numo';
-          c.placeholder = k === 'espf' ? 'a da parede' : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
+          c.placeholder = k === 'espf' ? 'a da parede' : k === 'perec' ? `automático, ${fmt(infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
         } else if (t === 'chk') c.t = 'chk';
         else if (t === 'sel') { c.t = 'sel'; c.opcoes = (opts as any[][]).map(([a, b]) => ({ v: String(a), l: String(b) })); c.valor = String(v); }
         else if (t === 'obj') { c.t = 'lista'; c.opcoes = lst(x => PLACE.includes(x.type), 'Escolha'); }
@@ -171,6 +173,24 @@ export class EditorPecaComponent {
       out.push({ texto: 'Espere uns 28 dias de cura, impermeabilize com produto atóxico, troque a água algumas vezes e meça o pH antes de colocar os peixes.' });
       if (o.molde && porId(o.molde)?.cantos) out.push({ texto: 'Os sarrafos dos cantos do canteiro deixam marcas na massa. Tire-os antes de moldar.' });
     }
+    const pes = infoDosPes(S, o);
+    if (pes) {
+      const { arranjo: a, perfil, kg, capacidade, ok } = pes;
+      out.push({
+        ...(ok ? {} : { erro: true }),
+        texto: `Base de ${perfil.material}: ${a.pares * 2} pés de ${fmt(perfil.a)} × ${fmt(perfil.a)} cm, a ${fmt(a.recuo, 0)} cm de cada ponta e com ${fmt(a.vao, 0)} cm entre eles. Leva uns ${fmt(kg, 0)} kg e aguenta uns ${fmt(capacidade, 0)} kg${ok ? '.' : ': reforce antes de montar.'} É uma estimativa, com a carga parada e espalhada.`,
+      });
+    }
+    const sobra = COM_PES.includes(o.type) || o.type === 'sementeira' ? sobraNoApoio(S, o) : null;
+    if (sobra) {
+      const maior = Math.max(sobra.esq, sobra.dir, sobra.tras, sobra.frente), nome = sobra.apoio.name, carga = cargasDosNiveis(S, sobra.apoio).find(n => n.pecas.some(x => x.id === o.id));
+      out.push({
+        ...(sobra.ok ? {} : { erro: true }),
+        texto: (maior ? `Passa da borda de ${nome}: ${[['esquerda', sobra.esq], ['direita', sobra.dir], ['fundo', sobra.tras], ['frente', sobra.frente]].filter(x => +x[1] > 0).map(x => `${fmt(+x[1])} cm (${x[0]})`).join(', ')}. ` : `Cabe inteiro em cima de ${nome}. `)
+          + (o.type === 'aquario' ? 'O vidro não pode passar da borda.' : `Pode passar até ${fmt(Math.floor(sobra.limiteX))} cm de cada lado e ${fmt(Math.floor(sobra.limiteZ))} cm na frente e no fundo; o apoio mínimo é de ${fmt(Math.ceil(sobra.minimoX))} × ${fmt(Math.ceil(sobra.minimoZ))} cm.`),
+      });
+      if (carga) out.push({ ...(carga.ok ? {} : { erro: true }), texto: `${nome} leva uns ${fmt(carga.kg, 0)} kg nesse nível e aguenta uns ${fmt(carga.capacidade, 0)} kg${carga.ok ? '.' : ': reforce ou tire peso.'}` });
+    }
     if (ROT.includes(o.type)) {
       const kg = peso(S, o), ri = rodInfo(S, o);
       out.push({
@@ -204,6 +224,7 @@ export class EditorPecaComponent {
     const S = this.store.normalizado(), b: BotaoDoEditor[] = [];
     if (o.type === 'cano') b.push({ m: 'pick-de', rotulo: 'Tocar na saída no 3D' }, { m: 'pick-para', rotulo: 'Tocar na chegada no 3D' });
     else if (PLACE.includes(o.type)) b.push({ m: 'pipe', rotulo: 'Ligar um cano daqui' });
+    if (COM_PES.includes(o.type) && !o.apoio) b.push({ m: 'embaixo', rotulo: 'Pôr sobre uma bancada nova' });
     const sup: any = o.apoio && S.objs.find(x => x.id === o.apoio);
     if (sup && levels(S, sup).length > 1) b.push({ m: 'lv+', rotulo: 'Nível acima' }, { m: 'lv-', rotulo: 'Nível abaixo' });
     if (o.type === 'isopor') {
@@ -271,10 +292,10 @@ export class EditorPecaComponent {
 
   /** Campos agrupados em Medidas, Posição e Ligações (a ordem dentro de cada seção é a do protótipo). */
   protected readonly secoes = computed<SecaoDoEditor[]>(() => {
-    const g: Record<string, SecaoDoEditor['campos']> = { Medidas: [], 'Posição': [], 'Ligações': [] };
+    const comPes = COM_PES.includes(this.peca()?.type as TipoPeca), g: Record<string, SecaoDoEditor['campos']> = { Medidas: [], 'Pés e rodízios': [], 'Posição': [], 'Ligações': [] };
     for (const c of this.campos()) {
-      const s = LIGACOES.has(c.k) ? 'Ligações' : POSICAO.has(c.k) ? 'Posição' : 'Medidas';
-      g[s].push({ ...c, ...separarUnidade(c.l), medida: s === 'Medidas' });
+      const s = comPes && PES.has(c.k) ? 'Pés e rodízios' : LIGACOES.has(c.k) ? 'Ligações' : POSICAO.has(c.k) ? 'Posição' : 'Medidas';
+      g[s].push({ ...c, ...separarUnidade(c.l), medida: s === 'Medidas' || s === 'Pés e rodízios' });
     }
     return Object.entries(g).filter(([, cs]) => cs.length).map(([titulo, campos]) => ({ titulo, campos }));
   });

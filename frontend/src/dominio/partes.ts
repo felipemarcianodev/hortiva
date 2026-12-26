@@ -1,7 +1,8 @@
 import { FURO, FUNC, RODS, WOOD } from './constantes';
 import { andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
 import { medidasDaSementeira, temAguaLivre } from './sementeira';
-import { centrosDoBloco, medidasDoTanque } from './tanque';
+import { centrosDoBloco, litrosUteis, medidasDoTanque, pesoDoTanqueVazio } from './tanque';
+import { arranjoDosPes, paresDePes, perfilDosPes, PES, temPes } from './pes';
 import type { Contexto, Parte, Peca, Ponto } from './tipos';
 
 /** Peças físicas (tábuas, caibros, visuais) que compõem uma peça do projeto. */
@@ -184,12 +185,13 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
   {
     const rh = rodH(o);
     if (rh) {
-      const r = RODS[o.rod];
       P.forEach(p => {
         if (p.pos) p.pos = [p.pos[0], p.pos[1] + rh, p.pos[2]];
         if (p.curve) p.curve = p.curve.map(q => [q[0], q[1] + rh, q[2]]);
         if (p.lines) p.lines = p.lines.map(l => l.map(q => [q[0], q[1] + rh, q[2]]));
       });
+      if (temPes(o)) { P.push(...partesDosPes(ctx, o, rh)); return P; }
+      const r = RODS[o.rod];
       const [Lx, Wz] = o.type === 'tambor' || o.type === 'caixad' ? [o.D, o.D] : o.type === 'jardim' ? [o.L, 20] : [o.L, o.W];
       if (r.base) {
         vis('tartbase', [o.D + 8, 3, o.D + 8], [0, rh - 1.5, 0]);
@@ -205,6 +207,26 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
         }
       }
     }
+  }
+  return P;
+}
+
+/** Peso da peça cheia, sem a base: é o que define quantos pés ela pede. */
+export const cargaNosPes = (o: Peca): number => o.type === 'tanque' ? litrosUteis(o) + pesoDoTanqueVazio(o) : (+o.vol || o.L * o.W * o.H / 1000) * 1.3;
+
+/** Base com pés: duas vigas no comprimento, travessas que recebem o fundo, os pés e o travamento de baixo. */
+function partesDosPes(ctx: Contexto, o: Peca, h: number): Parte[] {
+  const { a, material } = perfilDosPes(o), an = arranjoDosPes(o, paresDePes(o, cargaNosPes(o))), L = +o.L, W = +o.W, P: Parte[] = [];
+  const barra = (name: string, len: number, size: number[], pos: Ponto): void => {
+    if (len > 0) P.push(material === 'ferro' ? { k: 'metalon', name, len, sec: [a, a], size, pos } : { k: 'caibro', name, len, wid: a, ...(a === ctx.cfg.cs ? {} : { sec: [a, a] }), size, pos });
+  };
+  const zs = [-(W - a) / 2, (W - a) / 2], dentro = W - 2 * a;
+  for (const z of zs) barra('Viga da base', L, [L, a, a], [0, h - a / 2, z]);
+  for (const x of an.travessas) barra('Travessa da base', dentro, [a, a, dentro], [x, h - a / 2, 0]);
+  for (const x of an.xs) for (const z of zs) barra('Pé da base', h - a, [a, h - a, a], [x, (h - a) / 2, z]);
+  if (an.trava) {
+    for (const x of an.xs) barra('Travamento da base', dentro, [a, a, dentro], [x, PES.trava, 0]);
+    for (let i = 1; i < an.xs.length; i++) for (const z of zs) barra('Travamento da base', an.vao - a, [an.vao - a, a, a], [(an.xs[i - 1] + an.xs[i]) / 2, PES.trava, z]);
   }
   return P;
 }

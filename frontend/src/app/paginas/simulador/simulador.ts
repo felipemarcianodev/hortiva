@@ -3,6 +3,7 @@ import { circuitoDaAgua, resumoDoCircuito } from '../../../dominio';
 import { CenaComponent } from './cena/cena';
 import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
 import { BarraEscolhaComponent } from './painel/barra-escolha';
+import { GuiaMontagemComponent } from './montagem/guia-montagem';
 import { DialogoConfirmacaoComponent } from '../../compartilhado/componentes/dialogo-confirmacao/dialogo-confirmacao';
 import { IndicadorSalvamentoComponent } from './painel/indicador-salvamento';
 import { MenuContextoComponent } from './painel/menu-contexto';
@@ -13,7 +14,7 @@ import { AjustesSelecaoComponent } from './ajustes/ajustes-selecao';
 /** Tela do simulador: painel lateral e 3D (no celular, o 3D em cima e o painel embaixo). */
 @Component({
   selector: 'app-simulador',
-  imports: [CabecalhoAbasComponent, CenaComponent, PainelComponent, MenuContextoComponent, BarraEscolhaComponent, DialogoConfirmacaoComponent, IndicadorSalvamentoComponent, AjustesSelecaoComponent],
+  imports: [CabecalhoAbasComponent, CenaComponent, PainelComponent, MenuContextoComponent, BarraEscolhaComponent, DialogoConfirmacaoComponent, IndicadorSalvamentoComponent, AjustesSelecaoComponent, GuiaMontagemComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './simulador.html',
 })
@@ -56,6 +57,8 @@ export class Simulador {
     const alvo = (e.target as HTMLElement | null)?.tagName ?? '';
     // Com os ajustes da seleção abertos, o Esc só fecha os ajustes.
     if (e.key === 'Escape' && document.querySelector('[data-testid=ajustes-selecao]')) return;
+    // Com o passo a passo aberto, os atalhos do 3D não valem.
+    if (this.store.montagemDe()) { if (e.key === 'Escape') this.store.abrirMontagem(null); return; }
     // Botões e links tratam as setas e o Enter do próprio jeito; o resto dos atalhos vale com eles focados.
     const emBotao = /^(BUTTON|A)$/.test(alvo) && /^(Enter| )$/.test(e.key);
     if (emBotao) return;

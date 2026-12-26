@@ -225,7 +225,7 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
       if (opc.verAgua && p.k === 'concreto') mat = { ...mat, op: 0.4 };
       if (typeof p['rz'] === 'number') rot = [0, 0, p['rz']];
     }
-    const bordas = ['tabua', 'caibro', 'isopor', 'vidro', 'concreto', 'bandeja'].includes(p.k) ? { cor: p.k === 'vidro' || p.k === 'bandeja' ? 0x8fc3d6 : p.k === 'concreto' ? 0x5d5f5b : 0x5a3d12, op: 0.6 } : undefined;
+    const bordas = ['tabua', 'caibro', 'isopor', 'vidro', 'concreto', 'bandeja', 'metalon'].includes(p.k) ? { cor: p.k === 'vidro' || p.k === 'bandeja' ? 0x8fc3d6 : p.k === 'concreto' ? 0x5d5f5b : 0x5a3d12, op: 0.6 } : undefined;
     d.malhas.push({ id, geo, mat, pos, rot, esc, bordas });
 
     if (p.k === 'suspenso') {
@@ -290,6 +290,7 @@ export function materialDaCaixa(p: Parte, o: Peca): MatDesc {
   switch (p.k) {
     case 'tabua': return { cor: TONES[(p.b || 0) % TONES.length] };
     case 'caibro': return { cor: '#c48a4c' };
+    case 'metalon': return { cor: '#4d565c' };
     case 'metal': return { cor: '#9aa3a8' };
     case 'pote': return { cor: '#c46a3c' };
     case 'isopor': return o.parede === 'dir' || o.parede === 'teto'

@@ -267,9 +267,9 @@ describe('painel', () => {
       expect(store.aba()).toBe('comodo');
       expect(document.activeElement?.id).toBe('aba-comodo');
       expect(el.querySelector('[role=tabpanel]')!.getAttribute('aria-labelledby')).toBe('aba-comodo');
-      tecla('End'); expect(store.aba()).toBe('mat');
+      tecla('End'); expect(store.aba()).toBe('montar');
       tecla('ArrowRight'); expect(store.aba()).toBe('pecas');
-      tecla('ArrowLeft'); expect(store.aba()).toBe('mat');
+      tecla('ArrowLeft'); expect(store.aba()).toBe('montar');
       tecla('Home'); expect(store.aba()).toBe('pecas');
       tecla('a'); expect(store.aba()).toBe('pecas');
       expect(el.querySelector('#aba-pecas')!.getAttribute('tabindex')).toBe('0');

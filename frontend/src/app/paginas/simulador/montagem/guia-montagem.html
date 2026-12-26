@@ -1,0 +1,41 @@
+@if (peca(); as o) {
+  @if (atual(); as p) {
+    <div class="fundo-dialogo" role="presentation" (click)="fechar()" (keydown.escape)="fechar()">
+      <section class="guia" role="dialog" aria-modal="true" aria-labelledby="guia-titulo" data-testid="guia-montagem" tabindex="-1" #caixa (click)="$event.stopPropagation()">
+        <header>
+          <div>
+            <p class="guia-peca">{{ o.name }}</p>
+            <h3 id="guia-titulo">{{ indice() + 1 }}. {{ p.titulo }}</h3>
+          </div>
+          <button type="button" class="fechar" aria-label="Fechar o passo a passo" (click)="fechar()">✕</button>
+        </header>
+        <nav class="guia-passos" aria-label="Passos">
+          @for (s of passos(); track s.id; let i = $index) {
+            <button type="button" [class.feito]="i < feitos()" [attr.aria-current]="i === indice() ? 'step' : null" [attr.aria-label]="'Passo ' + (i + 1) + ': ' + s.titulo + (i < feitos() ? ', feito' : '')" (click)="ir(i)">{{ i < feitos() ? '✓' : i + 1 }}</button>
+          }
+        </nav>
+        <app-desenho-do-passo [passo]="p" [peca]="o" />
+        <h4>O que fazer</h4>
+        <ol>@for (t of p.fazer; track $index) { <li>{{ t }}</li> }</ol>
+        @if (p.espera) { <p class="guia-espera"><strong>Espere:</strong> {{ p.espera }}.</p> }
+        @if (p.cuidado) { <p class="guia-cuidado"><strong>Cuidado:</strong> {{ p.cuidado }}</p> }
+        <div class="guia-listas">
+          @if (p.materiais.length) { <div><h4>Material deste passo</h4><ul>@for (t of p.materiais; track $index) { <li>{{ t }}</li> }</ul></div> }
+          @if (p.ferramentas.length) { <div><h4>Ferramentas</h4><ul>@for (t of p.ferramentas; track $index) { <li>{{ t }}</li> }</ul></div> }
+        </div>
+        <footer>
+          <button type="button" [disabled]="indice() === 0" (click)="ir(indice() - 1)">Anterior</button>
+          @if (indice() < feitos()) {
+            <button type="button" (click)="desmarcar()">Desmarcar</button>
+            @if (indice() + 1 < passos().length) { <button type="button" class="pri" (click)="ir(indice() + 1)">Próximo</button> }
+          } @else {
+            <button type="button" class="pri" data-testid="concluir-passo" (click)="concluir()">Feito{{ indice() + 1 < passos().length ? ', próximo' : '' }}</button>
+          }
+          @if (indice() + 1 === passos().length && feitos() === passos().length && proximaPeca(); as x) {
+            <button type="button" class="pri" (click)="store.abrirMontagem(x.id)">Montar {{ x.name }}</button>
+          }
+        </footer>
+      </section>
+    </div>
+  }
+}

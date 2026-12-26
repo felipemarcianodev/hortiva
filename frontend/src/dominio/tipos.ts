@@ -54,6 +54,8 @@ export interface PecaBase {
   ntq?: any; faixa?: any; fborda?: any;
   // aquário e tanque: peixes na animação (vazio = automático)
   peixes?: any;
+  // pés do tanque e do aquário (pes, no canteiro, são os caibros por baixo) e passos da montagem já feitos
+  pe?: any; peh?: any; pesm?: any; pesf?: any; pen?: any; perec?: any; mont?: any;
   // sementeira usada como filtro
   recheio?: any; camada?: any;
   // andares de bancada no canteiro

@@ -16,7 +16,8 @@ import { temAguaLivre } from './sementeira';
 import { canteiroDoMolde, vaoDoCanteiro } from './tanque';
 import { cobrirComIsopor } from './isopor';
 import { route } from './canos';
-import { minFlow } from './calculos';
+import { cargasDosNiveis, minFlow } from './calculos';
+import { COM_PES, PES, PES_FERRO, PES_MADEIRA, temPes } from './pes';
 import { andaresDoCanteiro, box, completarAndares, flat, fp, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn, vaosDoBloco } from './geometria';
 import { fmt } from './util';
 import type { Peca, Projeto, TipoPeca } from './tipos';
@@ -255,6 +256,22 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo 
     S.sel = v.id;
     return { projeto: S };
   }
+  if (m === 'embaixo' && COM_PES.includes(o.type)) {
+    // Bancada nova na medida da peça. Se o tampo não aguenta, encurta o vão até o limite do balanço (o vidro não pode sobrar).
+    let b: any;
+    for (const f of o.type === 'aquario' ? [1] : [1, 0.8, 0.6]) {
+      if (b) S.objs.pop();
+      const extra = { name: `Bancada de ${o.name}`, L: Math.ceil(o.L * f), W: Math.ceil(+o.W), H: 60, nprat: 0, rot: o.rot || 0, y: 0 };
+      b = adicionarPecaNoProjeto(S, 'bancada', extra);
+      o.pe = ''; o.rod = ''; o.apoio = b.id; o.apoioN = 0;
+      const A = box(S, o), [w, d] = fp(S, b);
+      b.x = Math.max(0, Math.round(A.cx - w / 2)); b.z = Math.max(0, Math.round(A.cz - d / 2));
+      placeOn(S, o);
+      if (cargasDosNiveis(S, b).every(n => n.ok)) break;
+    }
+    S.sel = o.id;
+    return { projeto: S };
+  }
   if (m === 'rot') { o.rot = +o.rot === 90 ? 0 : 90; return { projeto: S }; }
   if (/^[+-][xyz]$/.test(m)) {
     const ax = m[1], d = m[0] === '+' ? passo : -passo;
@@ -309,6 +326,13 @@ export function alterarCampo(projeto: Projeto, pecaId: string, campo: string, va
   if (['vao', 'esa', 'esb', 'mea', 'meb'].includes(k)) o[k] = Math.max(1, o[k]);
   if (PREDEFINIDOS[o.type as TipoPeca] && ['L', 'W', 'H', 'D', 'A'].includes(k)) o.vol = '';
   if (k === 'y') o.apoio = '';
+  if (k === 'pe' && temPes(o)) {
+    // Com pés, a peça vai para o piso e perde os rodízios.
+    o.apoio = ''; o.y = 0; o.rod = '';
+    if (!(+o.peh > 0)) o.peh = PES.altura;
+    if (!PES_MADEIRA[o.pesm]) o.pesm = '7.5';
+    if (!PES_FERRO[o.pesf]) o.pesf = '40';
+  }
   if (k === 'molde') {
     // Molde num canteiro: o tanque copia o vão interno dele.
     const h = canteiroDoMolde(S, o);
@@ -587,7 +611,8 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     subs['put'] = { title: 'Colocar em ' + o.name, items: rc.map(t => [PUTL[t] || TYPES[t as TipoPeca].label + ' em cima', 'put:' + t] as LinhaDoMenu) };
     main.unshift(['Colocar aqui', 'sub:put', '']);
   }
-  if (ROT.includes(o.type)) fsel('rod');
+  if (COM_PES.includes(o.type)) fsel('pe');
+  if (ROT.includes(o.type) && !temPes(o)) fsel('rod');
   if (['caixa', 'bancada', 'estante'].includes(o.type)) chk('dob', 'Dobradiças');
   const sup = o.apoio && achar(S, o.apoio);
   if (sup && levels(S, sup).length > 1) main.push(['Nível acima', 'm:lv+'], ['Nível abaixo', 'm:lv-']);

@@ -1,5 +1,6 @@
 @if (peca(); as o) {
   <h3 aria-live="polite"><span>{{ titulo() }}</span></h3>
+  <button type="button" class="como-montar" data-testid="como-montar" (click)="store.abrirMontagem(o.id)">Como montar, passo a passo</button>
   <div class="f" data-testid="campos">
     @if (tamanho(); as t) {
       <label class="full">Tamanho

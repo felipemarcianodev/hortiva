@@ -3,8 +3,9 @@ import { pack, pumpOf, vol } from './calculos';
 import { route } from './canos';
 import { furInfo, porId } from './geometria';
 import { litrosDoRecheio, medidasDaSementeira } from './sementeira';
+import { PES, PES_FERRO, temPes } from './pes';
 import { isoporDoMolde, materiaisDoTanque, tabuasDoMolde } from './tanque';
-import type { ItemDeCompra, Resultado } from './tipos';
+import type { ItemDeCompra, Parte, Resultado } from './tipos';
 import { fmt } from './util';
 
 /** Lista de compras a partir do resultado do cálculo (= buyItems do protótipo). */
@@ -50,8 +51,20 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   }
   {
     const g: Record<string, { q: number; n: string[] }> = {};
-    r.objs.filter(o => ROT.includes(o.type) && RODS[o.rod]).forEach(o => { const k = o.rod; (g[k] = g[k] || { q: 0, n: [] }).q += RODS[k].base ? 1 : Math.max(4, +o.nrod || 4); g[k].n.push(o.name); });
+    r.objs.filter(o => ROT.includes(o.type) && RODS[o.rod] && !temPes(o)).forEach(o => { const k = o.rod; (g[k] = g[k] || { q: 0, n: [] }).q += RODS[k].base ? 1 : Math.max(4, +o.nrod || 4); g[k].n.push(o.name); });
     Object.entries(g).forEach(([k, v]) => add('rod|' + k, RODS[k].buy, v.q, 'un.', v.n.join(', ')));
+  }
+  {
+    // Base de ferro do tanque ou do aquário (Hortiva): barras de 6 m por perfil. A de madeira já entra no plano de corte.
+    const g: Record<string, Parte[]> = {};
+    r.all.filter(p => p.k === 'metalon').forEach(p => (g[String(p.sec![0] * 10)] ??= []).push(p));
+    Object.entries(g).forEach(([k, ps]) => {
+      const cortes = ps.flatMap(p => Array.from({ length: Math.ceil(p.len! / PES.barra) }, (_, i) => ({ len: Math.min(PES.barra, p.len! - i * PES.barra) })));
+      add('metalon|' + k, PES_FERRO[k].rotulo, pack(cortes, PES.barra, 0.3).length, 'barra de 6 m', `base com pés: ${[...new Set(ps.map(p => p.o!.name))].join(', ')}`);
+    });
+    const bases = r.objs.filter(temPes);
+    add('sapata', 'Sapata niveladora ou calço de borracha', bases.reduce((s, o) => s + r.all.filter(p => p.o === o && p.name === 'Pé da base').length, 0), 'un.', 'uma embaixo de cada pé da base');
+    add('eva', 'Manta de EVA ou isopor de 1 cm', Math.ceil(bases.reduce((s, o) => s + o.L * o.W, 0) / 1e4), 'm²', 'entre a base e o fundo, para apoiar por igual');
   }
   r.pb.forEach(p => add('cano|' + p.dm, `Cano ${p.dm} mm`, p.bins.length, 'barra', `barras de ${fmt(c.pb)} cm`));
   Object.entries(r.elbD).forEach(([d, q]) => add('joelho|' + d, `Joelho de 90° de ${d} mm`, q, 'un.', 'nas curvas dos canos'));

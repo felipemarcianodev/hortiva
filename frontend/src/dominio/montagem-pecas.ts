@@ -1,0 +1,226 @@
+/** Passos de montagem das peças que não são o tanque de cimento, montados a partir das partes que a peça já tem (Hortiva). */
+import { route } from './canos';
+import { infoDosPes, litrosDoVaso, minFlow, pumpOf, vol } from './calculos';
+import { RODS } from './constantes';
+import { andaresDoCanteiro, flat, furInfo, porId } from './geometria';
+import type { PassoDaMontagem } from './montagem';
+import { parts } from './partes';
+import { temPes } from './pes';
+import type { Contexto, Parte, Peca } from './tipos';
+import { fmt } from './util';
+
+type Dados = Omit<PassoDaMontagem, 'vista' | 'corte' | 'materiais' | 'ferramentas'> & { materiais?: string[]; ferramentas?: string[] };
+
+/** Lista de corte: "4 × Pé: 5 × 5 × 87,5 cm". Partes iguais somam. */
+export function cortesDasPartes(ps: Parte[], espessura: number): string[] {
+  const g = new Map<string, number>();
+  for (const p of ps) {
+    if (!p.name || !(p.len! > 0) || !['tabua', 'caibro', 'metalon'].includes(p.k)) continue;
+    const secao = p.k === 'tabua' ? `${fmt(p.wid!)} × ${fmt(espessura)}` : p.sec ? `${fmt(p.sec[0])} × ${fmt(p.sec[1])}` : `${fmt(p.wid!)} × ${fmt(p.wid!)}`;
+    const k = `${p.name}: ${secao} × ${fmt(p.len!)} cm`;
+    g.set(k, (g.get(k) ?? 0) + 1);
+  }
+  return [...g].map(([k, n]) => `${n} × ${k}`);
+}
+
+const ehBase = (p: Parte): boolean => / da base$/.test(p.name ?? '');
+
+export function vistaDosPes(ctx: Contexto, o: Peca): { antes: Parte[]; novas: Parte[] } {
+  return { antes: [], novas: parts(ctx, o).filter(ehBase) };
+}
+
+/** Junta os passos de uma peça; cada um destaca as partes que `entra` escolhe entre as que ainda não apareceram. */
+class Receita {
+  readonly passos: PassoDaMontagem[] = [];
+  private antes: Parte[] = [];
+  private readonly partes: Parte[];
+  constructor(private readonly ctx: Contexto, readonly o: Peca, partes?: Parte[]) { this.partes = partes ?? parts(ctx, o); }
+
+  acha(re: RegExp): Parte[] { return this.partes.filter(p => re.test(`${p.k}:${p.name ?? ''}`)); }
+  cortes(re: RegExp): string[] { return cortesDasPartes(this.acha(re), this.ctx.cfg.tt); }
+
+  passo(entra: RegExp | null, d: Dados): void {
+    const novas = entra ? this.acha(entra).filter(p => !this.antes.includes(p)) : [];
+    this.passos.push({ ...d, materiais: d.materiais ?? [], ferramentas: d.ferramentas ?? [], vista: { antes: this.antes, novas } });
+    this.antes = [...this.antes, ...novas];
+  }
+}
+
+export function passosDaPeca(ctx: Contexto, o: Peca): PassoDaMontagem[] {
+  const c = ctx.cfg, tabuaEmCaibro = `4,5 × ${Math.max(40, Math.round((c.tt * 10 + 25) / 10) * 10)} mm`, caibroEmCaibro = `5 × ${Math.round((c.cs * 10 + 30) / 10) * 10} mm`;
+  const chip = (n: number, bitola: string, uso: string): string => `Parafuso chipboard cabeça chata de ${bitola}: ${Math.ceil(n)}, ${uso}`;
+  const MARCENARIA = ['Parafusadeira', 'Broca de 3 mm para madeira', 'Esquadro', 'Trena'], id = porId(ctx, o.apoio), local = id ? `em cima de ${id.name}` : 'no lugar final';
+  const R = new Receita(ctx, o, o.type === 'cano' ? trechosDoCano(ctx, o) : undefined);
+
+  const preparar = (re: RegExp): void => R.passo(null, {
+    id: 'cortar', titulo: 'Corte, lixe e proteja a madeira',
+    fazer: ['Marque cada corte com o esquadro e confira a medida duas vezes antes de serrar.', 'Escreva o nome em cada peça com lápis.', 'Lixe as arestas e passe duas demãos de stain por fora. Deixe sem produto o lado que encosta na terra.'],
+    materiais: [...R.cortes(re), 'Lixa para madeira grão 120', 'Stain impregnante para madeira'], ferramentas: ['Serra circular ou serrote', 'Esquadro', 'Trena', 'Lápis', 'Pincel'],
+    espera: 'a secagem do stain que a embalagem manda', cuidado: 'Use óculos e máscara PFF2 para serrar e lixar.',
+  });
+  const dobradicas = (): void => {
+    const n = R.acha(/^metal:Dobradiça/).length;
+    if (n) R.passo(/^metal:/, { id: 'dobradicas', titulo: 'Coloque as dobradiças', fazer: ['Marque a posição com a peça fechada e as bordas alinhadas.', 'Fure o guia, parafuse um lado, confira se abre livre e só então parafuse o outro.'], materiais: [`Dobradiça de aço inox ou zincada: ${n}`, `Parafuso de 3,5 × 16 mm: ${n * 6}`], ferramentas: ['Parafusadeira', 'Broca de 2 mm para madeira'] });
+  };
+  const rodizios = (): void => {
+    const n = R.acha(/^roda:/).length, r = RODS[o.rod];
+    if (!n || !r) return;
+    R.passo(/^(roda|rodap|tartbase):/, r.base
+      ? { id: 'rodizios', titulo: 'Ponha em cima do carrinho', fazer: ['Trave ou calce as rodas.', 'Centralize a peça vazia no carrinho e só depois encha.'], materiais: [r.buy] }
+      : { id: 'rodizios', titulo: 'Coloque os rodízios', fazer: ['Vire a peça de cabeça para baixo em cima de um pano.', 'Marque os furos com a placa do rodízio, perto dos cantos, em cima da madeira grossa.', 'Fure o guia e parafuse. Desvire com ajuda e teste as travas.'], materiais: [`${r.buy}: ${n}`, `Parafuso sextavado soberbo de 6 × 40 mm com arruela: ${n * 4}`], ferramentas: ['Parafusadeira', 'Broca de 4 mm para madeira', 'Chave de 10 mm'] });
+  };
+  const conferir = (texto: string[], materiais: string[] = []): void => R.passo(null, { id: 'conferir', titulo: 'Leve ao lugar e confira', fazer: [`Coloque ${local} e confira o nível nos dois sentidos.`, ...texto], materiais: ['Calços de madeira ou borracha', ...materiais], ferramentas: ['Régua de nível'] });
+
+  switch (o.type) {
+    case 'caixa': {
+      const an = andaresDoCanteiro(ctx, o), madeira = /^(tabua|caibro):/;
+      preparar(madeira);
+      const cruz = R.acha(/:Caibro por baixo/).length * R.acha(/:Fundo/).length;
+      if (R.acha(/:(Caibro por baixo|Fundo)/).length) R.passo(/:(Caibro por baixo|Fundo)/, {
+        id: 'fundo', titulo: 'Monte o fundo', fazer: ['Deite os caibros no chão, em esquadro, com a mesma distância entre eles.', 'Ponha as tábuas do fundo por cima, com 3 a 5 mm de folga entre elas para a água sair.', 'Fure o guia e ponha 2 parafusos em cada encontro de tábua com caibro.'],
+        materiais: [...R.cortes(/:(Caibro por baixo|Fundo)/), ...(cruz ? [chip(cruz * 2, tabuaEmCaibro, 'da tábua no caibro')] : [])], ferramentas: MARCENARIA,
+      });
+      const lat = R.acha(/:Lateral/).length, sar = R.acha(/:Sarrafo de canto/).length;
+      R.passo(/:(Lateral|Sarrafo de canto)/, {
+        id: 'laterais', titulo: 'Monte as laterais', fazer: [...(sar ? ['Junte as tábuas de cada lado com os sarrafos dos cantos, por dentro.'] : ['Encoste as laterais curtas entre as compridas.']), 'Levante as laterais em volta do fundo e confira os cantos com o esquadro.', 'Parafuse os cantos de cima para baixo e depois o fundo nas laterais, a cada 25 cm.'],
+        materiais: [...R.cortes(/:(Lateral|Sarrafo de canto)/), chip(lat * 4 + sar * 4 + (o.fundo ? 2 * (o.L + o.W) / 25 : 0), tabuaEmCaibro, 'nos cantos, nos sarrafos e no fundo'), 'Cantoneira de aço zincado de 5 cm: 8, para reforçar os cantos'], ferramentas: [...MARCENARIA, 'Sargento (grampo)'],
+      });
+      if (an.n) {
+        const est = R.acha(/:Estaca/).length;
+        R.passo(/:Estaca/, { id: 'estacas', titulo: 'Levante as estacas', fazer: ['Ponha as estacas por dentro, em pé em cima dos caibros de baixo.', 'Prenda provisoriamente com um grampo, confira o prumo e aperte.'], materiais: [...R.cortes(/:Estaca/), `Parafuso francês de 8 × 100 mm com porca e arruela: ${est * 2}`], ferramentas: [...MARCENARIA, 'Broca de 8 mm para madeira', 'Régua de nível', 'Chave de 13 mm'] });
+        for (let k = 1; k <= an.n; k++) {
+          const re = new RegExp(`( do andar ${k}$)`), tr = R.acha(new RegExp(`^caibro:Travessa.* do andar ${k}$`)).length, tp = R.acha(new RegExp(`:Tampo do andar ${k}$`)).length;
+          R.passo(re, { id: 'andar' + k, titulo: `Monte o andar ${k}`, fazer: [`Marque nas estacas a altura do andar, ${fmt(an.tampos[k - 1])} cm do chão até o tampo.`, 'Parafuse as travessas entre as estacas, em nível.', 'Deite as tábuas do tampo por cima e parafuse.', ...(an.furo ? ['Faça o furo de drenagem de 25 mm e prenda as duas pingadeiras embaixo, uma de cada lado.'] : [])],
+            materiais: [...R.cortes(re), chip(tr * 4, caibroEmCaibro, 'nas travessas'), chip(tp * (an.meio ? 6 : 4), tabuaEmCaibro, 'no tampo')], ferramentas: [...MARCENARIA, 'Régua de nível', ...(an.furo ? ['Serra-copo de 25 mm'] : [])] });
+        }
+        if (an.trava) R.passo(/:Travamento em X/, { id: 'trava', titulo: 'Trave em X', fazer: ['Cruze as duas peças por trás das estacas.', 'Com a estrutura no prumo, parafuse as pontas e o meio do X.'], materiais: [...R.cortes(/:Travamento em X/), chip(10, caibroEmCaibro, 'nas pontas e no meio')], ferramentas: MARCENARIA });
+      }
+      if (R.acha(/:Tampa/).length) R.passo(/:Tampa/, { id: 'tampa', titulo: 'Monte a tampa', fazer: ['Junte as tábuas da tampa com duas ripas por baixo.', 'Confira se ela fecha sem raspar.'], materiais: R.cortes(/:Tampa/), ferramentas: MARCENARIA });
+      dobradicas(); rodizios();
+      conferir(['Se ainda não há saída de água, faça furos de 10 mm no fundo, a cada 20 cm.']);
+      const terra = Math.max(0, (o.L - 2 * c.tt) * (o.W - 2 * c.tt) * (o.H - (o.fundo ? c.tt : 0))) / 1000;
+      R.passo(/^terra:/, { id: 'plantar', titulo: 'Forre, encha e plante', fazer: ['Forre por dentro com lona, grampeie na borda e fure a lona em cima dos furos do fundo.', 'Ponha uns 5 cm de argila expandida e cubra com a manta de drenagem.', 'Complete com o substrato até uns 3 cm da borda, regue e espere assentar.'],
+        materiais: ['Lona plástica grossa ou manta de PEAD', 'Manta geotêxtil (bidim)', `Argila expandida: uns ${fmt((o.L - 2 * c.tt) * (o.W - 2 * c.tt) * 5 / 1000, 0)} L`, `Substrato para horta: até ${fmt(terra, 0)} L`], ferramentas: ['Grampeador de tapeceiro', 'Broca de 10 mm para madeira', 'Pá de jardim'] });
+      break;
+    }
+    case 'bancada': {
+      preparar(/^(tabua|caibro):/);
+      const tr = R.acha(/:Travessa$/).length, tp = R.acha(/:(Tampo|Prateleira)/).length;
+      R.passo(/:(Pé|Travessa)$/, { id: 'quadro', titulo: 'Monte a estrutura', fazer: ['Monte primeiro os dois lados: dois pés e as travessas curtas, deitados no chão.', 'Levante os dois lados e una com as travessas compridas.', 'Meça as duas diagonais do quadro: se forem iguais, está em esquadro. Só então aperte tudo.'], materiais: [...R.cortes(/:(Pé|Travessa)$/), chip(tr * 4, caibroEmCaibro, '2 em cada ponta de travessa'), 'Cantoneira de aço zincado de 5 cm: 8, embaixo do tampo'], ferramentas: [...MARCENARIA, 'Sargento (grampo)'] });
+      if (R.acha(/:Prateleira/).length) R.passo(/:Prateleira/, { id: 'prateleiras', titulo: 'Ponha as prateleiras', fazer: ['Apoie as tábuas em cima das travessas de baixo.', 'Parafuse 2 pontos em cada ponta de tábua.'], materiais: [...R.cortes(/:Prateleira/), chip(R.acha(/:Prateleira/).length * 4, tabuaEmCaibro, 'nas prateleiras')], ferramentas: MARCENARIA });
+      R.passo(/:Tampo/, { id: 'tampo', titulo: 'Feche o tampo', fazer: ['Deite as tábuas do tampo, com 2 a 3 mm entre elas.', 'Comece pelas duas da borda, alinhadas com os pés, e depois encaixe as do meio.', 'Esconda a cabeça dos parafusos, para não arranhar o que ficar em cima.'], materiais: [...R.cortes(/:Tampo/), chip(R.acha(/:Tampo/).length * 6, tabuaEmCaibro, `no tampo (${tp} tábuas na bancada toda)`)], ferramentas: [...MARCENARIA, 'Escareador'] });
+      dobradicas(); rodizios();
+      conferir(['Balance com a mão: se mexer, reaperte e ponha uma cantoneira a mais em cada canto.', 'Ponha o peso aos poucos e veja se o tampo não cede.']);
+      break;
+    }
+    case 'estante': {
+      preparar(/^(tabua|caibro):/);
+      const ap = R.acha(/:Apoio do andar/).length, tb = R.acha(/^tabua:Andar/).length;
+      R.passo(/:(Pé|Apoio do andar)$/, { id: 'lados', titulo: 'Monte os dois lados', fazer: ['Deite dois pés e marque neles a altura de cada andar.', 'Parafuse os apoios entre os pés, em esquadro. Repita no outro lado, conferindo se as marcas batem.'], materiais: [...R.cortes(/:(Pé|Apoio do andar)$/), chip(ap * 4, caibroEmCaibro, '2 em cada ponta de apoio')], ferramentas: MARCENARIA });
+      R.passo(/^tabua:Andar/, { id: 'andares', titulo: 'Una os lados com os andares', fazer: ['Com os lados em pé, parafuse primeiro o andar de baixo e o de cima.', 'Confira o prumo e as diagonais e ponha os andares do meio.'], materiais: [...R.cortes(/^tabua:Andar/), chip(tb * 4, tabuaEmCaibro, '2 em cada ponta de tábua')], ferramentas: [...MARCENARIA, 'Régua de nível'] });
+      dobradicas(); rodizios();
+      conferir(['Prenda na parede pelo andar de cima, para não tombar.'], ['Cantoneira de aço: 2', 'Bucha de nylon de 8 mm com parafuso: 4']);
+      break;
+    }
+    case 'arco': {
+      const h = porId(ctx, o.host)?.name ?? 'o canteiro', ferro = R.acha(/^ferro:/);
+      if (ferro.length) R.passo(/^ferro:/, { id: 'arco', titulo: 'Dobre e prenda o arco', fazer: ['Dobre o vergalhão em volta de um gabarito redondo, aos poucos.', `Prenda as pontas por dentro de ${h}, na mesma altura dos dois lados.`], materiais: [`Vergalhão ou tubo: ${fmt(ferro.reduce((s, p) => s + p.len!, 0) / 100, 1)} m`, 'Abraçadeira tipo U de aço zincado: 4', 'Parafuso de 4 × 25 mm: 8'], ferramentas: ['Arco de serra', 'Parafusadeira', 'Luvas de raspa'] });
+      else { preparar(/^caibro:/); R.passo(/^caibro:/, { id: 'arco', titulo: 'Monte e prenda o arco', fazer: ['Parafuse a travessa em cima dos dois postes, no chão, em esquadro.', `Levante e prenda os postes por dentro de ${h}, no prumo.`], materiais: [chip(4, caibroEmCaibro, 'na travessa'), 'Parafuso francês de 8 × 100 mm com porca e arruela: 4'], ferramentas: [...MARCENARIA, 'Broca de 8 mm para madeira', 'Régua de nível', 'Chave de 13 mm'] }); }
+      const fio = R.acha(/^fio:/);
+      if (fio.length) R.passo(/^fio:/, { id: 'fios', titulo: 'Amarre os fios', fazer: ['Amarre um fio a cada 20 cm, do arco até a borda.', 'Deixe esticado, sem puxar o arco.'], materiais: [`Barbante ou arame encapado: ${fmt(fio.reduce((s, p) => s + p.len!, 0) / 100, 1)} m`], ferramentas: ['Tesoura'] });
+      break;
+    }
+    case 'jardim': {
+      const n = Math.max(1, Math.round(o.n)), pots = R.acha(/^cachep:/).length;
+      if (o.tipo === 'pet') {
+        R.passo(/^caibro:/, { id: 'haste', titulo: 'Prepare a haste', fazer: ['Lixe e pinte a haste.', 'Fixe em pé numa base firme ou na parede.'], materiais: [...R.cortes(/^caibro:/), 'Cantoneira de aço com parafusos: 2'], ferramentas: MARCENARIA });
+        R.passo(/^pet:/, { id: 'garrafas', titulo: 'Encaixe as garrafas', fazer: ['Corte o fundo das garrafas e faça furos de 5 mm na tampa.', 'Encaixe uma na outra, com o gargalo para baixo, e prenda na haste.', 'Abra uma janela na lateral de cada uma, encha de substrato e plante.'], materiais: [`Garrafa PET de 2 L: ${R.acha(/^pet:/).length}`, 'Abraçadeira de nylon: 2 por garrafa', 'Substrato para horta'], ferramentas: ['Estilete', 'Broca de 5 mm'] });
+      } else if (o.tipo === 'pvc') {
+        R.passo(/^ripa:/, { id: 'suportes', titulo: 'Prenda os suportes na parede', fazer: ['Marque a altura de cada fileira, com a régua de nível.', 'Fure a parede, ponha as buchas e parafuse os suportes.'], materiais: ['Ripas verticais: 2', 'Bucha de nylon de 8 mm com parafuso: 6'], ferramentas: ['Furadeira de impacto', 'Broca de 8 mm para concreto', 'Régua de nível'] });
+        R.passo(/^pvcj:/, { id: 'canos', titulo: 'Fure e pendure os canos', fazer: ['Marque uma linha reta no cano e abra um furo a cada 15 cm.', 'Feche as pontas com cap e deixe um furo de 10 mm para a água sair.', 'Prenda os canos com duas abraçadeiras cada.'], materiais: [`Cano de PVC de 100 mm: ${n} de ${fmt(+o.L)} cm`, `Cap de 100 mm: ${n * 2}`, `Abraçadeira de 100 mm: ${n * 2}`], ferramentas: ['Serra-copo de 60 mm', 'Arco de serra', 'Lixa grão 120'] });
+      } else {
+        R.passo(/^ripa:/, { id: 'painel', titulo: 'Monte e prenda o painel', fazer: ['Parafuse as ripas verticais em cima das horizontais, com o mesmo espaço entre elas.', 'Passe stain e espere secar.', 'Prenda na parede em pelo menos 4 pontos.'], materiais: [`Ripas: ${R.acha(/^ripa:/).length}`, 'Parafuso de 3,5 × 30 mm: 2 por encontro', 'Bucha de nylon de 8 mm com parafuso: 4', 'Stain impregnante para madeira'], ferramentas: ['Furadeira de impacto', 'Broca de 8 mm para concreto', 'Parafusadeira', 'Régua de nível'] });
+        if (pots) R.passo(/^cachep:/, { id: 'cachepos', titulo: 'Pendure os cachepôs', fazer: ['Comece pela fileira de baixo.', 'Deixe cada um firme antes de pôr terra.'], materiais: [`Cachepô com gancho: ${pots}`], ferramentas: ['Trena'] });
+      }
+      if (o.tipo === 'ripasc' || o.tipo === 'pvc') R.passo(/^(terra|planta):/, { id: 'plantar', titulo: 'Plante', fazer: ['Ponha argila expandida no fundo e complete com substrato.', 'Regue de cima para baixo e veja por onde a água sai.'], materiais: ['Argila expandida', 'Substrato para horta', 'Mudas'], ferramentas: ['Pá de jardim'] });
+      break;
+    }
+    case 'aquario': {
+      if (temPes(o)) {
+        const i = infoDosPes(ctx, o)!;
+        R.passo(/ da base$/, { id: 'base', titulo: 'Monte a base com pés', fazer: [`${i.perfil.material === 'ferro' ? 'Solde' : 'Parafuse'} as vigas, as travessas e os pés, em esquadro.`, 'Confira o nível nos dois sentidos e corrija nos calços.'], materiais: [...R.cortes(/ da base$/), i.perfil.material === 'ferro' ? 'Primer anticorrosivo (zarcão) e esmalte sintético' : 'Parafuso sextavado soberbo de 8 × 120 mm com arruela: 2 por encontro'], ferramentas: ['Trena', 'Esquadro', 'Régua de nível', i.perfil.material === 'ferro' ? 'Máquina de solda e esmerilhadeira' : 'Parafusadeira'], cuidado: 'Os cálculos da base são estimativas. Teste com peso antes de encher.' });
+      }
+      rodizios();
+      R.passo(/^(vidro):/, { id: 'apoiar', titulo: 'Apoie o aquário vazio', fazer: [`Coloque ${local}, longe do sol direto.`, 'Ponha a manta por baixo do vidro todo. Nenhum pedaço do fundo pode ficar no ar.', 'Confira o nível: desnível força o vidro.'], materiais: ['Manta de EVA ou isopor de 1 cm, do tamanho do fundo'], ferramentas: ['Régua de nível'], cuidado: 'Nunca carregue o aquário com água.' });
+      R.passo(/^agua:/, { id: 'encher', titulo: 'Encha e teste', fazer: [`Encha até a metade, espere 1 hora e complete (uns ${fmt(vol(o), 0)} L).`, 'Olhe as colagens de silicone por 24 horas.', `Ligue o filtro ou a bomba, de pelo menos ${fmt(minFlow(o), 0)} L/h.`, 'Só ponha peixes quando amônia e nitrito derem zero.'], materiais: ['Condicionador que tira o cloro', 'Teste de pH, amônia e nitrito'], ferramentas: ['Balde limpo, sem sabão'], espera: 'umas 4 semanas para o filtro maturar' });
+      break;
+    }
+    case 'caixad': case 'tambor': {
+      const f = o.type === 'tambor' ? o.func : '', de = ctx.objs.filter(x => x.type === 'cano' && x.de === o.id), para = ctx.objs.filter(x => x.type === 'cano' && x.para === o.id);
+      rodizios();
+      R.passo(/^(tambor|caixad):/, { id: 'posicionar', titulo: 'Lave e posicione', fazer: ['Use recipiente de origem alimentar. Nunca um que guardou produto químico.', 'Lave com água e escova, sem sabão, e enxágue bem.', `Coloque ${local}, em nível: cheio, ele leva uns ${fmt(vol(o), 0)} L, ou ${fmt(vol(o), 0)} kg só de água.`], materiais: [`${o.type === 'tambor' ? 'Tambor (bombona) de polietileno' : "Caixa d'água de polietileno"} de ${fmt(vol(o), 0)} L`], ferramentas: ['Escova', 'Régua de nível'] });
+      if (de.length + para.length) R.passo(null, { id: 'furar', titulo: 'Fure e coloque as flanges', fazer: [...de.map(x => `Saída de "${x.name}": ${x.saida === 'topo' ? 'fure perto da borda, uns 10 cm abaixo dela, para o nível se manter' : 'fure perto do fundo'}.`), ...para.map(x => `Chegada de "${x.name}": ${f === 'decant' ? 'leve o cano até o meio do tambor, para a sujeira descer' : 'por cima, com o cano solto da parede'}.`), 'Tire a rebarba, ponha a vedação por dentro e aperte a flange à mão mais meia volta.'],
+        materiais: [...de.map(x => `Flange (adaptador com anel de vedação) de ${x.dm} mm: 1`), 'Fita veda-rosca'], ferramentas: ['Furadeira', ...new Set(de.map(x => `Serra-copo do diâmetro da flange de ${x.dm} mm`)), 'Lixa fina'], cuidado: 'Confira o diâmetro do furo na embalagem da flange antes de cortar.' });
+      if (f === 'filtro') R.passo(null, { id: 'midia', titulo: 'Coloque a mídia do filtro', fazer: ['Ponha uma tela ou grade no fundo, para a sujeira não entupir a saída.', 'Encha com a mídia lavada e complete com água.', 'Mantenha a água sempre passando: é ali que vivem as bactérias.'], materiais: ['Mídia biológica: argila expandida, brita ou bioballs', 'Tela plástica'], ferramentas: ['Balde'] });
+      if (f === 'decant') R.passo(null, { id: 'decantador', titulo: 'Prepare a limpeza do decantador', fazer: ['Ponha um registro de descarga no fundo.', 'Abra por alguns segundos toda semana para sair a sujeira.'], materiais: ['Registro esfera de PVC com flange: 1'], ferramentas: ['Chave ajustável'] });
+      R.passo(null, { id: 'testar', titulo: 'Encha e teste', fazer: ['Encha aos poucos e procure vazamento em volta de cada flange.', 'Deixe 24 horas cheio antes de ligar o resto.'], materiais: ['Água'], ferramentas: ['Pano seco'], espera: '24 horas' });
+      break;
+    }
+    case 'sementeira':
+      R.passo(/^bandeja:/, { id: 'bandeja', titulo: 'Prepare a bandeja', fazer: ['Lave a bandeja.', 'Fure o fundo ou ponha a flange, conforme a saída da água.', `Coloque ${local}, em nível.`], materiais: ['Bandeja plástica atóxica', 'Flange ou bucha de borracha para o cano'], ferramentas: ['Furadeira', 'Serra-copo', 'Régua de nível'] });
+      R.passo(/^(recheio|agua):/, { id: 'recheio', titulo: 'Coloque o recheio', fazer: ['Lave o recheio até a água sair limpa.', `Espalhe por igual, com ${fmt(+o.camada || 0)} cm de altura, e deixe 3 cm livres até a borda.`, 'Ligue a água devagar e veja se ela não transborda.'], materiais: [o.recheio === 'argila' ? 'Argila expandida' : o.recheio === 'pedras' ? 'Pedra ou brita lavada, que não solte pó' : o.recheio === 'la' ? 'Lã acrílica (perlon) para filtro' : 'Só água, sem recheio'], ferramentas: ['Balde', 'Peneira'] });
+      break;
+    case 'cano': passosDoCano(ctx, o, R); break;
+    case 'bomba': {
+      const p = pumpOf(o.vz);
+      R.passo(null, { id: 'bomba', titulo: 'Instale a bomba', fazer: [`Ponha a bomba no fundo de ${porId(ctx, o.em)?.name ?? 'o recipiente'}, sempre coberta de água.`, 'Encaixe a mangueira ou o cano na saída e aperte a abraçadeira.', 'Faça uma alça no fio abaixo da tomada, para a água pingar antes de chegar nela.', 'Ligue e confira se a água chega ao outro lado.'], materiais: [`Bomba submersível de ${p[0]} L/h, que sobe ${fmt(p[1])} m`, 'Mangueira ou adaptador da bomba para o cano', 'Abraçadeira de rosca sem fim de aço inox: 1'], ferramentas: ['Chave de fenda'], cuidado: 'Use tomada com DR (dispositivo diferencial residual) e tire da tomada antes de pôr a mão na água. Bomba a seco queima.' });
+      break;
+    }
+    case 'chuveiro': {
+      const cano = porId(ctx, o.cano)?.name ?? 'cano';
+      if (o.forma === 'furado') { const f = furInfo(ctx, o); R.passo(null, { id: 'furar', titulo: 'Fure o cano e monte', fazer: [`Corte o cano com ${fmt(f.L, 0)} cm e risque uma linha reta nele.`, `Faça furos de ${+o.furo || 3} mm a cada ${+o.esp || 10} cm.`, `Ligue a "${cano}" com o tê e feche as pontas.`, 'Teste com os furos para baixo.'], materiais: [`Cano de PVC de ${f.dm} mm: ${fmt(f.L, 0)} cm`, `Tê de ${f.dm} mm: 1`, `Cap de ${f.dm} mm: 2`, 'Adesivo plástico para PVC'], ferramentas: ['Arco de serra', 'Furadeira', `Broca de ${+o.furo || 3} mm`] }); }
+      else R.passo(null, { id: 'crivo', titulo: 'Coloque o chuveiro', fazer: [`Passe veda-rosca e rosqueie o crivo na ponta de "${cano}".`, 'Prenda o cano perto da ponta, para não balançar.', 'Ligue a água e ajuste a altura.'], materiais: [`Chuveiro (crivo) de ${+o.diam || 15} cm: 1`, 'Adaptador soldável com rosca: 1', 'Fita veda-rosca'], ferramentas: ['Chave ajustável'] });
+      break;
+    }
+    case 'timer':
+      R.passo(null, { id: 'timer', titulo: 'Programe o timer', fazer: [`Ajuste para ligar a cada ${+o.cada || 60} min, por ${+o.dura || 0} min.`, 'Ligue a bomba ou a válvula nele.', 'Acompanhe dois ciclos inteiros antes de deixar sozinho.'], materiais: ['Timer cíclico digital de tomada: 1'], ferramentas: ['Relógio'], cuidado: 'Fixe acima do nível da água e longe de respingos.' });
+      break;
+    case 'luz':
+      R.passo(null, { id: 'luz', titulo: 'Instale a luz', fazer: [`Fixe ${o.fix === 'parede' ? 'na parede, com bucha' : o.fix === 'andar' ? 'embaixo do andar, longe do furo de drenagem' : o.fix === 'estaca' ? 'na estaca, com o fio descendo por ela' : 'no teto, com gancho e corda regulável'}.`, 'Passe o fio preso, com uma alça abaixo da tomada para a água pingar.', 'Comece com 12 horas por dia e afaste se as folhas queimarem.'], materiais: [`Luminária de LED para plantas de ${o.W} W: 1`, 'Bucha com gancho ou parafuso: 2', 'Cabo com tomada e prensa-fios'], ferramentas: ['Furadeira', 'Broca de 8 mm', 'Trena'], cuidado: 'Desligue o disjuntor para mexer nos fios e use luminária própria para lugar úmido (IP65).' });
+      break;
+    case 'janela':
+      R.passo(null, { id: 'vao', titulo: 'Prepare o vão', fazer: [`Confira o vão: ${fmt(+o.L)} × ${fmt(+o.H)} cm, mais 1 a 1,5 cm de folga em volta.`, 'Limpe, nivele o peitoril e deixe uma leve queda para fora.'], materiais: ['Argamassa para acertar o vão'], ferramentas: ['Trena', 'Régua de nível', 'Colher de pedreiro'], cuidado: 'Abrir vão em parede precisa de verga e de um profissional: a parede pode ser estrutural.' });
+      R.passo(/^(jmold|vidro):/, { id: 'fixar', titulo: 'Fixe a janela', fazer: ['Calce o marco no vão e confira prumo, nível e diagonais.', 'Parafuse nas laterais e preencha a folga com espuma.', 'Depois de seca, corte a sobra e vede por fora com silicone.'], materiais: ['Janela pronta com marco', 'Bucha de nylon de 8 mm com parafuso: 6', 'Espuma expansiva de poliuretano', 'Silicone neutro'], ferramentas: ['Furadeira de impacto', 'Broca de 8 mm para concreto', 'Régua de nível', 'Estilete'], espera: 'a cura da espuma, conforme a embalagem' });
+      if (R.acha(/^grade:/).length) R.passo(/^grade:/, { id: 'grade', titulo: 'Prenda a grade', fazer: ['Apoie a grade e marque os furos.', 'Fixe com chumbador e confira se está firme.'], materiais: ['Grade pronta', 'Chumbador de 8 mm: 4'], ferramentas: ['Furadeira de impacto', 'Chave de 13 mm'] });
+      break;
+    case 'isopor': {
+      const n = R.acha(/^isopor:/).length;
+      R.passo(null, { id: 'preparar', titulo: 'Prepare a superfície', fazer: ['Limpe a poeira e conserte mofo e infiltração antes de cobrir.', 'Risque uma linha de nível para a primeira fileira.'], materiais: ['Pano úmido', 'Lixa grossa'], ferramentas: ['Régua de nível', 'Escova'] });
+      R.passo(/^isopor:/, { id: 'colar', titulo: 'Corte e cole as placas', fazer: ['Corte com o estilete novo, em várias passadas leves.', 'Passe a cola em pontos, encoste a placa e segure por alguns segundos.', ...(flat(o) && o.parede === 'teto' ? ['No teto, reforce com bucha e arruela larga.'] : []), 'Feche as emendas com fita.'], materiais: [`Placa de EPS (isopor) de ${o.e} cm: ${n} partes`, 'Cola própria para isopor, sem solvente', 'Fita aluminizada ou adesiva larga'], ferramentas: ['Estilete', 'Régua metálica'], cuidado: 'Isopor pega fogo fácil: mantenha longe de lâmpada quente e tomada.' });
+      break;
+    }
+    case 'vaso':
+      R.passo(/^(vaso):/, { id: 'vaso', titulo: 'Prepare o vaso', fazer: ['Confira se o fundo tem furos. Se não, faça 4 de 10 mm.', 'Ponha 3 cm de argila expandida e cubra com a manta.'], materiais: [o.formato === 'pet' ? 'Garrafa PET de 2 L' : 'Vaso', 'Argila expandida', 'Manta geotêxtil (bidim)'], ferramentas: ['Furadeira', 'Broca de 10 mm'] });
+      R.passo(/^terra:/, { id: 'plantar', titulo: 'Plante', fazer: ['Encha com o substrato até 2 cm da borda.', 'Plante, regue até a água sair por baixo e coloque no lugar.'], materiais: [`Substrato: uns ${fmt(litrosDoVaso(o), 1)} L`, 'Muda'], ferramentas: ['Pá de jardim'] });
+      break;
+    case 'suspenso':
+      R.passo(/^suspenso:/, { id: 'pendurar', titulo: 'Fixe e pendure', fazer: [`Fure ${o.fix === 'parede' ? 'a parede e fixe a mão francesa' : 'a laje e fixe o gancho'}, com bucha do tamanho certo.`, 'Puxe com força para testar antes de pendurar.', 'Pendure o vaso já plantado e regado, que é o peso máximo.'], materiais: [o.fix === 'parede' ? 'Mão francesa: 1' : 'Gancho de teto com corda ou corrente: 1', 'Bucha de nylon de 8 mm com parafuso: 2'], ferramentas: ['Furadeira de impacto', 'Broca de 8 mm para concreto'], cuidado: 'Em forro de gesso, fixe na laje ou no perfil metálico, nunca só na placa.' });
+      break;
+  }
+  return R.passos;
+}
+
+/** Trechos do cano como barras, em coordenadas do cômodo, para o desenho do passo. */
+function trechosDoCano(ctx: Contexto, o: Peca): Parte[] {
+  const r = route(ctx, o), e = Math.max(2, (+o.dm || 25) / 10);
+  return r ? r.segs.map(([a, b]) => ({ k: 'cano', name: 'Trecho', len: Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), size: [0, 1, 2].map(i => Math.abs(b[i] - a[i]) + e), pos: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2] })) : [];
+}
+
+function passosDoCano(ctx: Contexto, o: Peca, R: Receita): void {
+  const r = route(ctx, o), de = porId(ctx, o.de)?.name, para = porId(ctx, o.para)?.name;
+  if (!r) { R.passo(null, { id: 'ligar', titulo: 'Escolha a saída e a chegada', fazer: ['Este cano ainda não tem as duas pontas. No editor, escolha de onde ele sai e onde chega.', 'Depois volte aqui para ver os cortes.'] }); return; }
+  const trechos = R.acha(/^cano:/).map(p => p.len!).filter(l => l > 0.5), luvas = trechos.reduce((s, l) => s + Math.max(0, Math.ceil(l / ctx.cfg.pb) - 1), 0);
+  R.passo(null, { id: 'cortar', titulo: 'Corte os trechos', fazer: ['Marque a medida e corte reto.', 'Tire a rebarba e lixe as pontas por fora, até perder o brilho.', 'Os comprimentos são de centro a centro da curva: desconte o encaixe do joelho.'], materiais: trechos.map((l, i) => `Trecho ${i + 1}: cano de PVC soldável de ${o.dm} mm com ${fmt(l, 0)} cm`), ferramentas: ['Arco de serra ou tesoura para PVC', 'Lixa grão 100', 'Trena'] });
+  R.passo(/^cano:/, { id: 'montar', titulo: 'Monte a seco e depois cole', fazer: [`Monte sem cola, de "${de}" até "${para}", e marque a posição de cada joelho com um risco.`, 'Desmonte, limpe as pontas e passe adesivo no cano e no encaixe.', 'Encaixe até o risco e segure por 30 segundos.', ...(r.needPump ? [] : ['Deixe uma leve queda no sentido da água, de uns 2 cm por metro.'])], materiais: [`Joelho de 90° de ${o.dm} mm: ${r.elbows}`, ...(luvas ? [`Luva de emenda de ${o.dm} mm: ${luvas}`] : []), 'Adesivo plástico para PVC', 'Solução limpadora'], ferramentas: ['Pincel do adesivo', 'Pano', 'Lápis'], espera: 'o prazo da embalagem do adesivo antes de passar água', cuidado: 'Trabalhe com a janela aberta: o adesivo solta vapor forte.' });
+  R.passo(null, { id: 'fixar', titulo: 'Fixe e teste', fazer: ['Prenda na parede ou na estrutura a cada 80 cm, para o cano não pesar na flange.', r.needPump ? 'Ligue a bomba e procure vazamento em cada junta.' : 'Solte a água aos poucos e procure vazamento em cada junta.', 'Enxágue por alguns minutos antes de ligar aos peixes.'], materiais: [`Abraçadeira para cano de ${o.dm} mm: ${Math.max(2, Math.ceil(r.len / 80))}`, `Bucha de nylon de 6 mm com parafuso: ${Math.max(2, Math.ceil(r.len / 80))}`], ferramentas: ['Furadeira', 'Broca de 6 mm', 'Régua de nível'] });
+}

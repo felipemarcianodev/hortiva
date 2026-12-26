@@ -1,5 +1,6 @@
 import { ALLOW, ANDARES_PADRAO, FURO, MAX_ANDARES, RODS, ROT, VASO_PET } from './constantes';
 import { centrosDoBloco, medidasDoTanque } from './tanque';
+import { alturaDosPes, temPes } from './pes';
 import type { Caixa3D, Contexto, Nivel, Peca } from './tipos';
 
 /** Busca uma peça pelo id (a primeira, como o `find` do protótipo). */
@@ -8,8 +9,8 @@ export const porId = (ctx: Contexto, id: any): Peca | undefined => ctx.objs.find
 export const flat = (o: Peca): boolean => o.parede === 'teto' || o.parede === 'chao';
 /** Jardim vertical preso na parede (todo jardim que não é torre de PET). */
 export const jw = (o: Peca): boolean => o.type === 'jardim' && o.tipo !== 'pet';
-/** Altura que os rodízios acrescentam. */
-export const rodH = (o: Peca): number => (ROT.includes(o.type) && !jw(o) && RODS[o.rod] ? RODS[o.rod].h : 0);
+/** Altura que os rodízios ou os pés acrescentam. */
+export const rodH = (o: Peca): number => temPes(o) ? alturaDosPes(o) : (ROT.includes(o.type) && !jw(o) && RODS[o.rod] ? RODS[o.rod].h : 0);
 
 export function furInfo(ctx: Contexto, o: Peca): { L: number; auto?: number; ax: string; dm: number } {
   const pp = porId(ctx, o.cano), bb = pp && porId(ctx, pp.para);

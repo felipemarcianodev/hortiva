@@ -1,6 +1,7 @@
 import { MADEIRA_TAMPO, PUMPS, RODS, VASO_MAT, VASO_PET } from './constantes';
-import { andaresDoCanteiro, levels, lvIdx, medidasDoVaso } from './geometria';
-import { parts } from './partes';
+import { andaresDoCanteiro, box, levels, lvIdx, medidasDoVaso, porId } from './geometria';
+import { cargaNosPes, parts } from './partes';
+import { arranjoDosPes, BALANCO, capacidadeDosPes, paresDePes, perfilDosPes, temPes, type ArranjoDosPes, type PerfilDosPes } from './pes';
 import { aguaRetida, pesoDaSementeira } from './sementeira';
 import { litrosUteis, pesoDoTanqueVazio } from './tanque';
 import type { Barra, CargaDoAndar, Contexto, Corte, InfoRodizio, Nivel, Peca } from './tipos';
@@ -41,7 +42,7 @@ export function pesoDoVasoVazio(o: Peca): number {
 
 export function pesoProprio(ctx: Contexto, o: Peca): number {
   let kg = 0;
-  try { parts(ctx, o).forEach(p => { if (p.k === 'tabua' || p.k === 'caibro') kg += p.size![0] * p.size![1] * p.size![2] * 0.00055; }); } catch { /* como no protótipo */ }
+  try { parts(ctx, o).forEach(p => { if (p.k === 'tabua' || p.k === 'caibro') kg += p.size![0] * p.size![1] * p.size![2] * 0.00055; else if (p.k === 'metalon') { const q = perfilDosPes(o); kg += (q.a ** 2 - q.b ** 2) * p.len! * 0.00785; } }); } catch { /* como no protótipo */ }
   const T = ctx.cfg.tt;
   if (o.type === 'caixa') kg += Math.max(0, (o.L - 2 * T) * (o.W - 2 * T) * (o.H - (o.fundo ? T : 0))) / 1000 * 1.3;
   if (o.type === 'vaso') kg += litrosDoVaso(o) * 1.3 + pesoDoVasoVazio(o);
@@ -64,7 +65,7 @@ export function peso(ctx: Contexto, o: Peca, d = 0): number {
 
 export function rodInfo(ctx: Contexto, o: Peca): InfoRodizio | null {
   const r = RODS[o.rod];
-  if (!r) return null;
+  if (!r || temPes(o)) return null;
   const kg = peso(ctx, o), n = r.base ? 1 : Math.max(3, +o.nrod || 4), per = r.base ? kg : kg / Math.max(1, n - 1);
   return { r, kg, n, per, ok: per <= r.kg };
 }
@@ -120,4 +121,32 @@ export function cargasDosNiveis(ctx: Contexto, o: Peca): Array<{ nivel: Nivel; k
     const pecas = ctx.objs.filter(x => x.apoio === o.id && x !== o && lvIdx(ctx, x, o) === i), kg = pecas.reduce((s, x) => s + peso(ctx, x), 0);
     return { nivel, kg, capacidade, ok: kg <= capacidade, pecas };
   });
+}
+
+/** Base com pés: o arranjo, o perfil, a carga em cima e o que ela aguenta (estimativa). */
+export function infoDosPes(ctx: Contexto, o: Peca): { arranjo: ArranjoDosPes; perfil: PerfilDosPes; kg: number; capacidade: number; ok: boolean } | null {
+  if (!temPes(o)) return null;
+  const pares = paresDePes(o, cargaNosPes(o)), kg = peso(ctx, o), capacidade = capacidadeDosPes(o, pares);
+  return { arranjo: arranjoDosPes(o, pares), perfil: perfilDosPes(o), kg, capacidade, ok: kg <= capacidade };
+}
+
+export interface SobraNoApoio {
+  apoio: Peca;
+  /** Quanto a peça passa da peça de baixo em cada lado, em cm (0 = não passa). */
+  esq: number; dir: number; tras: number; frente: number;
+  /** Maior sobra aceita em cada lado e menor apoio, no comprimento (x) e na profundidade (z) do cômodo. */
+  limiteX: number; limiteZ: number; minimoX: number; minimoZ: number;
+  ok: boolean;
+}
+/** Sobra de uma peça para fora da bancada, da estante ou do canteiro onde ela está. O aquário de vidro não pode sobrar. */
+export function sobraNoApoio(ctx: Contexto, o: Peca): SobraNoApoio | null {
+  const s = o.apoio ? porId(ctx, o.apoio) : undefined;
+  if (!s || !['bancada', 'estante', 'caixa'].includes(s.type)) return null;
+  const A = box(ctx, o), B = box(ctx, s), f = o.type === 'aquario' ? 0 : BALANCO, fora = (v: number): number => Math.max(0, Math.round(v * 10) / 10);
+  const esq = fora(B.x0 - A.x0), dir = fora(A.x0 + A.w - B.x0 - B.w), tras = fora(B.z0 - A.z0), frente = fora(A.z0 + A.d - B.z0 - B.d);
+  const limiteX = A.w * f, limiteZ = A.d * f;
+  return {
+    apoio: s, esq, dir, tras, frente, limiteX, limiteZ, minimoX: A.w - 2 * limiteX, minimoZ: A.d - 2 * limiteZ,
+    ok: Math.max(esq, dir) <= limiteX + 0.05 && Math.max(tras, frente) <= limiteZ + 0.05,
+  };
 }

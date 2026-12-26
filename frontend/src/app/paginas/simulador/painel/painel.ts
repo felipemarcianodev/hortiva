@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, effect, inject, signal } from '@angular/core';
 import { STATUS, TYPES, type Aviso } from '../../../../dominio';
+import { ListaMontagemComponent } from '../montagem/lista-montagem';
 import { type AbaDoPainel, ProjetoStore } from '../../../nucleo/servicos/projeto.store';
 import { AvisoConflitoComponent } from './aviso-conflito';
 import { ConfigComodoComponent } from './config-comodo';
@@ -17,7 +18,7 @@ const semAcento = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '
 /** Painel lateral: abas Peças, Cômodo e Material, desfazer e refazer, lista de peças, avisos e projeto em texto. */
 @Component({
   selector: 'app-painel',
-  imports: [AvisoConflitoComponent, ConfigComodoComponent, EditorPecaComponent, ProjetosServidorComponent, ResultadosComponent, VersoesProjetoComponent],
+  imports: [AvisoConflitoComponent, ConfigComodoComponent, EditorPecaComponent, ListaMontagemComponent, ProjetosServidorComponent, ResultadosComponent, VersoesProjetoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './painel.html',
 })
@@ -41,7 +42,7 @@ export class PainelComponent {
   }
 
   protected readonly abas: Array<{ id: AbaDoPainel; rotulo: string }> = [
-    { id: 'pecas', rotulo: 'Peças' }, { id: 'comodo', rotulo: 'Cômodo' }, { id: 'mat', rotulo: 'Material' },
+    { id: 'pecas', rotulo: 'Peças' }, { id: 'comodo', rotulo: 'Cômodo' }, { id: 'mat', rotulo: 'Material' }, { id: 'montar', rotulo: 'Montar' },
   ];
 
   protected readonly grupos: GrupoDeBotoes[] = [

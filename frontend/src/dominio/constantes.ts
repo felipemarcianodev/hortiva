@@ -1,3 +1,4 @@
+import { COM_PES, PES_FERRO, PES_MADEIRA } from './pes';
 import type { Config, Peca, TipoPeca } from './tipos';
 
 /** Tambores: [litros, diâmetro, altura]. */
@@ -170,6 +171,16 @@ ROT.forEach(t => {
     );
   }
 });
+
+// Pés de madeira ou de ferro (Hortiva).
+COM_PES.forEach(t => FIELDS[t].push(
+  ['pe','Pés','sel',[['','Sem pés'],['madeira','Pés de madeira'],['ferro','Pés de ferro (metalon)']]],
+  ['peh','Altura dos pés (cm)','num'],
+  ['pesm','Madeira dos pés','sel',Object.entries(PES_MADEIRA).map(([k,v])=>[k,v.rotulo])],
+  ['pesf','Ferro dos pés','sel',Object.entries(PES_FERRO).map(([k,v])=>[k,v.rotulo])],
+  ['pen','Quantidade de pés','sel',[['','Automática, pelo peso'],['4','4'],['6','6'],['8','8'],['10','10'],['12','12']]],
+  ['perec','Da ponta até o pé (cm)','numo'],
+));
 
 export const CFG: Array<[string, string]> = [['rw','Cômodo: comprimento (cm)'],['rd','Cômodo: profundidade (cm)'],['rh','Cômodo: pé-direito (cm)'],['th','Tábua: comprimento (cm)'],['tw','Tábua: largura (cm)'],['tt','Tábua: espessura (cm)'],['ch','Caibro: comprimento (cm)'],['cs','Caibro: seção (cm)'],['pb','Cano: barra (cm)'],['ipw','Isopor: largura da placa (cm)'],['iph','Isopor: altura da placa (cm)'],['kerf','Corte da serra (mm)']];
 

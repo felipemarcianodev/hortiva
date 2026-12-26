@@ -1,6 +1,6 @@
 # Plano: tanque de cimento, sementeiras como filtro e água em movimento
 
-> **EXECUTADO** em 24/12/2026 (fases 0 a 4). Pendências no fim da Fase 4.
+> **EXECUTADO** em 24/12/2026 (fases 0 a 4) e em 26/12/2026 (Fase 5). Pendências no fim.
 
 > Pedido do Felipe em 24/12/2026, aprovado no mesmo dia para execução até a última fase. Funcionalidade nova, que **não existe no protótipo**: cada diferença em relação ao `docs/referencia/simulador.html` está registrada aqui como decisão do dono.
 > Execução fase a fase com a skill `executar-plano-faseado`. Portões em cada fase: `npm run build`, `ng test` com o piso de 90% em `src/dominio`, gabaritos sem divergência e `tsc` dos E2E limpo. O backend não muda, porque não valida os tipos de peça.
@@ -91,8 +91,23 @@
 > - **Peixes:** um a cada 15 L, de 1 a 8, ou o número do campo "Peixes na animação" (até 40). É escolha visual, não cálculo de lotação.
 > - **Estado da água:** com a animação ligada, uma linha acima dos botões diz se a água corre ou por que está parada.
 
+### Fase 5: pés, bancada e passo a passo da montagem
+
+- [x] Pés de madeira ou de metalon no tanque e no aquário, com altura, perfil, quantidade e recuo.
+- [x] Tanque que passa da borda da bancada, com o máximo de cada lado e o apoio mínimo.
+- [x] Aba "Montar" e botão "Como montar" em todas as peças, com desenho, material, ferramentas e andamento.
+
+> **Feita em 26/12/2026**, a pedido do Felipe. Não existe no protótipo.
+>
+> - **Campos novos no JSON:** `pe`, `peh`, `pesm`, `pesf`, `pen` e `perec` (pés) e `mont` (passos já feitos). Projeto sem eles não muda.
+> - **Balanço máximo:** 20,7% do comprimento de cada lado, o ponto em que uma viga com carga por igual tem o mesmo esforço no meio e em cima do apoio. O apoio mínimo fica em 58,6%: um tanque de 5 m pede uns 2,93 m. O vidro do aquário não pode passar da borda.
+> - **Base com pés:** a capacidade é o menor valor entre vigas (flexão e flecha de vão/500), travessas e pés (esmagamento e flambagem). A quantidade automática é a menor que aguenta o peso.
+> - **Cura:** 10 dias úmidos, como na cartilha de cisternas do MDS, que também usa o traço 1:2; mais a espera de 28 dias que o app já pedia.
+> - **Estimativas:** quantidades de parafusos e buchas e capacidade da base são estimativas, sem projeto de engenheiro.
+
 #### Pendências
 
+- [ ] Conferir na obra a capacidade da base e as quantidades de parafusos do passo a passo.
 - [ ] Conferir a fluidez num celular de verdade.
 - [ ] Caixa d'água e tambor são opacos, então os peixes só aparecem no aquário e no tanque.
 - [ ] Medir na obra o peso da massa leve e a vazão real dos recheios, que hoje são estimativas.
