@@ -626,7 +626,7 @@ export class ProjetoStore {
 
   private abrir(): void {
     const v = this.vinculo;
-    if (!v) { this.aberto = true; this.sujo = true; this.salvarAgora(); return; }
+    if (!v) { this.abrirSemVinculo(); return; }
     this.estadoDeSalvamento.set(this.sujo ? 'salvando' : this.estadoDeSalvamento());
     const g = this.geracao;
     this.api.obter(v.id).subscribe({
@@ -652,6 +652,31 @@ export class ProjetoStore {
         this.aberto = true;
         this.sujo = true;
         this.salvarAgora();
+      },
+    });
+  }
+
+  /**
+   * Aparelho sem projeto vinculado: abre o mais recente do servidor. Só cria um a partir do local quando não há nenhum no
+   * servidor ou quando já existe trabalho neste aparelho, que não pode se perder.
+   */
+  private abrirSemVinculo(): void {
+    const criar = (): void => { this.aberto = true; this.sujo = true; this.salvarAgora(); };
+    if (this.sujo || this.armazenamento.projeto()) { criar(); return; }
+    const g = this.geracao;
+    this.api.listar().pipe(switchMap(l => {
+      const recente = l.reduce<ProjetoResumo | null>((m, p) => (!m || p.atualizadoEm > m.atualizadoEm ? p : m), null);
+      return recente ? this.api.obter(recente.id) : of(null);
+    })).subscribe({
+      next: r => {
+        if (g !== this.geracao) return;
+        if (r && !this.sujo) this.aplicarDoServidor(r); else criar();
+      },
+      error: (e: unknown) => {
+        if (g !== this.geracao) return;
+        this.estadoDeSalvamento.set('sem-conexao');
+        if (e instanceof ErroDaApi && !e.transitorio && e.codigo !== 'nao-encontrado') this.mensagemDoProjeto.set(e.mensagem);
+        else this.agendarNovaTentativa();
       },
     });
   }

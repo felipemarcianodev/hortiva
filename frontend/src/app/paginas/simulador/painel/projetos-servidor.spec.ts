@@ -123,6 +123,7 @@ describe('painel: projetos no servidor', () => {
 
   it('seção: ao abrir busca as listas; o copiar JSON segue funcionando', async () => {
     store.iniciarSincronizacao();
+    http.expectOne(r => r.method === 'GET' && r.url === '/api/projetos').flush([]);
     http.expectOne(r => r.method === 'POST' && r.url === '/api/projetos').flush(
       { id: 'a', nome: 'Meu projeto', versao: 1, dados: {}, criadoEm: '2026-05-01T12:30:00Z', atualizadoEm: 'x' }, { status: 201, statusText: 'Created' });
     const { fx, el } = await montar(PainelComponent);

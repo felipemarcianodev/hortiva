@@ -22,6 +22,7 @@ describe('aba Caderno', () => {
 
   const montar = async (responder: (r: ReturnType<HttpTestingController['expectOne']>) => void = r => r.flush(base)) => {
     const fx = TestBed.createComponent(Caderno);
+    http.expectOne(r => r.method === 'GET' && r.url === '/api/projetos').flush([]);
     http.expectOne(r => r.method === 'POST' && r.url === '/api/projetos')
       .flush({ id: 'a', nome: 'Horta', versao: 1, dados: { cfg: {}, objs: [], seq: 1 }, criadoEm: 'x', atualizadoEm: 'x' });
     fx.detectChanges();

@@ -54,6 +54,8 @@ test.describe('tela de projetos', () => {
   test('clona um projeto com as peças; a cópia é independente do original', async ({ page, request }) => {
     const nome = unico('Canteiro'), dados = { cfg: {}, seq: 5, objs: [{ id: 'o1', type: 'tanque', name: 'Tanque', x: 10, y: 0, z: 10, st: 3 }] };
     const original = (await (await request.post('/api/projetos', { data: { nome, dados } })).json()).id as string;
+    // Aparelho novo abre o projeto mais recente: este, criado depois, deixa o original fechado.
+    const outro = (await (await request.post('/api/projetos', { data: { nome: unico('Aberto'), dados } })).json()).id as string;
     await page.goto('/');
     await page.getByTestId('busca-projetos').fill(nome);
     await page.locator(`li[data-id="${original}"]`).getByTestId('menu-do-projeto').locator('summary').click();
@@ -66,5 +68,6 @@ test.describe('tela de projetos', () => {
     await request.delete(`/api/projetos/${id}`);
     expect((await request.get(`/api/projetos/${original}`)).status()).toBe(200);
     await request.delete(`/api/projetos/${original}`);
+    await request.delete(`/api/projetos/${outro}`);
   });
 });

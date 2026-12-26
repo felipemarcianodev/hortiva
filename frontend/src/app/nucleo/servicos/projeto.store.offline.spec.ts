@@ -47,6 +47,7 @@ describe('ProjetoStore: cópia local no IndexedDB e modo sem rede', () => {
   it('abre sem rede com a cópia local: mantém o projeto e mostra "sem conexão"', async () => {
     await subir();
     store.iniciarSincronizacao();
+    http.expectOne('/api/projetos').flush([]);
     http.expectOne('/api/projetos').flush(servidor(1), { status: 201, statusText: 'Created' });
     store.adicionar('bancada');
     const seq = store.projeto().seq;
@@ -67,6 +68,7 @@ describe('ProjetoStore: cópia local no IndexedDB e modo sem rede', () => {
   it('a rede volta e a mudança feita sem rede sobe pelo fluxo normal (versão igual, sem conflito)', async () => {
     await subir();
     store.iniciarSincronizacao();
+    http.expectOne('/api/projetos').flush([]);
     http.expectOne('/api/projetos').flush(servidor(1), { status: 201, statusText: 'Created' });
     store.adicionar('bancada');
     vi.advanceTimersByTime(2000);
@@ -88,6 +90,7 @@ describe('ProjetoStore: cópia local no IndexedDB e modo sem rede', () => {
   it('o servidor mudou enquanto o aparelho estava sem rede: entra o conflito', async () => {
     await subir();
     store.iniciarSincronizacao();
+    http.expectOne('/api/projetos').flush([]);
     http.expectOne('/api/projetos').flush(servidor(1), { status: 201, statusText: 'Created' });
     store.adicionar('bancada');
     vi.advanceTimersByTime(2000);

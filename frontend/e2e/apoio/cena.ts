@@ -38,6 +38,10 @@ export async function abrirComProjeto(page: Page, p: ProjetoJson, vista: Vista =
 /** Cola um projeto no texto do painel e clica em "Carregar o texto colado". */
 export async function carregarTexto(page: Page, p: ProjetoJson): Promise<void> {
   const detalhes = page.locator('details.proj');
+  // No celular o painel começa fechado, numa gaveta.
+  await detalhes.waitFor({ state: 'attached' });
+  const gaveta = page.getByTestId('gaveta');
+  if (await gaveta.isVisible() && !(await detalhes.isVisible())) await gaveta.click();
   if (!(await detalhes.evaluate(d => (d as HTMLDetailsElement).open))) await detalhes.locator('summary').click();
   // Ao abrir a seção, o app lê as listas e o catálogo; quando chegam, o texto do projeto é reescrito (o JSON ganha os preços).
   // Se isso cair no meio do `fill`, o texto novo se junta ao antigo e o JSON fica inválido. Por isso confere o valor e repete.

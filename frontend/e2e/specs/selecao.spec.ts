@@ -103,7 +103,10 @@ test.describe('toque no celular', () => {
     const p2 = await pontoDaPeca(page, 'b1');
     await tocarComToque(page, p2);
     await expect(page.locator('#objs button[aria-pressed=true]')).toHaveAttribute('data-id', 'b1');
-    await arrastarComToque(page, p2, { x: p2.x + 60, y: p2.y });
+    // Ao tocar, a vista traz a peça para o meio: o ponto dela na tela muda.
+    await esperarQuadros(page, 10);
+    const p3 = await pontoDaPeca(page, 'b1');
+    await arrastarComToque(page, p3, { x: p3.x + 60, y: p3.y });
     await expect.poll(async () => (await pecaDe(page, 'b1')).x).not.toBe(antes.x);
   });
 });

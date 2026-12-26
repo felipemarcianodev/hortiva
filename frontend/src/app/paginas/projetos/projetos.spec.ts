@@ -17,8 +17,9 @@ describe('tela de projetos', () => {
 
   const montar = async () => {
     const fx = TestBed.createComponent(Projetos);
-    // abertura: cria o projeto local no servidor e busca a lista
-    http.expectOne(r => r.method === 'POST' && r.url === '/api/projetos').flush({ id: 'a', nome: 'Horta da varanda', versao: 3, dados: { cfg: {}, objs: [], seq: 1 }, criadoEm: 'x', atualizadoEm: 'x' });
+    // abertura num aparelho novo: busca a lista e abre o projeto mais recente
+    http.match('/api/projetos').forEach(r => r.flush(lista));
+    http.expectOne('/api/projetos/a').flush({ id: 'a', nome: 'Horta da varanda', versao: 3, dados: { cfg: {}, objs: [], seq: 1 }, criadoEm: 'x', atualizadoEm: 'x' });
     http.match(r => r.method === 'GET' && r.url === '/api/projetos').forEach(r => r.flush(lista));
     await fx.whenStable();
     fx.detectChanges();
@@ -213,8 +214,9 @@ describe('tela de projetos', () => {
 
   it('sem servidor: mostra o erro, tenta de novo e deixa seguir com o projeto do aparelho', async () => {
     const fx = TestBed.createComponent(Projetos);
-    http.expectOne(r => r.method === 'POST' && r.url === '/api/projetos').flush(null, { status: 0, statusText: 'erro' });
-    http.expectOne(r => r.method === 'GET' && r.url === '/api/projetos').flush(null, { status: 0, statusText: 'erro' });
+    const pedidos = http.match('/api/projetos');
+    expect(pedidos.map(r => r.request.method)).toEqual(['GET', 'GET']);
+    pedidos.forEach(r => r.flush(null, { status: 0, statusText: 'erro' }));
     await fx.whenStable();
     fx.detectChanges();
     const el = fx.nativeElement as HTMLElement;

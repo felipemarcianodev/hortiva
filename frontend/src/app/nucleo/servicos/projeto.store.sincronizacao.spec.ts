@@ -37,8 +37,48 @@ describe('ProjetoStore: sincronização com o servidor', () => {
   afterEach(() => { http.verify(); vi.useRealTimers(); });
 
   describe('abertura', () => {
-    it('sem id salvo, cria no servidor a partir do projeto local (POST)', () => {
+    const lista = [{ id: OUTRO, nome: 'Antigo', versao: 1, atualizadoEm: '2026-01-01T00:00:00Z' }, { id: ID, nome: 'Tanque', versao: 4, atualizadoEm: '2026-02-01T00:00:00Z' }];
+
+    it('aparelho novo com projetos no servidor: abre o mais recente e não cria nada', () => {
       store.iniciarSincronizacao();
+      http.expectOne('/api/projetos').flush(lista);
+      http.expectOne(`/api/projetos/${ID}`).flush(servidor(4, { nome: 'Tanque', dados: dados(42) }));
+      expect(store.nomeDoProjeto()).toBe('Tanque');
+      expect(store.projeto().seq).toBe(42);
+      expect(vinculo()).toMatchObject({ id: ID, versao: 4, pendente: false });
+      expect(store.estadoDeSalvamento()).toBe('salvo');
+    });
+
+    it('aparelho novo em que a pessoa já editou antes de a lista chegar: a edição vira um projeto novo', () => {
+      store.iniciarSincronizacao();
+      store.adicionar('bancada');
+      http.expectOne('/api/projetos').flush(lista);
+      http.expectOne(`/api/projetos/${ID}`).flush(servidor(4));
+      const r = http.expectOne(x => x.method === 'POST' && x.url === '/api/projetos');
+      expect(r.request.body.dados.objs).toHaveLength(9);
+      r.flush(servidor(1), { status: 201, statusText: 'Created' });
+    });
+
+    it('aparelho novo com trabalho guardado e sem vínculo: sobe o que está nele, sem trocar', () => {
+      localStorage.setItem(CHAVE_DO_PROJETO, JSON.stringify(dados(33)));
+      criar();
+      store.iniciarSincronizacao();
+      expect(http.expectOne('/api/projetos').request.method).toBe('POST');
+    });
+
+    it('aparelho novo sem rede: não cria nada e tenta de novo; erro definitivo só avisa', () => {
+      store.iniciarSincronizacao();
+      http.expectOne('/api/projetos').error(new ProgressEvent('error'));
+      expect(store.estadoDeSalvamento()).toBe('sem-conexao');
+      vi.advanceTimersByTime(10000);
+      http.expectOne('/api/projetos').flush({ codigo: 'sem-permissao', mensagem: 'Sem permissão.' }, { status: 403, statusText: 'Forbidden' });
+      expect(store.mensagemDoProjeto()).toBe('Sem permissão.');
+      vi.advanceTimersByTime(20000);
+    });
+
+    it('sem id salvo e sem nenhum projeto no servidor, cria a partir do projeto local (POST)', () => {
+      store.iniciarSincronizacao();
+      http.expectOne('/api/projetos').flush([]);
       const r = http.expectOne(x => x.method === 'POST' && x.url === '/api/projetos');
       expect(r.request.body.nome).toBe('Meu projeto');
       expect(r.request.body.dados.objs).toHaveLength(8);
