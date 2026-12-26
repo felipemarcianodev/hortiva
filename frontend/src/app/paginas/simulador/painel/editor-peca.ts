@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
-  ALLOW, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, litrosAteABorda, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
+  ALLOW, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, litrosAteABorda, litrosDeCadaTanque, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -91,6 +91,7 @@ export class EditorPecaComponent {
       .filter(f => o.type !== 'caixa' || (andaresDoCanteiro(S, o).n
         ? !['cantos', 'tampa'].includes(f[0]) && (o.meio || !['mea', 'meb'].includes(f[0]))
         : !['vao', 'esa', 'esb', 'meio', 'mea', 'meb', 'furo', 'trava'].includes(f[0])))
+      .filter(f => o.type !== 'tanque' || (f[0] === 'traco' ? o.massa !== 'leve' : f[0] === 'faixa' ? +o.ntq > 1 : f[0] === 'fborda' ? +o.ntq > 1 && +o.faixa > 0 : true))
       .filter(f => o.type !== 'vaso' || o.formato !== 'pet' || !['D', 'A', 'mat'].includes(f[0]))
       .filter(f => o.type !== 'luz' || ((o.fix === 'andar' || !['nivel', 'afast'].includes(f[0])) && (o.fix === 'estaca' || f[0] !== 'estaca')))
       .filter(f => o.type !== 'arco' || f[0] !== 'nivel' || andaresDoCanteiro(S, objs.find(x => x.id === o.host) ?? o).n > 0)
@@ -103,12 +104,12 @@ export class EditorPecaComponent {
         if (t === 'numo') {
           const rt = o.type === 'cano' && route(S, o);
           c.t = 'numo';
-          c.placeholder = rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
+          c.placeholder = k === 'espf' ? 'a da parede' : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
         } else if (t === 'chk') c.t = 'chk';
         else if (t === 'sel') { c.t = 'sel'; c.opcoes = (opts as any[][]).map(([a, b]) => ({ v: String(a), l: String(b) })); c.valor = String(v); }
         else if (t === 'obj') { c.t = 'lista'; c.opcoes = lst(x => PLACE.includes(x.type), 'Escolha'); }
         else if (t === 'cont') { c.t = 'lista'; c.opcoes = lst(x => CONT.includes(x.type), 'Escolha'); }
-        else if (t === 'molde') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'caixa', 'Tábuas novas'); }
+        else if (t === 'molde') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'caixa', 'Tábuas novas'); c.opcoes.splice(1, 0, { v: MOLDE_ISOPOR.valor, l: 'Placas de isopor, retiradas depois' }); }
         else if (t === 'host') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'caixa' || x.type === 'bancada', 'Escolha'); }
         else if (t === 'pipe') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'cano', 'Escolha'); }
         else if (t === 'sobre') { c.t = 'lista'; c.opcoes = lst(x => PLACE.includes(x.type), 'Nenhuma, posição livre'); }
@@ -161,6 +162,8 @@ export class EditorPecaComponent {
     }
     if (o.type === 'tanque') {
       out.push({ texto: `Cabem uns ${fmt(litrosAteABorda(o), 0)} L até a borda e ${fmt(vol(o), 0)} L com a folga. Vazio pesa uns ${fmt(pesoDoTanqueVazio(o), 0)} kg.` });
+      const n = medidasDoTanque(o).n;
+      if (n > 1) out.push({ texto: `São ${n} tanques de uns ${fmt(litrosDeCadaTanque(o), 0)} L cada. A água não passa de um para o outro: cada um precisa do próprio filtro. A bomba e a vazão mínima daqui contam o bloco inteiro.` });
       out.push({ texto: 'Espere uns 28 dias de cura, impermeabilize com produto atóxico, troque a água algumas vezes e meça o pH antes de colocar os peixes.' });
       if (o.molde && porId(o.molde)?.cantos) out.push({ texto: 'Os sarrafos dos cantos do canteiro deixam marcas na massa. Tire-os antes de moldar.' });
     }

@@ -41,7 +41,7 @@ export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> 
   timer:{label:'Timer',d:{name:'Timer',cano:'',cada:60,dura:5}},
   isopor:{label:'Isopor (placas)',d:{name:'Isopor',parede:'fundo',L:100,H:100,e:2,pos:0,pos2:0}},
   vaso:{label:'Vaso',d:{name:'Vaso',formato:'redondo',D:30,A:25,mat:'plastico'}},
-  tanque:{label:'Tanque de cimento',d:{name:'Tanque de cimento',L:138,W:48,H:30,esp:3,folga:5,massa:'comum',metodo:'ferro',molde:''}},
+  tanque:{label:'Tanque de cimento',d:{name:'Tanque de cimento',L:138,W:48,H:30,esp:3,espf:'',folga:5,ntq:1,faixa:0,fborda:5,massa:'comum',traco:2,metodo:'ferro',molde:''}},
   sementeira:{label:'Sementeira (filtro)',d:{name:'Sementeira',L:60,W:40,H:18,recheio:'la',camada:9}},
 };
 
@@ -62,12 +62,28 @@ export const VASO_PET = { D: 10, A: 18, litros: 1.2, kg: 0.05 };
 
 /**
  * Massas do tanque de cimento (Hortiva): kg por litro da massa pronta e o que entra em cada litro dela
- * (cimento em kg, areia e agregado leve em litros). Traços estimados: comum 1:3 em volume; leve com vermiculita ou isopor.
+ * (cimento em kg, areia e agregado leve em litros), em estimativa. A comum vale para o traço 1:3; os outros estão em TRACOS.
  */
 export const MASSAS: Record<string, { rotulo: string; kgPorLitro: number; cimento: number; areia: number; leve: number }> = {
   comum: { rotulo: 'Comum (cimento e areia)', kgPorLitro: 2.1, cimento: 0.45, areia: 1.05, leve: 0 },
   leve: { rotulo: 'Leve (com vermiculita ou isopor)', kgPorLitro: 1.3, cimento: 0.45, areia: 0.45, leve: 0.6 },
 };
+/**
+ * Traços da massa comum, em volume: cimento (kg) e areia (L) por litro de massa pronta, calculados pelo volume real dos
+ * materiais, com água/cimento de 0,42, 0,45 e 0,5. A norma indiana IS 13356:1992, de tanques de ferrocimento, pede de 1:1,5 a
+ * 1:2,5 em massa: em volume, o 1:2 fica dentro dela e o 1:3, fora.
+ */
+export const TRACOS: Record<string, { rotulo: string; cimento: number; areia: number }> = {
+  '2': { rotulo: '1:2 (parede fina com água)', cimento: 0.59, areia: 0.92 },
+  '2.5': { rotulo: '1:2,5', cimento: 0.51, areia: 1 },
+  '3': { rotulo: '1:3 (mais fraca)', cimento: 0.45, areia: 1.05 },
+};
+/** Traço dos tanques salvos antes de o campo existir. */
+export const TRACO_ANTIGO = 3;
+/** Molde de isopor: valor do campo `molde`, espessura da placa em cm e perda nos cortes. */
+export const MOLDE_ISOPOR = { valor: 'isopor', e: 5, perda: 1.1 };
+/** Bloco único: até quantos tanques no mesmo bloco. */
+export const MAX_TANQUES = 4;
 /** Tanque: padrões, perda de material (10%), impermeabilizante em kg/m² e lâmina de água abaixo da qual sai o aviso. */
 export const TANQUE = { esp: 3, folga: 5, perda: 1.1, imper: 3, raso: 25, cura: 28 };
 
@@ -141,7 +157,7 @@ export const FIELDS: Record<TipoPeca, CampoDef[]> = {
   chuveiro:[['forma','Tipo','sel',[['crivo','Chuveiro (crivo)'],['furado','Cano com furos']]],['cano','No fim do cano','pipe'],['nivel','Molha (0 = terra do canteiro, 1 a 4 = andar)','num'],['alt','Altura acima da peça (cm)','num'],['diam','Tamanho do crivo','sel',[[10,'10 cm'],[15,'15 cm'],[20,'20 cm']]],['comp','Comprimento do cano furado (cm)','numo'],['esp','Distância entre furos (cm)','num'],['furo','Furo','sel',[[2,'2 mm'],[3,'3 mm'],[4,'4 mm'],[5,'5 mm']]]],
   timer:[['cano','Controla o cano','pipe'],['cada','Liga a cada (minutos)','num'],['dura','Fica ligado (minutos)','num']],
   vaso:[['formato','Formato','sel',[['redondo','Redondo'],['quadrado','Quadrado'],['pet','Garrafa PET cortada']]],['D','Diâmetro ou lado (cm)','num'],['A','Altura (cm)','num'],['mat','Material','sel',Object.entries(VASO_MAT).map(([k,v])=>[k,v[0][0].toUpperCase()+v[0].slice(1)])],...POS],
-  tanque:[['L','Comprimento por fora (cm)','num'],['W','Largura por fora (cm)','num'],['H','Altura por fora (cm)','num'],['esp','Espessura das paredes e do fundo (cm)','num'],['folga','Folga da água até a borda (cm)','num'],['massa','Massa','sel',Object.entries(MASSAS).map(([k,v])=>[k,v.rotulo])],['metodo','Como moldar','sel',[['ferro','Ferrocimento (à mão, sobre tela)'],['contramolde','Contramolde (caixa por dentro)']]],['molde','Molde','molde'],['peixes','Peixes na animação','numo'],...POS],
+  tanque:[['L','Comprimento por fora (cm)','num'],['W','Largura por fora (cm)','num'],['H','Altura por fora (cm)','num'],['esp','Espessura das paredes (cm)','num'],['espf','Espessura do fundo (cm)','numo'],['folga','Folga da água até a borda (cm)','num'],['ntq','Tanques no bloco','sel',[[1,'1 tanque'],[2,'2 tanques'],[3,'3 tanques'],[4,'4 tanques']]],['faixa','Faixa para vasos entre os tanques (cm, 0 = só a divisória)','num'],['fborda','Mureta na frente e atrás da faixa (cm)','num'],['massa','Massa','sel',Object.entries(MASSAS).map(([k,v])=>[k,v.rotulo])],['traco','Traço (cimento e areia, em volume)','sel',['2','2.5','3'].map(k=>[k,TRACOS[k].rotulo])],['metodo','Como moldar','sel',[['ferro','Ferrocimento (à mão, sobre tela)'],['contramolde','Contramolde (caixa por dentro)']]],['molde','Molde','molde'],['peixes','Peixes na animação','numo'],...POS],
   sementeira:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['recheio','Recheio','sel',Object.entries(RECHEIOS).map(([k,v])=>[k,v.rotulo])],['camada','Altura do recheio ou da água (cm)','num'],...POS],
   isopor:[['parede','Onde','sel',[...WALL3,['teto','Teto'],['chao','Chão']]],['L','Comprimento (cm)','num'],['H','Altura, ou profundidade no teto e chão (cm)','num'],['e','Espessura','sel',[[1,'1 cm'],[2,'2 cm'],[3,'3 cm'],[5,'5 cm']]],['pos','Posição ao longo (cm)','num'],['pos2','Posição Z no teto e chão (cm)','num'],['y','Altura do chão (cm)','num']],
 };

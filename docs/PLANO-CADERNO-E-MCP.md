@@ -130,17 +130,25 @@ O caderno fica em **tabelas próprias**, ligadas ao projeto. O JSON da montagem 
 
 ### Fase 4: ajustes no tanque de cimento
 
-- [ ] Traço editável (1:2, 1:2,5 e 1:3), com cimento, areia e lista de compras recalculados.
-- [ ] Tanques já salvos continuam em 1:3, para nenhum projeto mudar sozinho. O padrão das peças novas depende da conferência do traço em fonte técnica.
-- [ ] Espessura do fundo separada da espessura das paredes. Vazia, vale a das paredes.
-- [ ] Molde de isopor, retirado depois, com as placas na lista de compras.
-- [ ] Bloco único: tanque com divisórias, em que cada parte é tanque ou faixa para vasos, com litros por parte e a massa da faixa no peso e nas compras.
-- [ ] Desenho 3D detalhado do bloco: paredes, divisórias, faixa e água de cada parte.
-- [ ] Teste com dois tanques lado a lado e uma faixa entre eles, no bloco único e em peças separadas.
+- [x] Traço editável (1:2, 1:2,5 e 1:3), com cimento, areia e lista de compras recalculados.
+- [x] Tanques já salvos continuam em 1:3, para nenhum projeto mudar sozinho. O padrão das peças novas depende da conferência do traço em fonte técnica.
+- [x] Espessura do fundo separada da espessura das paredes. Vazia, vale a das paredes.
+- [x] Molde de isopor, retirado depois, com as placas na lista de compras.
+- [x] Bloco único: tanque com divisórias, em que cada parte é tanque ou faixa para vasos, com litros por parte e a massa da faixa no peso e nas compras.
+- [x] Desenho 3D detalhado do bloco: paredes, divisórias, faixa e água de cada parte.
+- [x] Teste com dois tanques lado a lado e uma faixa entre eles, no bloco único e em peças separadas.
 
 **Avaliação de hoje:** dois tanques separados, com um vão entre eles e vasos no vão, já podem ser montados, com litros, peso e materiais de cada um. O app **não representa** um bloco único, com a faixa moldada junto: a massa e o peso da faixa ficam fora da conta. Esta fase passa a representar os dois casos.
 
 **Pronto quando:** o traço e o fundo mudam os materiais e o peso, e os gabaritos do protótipo continuam sem divergência.
+
+> **Feita em 26/12/2026.** Front com 527 testes, gabaritos do protótipo sem divergência e cobertura do domínio acima de 90%.
+>
+> - **Traço padrão das peças novas: 1:2 em volume.** A norma indiana IS 13356:1992, de tanques de ferrocimento, pede de 1:1,5 a 1:2,5 **em massa**. Convertidos, o 1:2 em volume equivale a uns 1:2,3 em massa e fica dentro dela; o 1:3 equivale a uns 1:3,5 e fica fora. Um guia da FAO para barcos de ferrocimento dá a mesma ordem de grandeza (de 1:1,7 a 1:2,5 em peso). Não foi achada norma brasileira específica.
+> - **Bloco único:** até quatro tanques iguais ao longo do comprimento, com divisória ou com faixa entre eles. Tanques de tamanhos diferentes no mesmo bloco não são representados: use peças separadas.
+> - **Bomba, vazão e filtro** contam o bloco inteiro. A tela explica que a água não passa de um tanque para o outro.
+> - **Avisos novos:** cano que cai na parede ou na faixa e vaso que não cabe nela.
+> - **Placas do molde de isopor** são estimativa por área, com 10% de perda, em placas de 5 cm.
 
 ### Fase 5: lembretes por e-mail
 

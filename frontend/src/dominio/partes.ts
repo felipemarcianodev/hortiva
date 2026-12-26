@@ -1,7 +1,7 @@
 import { FURO, FUNC, RODS, WOOD } from './constantes';
 import { andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
 import { medidasDaSementeira, temAguaLivre } from './sementeira';
-import { medidasDoTanque } from './tanque';
+import { centrosDoBloco, medidasDoTanque } from './tanque';
 import type { Contexto, Parte, Peca, Ponto } from './tipos';
 
 /** Peças físicas (tábuas, caibros, visuais) que compõem uma peça do projeto. */
@@ -108,11 +108,17 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
   }
   if (o.type === 'aquario') { vis('vidro', [o.L, o.H, o.W], [0, o.H / 2, 0]); vis('agua', [o.L - 1, o.H * 0.85, o.W - 1], [0, o.H * 0.425 + 0.5, 0]); }
   if (o.type === 'tanque') {
-    const m = medidasDoTanque(o), massa = { massa: o.massa };
-    vis('concreto', [m.L, m.e, m.W], [0, m.e / 2, 0], massa);
-    for (const s of [-1, 1]) vis('concreto', [m.L, m.hi, m.e], [0, m.e + m.hi / 2, s * (m.W / 2 - m.e / 2)], massa);
-    for (const s of [-1, 1]) vis('concreto', [m.e, m.hi, m.wi], [s * (m.L / 2 - m.e / 2), m.e + m.hi / 2, 0], massa);
-    if (m.agua > 0 && m.li > 0 && m.wi > 0) vis('agua', [m.li, m.agua, m.wi], [0, m.e + m.agua / 2, 0]);
+    const m = medidasDoTanque(o), massa = { massa: o.massa }, { tanques, faixas } = centrosDoBloco(m), y = m.ef + m.hi / 2;
+    vis('concreto', [m.L, m.ef, m.W], [0, m.ef / 2, 0], massa);
+    // Frente e fundo: inteiros quando os tanques dividem a parede, ou um par por tanque quando há faixa.
+    for (const [x, len] of m.faixa ? tanques.map(t => [t, m.lt]) : [[0, m.L]])
+      for (const s of [-1, 1]) vis('concreto', [len, m.hi, m.e], [x, y, s * (m.W / 2 - m.e / 2)], massa);
+    // Pontas e divisórias; sem faixa, a parede do meio é uma só.
+    tanques.forEach((t, i) => {
+      for (const s of m.faixa || i === 0 ? [-1, 1] : [1]) vis('concreto', [m.e, m.hi, m.wi], [t + s * (m.li / 2 + m.e / 2), y, 0], massa);
+    });
+    if (m.mureta > 0) for (const x of faixas) for (const s of [-1, 1]) vis('concreto', [m.faixa, m.mureta, m.e], [x, m.ef + m.mureta / 2, s * (m.W / 2 - m.e / 2)], massa);
+    if (m.agua > 0 && m.li > 0 && m.wi > 0) for (const t of tanques) vis('agua', [m.li, m.agua, m.wi], [t, m.ef + m.agua / 2, 0]);
   }
   if (o.type === 'sementeira') {
     const m = medidasDaSementeira(o), e = 0.6, li = Math.max(0.1, m.L - 2 * e), wi = Math.max(0.1, m.W - 2 * e), h = Math.min(m.camada, m.H - e);

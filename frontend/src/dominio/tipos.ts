@@ -49,7 +49,9 @@ export interface PecaBase {
   // vaso
   formato?: any;
   // tanque de cimento (a espessura é `esp`)
-  folga?: any; massa?: any; metodo?: any; molde?: any;
+  folga?: any; massa?: any; metodo?: any; molde?: any; traco?: any; espf?: any;
+  // tanque em bloco único: tanques, faixa para vasos entre eles e mureta da faixa
+  ntq?: any; faixa?: any; fborda?: any;
   // aquário e tanque: peixes na animação (vazio = automático)
   peixes?: any;
   // sementeira usada como filtro

@@ -1,4 +1,4 @@
-import { example, TYPES } from './constantes';
+import { example, TRACO_ANTIGO, TYPES } from './constantes';
 import type { Cotacao, Projeto } from './tipos';
 
 /**
@@ -33,6 +33,8 @@ export function carregarProjeto(dados: unknown): Projeto {
       o.apoio = '';
     }
   });
+  // Tanque salvo antes do campo de traço (Hortiva): continua no traço antigo, para o projeto não mudar sozinho.
+  S.objs.forEach((o: any) => { if (o.type === 'tanque' && o.traco === undefined) o.traco = TRACO_ANTIGO; });
   S.objs.forEach((o: any) => {
     const d = (TYPES as Record<string, { d: Record<string, unknown> }>)[o.type]?.d;
     if (d) for (const k in d) if (o[k] === undefined) o[k] = (o.type === 'tambor' && k === 'vol') ? '' : d[k];

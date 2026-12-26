@@ -1,4 +1,5 @@
 import { ALLOW, ANDARES_PADRAO, FURO, MAX_ANDARES, RODS, ROT, VASO_PET } from './constantes';
+import { centrosDoBloco, medidasDoTanque } from './tanque';
 import type { Caixa3D, Contexto, Nivel, Peca } from './tipos';
 
 /** Busca uma peça pelo id (a primeira, como o `find` do protótipo). */
@@ -128,7 +129,13 @@ export function levels0(ctx: Contexto, t: Peca): Nivel[] {
       ...a.tampos.map((y, k) => ({ lab: 'andar ' + (k + 1), em: 'no andar ' + (k + 1), y })),
     ];
   }
-  return [{ lab: 'em cima', em: 'em cima', y: height0(ctx, t) }];
+  const cima = { lab: 'em cima', em: 'em cima', y: height0(ctx, t) };
+  if (t.type === 'tanque') {
+    // A faixa vem depois da borda, para as peças já apoiadas no tanque não mudarem de nível.
+    const m = medidasDoTanque(t);
+    if (m.faixa) return [cima, { lab: 'faixa entre os tanques', em: 'na faixa entre os tanques', y: m.ef }];
+  }
+  return [cima];
 }
 
 export const lvIdx = (ctx: Contexto, o: Peca, s: Peca): number => {
@@ -149,6 +156,7 @@ export function placeOn(ctx: Contexto, o: Peca): void {
 /** O que a peça recebe: as regras de encaixe, mais o que os andares de bancada do canteiro aguentam (Hortiva). */
 export function oQueRecebe(ctx: Contexto, o: Peca): string[] {
   const base = ALLOW[o.type]?.recebe ?? [];
+  if (o.type === 'tanque' && medidasDoTanque(o).faixa) return ['vaso', ...base];
   if (o.type !== 'caixa' || !andaresDoCanteiro(ctx, o).n) return base;
   return ['vaso', 'aquario', 'tambor', 'caixad', 'sementeira', 'luz', 'arco'];
 }
@@ -166,6 +174,22 @@ export function localParaMundo(ctx: Contexto, h: Peca, lx: number, lz: number): 
   const B = box(ctx, h), r = +h.rot;
   return r === 90 ? [B.cx + lz, B.cz - lx] : r === 270 ? [B.cx - lz, B.cz + lx] : [B.cx + lx, B.cz + lz];
 }
+
+/** Tanques e faixas de um bloco no mundo: centro e meia medida em x e z, já com o giro da peça. */
+export function vaosDoBloco(ctx: Contexto, o: Peca): { tanques: VaoDoBloco[]; faixas: VaoDoBloco[] } {
+  const m = medidasDoTanque(o), c = centrosDoBloco(m), girado = +o.rot === 90 || +o.rot === 270;
+  const vao = (l: number, w: number) => (x: number): VaoDoBloco => {
+    const [cx, cz] = localParaMundo(ctx, o, x, 0);
+    return { cx, cz, mx: (girado ? w : l) / 2, mz: (girado ? l : w) / 2 };
+  };
+  return { tanques: c.tanques.map(vao(m.li, m.wi)), faixas: c.faixas.map(vao(m.faixa, m.W)) };
+}
+
+export interface VaoDoBloco { cx: number; cz: number; mx: number; mz: number }
+
+/** O ponto (com a folga dada para os lados) cabe em algum dos vãos? */
+export const dentroDeUmVao = (vaos: VaoDoBloco[], x: number, z: number, fx = 0, fz = 0): boolean =>
+  vaos.some(v => Math.abs(x - v.cx) + fx <= v.mx + 0.1 && Math.abs(z - v.cz) + fz <= v.mz + 0.1);
 
 /**
  * Arco preso num canteiro com andares (Hortiva): `base` é a altura de onde ele sai, no grupo da peça

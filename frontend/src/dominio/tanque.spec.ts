@@ -5,14 +5,17 @@ import { itensDeCompra } from './compras';
 import { ALLOW } from './constantes';
 import { acaoDoEditor, adicionarPeloBotao, alterarCampo, kitDeAquaponia, opcoesDoMenuDaPeca } from './edicao';
 import { parts } from './partes';
-import { espessuraMinima, litrosAteABorda, litrosDeMassa, litrosUteis, materiaisDoTanque, medidasDoTanque, pesoDoTanqueVazio, tabuasDoMolde } from './tanque';
+import { carregarProjeto } from './carga';
+import { colocarEm } from './edicao';
+import { box, oQueRecebe, vaosDoBloco } from './geometria';
+import { espessuraMinima, isoporDoMolde, litrosAteABorda, litrosDeCadaTanque, litrosDeMassa, litrosUteis, materiaisDoTanque, medidasDoTanque, pesoDoTanqueVazio, tabuasDoMolde } from './tanque';
 
 const t = (extra: Record<string, unknown> = {}): any => peca('t1', 'tanque', extra);
 const textos = (...ps: any[]): string[] => calcular(projetoCom(...ps)).avisos.map(a => a.texto);
 
 describe('tanque de cimento: medidas, litros e peso', () => {
   it('138 × 48 × 30 cm por fora, com 3 cm de parede: 150 L até a borda e 122 L com a folga', () => {
-    expect(medidasDoTanque(t())).toEqual({ L: 138, W: 48, H: 30, e: 3, li: 132, wi: 42, hi: 27, agua: 22 });
+    expect(medidasDoTanque(t())).toEqual({ L: 138, W: 48, H: 30, e: 3, ef: 3, n: 1, lt: 138, faixa: 0, mureta: 0, li: 132, wi: 42, hi: 27, agua: 22 });
     expect(litrosAteABorda(t())).toBeCloseTo(149.688, 6);
     expect(litrosUteis(t())).toBeCloseTo(121.968, 6);
     expect(vol(t())).toBeCloseTo(121.968, 6);
@@ -43,7 +46,7 @@ describe('tanque de cimento: medidas, litros e peso', () => {
 
 describe('tanque de cimento: materiais e molde', () => {
   it('massa comum não leva agregado leve; o contramolde usa uma camada de tela', () => {
-    const m = materiaisDoTanque(t()), l = 49.032 * 1.1;
+    const m = materiaisDoTanque(t({ traco: 3 })), l = 49.032 * 1.1;
     expect(m.cimento).toBeCloseTo(l * 0.45, 6);
     expect(m.areia).toBeCloseTo(l * 1.05, 6);
     expect(m.leve).toBe(0);
@@ -125,5 +128,102 @@ describe('tanque de cimento: encaixe e edição', () => {
     const p = kitDeAquaponia(projetoCom(t({ x: 10, z: 20 })), 't1');
     expect(p.objs.some(o => o.type === 'caixad')).toBe(false);
     expect(p.objs.filter(o => o.type === 'cano' && (o.de === 't1' || o.para === 't1'))).toHaveLength(2);
+  });
+});
+
+describe('tanque de cimento: traço, fundo e molde de isopor', () => {
+  it('mais cimento e menos areia no traço forte; a massa leve não usa o traço', () => {
+    const [a, b, c] = ['2', '2.5', '3'].map(traco => materiaisDoTanque(t({ traco })));
+    expect(a.cimento).toBeGreaterThan(b.cimento);
+    expect(b.cimento).toBeGreaterThan(c.cimento);
+    expect(a.areia).toBeLessThan(b.areia);
+    expect(b.areia).toBeLessThan(c.areia);
+    expect(materiaisDoTanque(t({ massa: 'leve', traco: 2 }))).toEqual(materiaisDoTanque(t({ massa: 'leve', traco: 3 })));
+  });
+
+  it('peça nova sai em 1:2; tanque salvo sem o campo continua em 1:3, com os mesmos materiais', () => {
+    expect(adicionarPeloBotao(projetoCom(), 'tanque').projeto.objs[0]['traco']).toBe(2);
+    const salvo = { id: 't1', type: 'tanque', name: 'Antigo', st: 1, rot: 0, x: 0, y: 0, z: 0, L: 138, W: 48, H: 30, esp: 3, folga: 5, massa: 'comum', metodo: 'ferro', molde: '' };
+    const o = carregarProjeto({ cfg: {}, seq: 1, objs: [salvo] }).objs[0];
+    expect(o['traco']).toBe(3);
+    expect(materiaisDoTanque(o).cimento).toBeCloseTo(49.032 * 1.1 * 0.45, 6);
+    expect(medidasDoTanque(o)).toEqual(medidasDoTanque(t()));
+    expect(materiaisDoTanque({ ...o, traco: undefined })).toEqual(materiaisDoTanque(o));
+  });
+
+  it('fundo próprio muda a água, o peso e o aviso; vazio, vale o das paredes', () => {
+    expect(medidasDoTanque(t({ espf: 5 }))).toMatchObject({ e: 3, ef: 5, hi: 25, agua: 20 });
+    expect(pesoDoTanqueVazio(t({ espf: 5 }))).toBeGreaterThan(pesoDoTanqueVazio(t()));
+    expect(medidasDoTanque(alterarCampo(projetoCom(t({ espf: 5 })), 't1', 'espf', '', 'number').objs[0]).ef).toBe(3);
+    expect(textos(t({ H: 50, espf: 2 }))).toEqual([expect.stringContaining('o fundo de 2 cm é fino')]);
+  });
+
+  it('molde de isopor: placas na lista, sem tábuas nem aviso de molde sumido, somadas às da parede', () => {
+    const o = t({ H: 50, molde: 'isopor' }), area = (138 * 48 + 2 * (148 + 48) * 50) * 1.1;
+    expect(isoporDoMolde(o)).toBeCloseTo(area, 6);
+    expect(isoporDoMolde(t())).toBe(0);
+    const so = itensDeCompra(calcular(projetoCom(o))), r = calcular(projetoCom(o, peca('i1', 'isopor', { e: 5 })));
+    const iso = (l: typeof so) => l.filter(i => i.key.startsWith('isopor|5|'));
+    expect(iso(so)[0].qty).toBe(Math.ceil(area / (r.projeto.cfg.ipw * r.projeto.cfg.iph)));
+    expect(iso(itensDeCompra(r))).toHaveLength(1);
+    expect(iso(itensDeCompra(r))[0].qty).toBe(iso(so)[0].qty + r.isoBy['5']);
+    expect(so.some(i => i.key.startsWith('moldetabua'))).toBe(false);
+    expect(textos(o)).toEqual([]);
+  });
+});
+
+describe('tanque de cimento: bloco único', () => {
+  const bloco = (x: Record<string, unknown> = {}): any => t({ L: 116, W: 40, H: 40, ntq: 2, faixa: 16, fborda: 0, x: 50, z: 50, ...x });
+  const separado = (x: Record<string, unknown> = {}): any => t({ L: 50, W: 40, H: 40, ...x });
+
+  it('dois tanques com faixa: a água de dois separados, mais a massa do piso e das muretas da faixa', () => {
+    const p = projetoCom(separado(), separado({ x: 66 }));
+    expect(medidasDoTanque(bloco())).toMatchObject({ n: 2, lt: 50, li: 44, wi: 34 });
+    expect(litrosDeCadaTanque(bloco())).toBeCloseTo(litrosUteis(separado()), 9);
+    expect(vol(bloco())).toBeCloseTo(p.objs.reduce((s, o) => s + vol(o), 0), 9);
+    expect(litrosDeMassa(bloco())).toBeCloseTo(2 * litrosDeMassa(separado()) + 16 * 40 * 3 / 1000, 9);
+    expect(litrosDeMassa(bloco({ fborda: 5 })) - litrosDeMassa(bloco())).toBeCloseTo(2 * 16 * 5 * 3 / 1000, 9);
+    expect(materiaisDoTanque(bloco()).imper).toBeCloseTo(2 * materiaisDoTanque(separado()).imper, 9);
+    expect(materiaisDoTanque(bloco()).tela).toBeGreaterThan(2 * materiaisDoTanque(separado()).tela);
+  });
+
+  it.each([{ faixa: 0 }, { faixa: 16, fborda: 5 }, { ntq: 3, faixa: 10, fborda: 40 }, { ntq: 4, faixa: 0, espf: 5 }, { ntq: 1 }])(
+    'o desenho tem exatamente a massa e a água da conta: %o', x => {
+      const p = projetoCom(bloco(x)), o = p.objs[0], soma = (k: string) => parts(p, o).filter(q => q.k === k).reduce((s, q) => s + q.size![0] * q.size![1] * q.size![2], 0) / 1000;
+      expect(soma('concreto')).toBeCloseTo(litrosDeMassa(o), 6);
+      expect(soma('agua')).toBeCloseTo(litrosUteis(o), 6);
+    });
+
+  it('molde: a divisória pede uma face a mais; com faixa, cada tanque tem a sua caixa', () => {
+    const n = (o: any) => { const p = projetoCom(o); return tabuasDoMolde(p, p.objs[0]).length; };
+    const um = n(bloco({ ntq: 1 }));
+    expect(n(bloco({ faixa: 0 }))).toBeGreaterThan(um);
+    expect(n(bloco())).toBe(2 * um + 2);
+    expect(n(bloco({ metodo: 'contramolde' }))).toBeGreaterThan(n(bloco()));
+  });
+
+  it.each([0, 90, 270])('vaso cai na faixa e a bomba num dos tanques, com o bloco girado em %i°', rot => {
+    const comVaso = colocarEm(projetoCom(bloco({ rot })), 'vaso', 't1').projeto, id = comVaso.sel as string;
+    const p = alterarCampo(alterarCampo(comVaso, id, 'D', '15', 'number'), id, 'x', String(box(comVaso, comVaso.objs[0]).cx - 7.5), 'number');
+    const r = calcular(alterarCampo(p, id, 'z', String(box(p, p.objs[0]).cz - 7.5), 'number')), v = r.projeto.objs[1];
+    expect([v.apoioN, v.y]).toEqual([1, 3]);
+    expect(r.avisos.filter(a => a.texto.includes('faixa'))).toEqual([]);
+    expect(calcular(comVaso).avisos.some(a => a.texto.includes('não cabe na faixa'))).toBe(true);
+    const b = calcular(adicionarPeloBotao(projetoCom(bloco({ rot })), 'bomba', 't1').projeto).projeto, q = box(b, b.objs[1]), a = vaosDoBloco(b, b.objs[0]).tanques[0];
+    expect([q.cx, q.cz]).toEqual([a.cx, a.cz]);
+  });
+
+  it('cano que cai na faixa avisa; arrastado para um dos tanques, não', () => {
+    const c = (bx: number) => textos(bloco(), peca('q', 'caixad', { x: 200, z: 50 }), peca('k', 'cano', { de: 'q', para: 't1', bx })).filter(x => x.includes('a ponta fica em cima'));
+    expect(c(0)).toHaveLength(1);
+    expect(c(33)).toEqual([]);
+  });
+
+  it('sem faixa, o tanque não oferece vaso nem tem segundo nível', () => {
+    expect(colocarEm(projetoCom(bloco({ faixa: 0 })), 'sementeira', 't1').projeto.objs[1].apoioN).toBe(0);
+    expect(colocarEm(projetoCom(bloco()), 'sementeira', 't1').projeto.objs[1].apoioN).toBe(0);
+    const recebe = (o: any) => { const p = projetoCom(o); return oQueRecebe(p, p.objs[0]); };
+    expect(recebe(bloco())).toContain('vaso');
+    expect(recebe(bloco({ faixa: 0 }))).not.toContain('vaso');
   });
 });

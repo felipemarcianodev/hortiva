@@ -32,7 +32,7 @@
   p { white-space: pre-wrap; }
   a { color: var(--acc); }
   .cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .cabeca small { flex: 1; }
+  .cabeca small { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .claude { color: var(--acc); font-weight: 700; }
 }
 .selo-situacao { display: inline-block; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--ink); }

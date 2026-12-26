@@ -2,7 +2,7 @@
  * Descrição pura da animação (sem three.js): os cardumes, os caminhos das gotas e onde cada um está num instante.
  * É uma representação guiada pelas vazões do circuito, não física de fluidos.
  */
-import { box, medidasDaSementeira, medidasDoTanque, porId, rodH, route, vol } from '../../../../dominio';
+import { box, medidasDaSementeira, medidasDoTanque, porId, rodH, route, vaosDoBloco, vol } from '../../../../dominio';
 import type { Circuito, Contexto, Peca } from '../../../../dominio';
 import type { Vet } from './descricao';
 
@@ -29,14 +29,16 @@ export function cardumes(ctx: Contexto): Cardume[] {
     const n = numeroDePeixes(o);
     if (!n) continue;
     const B = box(ctx, o), tq = o.type === 'tanque' ? medidasDoTanque(o) : null;
-    const parede = tq ? tq.e : 0.5, fundo = B.y0 + rodH(o) + parede, agua = tq ? tq.agua : o.H * 0.85;
-    const w = B.w - 2 * parede, d = B.d - 2 * parede, menor = Math.min(w, d, agua * 1.5);
+    // No bloco com vários tanques, um cardume em cada um, dividindo os peixes.
+    const vaos = tq ? vaosDoBloco(ctx, o).tanques : [{ cx: B.cx, cz: B.cz, mx: B.w / 2 - 0.5, mz: B.d / 2 - 0.5 }];
+    const fundo = B.y0 + rodH(o) + (tq ? tq.ef : 0.5), agua = tq ? tq.agua : o.H * 0.85;
+    const w = 2 * vaos[0].mx, d = 2 * vaos[0].mz, menor = Math.min(w, d, agua * 1.5);
     if (menor < 4) continue;
     const tamanho = Math.min(9, Math.max(2.5, menor * 0.22));
     // Folga de meio peixe em cada parede; na altura, o corpo é fino.
     const meia = (v: number, f: number): number => Math.max(0, v / 2 - tamanho * f);
-    out.push({ id: o.id, n, tamanho, // Nadam nos dois terços de cima, onde dá para ver por cima da parede do tanque.
-      centro: [B.cx, fundo + agua * 2 / 3, B.cz], meio: [meia(w, 0.75), meia(agua * 2 / 3, 0.3), meia(d, 0.75)] });
+    vaos.forEach((v, i) => out.push({ id: o.id, n: Math.floor((n + vaos.length - 1 - i) / vaos.length), tamanho, // Nadam nos dois terços de cima, onde dá para ver por cima da parede do tanque.
+      centro: [v.cx, fundo + agua * 2 / 3, v.cz], meio: [meia(w, 0.75), meia(agua * 2 / 3, 0.3), meia(d, 0.75)] }));
   }
   return out;
 }
@@ -44,7 +46,7 @@ export function cardumes(ctx: Contexto): Cardume[] {
 /** Altura em que a água que chega por cima bate: a superfície da água, do recheio ou o topo da peça. */
 export function superficieDaPeca(ctx: Contexto, o: Peca): number {
   const B = box(ctx, o), y0 = B.y0 + rodH(o);
-  if (o.type === 'tanque') { const m = medidasDoTanque(o); return y0 + m.e + m.agua; }
+  if (o.type === 'tanque') { const m = medidasDoTanque(o); return y0 + m.ef + m.agua; }
   if (o.type === 'aquario') return y0 + o.H * 0.85;
   if (o.type === 'sementeira') return y0 + medidasDaSementeira(o).camada;
   return B.y1;

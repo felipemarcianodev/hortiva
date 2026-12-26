@@ -17,7 +17,7 @@ import { canteiroDoMolde, vaoDoCanteiro } from './tanque';
 import { cobrirComIsopor } from './isopor';
 import { route } from './canos';
 import { minFlow } from './calculos';
-import { andaresDoCanteiro, box, completarAndares, flat, fp, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn } from './geometria';
+import { andaresDoCanteiro, box, completarAndares, flat, fp, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn, vaosDoBloco } from './geometria';
 import { fmt } from './util';
 import type { Peca, Projeto, TipoPeca } from './tipos';
 
@@ -144,9 +144,11 @@ export function colocarEm(projeto: Projeto, tipo: string, pecaId: string): Resul
   const n: any = adicionarPecaNoProjeto(S, tipo as TipoPeca, { x: 0, z: 0 });
   const B = box(S, o), [w, d] = fp(S, n);
   n.apoio = o.id;
-  n.apoioN = levels(S, o).length - 1;
-  n.x = Math.max(0, Math.round(B.cx - w / 2));
-  n.z = Math.max(0, Math.round(B.cz - d / 2));
+  // No bloco de tanques, só o vaso desce para a faixa; o resto fica na borda.
+  const faixa = o.type === 'tanque' && n.type === 'vaso' ? vaosDoBloco(S, o).faixas[0] : undefined;
+  n.apoioN = o.type === 'tanque' && !faixa ? 0 : levels(S, o).length - 1;
+  n.x = Math.max(0, Math.round((faixa?.cx ?? B.cx) - w / 2));
+  n.z = Math.max(0, Math.round((faixa?.cz ?? B.cz) - d / 2));
   placeOn(S, n);
   S.sel = n.id;
   return { projeto: S };
@@ -528,7 +530,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     case 'tambor': fsel('func'); pre(); break;
     case 'aquario': case 'caixad': pre(); break;
     case 'sementeira': fsel('recheio'); sel('camada', 'Altura do recheio', [5, 9, 12, 15].map(v => [v, v + ' cm'])); break;
-    case 'tanque': fsel('massa'); fsel('metodo'); break;
+    case 'tanque': fsel('ntq'); fsel('massa'); if (o.massa !== 'leve') fsel('traco'); fsel('metodo'); break;
     case 'jardim': fsel('tipo'); nums('n', 'Níveis', 2, 8); break;
     case 'bomba': {
       const h = achar(S, o.em), mf = h ? minFlow(h) : 0;

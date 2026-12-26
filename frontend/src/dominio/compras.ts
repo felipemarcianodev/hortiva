@@ -1,9 +1,9 @@
-import { RODS, ROT, SEMENTEIRA, VASO_MAT } from './constantes';
+import { MOLDE_ISOPOR, RODS, ROT, SEMENTEIRA, VASO_MAT } from './constantes';
 import { pack, pumpOf, vol } from './calculos';
 import { route } from './canos';
 import { furInfo, porId } from './geometria';
 import { litrosDoRecheio, medidasDaSementeira } from './sementeira';
-import { materiaisDoTanque, tabuasDoMolde } from './tanque';
+import { isoporDoMolde, materiaisDoTanque, tabuasDoMolde } from './tanque';
 import type { ItemDeCompra, Resultado } from './tipos';
 import { fmt } from './util';
 
@@ -71,7 +71,13 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   }
   add('ferro', 'Ferro para arco', Math.ceil(r.ferro / 100), 'metro', 'vergalhão ou tubo dobrado');
   add('barbante', 'Barbante ou arame', Math.ceil(r.fio / 100), 'metro', 'para a trepadeira subir no arco');
-  Object.entries(r.isoBy).forEach(([e, q]) => add(`isopor|${e}|${c.ipw}x${c.iph}`, `Placa de isopor de ${e} cm`, q, 'placa', `${fmt(c.ipw)} × ${fmt(c.iph)} cm, contando as cortadas nas bordas`));
+  {
+    // Molde de isopor do tanque (Hortiva): soma às placas da mesma espessura que já estão no projeto.
+    const e = String(MOLDE_ISOPOR.e), molde = Math.ceil(r.objs.filter(o => o.type === 'tanque').reduce((s, o) => s + isoporDoMolde(o), 0) / (c.ipw * c.iph) - 1e-9);
+    const placas: Record<string, number> = molde ? { ...r.isoBy, [e]: (r.isoBy[e] || 0) + molde } : r.isoBy;
+    Object.entries(placas).forEach(([k, q]) => add(`isopor|${k}|${c.ipw}x${c.iph}`, `Placa de isopor de ${k} cm`, q, 'placa',
+      `${fmt(c.ipw)} × ${fmt(c.iph)} cm, contando as cortadas nas bordas${molde && k === e ? `; ${molde} para o molde do tanque, em estimativa` : ''}`));
+  }
   add('pet', 'Garrafa PET de 2 L', r.pets, 'un.', 'para a torre');
   {
     const js = r.objs.filter(o => o.type === 'jardim');
@@ -98,7 +104,7 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
     add('leve', 'Vermiculita ou isopor em pérolas', Math.ceil(leve / 100), 'saco de 100 L', `uns ${fmt(leve, 0)} L para a massa leve`);
     add('telatanque', 'Tela metálica de malha fina', Math.ceil(soma('tela')), 'm²', 'armação das paredes e do fundo do tanque, em duas camadas no ferrocimento');
     add('impermeabilizante', 'Impermeabilizante atóxico, próprio para água potável', Math.ceil(soma('imper')), 'kg', 'por dentro do tanque, depois da cura');
-    add('lonamolde', 'Lona plástica', Math.ceil(soma('lona')), 'm²', 'entre a madeira e a massa, para desmoldar');
+    add('lonamolde', 'Lona plástica', Math.ceil(soma('lona')), 'm²', 'entre o molde e a massa, para desmoldar');
     const cortes = ts.flatMap(o => tabuasDoMolde(ctx, o)).flatMap(l => {
       const n = Math.ceil(l / c.th - 1e-9);
       return Array.from({ length: n }, (_, k) => ({ len: Math.min(c.th, l - k * c.th) }));

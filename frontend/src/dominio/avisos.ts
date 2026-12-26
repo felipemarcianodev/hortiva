@@ -1,9 +1,9 @@
 import { RODS, TANQUE, WOOD } from './constantes';
-import { afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, height, levels, lvIdx, porId } from './geometria';
+import { afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, dentroDeUmVao, height, levels, lvIdx, porId, vaosDoBloco } from './geometria';
 import { cargasDosAndares, cargasDosNiveis, minFlow, pumpOf, rodInfo } from './calculos';
 import { route } from './canos';
 import { medidasDaSementeira, recebeAgua, temAguaLivre, temSaida } from './sementeira';
-import { canteiroDoMolde, espessuraMinima, medidasDoTanque, vaoDoCanteiro } from './tanque';
+import { canteiroDoMolde, espessuraMinima, medidasDoTanque, moldeDeIsopor, vaoDoCanteiro } from './tanque';
 import type { Aviso, Contexto, Peca, Rota } from './tipos';
 import { fmt } from './util';
 
@@ -102,14 +102,33 @@ export function avisosDaSementeira(ctx: Contexto, o: Peca): Aviso[] {
   return w;
 }
 
+/** Bloco com vários tanques (Hortiva): cano que cai fora da água e vaso fora da faixa. */
+function avisosDoBloco(ctx: Contexto, o: Peca): Aviso[] {
+  const { tanques, faixas } = vaosDoBloco(ctx, o), w: Aviso[] = [];
+  for (const p of ctx.objs) {
+    if (p.type === 'cano' && ((p.de === o.id && !p.ap) || (p.para === o.id && !p.bp))) {
+      const pontas = route(ctx, p)?.ends;
+      if (pontas && [p.de === o.id && !p.ap ? pontas.a : null, p.para === o.id && !p.bp ? pontas.b : null].some(q => q && !dentroDeUmVao(tanques, q[0], q[2])))
+        w.push(aviso(p.id, `${p.name}: a ponta fica em cima da parede ou da faixa de ${o.name}. No 3D, arraste a bolinha do cano até um dos tanques.`));
+    }
+    if (p.type === 'vaso' && p.apoio === o.id && faixas.length && lvIdx(ctx, p, o) === 1) {
+      const B = box(ctx, p);
+      if (!dentroDeUmVao(faixas, B.cx, B.cz, B.w / 2, B.d / 2)) w.push(aviso(p.id, `${p.name} não cabe na faixa de ${o.name} ou está fora dela. Arraste o vaso para a faixa ou use um menor.`));
+    }
+  }
+  return w;
+}
+
 /** Tanque de cimento (Hortiva): vão impossível, parede fina, água rasa, molde que não bate e cura antes dos peixes. */
 export function avisosDoTanque(ctx: Contexto, o: Peca): Aviso[] {
   const m = medidasDoTanque(o), w: Aviso[] = [], min = espessuraMinima(o), st = +o.st;
   if (!(m.li > 0 && m.wi > 0 && m.agua > 0)) return [aviso(o.id, `${o.name}: com essas medidas não sobra espaço para a água. Diminua a espessura ou a folga, ou aumente o tanque.`)];
+  if (m.n > 1) w.push(...avisosDoBloco(ctx, o));
   if (m.e < min) w.push(aviso(o.id, `${o.name}: a parede de ${fmt(m.e)} cm é fina para esse tipo de massa e molde. Use pelo menos ${fmt(min)} cm.`));
+  if (m.ef < min && m.ef !== m.e) w.push(aviso(o.id, `${o.name}: o fundo de ${fmt(m.ef)} cm é fino para esse tipo de massa e molde. Use pelo menos ${fmt(min)} cm.`));
   if (m.agua < TANQUE.raso) w.push(aviso(o.id, `${o.name}: a água fica com ${fmt(m.agua)} cm de profundidade e esquenta rápido. Serve para peixes pequenos, como lebiste e plati.`));
   const h = canteiroDoMolde(ctx, o);
-  if (o.molde && !h) w.push(aviso(o.id, `${o.name}: o canteiro escolhido como molde não existe mais. Escolha outro ou use tábuas novas.`));
+  if (o.molde && !h && !moldeDeIsopor(o)) w.push(aviso(o.id, `${o.name}: o canteiro escolhido como molde não existe mais. Escolha outro ou use tábuas novas.`));
   if (h) {
     const v = vaoDoCanteiro(ctx, h);
     if (Math.abs(v.L - m.L) > 0.1 || Math.abs(v.W - m.W) > 0.1 || m.H > v.H + 0.1)

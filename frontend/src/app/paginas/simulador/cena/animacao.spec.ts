@@ -27,6 +27,12 @@ describe('peixes da animação', () => {
     }
   });
 
+  it('bloco com dois tanques: um cardume em cada um, sem peixe na faixa', () => {
+    const p = pronto(projetoCom(peca('t', 'tanque', { L: 116, W: 40, H: 40, ntq: 2, faixa: 16, peixes: 5 }))), c = cardumes(p);
+    expect(c.map(x => x.n)).toEqual([3, 2]);
+    expect(c.map(x => x.centro[0] - p.objs[0].x)).toEqual([25, 91]);
+  });
+
   it('sem espaço para nadar, o tanque fica sem peixes', () => {
     expect(cardumes(pronto(projetoCom(peca('t', 'tanque', { esp: 23 }))))).toEqual([]);
   });

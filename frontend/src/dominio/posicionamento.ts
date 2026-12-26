@@ -1,5 +1,6 @@
-import { afastamentoDaLuz, andaresDoCanteiro, box, fp, height, jw, localParaMundo, porId, rodH } from './geometria';
+import { afastamentoDaLuz, andaresDoCanteiro, box, fp, height, jw, localParaMundo, porId, rodH, vaosDoBloco } from './geometria';
 import { route } from './canos';
+import { medidasDoTanque } from './tanque';
 import type { Contexto, Peca } from './tipos';
 
 /** Resolve a posição das peças presas a parede, teto, cano, recipiente ou outra peça (muta `o`). */
@@ -50,7 +51,9 @@ export function place(ctx: Contexto, o: Peca): void {
   if (o.type === 'bomba') {
     const h = porId(ctx, o.em);
     o.rot = 0;
-    if (h) { const B = box(ctx, h); o.x = B.cx - 5; o.z = B.cz - 5; o.y = h.y + 1 + rodH(h); }
+    if (h) { const B = box(ctx, h); o.x = B.cx - 5; o.z = B.cz - 5; o.y = h.y + 1 + rodH(h);
+      // Bloco com vários tanques (Hortiva): a bomba fica no primeiro deles, e não na divisória ou na faixa.
+      if (h.type === 'tanque' && medidasDoTanque(h).n > 1) { const v = vaosDoBloco(ctx, h).tanques[0]; o.x = v.cx - 5; o.z = v.cz - 5; } }
   }
   if (o.type === 'luz') {
     o.rot = 0;

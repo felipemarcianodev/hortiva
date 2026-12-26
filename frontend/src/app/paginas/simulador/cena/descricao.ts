@@ -4,7 +4,7 @@
  * descrições em objetos do three.js. Mantê-las separadas permite testar sem WebGL.
  * A fonte da verdade do visual é o bloco de render de `docs/referencia/simulador.html` (função build3d).
  */
-import { andaresDoCanteiro, box, FUNC, levels, porId, route } from '../../../../dominio';
+import { andaresDoCanteiro, box, FUNC, levels, porId, route, vaosDoBloco } from '../../../../dominio';
 import { corEmNumero, SELECAO_PADRAO } from './estados';
 import type { Caixa3D, Contexto, Parte, Peca, Resultado, Rota } from '../../../../dominio';
 
@@ -426,12 +426,15 @@ export function textoDoRotulo(o: Peca): string {
 /** Etiqueta de nome na frente de tambores, aquários e caixas d'água. */
 export function descreverRotulo(ctx: Contexto, o: Peca, opc: OpcoesDescricao, lift: number): RotuloDesc {
   const B = box(ctx, o), h = B.y1 - B.y0;
+  // No bloco com faixa, a etiqueta fica no primeiro tanque para não tampar a faixa.
+  const bloco = o.type === 'tanque' ? vaosDoBloco(ctx, o) : null, v = bloco?.faixas.length ? bloco.tanques[0] : null;
+  const larg = v ? 2 * v.mx : B.w;
   const dim = opc.soEmCotacao && +o.st !== 1;
   const t = textoDoRotulo(o);
   const redondo = o.type !== 'aquario' && o.type !== 'tanque' && o.type !== 'sementeira', nl = t.split('\n').length;
-  const maxW = Math.max(B.w * (redondo ? 0.72 : 0.86), Math.min(34, B.w * 0.95));
-  const maxH = Math.max(5, Math.min(h * (redondo ? 0.42 : 0.34), B.w * 0.24 * nl));
-  return { texto: t, dim, maxW, maxH, pos: [B.cx, B.y0 + h * (o.type === 'aquario' ? 0.5 : 0.62) + lift, B.z0 + B.d + 0.6] };
+  const maxW = Math.max(larg * (redondo ? 0.72 : 0.86), Math.min(34, larg * 0.95));
+  const maxH = Math.max(5, Math.min(h * (redondo ? 0.42 : 0.34), larg * 0.24 * nl));
+  return { texto: t, dim, maxW, maxH, pos: [v?.cx ?? B.cx, B.y0 + h * (o.type === 'aquario' ? 0.5 : 0.62) + lift, B.z0 + B.d + 0.6] };
 }
 
 /** Marcador verde de onde a peça cai e a linha até ela flutuando. */
