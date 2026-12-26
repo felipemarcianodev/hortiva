@@ -48,6 +48,11 @@
                   "maximumError": "8kB"
                 }
               ],
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": true
+              },
               "outputHashing": "all",
               "serviceWorker": "ngsw-config.json"
             },
@@ -73,7 +78,7 @@
           "options": {
             "proxyConfig": "proxy.conf.js",
             "port": 4210,
-            "host": "0.0.0.0"
+            "host": "127.0.0.1"
           }
         },
         "test": {

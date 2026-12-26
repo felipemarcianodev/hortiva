@@ -54,6 +54,18 @@ describe('SessaoService', () => {
   });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+  it('com a sessão terminada, a cópia local não abre mais sem um novo login', async () => {
+    localStorage.setItem(CHAVE_DO_USUARIO, JSON.stringify({ id: 'id-ana', nome: 'Ana', administrador: true }));
+    servidor.sessao = null;
+    void novo().iniciar();
+    await respirar();
+    expect(localStorage.getItem(CHAVE_DO_USUARIO)).toBeNull();
+    servidor.noAr = false;
+    const s = novo();
+    await s.iniciar();
+    expect(s.estado()).toBe('bloqueado');
+  });
+
   it('entra em silêncio, guarda quem é e entrega o token', async () => {
     const s = novo();
     await s.iniciar();

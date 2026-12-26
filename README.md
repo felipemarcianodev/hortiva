@@ -25,6 +25,7 @@ O projeto nasce de um protótipo em HTML e three.js, que continua sendo a especi
 - **API:** ASP.NET Core 10 em camadas (API, Application, Domain, Infra.Data, Infra.Ioc).
 - **Banco:** PostgreSQL 16, com cada projeto guardado como JSONB.
 - **Login:** Keycloak próprio, com cada projeto visível só para o dono.
+- **Wi-Fi de casa:** acesso opcional pelo celular e pelo tablet, sem passar pela internet (`docs/wifi.md`).
 - **Backup:** cópia diária cifrada no Backblaze B2, com restauração testada (`docs/backup.md`).
 - **Ambiente:** Docker Compose.
 

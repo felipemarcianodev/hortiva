@@ -88,7 +88,7 @@ export class SessaoService {
   /** Encerra a sessão. A cópia local fica guardada, mas só volta a abrir para quem entrar de novo com este usuário. */
   encerrar(): void {
     this.sair(() => {
-      try { globalThis.localStorage?.removeItem(CHAVE_DO_USUARIO); } catch { /* sem permissão: nada foi guardado */ }
+      this.esquecerUsuario();
       return this.instancia().logout({ redirectUri: this.pagina.origem });
     });
   }
@@ -115,7 +115,12 @@ export class SessaoService {
         kc.init({ onLoad: 'check-sso', pkceMethod: 'S256', silentCheckSsoRedirectUri: `${this.pagina.origem}/silent-check-sso.html`, checkLoginIframe: false }),
         new Promise<never>((_, recusar) => { limite = setTimeout(() => recusar(new Error('O login não respondeu a tempo.')), ESPERA_DO_LOGIN_MS); }),
       ]);
-      if (!entrou) { this.estado.set('entrar'); return; }
+      if (!entrou) {
+        // A sessão terminou: sem o Keycloak, a cópia local deste aparelho só volta a abrir depois de um novo login.
+        this.esquecerUsuario();
+        this.estado.set('entrar');
+        return;
+      }
       this.conectar(kc);
     } catch {
       this.semKeycloak();
@@ -143,6 +148,10 @@ export class SessaoService {
       const r = await fetch('/sso/realms/hortiva/.well-known/openid-configuration', { cache: 'no-store', signal: AbortSignal.timeout(ESPERA_DO_KEYCLOAK_MS) });
       return r.ok;
     } catch { return false; }
+  }
+
+  private esquecerUsuario(): void {
+    try { globalThis.localStorage?.removeItem(CHAVE_DO_USUARIO); } catch { /* sem permissão: nada foi guardado */ }
   }
 
   private lerUsuario(): Usuario | null {

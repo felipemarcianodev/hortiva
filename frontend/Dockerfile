@@ -10,6 +10,10 @@ COPY public/ public/
 COPY src/ src/
 RUN npx ng build --configuration production
 
+# Porta de entrada pela rede de casa: o mesmo build, com HTTPS (docker/wifi/Caddyfile). Só o docker-compose.yml usa este estágio.
+FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS wifi
+COPY --from=build /app/dist/hortiva-web/browser /srv
+
 FROM node:22-bookworm-slim
 WORKDIR /app
 # servir-dist.mjs serve o dist com volta ao index.html nas rotas do Angular e leva o /api para a API (API_URL).

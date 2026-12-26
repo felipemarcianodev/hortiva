@@ -1,6 +1,6 @@
 # Plano: caderno de projetos, MCP, lembretes e login
 
-> **EM EXECUÇÃO.** Aprovado pelo Felipe em 26/12/2026: aplicação completa, fases 0 a 8, só no computador e na rede de casa. A Fase 9, do servidor, fica guardada.
+> **EXECUTADO** em 26/12/2026, fases 0 a 8. As pendências de cada fase dependem do dono. Aprovado pelo Felipe em 26/12/2026: aplicação completa, fases 0 a 8, só no computador e na rede de casa. A Fase 9, do servidor, fica guardada.
 
 > Funcionalidade nova, que **não existe no protótipo**. Execução fase a fase com a skill `executar-plano-faseado`, com os portões do `CLAUDE.md`.
 > **O repositório é público.** O conteúdo real dos projetos do Felipe entra só pelo app, no banco local. Este plano, os testes e os exemplos usam dados inventados.
@@ -219,18 +219,25 @@ No molde do meus-cursos. A conta, o bucket e as chaves são do Felipe, cadastrad
 > - [ ] O dono cria o bucket e a chave, cadastra na tela e faz a primeira cópia.
 > - [ ] Um ensaio de restauração a partir do Backblaze.
 
-### Fase 8: acesso pelo Wi-Fi de casa
+### Fase 8: acesso pelo Wi-Fi de casa (feita)
 
 Pedido do dono em 26/12/2026: usar o Hortiva no tablet e no celular pela rede de casa, sem ngrok e sem expor nada na internet. É opcional e vem desligado.
 
-- [ ] ADR do acesso pelo Wi-Fi.
-- [ ] Porta de entrada com HTTPS só no endereço do computador na rede. Banco, API e Keycloak continuam sem porta na rede.
-- [ ] Mesmo login no computador e nos aparelhos, ao mesmo tempo.
-- [ ] Certificado próprio, com a chave da autoridade descartada depois de usada.
-- [ ] Administração do Keycloak e MCP fechados pelo Wi-Fi.
-- [ ] Script para ligar e desligar, e guia para instalar o certificado no celular e no tablet.
+- [x] ADR do acesso pelo Wi-Fi.
+- [x] Porta de entrada com HTTPS só no endereço do computador na rede. Banco, API e Keycloak continuam sem porta na rede.
+- [x] Mesmo login no computador e nos aparelhos, ao mesmo tempo.
+- [x] Certificado próprio, com a chave da autoridade descartada depois de usada.
+- [x] Administração do Keycloak e MCP fechados pelo Wi-Fi.
+- [x] Script para ligar e desligar, e guia para instalar o certificado no celular e no tablet.
 
 **Pronto quando:** um navegador entra pelo endereço da rede, com o certificado conferido, e abre os projetos; e o endereço `localhost` continua funcionando.
+
+> **Feita em 26/12/2026.** Um teste automatizado entra pelo endereço da rede com o certificado conferido, usa a API e encontra a administração e o MCP fechados. No navegador, em tamanho de celular, o login, o 3D, as configurações e o modo sem internet funcionaram.
+>
+> **Auditoria:** nenhum achado crítico. O alto supunha um Keycloak já criado com o endereço antigo, e o do Hortiva ainda não tinha subido. Foram corrigidos a política de conteúdo da página, a conferência do certificado, um contorno da porta de entrada com `..;` e o detalhe de erro da API. O bloqueio proposital do login e a cópia local que fica no aparelho estão no `docs/wifi.md`.
+>
+> **Pendências:**
+> - [ ] O dono reserva o endereço no roteador, liga o acesso e instala o certificado no celular e no tablet.
 
 ### Fase 9: publicação no servidor (guardada, sem data)
 

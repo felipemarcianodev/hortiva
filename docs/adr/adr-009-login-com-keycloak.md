@@ -1,7 +1,7 @@
 # ADR-009: Login com Keycloak próprio e projetos separados por dono
 
 **Data:** 2026-12-26
-**Status:** Aceita
+**Status:** Aceita, com o endereço do login ampliado pela ADR-011
 **Contexto:** Fechar o acesso aos projetos, com o mesmo login usado nos outros repositórios
 
 ---

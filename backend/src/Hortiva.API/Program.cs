@@ -44,6 +44,10 @@ if (app.Configuration.GetValue<bool>("Banco:AplicarMigracoesAoIniciar"))
     await app.Services.AplicarMigracoesAsync();
 }
 
+// Vale também em desenvolvimento, que é como o compose sobe a API: o detalhe do erro fica no log, nunca na resposta.
+app.UseExceptionHandler(erro => erro.Run(contexto =>
+    contexto.Response.WriteAsJsonAsync(new ErroDto("erro-do-servidor", "O servidor não conseguiu responder agora."))));
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();

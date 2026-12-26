@@ -5,10 +5,11 @@ module.exports = {
     secure: false,
     changeOrigin: true,
   },
-  // O login fica na mesma origem do app. O Host original não importa: o endereço do Keycloak é fixo (KC_HOSTNAME).
+  // O login fica na mesma origem do app. O Keycloak monta o endereço dele pelos cabeçalhos X-Forwarded-* (xfwd).
   '/sso': {
     target: process.env.KEYCLOAK_URL || 'http://localhost:8290',
     secure: false,
     changeOrigin: true,
+    xfwd: true,
   },
 };

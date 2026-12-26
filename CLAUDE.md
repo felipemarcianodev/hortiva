@@ -31,7 +31,7 @@ Simulador 3D de espaço de cultivo: monta um cômodo e coloca nele canteiros, ba
 
 - **Backend:** ASP.NET Core 10 com controllers, C#, PostgreSQL 16 via EF Core e Npgsql (projeto guardado como JSONB).
 - **Frontend:** Angular 21 (standalone e signals), three.js na camada de cena, Vitest no domínio TypeScript e Playwright nos testes de ponta a ponta.
-- **Infra:** Docker Compose local (Postgres, Keycloak, API e front). Login em `docs/login.md` e backup em `docs/backup.md`.
+- **Infra:** Docker Compose local (Postgres, Keycloak, API e front). Login em `docs/login.md` e backup em `docs/backup.md`. Acesso opcional pelo Wi-Fi em `docs/wifi.md` (ADR-011): só o container `hortiva-wifi` atende na rede, e rota nova que não deva sair do computador é fechada no `docker/wifi/Caddyfile`.
 
 ## Estrutura de pastas
 
@@ -102,7 +102,7 @@ Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bo
 - **Registro de DI:** cada camada registra os próprios tipos (`AddApplication` na Application, `AddInfraData` na Infra.Data); o `Infra.Ioc` só compõe os dois no `AddHortiva`, sem usar tipos do Domain. A API chama apenas o `AddHortiva`.
 - **Login e dono (ADR-009):** rota nova já nasce fechada (só saúde e MCP dispensam login); entidade nova ligada a projeto ganha filtro por dono no `HortivaDbContext`; o que vale para todos exige a política `LoginDoKeycloak.Administrador`. Rotina interna usa `UsuarioAtual.AgirComoSistema()`, nunca numa requisição.
 - **Backup (ADR-010):** o `pg_dump` e o restic rodam só pela `FerramentasDeBackup`, com o ambiente limpo e sem a saída deles no log. Tabela nova já entra na cópia; arquivo novo fora do banco precisa ser incluído nela. Mudou o que é copiado: `BackupRestauradoTests` e `backend/restaurar.sh` mudam juntos.
-- **Erros da API:** corpo `{ codigo, mensagem, versaoAtual? }`, com os códigos `validacao` (400), `nao-autenticado` (401), `sem-permissao` (403), `nao-encontrado` (404), `conflito-de-versao` (409), `operacao-recusada` (409), `corpo-muito-grande` (413) e `contrato-invalido` (422). A Application devolve `Resultado<T>` e não conhece HTTP; o controller converte.
+- **Erros da API:** corpo `{ codigo, mensagem, versaoAtual? }`, com os códigos `validacao` (400), `nao-autenticado` (401), `sem-permissao` (403), `nao-encontrado` (404), `conflito-de-versao` (409), `operacao-recusada` (409), `corpo-muito-grande` (413), `contrato-invalido` (422) e `erro-do-servidor` (500, sem detalhe). A Application devolve `Resultado<T>` e não conhece HTTP; o controller converte.
 - O teste de arquitetura em `Hortiva.Tests` cobra essas dependências: dependência nova que quebre a tabela não passa.
 - Regra de negócio fica no `Domain` (entidade ou serviço de domínio), não no controller nem no repositório.
 - **Migrations** ficam na `Hortiva.Infra.Data` (não na API, como no Planuz: lá a API dependeria do `DbContext`). Para gerar: `dotnet ef migrations add <Nome> --project backend/src/Hortiva.Infra.Data --startup-project backend/src/Hortiva.API -o Migrations`. O `dotnet-ef` é ferramenta local (`dotnet-tools.json`): `dotnet tool restore` uma vez por clone.

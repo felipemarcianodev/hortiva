@@ -57,9 +57,10 @@ services:
       KC_DB_USERNAME: hortiva
       KC_DB_PASSWORD: hortiva-e2e
       # O navegador chega pelo front (/sso); a API busca as chaves direto, pela rede do Docker.
-      KC_HOSTNAME: http://localhost:4310/sso
-      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
-      HORTIVA_ENDERECO: http://localhost:4310
+      # O endereço vem de quem repassa o pedido (X-Forwarded-*), o front. A volta do login só vale
+      # para esse mesmo endereço, e a API só aceita os emissores que conhece.
+      KC_HOSTNAME_STRICT: "false"
+      KC_PROXY_HEADERS: xforwarded
     depends_on:
       banco-do-login:
         condition: service_completed_successfully

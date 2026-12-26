@@ -29,6 +29,6 @@ Os usuários e as sessões ficam no banco `keycloak`, no mesmo PostgreSQL dos pr
 ## Detalhes técnicos
 
 - Realm `hortiva` em `docker/keycloak/realm-hortiva.json`, client público `hortiva-web` com PKCE e público `hortiva-api`.
-- O navegador usa o `/sso` do front. A API busca as chaves direto no container (`Login:Servidor`) e confere o emissor público (`Login:Emissor`).
+- O navegador usa o `/sso` do front, e o Keycloak monta o endereço pelos cabeçalhos `X-Forwarded-*`. A API busca as chaves direto no container (`Login:Servidor`) e confere o emissor público (`Login:Emissor` e, no Wi-Fi, `Login:EmissorDoWifi`).
 - A porta 8290, só em `127.0.0.1`, serve à API rodando fora do Docker.
 - O token fica na memória da página, vale 15 minutos e é renovado sozinho.

@@ -19,7 +19,8 @@ public static class LoginDoKeycloak
     {
         var secao = configuracao.GetSection("Login");
         var servidor = Obrigatorio(secao, "Servidor");
-        var emissor = Obrigatorio(secao, "Emissor");
+        // O do Wi-Fi é o mesmo Keycloak visto pela rede de casa (ADR-011).
+        string[] emissores = [Obrigatorio(secao, "Emissor"), .. secao["EmissorDoWifi"] is { Length: > 0 } wifi ? [wifi] : Array.Empty<string>()];
         var publico = Obrigatorio(secao, "Publico");
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(opcoes =>
@@ -30,7 +31,7 @@ public static class LoginDoKeycloak
             opcoes.MapInboundClaims = false;
             opcoes.TokenValidationParameters = new TokenValidationParameters
             {
-                ValidIssuer = emissor,
+                ValidIssuers = emissores,
                 ValidAudience = publico,
                 ClockSkew = TimeSpan.FromMinutes(1),
                 NameClaimType = "preferred_username",

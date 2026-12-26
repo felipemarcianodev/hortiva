@@ -38,11 +38,12 @@ export class CopiaDeSeguranca {
     this.alterado.set(true);
     this.aviso.set('');
     const campo = ev.target as HTMLInputElement;
-    if (campo.name === 'senha') this.senhaNova.set(!!campo.value);
+    if (campo.name === 'senha') { this.senhaNova.set(!!campo.value); this.desmarcar(campo); }
   }
 
   protected gerarSenha(campo: HTMLInputElement): void {
     campo.value = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+    this.desmarcar(campo);
     this.senhaVisivel.set(true);
     this.senhaNova.set(true);
     this.alterado.set(true);
@@ -77,6 +78,12 @@ export class CopiaDeSeguranca {
       case ESTADO_DO_BACKUP.emAndamento: return `Copiando (${origem})…`;
       default: return `Na fila (${origem})…`;
     }
+  }
+
+  /** A confirmação vale para a senha que estava na tela quando foi marcada. */
+  private desmarcar(senha: HTMLInputElement): void {
+    const guardada = senha.form?.elements.namedItem('senhaGuardada') as HTMLInputElement | null;
+    if (guardada) guardada.checked = false;
   }
 
   private carregar(): void {

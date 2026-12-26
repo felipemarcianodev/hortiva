@@ -21,19 +21,26 @@
   background: #0f1713;
 }
 
+/* O tema padrão deixa o nome branco com !important. */
 #kc-header-wrapper {
-  color: #1f3b2d;
+  color: #1f3b2d !important;
   font-weight: 800;
   letter-spacing: 0;
   text-transform: none;
 }
 
-.pf-v5-theme-dark #kc-header-wrapper {
-  color: #eaf2ec;
+.login-pf .pf-v5-theme-dark body #kc-header-wrapper,
+.login-pf.pf-v5-theme-dark body #kc-header-wrapper {
+  color: #eaf2ec !important;
 }
 
 .pf-v5-c-login__main {
   border-top: 4px solid #1f3b2d;
   border-radius: 12px;
   overflow: hidden;
+}
+
+/* A faixa verde de cima já marca o cartão. */
+.login-pf .pf-v5-c-login__main-header {
+  border-top: 0;
 }

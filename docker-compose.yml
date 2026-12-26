@@ -53,9 +53,10 @@ services:
       KC_DB_USERNAME: hortiva
       KC_DB_PASSWORD: ${POSTGRES_PASSWORD:-hortiva}
       # O navegador chega pelo front (/sso); a API busca as chaves direto, pela rede do Docker.
-      KC_HOSTNAME: http://localhost:4210/sso
-      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
-      HORTIVA_ENDERECO: http://localhost:4210
+      # O endereço vem de quem repassa o pedido (X-Forwarded-*): o front no computador e a porta do Wi-Fi. A volta do login só vale
+      # para esse mesmo endereço, e a API só aceita os emissores que conhece.
+      KC_HOSTNAME_STRICT: "false"
+      KC_PROXY_HEADERS: xforwarded
     ports:
       # Só para a API rodando fora do Docker; o navegador usa http://localhost:4210/sso.
       - "127.0.0.1:8290:8080"
@@ -84,6 +85,7 @@ services:
       Banco__AplicarMigracoesAoIniciar: "true"
       Login__Servidor: http://keycloak:8080/sso/realms/hortiva
       Login__Emissor: http://localhost:4210/sso/realms/hortiva
+      Login__EmissorDoWifi: https://${HORTIVA_WIFI_IP:-127.0.0.1}:4211/sso/realms/hortiva
       Segredos__PastaDasChaves: /chaves
       Backup__BancoDoLogin: keycloak
     volumes:
@@ -134,6 +136,30 @@ services:
       - "127.0.0.1:4210:4210"
     volumes:
       - ./frontend:/app
+    depends_on:
+      api:
+        condition: service_healthy
+
+  wifi:
+    # Desligado por padrão. Liga com bash docker/wifi.sh ligar (docs/wifi.md). As portas abrem só no endereço da rede de casa.
+    image: hortiva-wifi
+    build:
+      context: ./frontend
+      target: wifi
+    profiles: [wifi]
+    container_name: hortiva-wifi
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HORTIVA_WIFI_IP: ${HORTIVA_WIFI_IP:-127.0.0.1}
+      # Não é lida: muda junto com o certificado, e o compose recria o container.
+      HORTIVA_WIFI_CERTIFICADO: ${HORTIVA_WIFI_CERTIFICADO:-}
+    ports:
+      - "${HORTIVA_WIFI_IP:-127.0.0.1}:4211:4211"
+      - "${HORTIVA_WIFI_IP:-127.0.0.1}:4212:4212"
+    volumes:
+      - ./docker/wifi/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./docker/wifi/instalar.html:/etc/caddy/pagina/instalar.html:ro
+      - ./docker/wifi/certificados:/certificados:ro
     depends_on:
       api:
         condition: service_healthy

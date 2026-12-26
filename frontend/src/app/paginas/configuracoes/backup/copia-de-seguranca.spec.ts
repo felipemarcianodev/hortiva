@@ -29,6 +29,9 @@ describe('Configurações > Backup', () => {
     expect(achar('fazer-backup')).toBeNull();
     achar('gerar-senha').click();
     fx.detectChanges();
+    campo('senhaGuardada').checked = true;
+    achar('gerar-senha').click();
+    expect(campo('senhaGuardada').checked).toBe(false);
     const senha = campo('senha').value;
     expect(senha).toMatch(/^[0-9a-f]{48}$/);
     expect(campo('senha').type).toBe('text');

@@ -48,7 +48,7 @@ public class KeycloakDoHortiva : IAsyncLifetime
                 ["KC_BOOTSTRAP_ADMIN_USERNAME"] = "admin", ["KC_BOOTSTRAP_ADMIN_PASSWORD"] = "admin-dos-testes",
                 ["KC_HTTP_ENABLED"] = "true", ["KC_DB_URL"] = "jdbc:postgresql://postgres:5432/keycloak",
                 ["KC_DB_USERNAME"] = "hortiva", ["KC_DB_PASSWORD"] = "hortiva",
-                ["KC_HOSTNAME"] = $"{Endereco}/sso", ["KC_HOSTNAME_BACKCHANNEL_DYNAMIC"] = "true", ["HORTIVA_ENDERECO"] = Endereco,
+                ["KC_HOSTNAME_STRICT"] = "false", ["KC_PROXY_HEADERS"] = "xforwarded",
                 ["HORTIVA_USUARIO"] = "pessoa", ["HORTIVA_SENHA"] = Senha, ["HORTIVA_EMAIL"] = "pessoa@exemplo.com.br",
                 ["HORTIVA_NOME"] = "Pessoa", ["HORTIVA_SOBRENOME"] = "de Teste",
             })
@@ -66,18 +66,24 @@ public class KeycloakDoHortiva : IAsyncLifetime
 }
 
 /// <summary>Entra pela tela do Keycloak como o navegador faz, com código de autorização e PKCE.</summary>
-public class NavegadorDoKeycloak(KeycloakDoHortiva keycloak)
+public class NavegadorDoKeycloak(string origem, string sso, HttpClient navegador)
 {
     private readonly Dictionary<string, string> _cookies = [];
-    private readonly HttpClient _navegador = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 
-    // As páginas do Keycloak apontam para o endereço público, que aqui não existe: os pedidos vão para a porta do container.
+    /// <summary>Faz o papel do front no computador, que repassa o /sso e diz de que endereço o pedido veio.</summary>
+    public NavegadorDoKeycloak(KeycloakDoHortiva keycloak) : this(KeycloakDoHortiva.Endereco, keycloak.Base, new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+    {
+        DefaultRequestHeaders = { { "X-Forwarded-Host", new Uri(KeycloakDoHortiva.Endereco).Authority }, { "X-Forwarded-Proto", "http" } },
+    })
+    {
+    }
+
     public async Task<HttpResponseMessage> IrAsync(HttpMethod metodo, string url, Dictionary<string, string>? campos = null)
     {
-        using var pedido = new HttpRequestMessage(metodo, url.Replace($"{KeycloakDoHortiva.Endereco}/sso", keycloak.Base));
+        using var pedido = new HttpRequestMessage(metodo, url.Replace($"{origem}/sso", sso));
         if (campos is not null) pedido.Content = new FormUrlEncodedContent(campos);
         if (_cookies.Count > 0) pedido.Headers.Add("Cookie", string.Join("; ", _cookies.Select(c => $"{c.Key}={c.Value}")));
-        var resposta = await _navegador.SendAsync(pedido);
+        var resposta = await navegador.SendAsync(pedido);
         if (resposta.Headers.TryGetValues("Set-Cookie", out var novos))
             foreach (var par in novos.Select(n => n.Split(';')[0].Split('=', 2))) _cookies[par[0]] = par[1];
         return resposta;
@@ -86,8 +92,8 @@ public class NavegadorDoKeycloak(KeycloakDoHortiva keycloak)
     public async Task<HttpResponseMessage> EntrarAsync(string senha, string verificador)
     {
         var desafio = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verificador))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var pagina = await IrAsync(HttpMethod.Get, $"{keycloak.Base}/realms/hortiva/protocol/openid-connect/auth?client_id=hortiva-web&response_type=code" +
-            $"&scope=openid&redirect_uri={Uri.EscapeDataString(KeycloakDoHortiva.Endereco + "/")}&code_challenge={desafio}&code_challenge_method=S256");
+        var pagina = await IrAsync(HttpMethod.Get, $"{sso}/realms/hortiva/protocol/openid-connect/auth?client_id=hortiva-web&response_type=code" +
+            $"&scope=openid&redirect_uri={Uri.EscapeDataString(origem + "/")}&code_challenge={desafio}&code_challenge_method=S256");
         var html = await pagina.Content.ReadAsStringAsync();
         Assert.Contains("css/hortiva.css", html);
         Assert.Contains("lang=\"pt-BR\"", html);
@@ -100,12 +106,12 @@ public class NavegadorDoKeycloak(KeycloakDoHortiva keycloak)
         var verificador = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var volta = await EntrarAsync(KeycloakDoHortiva.Senha, verificador);
         Assert.Equal(HttpStatusCode.Redirect, volta.StatusCode);
-        Assert.StartsWith(KeycloakDoHortiva.Endereco + "/?", volta.Headers.Location!.ToString());
+        Assert.StartsWith(origem + "/?", volta.Headers.Location!.ToString());
         var codigo = Regex.Match(volta.Headers.Location.Query, "[?&]code=([^&]+)").Groups[1].Value;
-        var resposta = await IrAsync(HttpMethod.Post, $"{keycloak.Base}/realms/hortiva/protocol/openid-connect/token", new()
+        var resposta = await IrAsync(HttpMethod.Post, $"{sso}/realms/hortiva/protocol/openid-connect/token", new()
         {
             ["grant_type"] = "authorization_code", ["client_id"] = "hortiva-web", ["code"] = codigo,
-            ["redirect_uri"] = KeycloakDoHortiva.Endereco + "/", ["code_verifier"] = verificador,
+            ["redirect_uri"] = origem + "/", ["code_verifier"] = verificador,
         });
         return (string)(await resposta.Content.ReadFromJsonAsync<JsonNode>())!["access_token"]!;
     }

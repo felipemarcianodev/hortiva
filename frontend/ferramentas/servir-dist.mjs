@@ -17,7 +17,7 @@ createServer(async (req, res) => {
   const caminho = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const destino = /^\/api(\/|$)/.test(caminho) ? api : /^\/sso(\/|$)/.test(caminho) ? keycloak : null;
   if (destino) {
-    const p = request({ host: destino.hostname, port: destino.port, path: req.url, method: req.method, headers: { ...req.headers, host: destino.host } }, r => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+    const p = request({ host: destino.hostname, port: destino.port, path: req.url, method: req.method, headers: { ...req.headers, host: destino.host, 'x-forwarded-host': req.headers.host, 'x-forwarded-proto': 'http' } }, r => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
     p.on('error', () => { res.writeHead(502); res.end(); });
     req.pipe(p);
     return;

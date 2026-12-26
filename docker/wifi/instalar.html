@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hortiva no celular e no tablet</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #f3f5f0; color: #1d2b22; font: 17px/1.5 system-ui, sans-serif; }
+    main { max-width: 560px; margin: 0 auto; }
+    a.botao { display: block; margin: 16px 0; padding: 14px; border-radius: 10px; background: #b5451b; color: #fff; text-align: center; font-weight: 700; text-decoration: none; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Hortiva neste aparelho</h1>
+  <p>Faça uma vez em cada celular ou tablet, ligado no Wi-Fi de casa.</p>
+  <h2>1. Instale o certificado</h2>
+  <a class="botao" href="/hortiva.crt" download="hortiva.crt">Baixar o certificado</a>
+  <h3>Android</h3>
+  <ol>
+    <li>Baixe o certificado e abra <strong>Configurações</strong>.</li>
+    <li>Procure por <strong>certificado CA</strong>, em Segurança ou Criptografia e credenciais.</li>
+    <li>Confirme o aviso e escolha o arquivo <strong>hortiva.crt</strong>.</li>
+  </ol>
+  <h3>iPhone e iPad</h3>
+  <ol>
+    <li>Baixe pelo Safari e permita o perfil.</li>
+    <li>Em <strong>Ajustes &gt; Geral &gt; VPN e Gerenciamento de Dispositivo</strong>, instale o perfil.</li>
+    <li>Em <strong>Ajustes &gt; Geral &gt; Sobre &gt; Certificados Confiáveis</strong>, ligue o Hortiva.</li>
+  </ol>
+  <h3>Confira</h3>
+  <p>Nos detalhes do certificado instalado, a impressão digital <strong>SHA-256</strong> precisa ser igual à que o computador mostrou ao ligar o acesso. Se for diferente, remova o certificado.</p>
+  <h2>2. Abra o Hortiva</h2>
+  <a class="botao" href="https://{{env "HORTIVA_WIFI_IP"}}:4211">Abrir o Hortiva</a>
+  <p>Use o Chrome no Android e o Safari no iPhone e no iPad. Pelo menu do navegador, dá para adicionar o Hortiva à tela inicial.</p>
+</main>
+</body>
+</html>
