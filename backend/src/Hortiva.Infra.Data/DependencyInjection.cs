@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<IProjetoVersaoRepositorio, ProjetoVersaoRepositorio>();
         services.AddScoped<ICadernoRepositorio, CadernoRepositorio>();
         services.AddScoped<IAgenteRepositorio, AgenteRepositorio>();
+        services.AddScoped<IPreferenciasRepositorio, PreferenciasRepositorio>();
         services.AddScoped<ILembreteRepositorio, LembreteRepositorio>();
         services.AddSingleton<ICofreDeSegredos, CofreDeSegredos>();
         services.AddSingleton<IEnviadorDeEmail, EnviadorDeEmail>();

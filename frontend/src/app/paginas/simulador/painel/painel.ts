@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, effect, inject, signal } from '@angular/core';
 import { STATUS, TYPES, type Aviso } from '../../../../dominio';
 import { type AbaDoPainel, ProjetoStore } from '../../../nucleo/servicos/projeto.store';
 import { AvisoConflitoComponent } from './aviso-conflito';
@@ -8,8 +8,11 @@ import { ProjetosServidorComponent } from './projetos-servidor';
 import { ResultadosComponent } from './resultados';
 import { VersoesProjetoComponent } from './versoes-projeto';
 
-interface BotaoDeTipo { t: string; rotulo: string }
-interface GrupoDeBotoes { titulo: string; botoes: BotaoDeTipo[]; kit?: boolean; iso?: boolean }
+/** Botão de adicionar: uma peça (`t`) ou um conjunto pronto (`id` e `faz`). */
+interface BotaoDeAdicionar { rotulo: string; t?: string; id?: string; faz?: () => void }
+interface GrupoDeBotoes { titulo: string; botoes: BotaoDeAdicionar[] }
+
+const semAcento = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** Painel lateral: abas Peças, Cômodo e Material, desfazer e refazer, lista de peças, avisos e projeto em texto. */
 @Component({
@@ -26,6 +29,8 @@ export class PainelComponent {
   protected readonly elegiveis = computed(() => new Set(this.store.modoEscolha()?.elegiveis ?? []));
 
   constructor() {
+    // O conflito se resolve no painel: no celular, a gaveta abre sozinha.
+    effect(() => { if (this.store.estadoDeSalvamento() === 'conflito') this.gaveta.set(true); });
     // A peça selecionada (no 3D, pelo aviso ou recém-adicionada) fica visível na lista, que tem rolagem própria.
     afterRenderEffect(() => {
       const id = this.store.selecionadaId();
@@ -43,13 +48,48 @@ export class PainelComponent {
     { titulo: 'Madeira', botoes: [
       { t: 'caixa', rotulo: 'Canteiro' }, { t: 'vaso', rotulo: 'Vaso' }, { t: 'bancada', rotulo: 'Bancada' }, { t: 'estante', rotulo: 'Estante de andares' },
       { t: 'arco', rotulo: 'Arco para trepadeira' }, { t: 'jardim', rotulo: 'Jardim vertical' } ] },
-    { titulo: 'Água', kit: true, botoes: [
+    { titulo: 'Água', botoes: [
       { t: 'aquario', rotulo: 'Aquário' }, { t: 'tanque', rotulo: 'Tanque de cimento' }, { t: 'sementeira', rotulo: 'Sementeira (filtro)' }, { t: 'caixad', rotulo: 'Caixa d\'água' }, { t: 'tambor', rotulo: 'Tambor' },
       { t: 'bomba', rotulo: 'Bomba submersível' }, { t: 'cano', rotulo: 'Cano' }, { t: 'chuveiro', rotulo: 'Chuveiro' },
-      { t: 'furado', rotulo: 'Cano com furos' }, { t: 'timer', rotulo: 'Timer' } ] },
-    { titulo: 'Luz, janela e isolamento', iso: true, botoes: [
-      { t: 'luz', rotulo: 'Luz' }, { t: 'isopor', rotulo: 'Placa de isopor' }, { t: 'suspenso', rotulo: 'Vaso suspenso' }, { t: 'janela', rotulo: 'Janela' } ] },
+      { t: 'furado', rotulo: 'Cano com furos' }, { t: 'timer', rotulo: 'Timer' },
+      { id: 'kit', rotulo: 'Sistema de recirculação (Embrapa)', faz: () => this.store.kit() },
+      { id: 'kitFiltroV', rotulo: 'Filtro de sementeiras em pilha', faz: () => this.store.kitDeFiltro('vertical') },
+      { id: 'kitFiltroH', rotulo: 'Filtro de sementeiras lado a lado', faz: () => this.store.kitDeFiltro('horizontal') } ] },
+    { titulo: 'Luz, janela e isolamento', botoes: [
+      { t: 'luz', rotulo: 'Luz' }, { t: 'isopor', rotulo: 'Placa de isopor' }, { t: 'suspenso', rotulo: 'Vaso suspenso' }, { t: 'janela', rotulo: 'Janela' },
+      { id: 'isoAll', rotulo: 'Isopor nas 3 paredes', faz: () => this.store.isoporEmTudo() } ] },
   ];
+
+  /** Busca nos botões de adicionar, sem diferenciar acentos. */
+  protected readonly busca = signal('');
+  private readonly abertos = signal<ReadonlySet<string>>(new Set(['Madeira']));
+
+  /** Com busca, só os botões que combinam, com o grupo aberto; sem busca, cada grupo como a pessoa deixou. */
+  protected readonly gruposVisiveis = computed(() => {
+    const f = semAcento(this.busca().trim());
+    return this.grupos
+      .map(g => ({ titulo: g.titulo, aberto: !!f || this.abertos().has(g.titulo), botoes: g.botoes.filter(b => semAcento(b.rotulo).includes(f)) }))
+      .filter(g => g.botoes.length);
+  });
+
+  protected aoAlternarGrupo(titulo: string, ev: Event): void {
+    if (this.busca().trim()) return;
+    const abertos = new Set(this.abertos());
+    if ((ev.target as HTMLDetailsElement).open) abertos.add(titulo); else abertos.delete(titulo);
+    this.abertos.set(abertos);
+  }
+
+  /** Celular e tablet em pé: o painel é uma gaveta embaixo do 3D. Em tela larga, ele fica sempre aberto (CSS). */
+  protected readonly gaveta = signal(false);
+  protected readonly nomeDaSelecionada = computed(() => this.pecas().find(p => p.ativa)?.nome ?? '');
+
+  /** Abre já no editor quando há uma peça selecionada. */
+  protected alternarGaveta(): void {
+    this.gaveta.set(!this.gaveta());
+    if (!this.gaveta() || !this.nomeDaSelecionada()) return;
+    this.store.aba.set('pecas');
+    setTimeout(() => (this.el.nativeElement as HTMLElement).querySelector('#editor')?.scrollIntoView?.({ block: 'start' }));
+  }
 
   /** Lista de peças com a ponta de cada cano (renderObjs do protótipo). */
   protected readonly pecas = computed(() => {
@@ -138,7 +178,7 @@ export class PainelComponent {
     this.store.selecionarEFocar(id);
   }
 
-  protected adicionar(t: string): void { this.store.adicionar(t); }
+  protected adicionar(b: BotaoDeAdicionar): void { if (b.t) this.store.adicionar(b.t); else b.faz?.(); }
 
   /** Texto do projeto: o digitado, ou o JSON atual enquanto a pessoa não mexeu. */
   protected readonly textoDoProjeto = computed(() => this.editado() ? this.texto() : this.store.json());

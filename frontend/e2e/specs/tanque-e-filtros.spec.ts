@@ -1,10 +1,10 @@
 import { test, expect } from '../apoio/base';
-import { abrirComProjeto, abrirMenuComMouse, avisos, escolherNoMenu, estado, pecaDe, peca, pontoDaPeca, projeto } from '../apoio/cena';
+import { adicionarPeca, abrirComProjeto, abrirMenuComMouse, avisos, escolherNoMenu, estado, pecaDe, peca, pontoDaPeca, projeto } from '../apoio/cena';
 
 test.describe('tanque de cimento', () => {
   test('adicionar pelo painel, ver os litros e os materiais', async ({ page }) => {
     await abrirComProjeto(page, projeto());
-    await page.locator('button[data-t="tanque"]').click();
+    await adicionarPeca(page, '[data-t="tanque"]');
     await expect.poll(async () => (await estado(page))?.objs.map(o => o.type)).toEqual(['tanque']);
     await expect(page.locator('#editor')).toContainText('150 L até a borda e 122 L com a folga');
     expect((await avisos(page)).some(a => a.includes('22 cm de profundidade'))).toBe(true);
@@ -25,7 +25,7 @@ test.describe('sementeiras como filtro', () => {
   for (const [botao, nome] of [['#kitFiltroV', 'em pilha'], ['#kitFiltroH', 'lado a lado']] as const) {
     test(`montar o filtro ${nome} com um toque, sem avisos`, async ({ page }) => {
       await abrirComProjeto(page, projeto());
-      await page.locator(botao).click();
+      await adicionarPeca(page, botao);
       await expect.poll(async () => (await estado(page))?.objs.filter(o => o.type === 'sementeira').length).toBe(4);
       expect(await avisos(page)).toEqual([]);
       await page.locator('[data-st=mat]').click();
@@ -36,7 +36,7 @@ test.describe('sementeiras como filtro', () => {
 
 test('animar a água: mostra o estado do circuito e desliga', async ({ page }) => {
   await abrirComProjeto(page, projeto());
-  await page.locator('#kitFiltroV').click();
+  await adicionarPeca(page, '#kitFiltroV');
   await page.locator('#animar').check();
   await expect(page.getByTestId('estado-da-agua')).toContainText('Água correndo');
   await page.locator('#animar').uncheck();

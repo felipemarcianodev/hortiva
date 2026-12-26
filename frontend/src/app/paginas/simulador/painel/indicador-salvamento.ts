@@ -15,9 +15,9 @@ const TEXTOS: Record<EstadoDeSalvamento, string> = {
   template: `<div class="estado-salvamento" role="status" aria-live="polite" data-testid="indicador-salvamento" [attr.data-estado]="store.estadoDeSalvamento()">{{ texto() }}</div>`,
   styles: `
     .estado-salvamento { position: absolute; top: 10px; right: 12px; z-index: 2; padding: 4px 10px; border-radius: 999px; font-size: 13px;
-      background: rgba(10, 20, 14, .75); color: #eef3ee; border: 1px solid rgba(255, 255, 255, .2); pointer-events: none; }
-    .estado-salvamento[data-estado=sem-conexao] { background: #6b4a00; }
-    .estado-salvamento[data-estado=conflito] { background: #8a2c0c; }
+      background: var(--vidro); color: var(--ink); pointer-events: none; }
+    .estado-salvamento[data-estado=sem-conexao] { background: var(--aviso); color: var(--sobre-aviso); }
+    .estado-salvamento[data-estado=conflito] { background: #8a2c0c; color: #fff; }
   `,
 })
 export class IndicadorSalvamentoComponent {

@@ -1,4 +1,9 @@
-<aside class="side" aria-label="Painel de montagem">
+<aside class="side" aria-label="Painel de montagem" [class.aberta]="gaveta()">
+  <button type="button" class="puxador" data-testid="gaveta" [attr.aria-expanded]="gaveta()" aria-controls="conteudo-do-painel" (click)="alternarGaveta()">
+    <span class="nome">{{ gaveta() ? 'Fechar o painel' : nomeDaSelecionada() ? 'Editar ' + nomeDaSelecionada() : 'Peças e medidas' }}</span>
+    @if (!gaveta() && avisos().length) { <span class="conta">{{ avisos().length === 1 ? '1 aviso' : avisos().length + ' avisos' }}</span> }
+  </button>
+  <div class="conteudo" id="conteudo-do-painel">
   <div class="hist">
     <button type="button" id="undo" [disabled]="!store.podeDesfazer()" (click)="store.desfazer()" title="Desfazer (Ctrl+Z)" aria-keyshortcuts="Control+Z">← Desfazer</button>
     <button type="button" id="redo" [disabled]="!store.podeRefazer()" (click)="store.refazer()" title="Refazer (Ctrl+Y)" aria-keyshortcuts="Control+Y Control+Shift+Z">Refazer →</button>
@@ -13,18 +18,20 @@
   @switch (store.aba()) {
     @case ('pecas') {
       <div class="spane">
-        @for (g of grupos; track g.titulo) {
-          <div class="add">
-            <b>{{ g.titulo }}</b>
-            @for (b of g.botoes; track b.t) {
-              <button type="button" [attr.data-t]="b.t" (click)="adicionar(b.t)">{{ b.rotulo }}</button>
-            }
-            @if (g.kit) { <button type="button" id="kit" (click)="store.kit()">Sistema de recirculação (Embrapa)</button>
-              <button type="button" id="kitFiltroV" (click)="store.kitDeFiltro('vertical')">Filtro de sementeiras em pilha</button>
-              <button type="button" id="kitFiltroH" (click)="store.kitDeFiltro('horizontal')">Filtro de sementeiras lado a lado</button> }
-            @if (g.iso) { <button type="button" id="isoAll" (click)="store.isoporEmTudo()">Isopor nas 3 paredes</button> }
-          </div>
+        <input type="search" class="filtro-pecas" data-testid="filtro-adicionar" placeholder="Que peça quer adicionar?" aria-label="Procurar peça para adicionar" [value]="busca()" (input)="busca.set($any($event.target).value)">
+        @for (g of gruposVisiveis(); track g.titulo) {
+          <details class="add" [open]="g.aberto" [attr.data-grupo]="g.titulo" (toggle)="aoAlternarGrupo(g.titulo, $event)">
+            <summary>{{ g.titulo }}</summary>
+            <div class="botoes">
+              @for (b of g.botoes; track b.rotulo) {
+                <button type="button" [attr.id]="b.id" [attr.data-t]="b.t" (click)="adicionar(b)">{{ b.rotulo }}</button>
+              }
+            </div>
+          </details>
+        } @empty {
+          <p class="hint">Nenhuma peça para adicionar com esse nome.</p>
         }
+        <h3 class="titulo-lista">Peças no projeto</h3>
         @if (pecas().length > 8) {
           <input type="search" class="filtro-pecas" data-testid="filtro-pecas" placeholder="Procurar peça" aria-label="Procurar peça na lista" [value]="filtro()" (input)="filtro.set($any($event.target).value)">
         }
@@ -90,4 +97,5 @@
     </div>
     <p class="hint" id="jmsg">{{ store.mensagemDoProjeto() }}</p>
   </details>
+  </div>
 </aside>

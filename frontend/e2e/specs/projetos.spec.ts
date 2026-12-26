@@ -28,6 +28,7 @@ test.describe('tela de projetos', () => {
 
     // alterar: renomeia pela lista
     const novo = unico('Estufa grande');
+    await item.getByTestId('menu-do-projeto').locator('summary').click();
     await item.getByTestId('renomear-projeto').click();
     await page.locator('[data-testid=form-renomear] input').fill(novo);
     await page.getByTestId('salvar-nome').click();
@@ -43,6 +44,7 @@ test.describe('tela de projetos', () => {
 
     // excluir: confirma no diálogo e some da lista e do servidor
     await page.getByTestId('busca-projetos').fill(novo);
+    await item.getByTestId('menu-do-projeto').locator('summary').click();
     await page.locator(`[data-testid=lista-de-projetos] > li[data-id="${id}"] [data-testid=excluir-projeto]`).click();
     await page.getByTestId('confirmar').click();
     await expect.poll(async () => (await request.get(`/api/projetos/${id}`)).status()).toBe(404);
@@ -54,6 +56,7 @@ test.describe('tela de projetos', () => {
     const original = (await (await request.post('/api/projetos', { data: { nome, dados } })).json()).id as string;
     await page.goto('/');
     await page.getByTestId('busca-projetos').fill(nome);
+    await page.locator(`li[data-id="${original}"]`).getByTestId('menu-do-projeto').locator('summary').click();
     await page.locator(`li[data-id="${original}"]`).getByTestId('clonar-projeto').click();
     const copia = page.locator('[data-testid=lista-de-projetos] > li[data-id]').filter({ hasText: `${nome} (cópia)` });
     await expect(copia).toHaveCount(1);

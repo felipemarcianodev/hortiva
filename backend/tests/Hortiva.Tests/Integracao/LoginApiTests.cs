@@ -29,6 +29,7 @@ public class LoginApiTests(HortivaApiFactory factory)
     [InlineData("/api/lojas")]
     [InlineData("/api/agentes/tokens")]
     [InlineData("/api/configuracoes/email")]
+    [InlineData("/api/preferencias")]
     public async Task Get_SemToken_Retorna401NoFormatoDoContrato(string rota)
     {
         var resposta = await factory.ClienteCom(null).GetAsync(rota);

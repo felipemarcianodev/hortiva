@@ -1,5 +1,6 @@
 import { test, expect } from '../apoio/base';
 import {
+  adicionarPeca,
   abrirComProjeto, abrirMenuComMouse, arrastar, avisos, escolherNoMenu, estado, pecaDe, peca, pontoDaPeca, pontoDoNivel, projeto,
 } from '../apoio/cena';
 
@@ -25,7 +26,7 @@ test.describe('vaso', () => {
     await expect(page.getByTestId('compras')).toContainText('Garrafa PET de 2 L para vaso');
 
     await page.locator('[data-st=pecas]').click();
-    await page.locator('button[data-t="vaso"]').click();
+    await adicionarPeca(page, '[data-t="vaso"]');
     await expect.poll(async () => (await estado(page))?.objs.filter(o => o.type === 'vaso').length).toBe(2);
   });
 

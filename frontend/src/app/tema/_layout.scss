@@ -1,30 +1,51 @@
 // Cabeçalho e layout da tela (painel e palco lado a lado a partir de 960 px).
 /* cabeçalho */
-.topo { background: var(--deep); color: #eef3ee; padding: 14px 0 0;
-  h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; margin-bottom: 8px; } }
-.tabs { display: flex; gap: 4px;
-  a { color: #c7d6cb; text-decoration: none; padding: 10px 16px; border-radius: 12px 12px 0 0; font-weight: 700; min-height: 44px; }
-  a[aria-current=page] { background: var(--bg); color: var(--ink); }
+.topo { background: var(--card); border-bottom: 1px solid var(--line); padding: 12px 0 0;
+  h1 { font-size: 19px; font-weight: 700; margin-bottom: 4px; } }
+.tabs { display: flex; gap: 2px; margin-inline: -14px;
+  a { color: var(--mut); text-decoration: none; padding: 10px 14px; border-bottom: 2px solid transparent; font-weight: 600; min-height: 44px; }
+  a[aria-current=page] { color: var(--acc); border-bottom-color: var(--acc); }
   a.desabilitada { opacity: .5; cursor: not-allowed; } }
 
 /* layout */
 .work { display: grid; gap: 16px; padding: 16px; }
-.side { order: 2; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-width: 0; }
-.palco { order: 1; position: relative; height: min(60vh, 600px); min-height: 340px; background: linear-gradient(#2a4a3e, #1a3228); border-radius: 14px; overflow: hidden;
+.side { order: 2; background: var(--card); border-radius: 14px; box-shadow: var(--sombra); min-width: 0; }
+// position: os textos só para leitor de tela são absolutos e, sem isso, esticariam a página.
+.side > .conteudo { position: relative; padding: 14px; }
+.palco { order: 1; position: relative; background: linear-gradient(var(--palco-1), var(--palco-2)); border-radius: 14px; overflow: hidden;
   app-cena { position: absolute; inset: 0; } }
 @media (min-width: 960px) {
   .work { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); align-items: start; }
+  .puxador { display: none; }
   .side { order: 0; position: sticky; top: 8px; max-height: calc(100vh - 130px); overflow: auto; }
   .palco { order: 0; position: sticky; top: 8px; height: calc(100vh - 130px); min-height: 480px; }
 }
-.tag { position: absolute; top: 10px; left: 12px; color: #c7d6cb; font-size: 13px; pointer-events: none; }
+// Celular e tablet em pé: o 3D ocupa a tela, e o painel é uma gaveta embaixo dele.
+@media (max-width: 959.98px) {
+  app-simulador { display: flex; flex-direction: column; height: 100dvh; }
+  .work { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; padding: 0; }
+  .palco { flex: 1 1 0; min-height: 0; border-radius: 0; }
+  app-painel { display: contents; }
+  // Com a gaveta aberta sobra pouco 3D: ficam só os botões de vista.
+  app-painel:has(.aberta) ~ .palco .over .views:has(app-ajustes-selecao) { display: none; }
+  .side { flex: none; display: flex; flex-direction: column; border-radius: 0; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+    > .conteudo { display: none; } }
+  .side.aberta { flex: 0 1 54dvh; min-height: 0;
+    > .conteudo { display: block; flex: 1; min-height: 0; overflow: auto; } }
+  .puxador { display: flex; align-items: center; gap: 10px; flex: none; width: 100%; min-height: 52px; padding: 0 16px; border: 0; background: none; color: var(--ink); font-weight: 600; text-align: left;
+    .nome { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .conta { padding: 2px 10px; border-radius: 999px; background: var(--aviso); color: var(--sobre-aviso); font-size: 13px; }
+    &::after { content: ''; flex: none; width: 9px; height: 9px; border: solid currentColor; border-width: 2px 0 0 2px; transform: translateY(2px) rotate(45deg); }
+    &[aria-expanded=true]::after { transform: translateY(-2px) rotate(225deg); } }
+}
+.tag { position: absolute; top: 10px; left: 12px; color: var(--mut); font-size: 13px; pointer-events: none; }
 .over { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; pointer-events: none; z-index: 1; }
 .over > * { pointer-events: auto; }
 .views { display: flex; gap: 6px; flex-wrap: wrap; }
-.views button, .chip { background: rgba(10, 20, 14, .75); color: #eef3ee; border: 1px solid rgba(255, 255, 255, .2); border-radius: 10px; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.views button, .chip { background: var(--vidro); color: var(--ink); border: 0; border-radius: 10px; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
 /* Estado da água com a animação ligada: linha própria acima dos botões do 3D. */
 .estado-da-agua { flex: 0 0 auto; margin: 0 100% 0 0; margin-right: max(0px, calc(100% - 560px)); padding: 8px 12px; min-height: 0; max-width: min(100%, 560px); line-height: 1.35; }
-.chip input { accent-color: var(--pine); }
+.chip input { accent-color: var(--acc); }
 @media (max-width: 560px) { .chip .lg { display: none; } .chip { padding: 0 9px !important; gap: 6px !important; } }
 
 // Ajustes da seleção (botão ⚙ da barra do 3D)
@@ -40,9 +61,9 @@
 .ajustes .restaurar { min-height: 40px; border-radius: 8px; border: 1px solid var(--line, #d5ddd6); background: transparent; color: var(--ink); }
 
 // Aviso curto sobre o 3D (recusa, peça adicionada, peça empilhada)
-.aviso3d { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -8px); max-width: min(92%, 480px); display: flex; gap: 12px; align-items: center; padding: 8px 10px 8px 14px; border-radius: 10px; background: rgba(10, 20, 14, .92); color: #fff; font-size: 14px; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity .18s, transform .18s; z-index: 2; }
+.aviso3d { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -8px); max-width: min(92%, 480px); display: flex; gap: 12px; align-items: center; padding: 8px 10px 8px 14px; border-radius: 10px; background: var(--ink); color: var(--card); font-size: 14px; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity .18s, transform .18s; z-index: 2; }
 .aviso3d.visivel { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-.aviso3d button { min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .5); background: transparent; color: #fff; font-weight: 700; }
+.aviso3d button { min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; font-weight: 700; }
 .atalhos { position: absolute; right: 12px; bottom: 64px; width: min(92%, 380px); padding: 12px 14px; border-radius: 12px; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); z-index: 3; }
 .atalhos h4 { margin: 0 0 8px; }
 .atalhos dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 10px; font-size: 14px; }
@@ -52,7 +73,7 @@
 
 // Anel de progresso do toque longo (abre o menu da peça ao completar)
 .anel-toque { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; opacity: 0; z-index: 2;
-  background: conic-gradient(#fff var(--p, 0%), rgba(255, 255, 255, .18) 0); -webkit-mask: radial-gradient(circle, transparent 21px, #000 22px); mask: radial-gradient(circle, transparent 21px, #000 22px); }
+  background: conic-gradient(var(--acc) var(--p, 0%), var(--vidro) 0); -webkit-mask: radial-gradient(circle, transparent 21px, #000 22px); mask: radial-gradient(circle, transparent 21px, #000 22px); }
 .anel-toque.ativo { opacity: .9; animation: anel-toque var(--duracao, 350ms) linear forwards; }
 @property --p { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 @keyframes anel-toque { from { --p: 0%; } to { --p: 100%; } }

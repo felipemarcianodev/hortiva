@@ -280,6 +280,46 @@ describe('painel', () => {
       expect(store.projeto().objs.length).toBeGreaterThan(18);
     });
 
+    it('grupos de peças: Madeira começa aberto; a busca ignora acentos, mostra só o que combina e abre o grupo', async () => {
+      const { fx, el } = await montar(PainelComponent);
+      const grupos = () => [...el.querySelectorAll<HTMLDetailsElement>('details.add')].map(g => [g.dataset['grupo'], g.open]);
+      expect(grupos()).toEqual([['Madeira', true], ['Água', false], ['Luz, janela e isolamento', false]]);
+      const agua = el.querySelector<HTMLDetailsElement>('[data-grupo="Água"]')!;
+      agua.open = true;
+      agua.dispatchEvent(new Event('toggle'));
+      fx.detectChanges();
+      const busca = el.querySelector<HTMLInputElement>('[data-testid=filtro-adicionar]')!;
+      const procurar = (texto: string) => { busca.value = texto; busca.dispatchEvent(new Event('input')); fx.detectChanges(); };
+      procurar('aquario');
+      expect(grupos()).toEqual([['Água', true]]);
+      expect([...el.querySelectorAll('.add button')].map(b => b.textContent)).toEqual(['Aquário']);
+      procurar('geladeira');
+      expect(el.textContent).toContain('Nenhuma peça para adicionar com esse nome.');
+      procurar('');
+      expect(grupos()).toEqual([['Madeira', true], ['Água', true], ['Luz, janela e isolamento', false]]);
+    });
+
+    it('gaveta do celular: mostra os avisos e a peça escolhida, e abre sozinha num conflito', async () => {
+      const { fx, el } = await montar(PainelComponent);
+      const puxador = el.querySelector<HTMLButtonElement>('[data-testid=gaveta]')!;
+      store.selecionadaId.set(null);
+      fx.detectChanges();
+      expect(puxador.getAttribute('aria-expanded')).toBe('false');
+      expect(puxador.textContent).toContain('Peças e medidas');
+      store.selecionar('o1');
+      store.aba.set('mat');
+      fx.detectChanges();
+      expect(puxador.textContent).toContain('Editar Canteiro');
+      puxador.click();
+      fx.detectChanges();
+      expect(el.querySelector('.side')!.classList).toContain('aberta');
+      expect(store.aba()).toBe('pecas');
+      puxador.click();
+      store.estadoDeSalvamento.set('conflito');
+      fx.detectChanges();
+      expect(puxador.getAttribute('aria-expanded')).toBe('true');
+    });
+
     it('guardar e carregar o projeto em texto, e voltar ao exemplo', async () => {
       const { fx, el } = await montar(PainelComponent);
       const area = el.querySelector<HTMLTextAreaElement>('#json')!;

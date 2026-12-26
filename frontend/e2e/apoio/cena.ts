@@ -57,6 +57,12 @@ export async function mudarVista(page: Page, vista: Vista): Promise<void> {
   await esperarQuadros(page, 3);
 }
 
+/** Abre os grupos de peças do painel e toca no botão pedido (`[data-t=vaso]`, `#kitFiltroV`). */
+export async function adicionarPeca(page: Page, botao: string): Promise<void> {
+  await page.locator('details.add').evaluateAll(grupos => grupos.forEach(g => { (g as HTMLDetailsElement).open = true; }));
+  await page.locator(`.add ${botao}`).click();
+}
+
 export const indicador = (page: Page): Locator => page.getByTestId('indicador-salvamento');
 
 export async function esperarSalvo(page: Page): Promise<void> {

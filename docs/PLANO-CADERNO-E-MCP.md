@@ -1,6 +1,6 @@
 # Plano: caderno de projetos, MCP, lembretes e login
 
-> **EXECUTADO** em 26/12/2026, fases 0 a 8. As pendências de cada fase dependem do dono. Aprovado pelo Felipe em 26/12/2026: aplicação completa, fases 0 a 8, só no computador e na rede de casa. A Fase 9, do servidor, fica guardada.
+> **EXECUTADO** em 26/12/2026, fases 0 a 8 e 10. As pendências de cada fase dependem do dono. Aprovado pelo Felipe em 26/12/2026: aplicação completa, fases 0 a 8, só no computador e na rede de casa. A Fase 10 veio depois, a pedido. A Fase 9, do servidor, fica guardada.
 
 > Funcionalidade nova, que **não existe no protótipo**. Execução fase a fase com a skill `executar-plano-faseado`, com os portões do `CLAUDE.md`.
 > **O repositório é público.** O conteúdo real dos projetos do Felipe entra só pelo app, no banco local. Este plano, os testes e os exemplos usam dados inventados.
@@ -221,7 +221,7 @@ No molde do meus-cursos. A conta, o bucket e as chaves são do Felipe, cadastrad
 
 ### Fase 8: acesso pelo Wi-Fi de casa (feita)
 
-Pedido do dono em 26/12/2026: usar o Hortiva no tablet e no celular pela rede de casa, sem ngrok e sem expor nada na internet. É opcional e vem desligado.
+Pedido do dono em 26/12/2026: usar o Hortiva no tablet e no celular pela rede de casa, sem ngrok e sem expor nada na internet. Começou opcional e desligado; no mesmo dia, o dono decidiu que ele vem ligado.
 
 - [x] ADR do acesso pelo Wi-Fi.
 - [x] Porta de entrada com HTTPS só no endereço do computador na rede. Banco, API e Keycloak continuam sem porta na rede.
@@ -237,7 +237,7 @@ Pedido do dono em 26/12/2026: usar o Hortiva no tablet e no celular pela rede de
 > **Auditoria:** nenhum achado crítico. O alto supunha um Keycloak já criado com o endereço antigo, e o do Hortiva ainda não tinha subido. Foram corrigidos a política de conteúdo da página, a conferência do certificado, um contorno da porta de entrada com `..;` e o detalhe de erro da API. O bloqueio proposital do login e a cópia local que fica no aparelho estão no `docs/wifi.md`.
 >
 > **Pendências:**
-> - [ ] O dono reserva o endereço no roteador, liga o acesso e instala o certificado no celular e no tablet.
+> - [ ] O dono reserva o endereço no roteador e instala o certificado no celular e no tablet.
 
 ### Fase 9: publicação no servidor (guardada, sem data)
 
@@ -250,6 +250,21 @@ Pedido do dono em 26/12/2026: usar o Hortiva no tablet e no celular pela rede de
 - [ ] Nova rodada dos agentes de segurança antes de abrir o acesso.
 
 **Pronto quando:** uma anotação feita no Claude pelo celular aparece no caderno e o backup foi restaurado com sucesso.
+
+### Fase 10: paletas de cores e telas mais simples (feita)
+
+Pedido do dono em 26/12/2026: um visual mais suave, com paletas para escolher, salvas nas preferências do usuário como no Planuz.
+
+- [x] Paletas Sálvia (padrão) e Brisa, com claro e escuro conforme o aparelho e contraste conferido.
+- [x] Escolha em Configurações > Aparência, guardada no servidor por usuário, com uma cópia no navegador para abrir sem piscar e sem internet.
+- [x] Lista de projetos com as ações menos usadas no menu "⋯".
+- [x] Grupos de peças que abrem e fecham, com busca.
+- [x] No celular, o 3D ocupa a tela e o painel vira uma gaveta embaixo dele.
+- [x] Wi-Fi ligado por padrão.
+
+**Pronto quando:** a paleta escolhida num aparelho aparece no outro, e as telas funcionam no computador e no celular.
+
+> **Diferença do protótipo:** o visual deixa de seguir as cores e o painel do `simulador.html`. As regras e os cálculos continuam iguais.
 
 ## Regras que valem em todas as fases
 

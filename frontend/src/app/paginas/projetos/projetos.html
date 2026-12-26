@@ -61,13 +61,18 @@
             @if (p.proximoPasso; as passo) {
               <span class="passo-na-lista" data-testid="passo-na-lista">Próximo passo: {{ passo.texto }}@if (p.dataDoPasso) { <span class="data" [class.atrasado]="p.atrasado"> · {{ p.dataDoPasso }}{{ p.atrasado ? ' · atrasado' : '' }}</span> }</span>
             }
-            <small>Alterado em {{ p.quando }} · versão {{ p.versao }}@if (p.aberto) { · <span class="marca-aberto">aberto agora</span> }</small>
+            <small>Alterado em {{ p.quando }} · versão {{ p.versao }}@if (p.aberto) { · <span class="marca-aberto">aberto agora</span> }@if (store.clonando() === p.id) { · clonando… }</small>
           </button>
           <div class="projeto-acoes">
             <button type="button" data-testid="abrir-caderno" [attr.aria-label]="'Abrir o caderno de ' + p.nome" (click)="abrirCaderno(p.id)">Caderno</button>
-            <button type="button" data-testid="renomear-projeto" [attr.aria-label]="'Renomear o projeto ' + p.nome" (click)="editando.set(p.id)">Renomear</button>
-            <button type="button" data-testid="clonar-projeto" [disabled]="!!store.clonando()" [attr.aria-label]="'Clonar o projeto ' + p.nome" (click)="store.clonarProjeto(p.id)">{{ store.clonando() === p.id ? 'Clonando…' : 'Clonar' }}</button>
-            <button type="button" class="perigo" data-testid="excluir-projeto" [attr.aria-label]="'Excluir o projeto ' + p.nome" (click)="store.excluirProjeto(p.id)">Excluir</button>
+            <details class="menu-acoes" name="acoes-do-projeto" data-testid="menu-do-projeto" (keydown.escape)="fecharMenu($event)">
+              <summary [attr.aria-label]="'Mais ações de ' + p.nome" title="Mais ações"><span aria-hidden="true">⋯</span></summary>
+              <div (click)="fecharMenu($event)">
+                <button type="button" data-testid="renomear-projeto" [attr.aria-label]="'Renomear o projeto ' + p.nome" (click)="editando.set(p.id)">Renomear</button>
+                <button type="button" data-testid="clonar-projeto" [disabled]="!!store.clonando()" [attr.aria-label]="'Clonar o projeto ' + p.nome" (click)="store.clonarProjeto(p.id)">{{ store.clonando() === p.id ? 'Clonando…' : 'Clonar' }}</button>
+                <button type="button" class="perigo" data-testid="excluir-projeto" [attr.aria-label]="'Excluir o projeto ' + p.nome" (click)="store.excluirProjeto(p.id)">Excluir</button>
+              </div>
+            </details>
           </div>
         }
       </li>

@@ -24,6 +24,8 @@ public class HortivaDbContext(DbContextOptions<HortivaDbContext> options, IUsuar
     public DbSet<ConfiguracaoDeBackup> ConfiguracoesDeBackup => Set<ConfiguracaoDeBackup>();
     public DbSet<ExecucaoDeBackup> ExecucoesDeBackup => Set<ExecucaoDeBackup>();
 
+    public DbSet<PreferenciasDoUsuario> PreferenciasDosUsuarios => Set<PreferenciasDoUsuario>();
+
     public DbSet<Loja> Lojas => Set<Loja>();
     public DbSet<ItemCatalogo> ItensCatalogo => Set<ItemCatalogo>();
     public DbSet<Preco> Precos => Set<Preco>();
@@ -40,6 +42,7 @@ public class HortivaDbContext(DbContextOptions<HortivaDbContext> options, IUsuar
         modelBuilder.Entity<RegistroDoCaderno>().HasQueryFilter(r => VeTudo || Projetos.Any(p => p.Id == r.ProjetoId));
         modelBuilder.Entity<Lembrete>().HasQueryFilter(l => VeTudo || Projetos.Any(p => p.Id == l.ProjetoId));
         modelBuilder.Entity<TokenDeAgente>().HasQueryFilter(t => VeTudo || t.DonoId == DonoId);
+        modelBuilder.Entity<PreferenciasDoUsuario>().HasQueryFilter(p => VeTudo || p.UsuarioId == DonoId);
         modelBuilder.Entity<ChamadaDeAgente>().HasQueryFilter(c => VeTudo || TokensDeAgente.Any(t => t.Id == c.TokenId));
     }
 }

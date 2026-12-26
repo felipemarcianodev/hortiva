@@ -31,7 +31,7 @@ Simulador 3D de espaço de cultivo: monta um cômodo e coloca nele canteiros, ba
 
 - **Backend:** ASP.NET Core 10 com controllers, C#, PostgreSQL 16 via EF Core e Npgsql (projeto guardado como JSONB).
 - **Frontend:** Angular 21 (standalone e signals), three.js na camada de cena, Vitest no domínio TypeScript e Playwright nos testes de ponta a ponta.
-- **Infra:** Docker Compose local (Postgres, Keycloak, API e front). Login em `docs/login.md` e backup em `docs/backup.md`. Acesso opcional pelo Wi-Fi em `docs/wifi.md` (ADR-011): só o container `hortiva-wifi` atende na rede, e rota nova que não deva sair do computador é fechada no `docker/wifi/Caddyfile`.
+- **Infra:** Docker Compose local (Postgres, Keycloak, API e front). Login em `docs/login.md` e backup em `docs/backup.md`. Acesso pelo Wi-Fi, ligado por padrão, em `docs/wifi.md` (ADR-011): só o container `hortiva-wifi` atende na rede, e rota nova que não deva sair do computador é fechada no `docker/wifi/Caddyfile`.
 
 ## Estrutura de pastas
 
@@ -61,7 +61,7 @@ hortiva/
 │           │   ├── projetos/          # tela principal: lista de projetos com pesquisa
 │           │   ├── caderno/           # situação, próximo passo e registros do projeto aberto
 │           │   ├── simulador/         # cena/ (three.js) e painel/, na rota /montagem
-│           │   ├── configuracoes/     # conta, e-mail dos lembretes, backup e acesso de agentes (tokens do MCP)
+│           │   ├── configuracoes/     # conta, aparência (paleta), e-mail dos lembretes, backup e acesso de agentes (tokens do MCP)
 │           │   ├── cotacoes/
 │           │   └── saude/
 │           ├── compartilhado/
@@ -82,7 +82,7 @@ hortiva/
 O `frontend/src/app` segue o molde do Planuz e do gestao-comercio-exterior (`core`, `layout`, `pages`, `shared`, `theme`), com os nomes em português: `nucleo/servicos`, `nucleo/modelos`, `layout`, `paginas/<tela>`, `compartilhado/componentes` e `tema`. Tela nova ganha a própria pasta em `paginas/`; subcomponente de uma tela só fica numa subpasta dela; componente usado por mais de uma tela vai para `compartilhado/componentes/<nome>/`. Nenhuma pasta nova na raiz de `app` sem decisão do dono. O `src/dominio` fica fora de `app` de propósito (ADR-003).
 
 **Estilos (molde do Planuz em três camadas):**
-1. `app/tema/`: parciais SCSS com o visual do protótipo, sem camada (`@layer`), reunidos pelo `src/styles.scss`.
+1. `app/tema/`: parciais SCSS sem camada (`@layer`), reunidos pelo `src/styles.scss`. As cores saem das variáveis de `_variaveis.scss`, com duas paletas (Sálvia, a padrão, e Brisa), cada uma com claro e escuro. Tela nova usa essas variáveis, nunca cor fixa. A escolha fica nas preferências do usuário (`/api/preferencias`, `AparenciaService`).
 2. Tailwind v4 nos templates (`src/tailwind.css`), **sem o preflight**, para não mudar a base do protótipo. Os utilitários ficam em `@layer utilities` e por isso nunca sobrescrevem o `tema/`; use-os para layout, espaçamento e ajustes pontuais em telas novas.
 3. Estilo do componente só para `:host`, pseudo-elementos e `@keyframes`.
 

@@ -186,6 +186,24 @@ describe('tela de projetos', () => {
     expect(nomeDoClone('x'.repeat(200), [])).toHaveLength(200);
   });
 
+  it('menu de ações: fecha ao escolher, ao tocar fora e com Esc, que devolve o foco ao botão', async () => {
+    const { fx, el } = await montar();
+    document.body.append(fx.nativeElement);
+    const menu = itens(el)[1].querySelector<HTMLDetailsElement>('.menu-acoes')!;
+    menu.open = true;
+    menu.querySelector<HTMLButtonElement>('[data-testid=renomear-projeto]')!.click();
+    expect(menu.open).toBe(false);
+    menu.open = true;
+    menu.querySelector('div')!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(menu.open).toBe(true);
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(menu.open).toBe(false);
+    menu.open = true;
+    menu.querySelector('button')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(menu.querySelector('summary'));
+  });
+
   it('excluir pede confirmação no diálogo do app', async () => {
     const { el } = await montar();
     const excluir = vi.spyOn(store, 'excluirProjeto').mockImplementation(() => undefined);

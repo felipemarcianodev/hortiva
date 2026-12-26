@@ -1,8 +1,8 @@
 import { test, expect } from '../apoio/base';
-import { abrirComProjeto, esperarSalvo, estado, indicador, peca, projeto } from '../apoio/cena';
+import { adicionarPeca, abrirComProjeto, esperarSalvo, estado, indicador, peca, projeto } from '../apoio/cena';
 import { esperarVinculo, lerVinculo, projetoNoServidor } from '../apoio/servidor';
 
-const adicionar = (page: import('@playwright/test').Page, tipo: string) => page.locator(`.add button[data-t="${tipo}"]`).click();
+const adicionar = (page: import('@playwright/test').Page, tipo: string) => adicionarPeca(page, `[data-t="${tipo}"]`);
 const total = async (page: import('@playwright/test').Page) => (await estado(page))?.objs.length;
 
 test.describe('salvamento automático', () => {

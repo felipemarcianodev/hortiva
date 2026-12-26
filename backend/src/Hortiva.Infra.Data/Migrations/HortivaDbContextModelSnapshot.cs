@@ -454,6 +454,26 @@ namespace Hortiva.Infra.Data.Migrations
                     b.ToTable("precos", (string)null);
                 });
 
+            modelBuilder.Entity("Hortiva.Domain.Entities.PreferenciasDoUsuario", b =>
+                {
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<int>("Paleta")
+                        .HasColumnType("integer")
+                        .HasColumnName("paleta");
+
+                    b.HasKey("UsuarioId")
+                        .HasName("pk_preferencias_dos_usuarios");
+
+                    b.ToTable("preferencias_dos_usuarios", (string)null);
+                });
+
             modelBuilder.Entity("Hortiva.Domain.Entities.Projeto", b =>
                 {
                     b.Property<Guid>("Id")

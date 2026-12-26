@@ -1,18 +1,36 @@
 // Variáveis de cor e tipografia, tema claro e escuro e base da página.
-/* Tema, tipografia e telas do simulador, reproduzidos do protótipo (docs/referencia/simulador.html). */
+// Duas paletas, cada uma com claro e escuro; a escolhida vem do `data-paleta` do `html` (AparenciaService).
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f4f6f1, #0f1612);
-  --ink: light-dark(#18221b, #e6ece6);
-  --mut: light-dark(#57655b, #9fb0a3);
-  --deep: light-dark(#1f3b2d, #16291f);
-  --pine: #e3b84a;
-  --acc: light-dark(#b4441c, #f08a5d);
-  --card: light-dark(#ffffff, #18231c);
-  --line: light-dark(#d9dfd6, #2b3a30);
-  /* Hortiva: opção marcada e texto de alerta, legíveis nos dois temas. */
-  --marcado: light-dark(#1f3b2d, #2f7a55);
-  --alerta: light-dark(#c0392b, #ff8f80);
+  // Sálvia, a padrão
+  --bg: light-dark(#f6f7f4, #121815);
+  --card: light-dark(#ffffff, #1a221e);
+  --ink: light-dark(#22302a, #e4ebe6);
+  --mut: light-dark(#5a6860, #9db0a5);
+  --line: light-dark(#e3e8e1, #2c3932);
+  --acc: light-dark(#35704f, #85c7a5);
+  --soft: light-dark(#e5f0e9, #223a2e);
+  --palco-1: light-dark(#e6ede7, #1f2b25);
+  --palco-2: light-dark(#d3dfd6, #151e19);
+  // Iguais nas duas paletas. `campo` é a borda do que se digita ou escolhe, mais forte que a `line`.
+  --campo: color-mix(in srgb, var(--mut) 45%, var(--line));
+  --sobre-acc: light-dark(#ffffff, #10201a);
+  --vidro: light-dark(#ffffffe0, #0f1613d9);
+  --aviso: light-dark(#fdf3e3, #3a2c14);
+  --sobre-aviso: light-dark(#6b4a12, #f2d39b);
+  --alerta: light-dark(#b93a2c, #ff8f80);
+  --sombra: 0 1px 3px light-dark(#0000000f, #0006);
+}
+:root[data-paleta=brisa] {
+  --bg: light-dark(#f4f8f9, #11171a);
+  --card: light-dark(#ffffff, #192125);
+  --ink: light-dark(#1f2e35, #e3ebee);
+  --mut: light-dark(#566770, #9ab0b8);
+  --line: light-dark(#dfe8eb, #2a373d);
+  --acc: light-dark(#236c81, #7cc3d8);
+  --soft: light-dark(#e0eff3, #1d3843);
+  --palco-1: light-dark(#e3edf0, #1d2a30);
+  --palco-2: light-dark(#cfdfe4, #141c20);
 }
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }

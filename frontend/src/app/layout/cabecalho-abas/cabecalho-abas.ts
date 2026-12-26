@@ -12,7 +12,7 @@ import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
   template: `
     <header class="topo">
       <div class="wrap">
-        <h1>Simulador do espaço de cultivo</h1>
+        <h1>Hortiva</h1>
         <p class="projeto-atual" data-testid="projeto-atual">Projeto aberto: <b>{{ store.nomeDoProjeto() }}</b></p>
         <nav class="tabs" aria-label="Abas">
           <a routerLink="/" routerLinkActive ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" data-testid="aba-projetos">Projetos</a>
@@ -23,13 +23,13 @@ import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
         </nav>
       </div>
       @if (!conexao.online()) {
-        <p class="m-0 bg-[#6b4a00] px-4 py-1 text-center text-[13px] text-[#fff3d6]" role="status" data-testid="sem-internet">
+        <p class="m-0 bg-(--aviso) px-4 py-1 text-center text-[13px] text-(--sobre-aviso)" role="status" data-testid="sem-internet">
           Sem internet: o que você mudar fica guardado neste aparelho e sobe quando a conexão voltar.
         </p>
       } @else if (sessao.estado() === 'entrar') {
-        <p class="m-0 bg-[#6b4a00] px-4 py-1 text-center text-[13px] text-[#fff3d6]" role="status" data-testid="sessao-terminou">
+        <p class="m-0 bg-(--aviso) px-4 py-1 text-center text-[13px] text-(--sobre-aviso)" role="status" data-testid="sessao-terminou">
           Sua sessão terminou. O que você mudar fica neste aparelho até entrar de novo.
-          <button type="button" class="ml-1 min-h-9 cursor-pointer border-0 bg-transparent px-2 font-bold text-[#fff3d6] underline" data-testid="entrar" (click)="sessao.entrar()">Entrar</button>
+          <button type="button" class="ml-1 min-h-9 cursor-pointer border-0 bg-transparent px-2 font-bold text-(--sobre-aviso) underline" data-testid="entrar" (click)="sessao.entrar()">Entrar</button>
         </p>
       }
     </header>`,

@@ -3,14 +3,14 @@
   h2, .passo-atual, .registros p, .registros a { overflow-wrap: anywhere; }
   h3 { font-size: 17px; }
   p { margin: 0; }
-  button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; min-height: 44px; padding: 0 16px; font-weight: 600; font-size: 14px; }
+  button { border: 0; background: var(--soft); color: var(--ink); border-radius: 10px; min-height: 44px; padding: 0 16px; font-weight: 500; font-size: 14px; }
   button:disabled { opacity: .55; cursor: default; }
-  button.primario { background: var(--acc); color: #fff; border-color: var(--acc); font-weight: 700; }
-  button.opcao[aria-pressed=true] { background: var(--marcado); color: #fff; border-color: var(--marcado); opacity: 1; }
-  .cartao { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  button.primario { background: var(--acc); color: var(--sobre-acc); font-weight: 600; }
+  button.opcao[aria-pressed=true] { background: var(--acc); color: var(--sobre-acc); font-weight: 600; opacity: 1; }
+  .cartao { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid transparent; border-radius: 12px; background: var(--card); box-shadow: var(--sombra); }
   form { display: flex; flex-direction: column; gap: 10px; }
   label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
-  input, textarea, select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-weight: 400; }
+  input, textarea, select { width: 100%; padding: 9px 10px; border: 1px solid var(--campo); border-radius: 8px; background: var(--bg); color: var(--ink); font-weight: 400; }
   textarea { resize: vertical; }
   small { color: var(--mut); }
   label.marcar { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; font-weight: 400; input { width: 20px; height: 20px; } }
@@ -19,16 +19,21 @@
   .filtro { flex-direction: row; align-items: center; gap: 8px; select { width: auto; } }
   .passo-atual { flex: 1 1 200px; font-size: 17px; font-weight: 600; }
   .passo-atual.vazio { color: var(--mut); font-weight: 400; }
-  .aviso-copia { padding: 10px 12px; border-radius: 10px; background: #6b4a00; color: #fff3d6; font-size: 14px; }
+  .aviso-copia { padding: 10px 12px; border-radius: 10px; background: var(--aviso); color: var(--sobre-aviso); font-size: 14px; }
   .aviso-copia a { color: inherit; }
   .motivo { color: var(--alerta); font-size: 14px; }
-  .aviso-erro { padding: 10px 12px; border: 1px solid #c0392b; border-radius: 10px; }
+  .aviso-erro { padding: 10px 12px; border: 1px solid var(--alerta); border-radius: 10px; }
 }
+// Configurações > Aparência
+.paletas { display: flex; flex-wrap: wrap; gap: 10px; }
+.caderno button.paleta { display: flex; align-items: center; gap: 10px; min-height: 52px; background: none; border: 1px solid var(--campo);
+  &[aria-pressed=true] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); color: var(--acc); font-weight: 600; } }
+.amostras { display: flex; i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--card); &:not(:first-child) { margin-left: -8px; } } }
 .data { white-space: nowrap; }
 .data.atrasado { color: var(--alerta); font-weight: 700; }
 .caderno .data:not(.atrasado) { color: var(--mut); font-weight: 400; }
 .registros { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
-  > li { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  > li { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--card); box-shadow: var(--sombra); }
   > li.vazio { align-items: center; color: var(--mut); padding: 24px; }
   > li.desfeito p { text-decoration: line-through; color: var(--mut); }
   p { white-space: pre-wrap; }
@@ -37,10 +42,10 @@
   .cabeca small { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .claude { color: var(--acc); font-weight: 700; }
 }
-.selo-situacao { display: inline-block; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--ink); }
+.selo-situacao { display: inline-block; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--mut); }
 .lista-projetos .passo-na-lista { overflow-wrap: anywhere; }
 // Quatro abas em tela estreita: a barra rola de lado em vez de espremer os nomes.
 @media (max-width: 560px) {
-  .tabs { overflow-x: auto; scrollbar-width: none; }
+  .tabs { margin-inline: -10px; overflow-x: auto; scrollbar-width: none; }
   .tabs a { flex: none; white-space: nowrap; padding-left: 10px; padding-right: 10px; font-size: 14px; }
 }

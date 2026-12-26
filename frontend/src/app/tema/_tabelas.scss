@@ -5,12 +5,12 @@
 .res-sub { font-size: 18px; margin: 18px 0 8px; }
 .res-grupo { font-size: 15px; margin: 12px 0 6px; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 10px; }
-.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+.kpi { background: var(--card); box-shadow: var(--sombra); border-radius: 14px; padding: 12px;
   b { display: block; font-size: 24px; font-weight: 800; line-height: 1.1; } span { font-size: 14px; color: var(--mut); } }
-.kpi.main { background: var(--deep); color: #eef3ee; border-color: var(--deep); span { color: #c7d6cb; } }
+.kpi.main { background: var(--soft); b { color: var(--acc); } }
 .board { margin-bottom: 12px;
   .t { display: flex; justify-content: space-between; font-size: 14px; color: var(--mut); margin-bottom: 4px; } }
-.bar { display: flex; height: 40px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: repeating-linear-gradient(135deg, transparent 0 6px, light-dark(#e2e6df, #223027) 6px 12px); }
+.bar { display: flex; height: 40px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 12px); }
 .seg { display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #2a1d08; border-right: 2px solid var(--card); overflow: hidden; white-space: nowrap; }
 .tabela-rolavel { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }

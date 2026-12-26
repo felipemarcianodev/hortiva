@@ -386,10 +386,13 @@ export class Palco {
     const esq = plano(rd, rh, m.mat({ cor: '#eef2ec', op: 0.2 }));
     esq.rotation.y = Math.PI / 2;
     esq.position.set(0, rh / 2, rd / 2);
-    const contorno = new LineSegments(new EdgesGeometry(new BoxGeometry(rw, rh, rd)), m.linha(0xc7d6cb, 0.5));
+    const contorno = new LineSegments(new EdgesGeometry(new BoxGeometry(rw, rh, rd)), m.linha(0x7f9a8b, 0.7));
     contorno.position.set(rw / 2, rh / 2, rd / 2);
     const gs = Math.max(rw, rd);
-    const grade = new GridHelper(gs, Math.round(gs / 10), new Color(0x6f9a82), new Color(0x456b57));
+    const grade = new GridHelper(gs, Math.round(gs / 10), new Color(0x6f9a82), new Color(0x7f9a8b));
+    // Meio transparente: marca os 10 cm sem pesar no fundo claro nem no escuro.
+    grade.material.transparent = true;
+    grade.material.opacity = 0.35;
     grade.position.set(gs / 2, 0.1, gs / 2);
     grade.userData['proprio'] = true;
     this.sala.add(piso, fundo, esq, contorno, grade);

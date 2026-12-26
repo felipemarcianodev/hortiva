@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, afterRenderEffect, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CabecalhoAbasComponent } from '../../layout/cabecalho-abas/cabecalho-abas';
 import { DialogoConfirmacaoComponent } from '../../compartilhado/componentes/dialogo-confirmacao/dialogo-confirmacao';
@@ -72,6 +72,19 @@ export class Projetos {
     if (this.criando() === 'ideia') this.store.criarIdeia(campo.value, () => void this.router.navigateByUrl('/caderno'));
     else this.store.criarNovoProjeto(campo.value, () => void this.router.navigateByUrl('/montagem'));
     this.criando.set(null);
+  }
+
+  /** Escolheu uma ação ou apertou Esc: fecha o menu e, no Esc, devolve o foco ao botão. */
+  protected fecharMenu(ev: Event): void {
+    const menu = (ev.currentTarget as HTMLElement).closest('details')!;
+    menu.open = false;
+    if (ev instanceof KeyboardEvent) menu.querySelector('summary')?.focus();
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  protected aoTocarFora(ev: Event): void {
+    const aberto = (this.el.nativeElement as HTMLElement).querySelector<HTMLDetailsElement>('.menu-acoes[open]');
+    if (aberto && !aberto.contains(ev.target as Node)) aberto.open = false;
   }
 
   protected renomear(id: string, ev: Event): void {

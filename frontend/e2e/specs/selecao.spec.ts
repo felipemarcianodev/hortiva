@@ -1,5 +1,5 @@
 import { test, expect } from '../apoio/base';
-import { abrirComProjeto, arrastarComToque, clicarNaCena, esperarQuadros, peca, pecaDe, pontoDaPeca, pontoNoComodo, projeto, tocarComToque } from '../apoio/cena';
+import { adicionarPeca, abrirComProjeto, arrastarComToque, clicarNaCena, esperarQuadros, peca, pecaDe, pontoDaPeca, pontoNoComodo, projeto, tocarComToque } from '../apoio/cena';
 
 test.describe('aparência da seleção', () => {
   test('a cor e o contorno escolhidos no ⚙ ficam guardados no navegador e não entram no projeto', async ({ page }) => {
@@ -23,7 +23,7 @@ test.describe('aparência da seleção', () => {
 test.describe('retorno de cada ação', () => {
   test('adicionar mostra o aviso curto sobre o 3D, que some sozinho', async ({ page }) => {
     await abrirComProjeto(page, projeto(peca('b1', 'bancada', { name: 'Bancada', x: 60, z: 40 })));
-    await page.locator('.add [data-t=tambor]').click();
+    await adicionarPeca(page, '[data-t=tambor]');
     await expect(page.getByTestId('aviso-3d')).toHaveText(/^Peça adicionada: /);
     await expect(page.getByTestId('aviso-3d')).toHaveText('', { timeout: 8000 });
     await expect(page.locator('#undo')).toHaveAttribute('aria-keyshortcuts', 'Control+Z');

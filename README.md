@@ -17,6 +17,7 @@ O projeto nasce de um protótipo em HTML e three.js, que continua sendo a especi
 - **Cotações e status:** preço de cada item em até três lojas, com o menor destacado e o total por loja, e o status de cada peça, de "em cotação" a "em uso". O catálogo de preços vale para todos os projetos. No celular, cada item vira um cartão com as três lojas lado a lado.
 - **Projetos no servidor:** salvamento automático com histórico de versões, restauração de uma versão antiga, aviso quando duas abas mexem no mesmo projeto e exclusão com confirmação.
 - **Sem internet:** instala como app (PWA), abre sem rede e envia as mudanças quando a conexão volta.
+- **Aparência:** duas paletas de cores, Sálvia e Brisa, com claro e escuro. A escolha fica na sua conta.
 - **JSON do protótipo:** importa e exporta o mesmo formato do protótipo, sem perder nada. Projetos com vaso ou andares de bancada usam campos que o protótipo não conhece.
 
 ## Stack
@@ -25,13 +26,13 @@ O projeto nasce de um protótipo em HTML e three.js, que continua sendo a especi
 - **API:** ASP.NET Core 10 em camadas (API, Application, Domain, Infra.Data, Infra.Ioc).
 - **Banco:** PostgreSQL 16, com cada projeto guardado como JSONB.
 - **Login:** Keycloak próprio, com cada projeto visível só para o dono.
-- **Wi-Fi de casa:** acesso opcional pelo celular e pelo tablet, sem passar pela internet (`docs/wifi.md`).
+- **Wi-Fi de casa:** acesso pelo celular e pelo tablet, sem passar pela internet, ligado por padrão (`docs/wifi.md`).
 - **Backup:** cópia diária cifrada no Backblaze B2, com restauração testada (`docs/backup.md`).
 - **Ambiente:** Docker Compose.
 
 ## Como rodar
 
-Na primeira vez, crie o `.env` com o seu login (detalhes em `docs/login.md`):
+Na primeira vez, crie o `.env` com o seu login (detalhes em `docs/login.md`). O script também liga o acesso pelo Wi-Fi; para ficar só no computador, rode depois `bash docker/wifi.sh desligar`.
 
 ```bash
 bash docker/preparar-env.sh
@@ -47,6 +48,7 @@ docker compose up
 - API: http://localhost:5140/api/health
 - PostgreSQL: localhost:5433 (usuário e banco `hortiva`)
 - Login (Keycloak): http://localhost:4210/sso
+- Celular e tablet, no mesmo Wi-Fi: o endereço que o script mostrou
 
 Sem Docker para a API e o front: `dotnet run --project backend/src/Hortiva.API` e `npm start` em `frontend/`, com o Postgres e o Keycloak do compose no ar.
 

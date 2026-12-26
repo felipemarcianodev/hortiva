@@ -19,8 +19,9 @@ import type { NomeDaVista } from './superficie';
   `,
   styles: `
     :host { display: block; position: relative; width: 100%; height: 100%; }
-    .sem-3d { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; color: #e6ece6; }
-    .palco { position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: none; }
+    .sem-3d { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; color: var(--ink); }
+    /* top: a regra global do .palco (fixo no topo em tela larga) não vale para este, de dentro. */
+    .palco { position: relative; top: 0; min-height: 0; width: 100%; height: 100%; background: none; overflow: hidden; touch-action: none; }
   `,
 })
 export class CenaComponent {

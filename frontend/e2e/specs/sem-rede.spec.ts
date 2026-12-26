@@ -1,13 +1,13 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../apoio/base';
-import { abrirComProjeto, esperarSalvo, estado, indicador, peca, projeto } from '../apoio/cena';
+import { adicionarPeca, abrirComProjeto, esperarSalvo, estado, indicador, peca, projeto } from '../apoio/cena';
 import { esperarVinculo, precosDoItem, projetoNoServidor } from '../apoio/servidor';
 
 // O modo sem rede depende do service worker: aqui ele fica ligado (nos demais specs é bloqueado).
 test.use({ serviceWorkers: 'allow' });
 test.setTimeout(120_000);
 
-const adicionar = (page: Page, tipo: string) => page.locator(`.add button[data-t="${tipo}"]`).click();
+const adicionar = (page: Page, tipo: string) => adicionarPeca(page, `[data-t="${tipo}"]`);
 const total = async (page: Page) => (await estado(page))?.objs.length;
 
 /**

@@ -42,8 +42,8 @@ export function descreverGuias(ctx: Contexto, sel: Peca | undefined): Guias {
 
   for (let y = 25; y < c.rh; y += 25) {
     const maj = y % 50 === 0;
-    linha([0, y, 0.4], [c.rw, y, 0.4], maj ? 0x9fd3b5 : 0x6f9a82, maj ? 0.55 : 0.3, 3);
-    linha([0.4, y, 0], [0.4, y, c.rd], maj ? 0x9fd3b5 : 0x6f9a82, maj ? 0.45 : 0.25, 3);
+    linha([0, y, 0.4], [c.rw, y, 0.4], maj ? 0x5f8f77 : 0x6f9a82, maj ? 0.55 : 0.3, 3);
+    linha([0.4, y, 0], [0.4, y, c.rd], maj ? 0x5f8f77 : 0x6f9a82, maj ? 0.45 : 0.25, 3);
     if (maj) txt(String(y), fs, [-fs * 1.2, y, 0.5]);
   }
   for (let x = 50; x < c.rw; x += 50) {
