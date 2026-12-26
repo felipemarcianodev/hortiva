@@ -32,7 +32,7 @@
         <label class="chip"><input id="onlyq" type="checkbox" [checked]="store.opcoes().soEmCotacao" (change)="store.alternarOpcao('soEmCotacao')" style="width:20px;height:20px"> <span>Só<span class="lg"> em</span> cotação</span></label>
       </div>
       <div class="views">
-        <button type="button" data-testid="mover-vista" title="Arraste com um dedo para levar a vista para o lado" [attr.aria-pressed]="!!store.opcoes().moverVista" (click)="store.alternarOpcao('moverVista')">Mover</button>
+        <button type="button" class="so-toque" data-testid="girar-vista" title="Ligado, um dedo gira a vista; desligado, um dedo arrasta a tela" [attr.aria-pressed]="!!store.opcoes().girarComUmDedo" (click)="store.alternarOpcao('girarComUmDedo')">Girar</button>
         @for (v of vistas; track v.v) { <button type="button" [attr.data-v]="v.v" [disabled]="v.v === 'sel' && !store.selecionadaId()" [title]="v.v === 'sel' && !store.selecionadaId() ? 'Selecione uma peça para enquadrar' : ''" (click)="vista(v.v)">{{ v.rotulo }}</button> }
       </div>
     </div>

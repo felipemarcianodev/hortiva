@@ -1,5 +1,5 @@
 import { test, expect } from '../apoio/base';
-import { abrirComProjeto, clicarNaCena, peca, pecaDe, pontoDaPeca, projeto } from '../apoio/cena';
+import { abrirComProjeto, arrastarComToque, clicarNaCena, peca, pecaDe, pontoDaPeca, projeto } from '../apoio/cena';
 
 test.describe('zoom no celular', () => {
   test.use({ hasTouch: true });
@@ -17,5 +17,12 @@ test.describe('zoom no celular', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const depois = await pecaDe(page, 'c1');
     expect([depois.x, depois.z]).toEqual([antes.x, antes.z]);
+  });
+
+  test('um dedo no fundo arrasta a tela', async ({ page }) => {
+    await abrirComProjeto(page, projeto(peca('c1', 'caixa', { L: 30, W: 30, H: 20, x: 100, z: 80 })));
+    const p = await pontoDaPeca(page, 'c1');
+    await arrastarComToque(page, { x: p.x - 120, y: p.y - 120 }, { x: p.x - 60, y: p.y - 100 });
+    await expect.poll(async () => (await pontoDaPeca(page, 'c1')).x).toBeGreaterThan(p.x + 30);
   });
 });

@@ -43,7 +43,8 @@ export class Simulador {
     { tecla: 'Esc', faz: 'Fecha o menu ou tira a seleção' },
     { tecla: 'Arrastar + Alt / Shift', faz: 'Grade de 1 cm / 10 cm no arraste' },
     { tecla: 'Duplo clique', faz: 'Leva a câmera até a peça' },
-    { tecla: 'Dois dedos', faz: 'Zoom e levar a vista para o lado' },
+    { tecla: 'Um dedo', faz: 'Arrasta a tela, ou gira com o botão Girar ligado' },
+    { tecla: 'Dois dedos', faz: 'Zoom' },
   ];
 
   protected vista(v: 'iso' | 'top' | 'front' | 'sel'): void { this.cena()?.definirVista(v); }

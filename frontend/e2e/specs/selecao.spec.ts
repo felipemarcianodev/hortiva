@@ -90,7 +90,7 @@ test.describe('só com o teclado', () => {
 test.describe('toque no celular', () => {
   test.use({ hasTouch: true });
 
-  test('arrastar o dedo numa peça não selecionada gira a câmera; tocar seleciona; aí o arraste move a peça', async ({ page }) => {
+  test('arrastar o dedo numa peça não selecionada arrasta só a vista; tocar seleciona; aí o arraste move a peça', async ({ page }) => {
     await abrirComProjeto(page, projeto(peca('b1', 'bancada', { name: 'Bancada', x: 60, z: 40 }), peca('t1', 'tambor', { name: 'Tambor', x: 200, z: 100 })), 'De cima');
     await page.locator('#objs button[data-id=t1]').click();
     const antes = await pecaDe(page, 'b1');

@@ -48,6 +48,9 @@ export const NOMES_DAS_ALCAS = {
   g: 'Girar a peça (arraste em volta ou toque para girar 90°)',
 } as const;
 
+/** Alcance do dedo em volta do toque, em px; faixa da borda, que faz a vista andar durante o arraste de uma peça, e quanto ela anda por quadro. */
+const DEDO_PX = 24, BORDA_PX = 44, PASSO_NA_BORDA_PX = 7;
+
 export class ControladorCena {
   private readonly palco: Palco;
   private readonly raycaster = new Raycaster();
@@ -60,6 +63,8 @@ export class ControladorCena {
   private arraste: Arraste | null = null;
   private abaixo: [number, number] | null = null;
   private toqueNoVazio = false;
+  /** Distância entre o dedo e o ponto da peça que ele pegou por aproximação, para a peça não pular ao arrastar. */
+  private desvio: [number, number] = [0, 0];
   private toqueLongo: { x: number; y: number; t: ReturnType<typeof setTimeout>; disparou: boolean } | null = null;
   private pendente: { x: number; y: number } | null = null;
   private recuo: ReturnType<typeof setTimeout> | null = null;
@@ -108,7 +113,7 @@ export class ControladorCena {
 
   atualizar(e: Entradas): void {
     this.entradas = e;
-    this.palco.arrastarMoveAVista(!!e.opcoes.moverVista);
+    this.palco.umDedoGira(!!e.opcoes.girarComUmDedo);
     // Chegou um resultado novo (a store aplicou o `alterar`): o rascunho cumpriu o papel.
     if (!this.arraste && this.rascunho && e.resultado !== this.rascunho.base) this.descartarRascunho();
     this.redesenhar();
@@ -178,6 +183,29 @@ export class ControladorCena {
   /** Acertos que são de uma peça e que recebem toque (sem os fantasmas). */
   private acertosDePeca(): Intersection[] {
     return this.acertos().filter(h => h.object.userData['id'] && !h.object.userData['ghost']);
+  }
+
+  /**
+   * Acertos do dedo: o ponto exato ou, se ali só há fundo, a peça mais próxima em volta (de longe, a peça é menor
+   * que o dedo). A peça selecionada tem preferência, para ser fácil pegá-la e arrastar.
+   */
+  private acertosPertoDoDedo(x: number, y: number): Intersection[] {
+    const deFundo = (h: Intersection): boolean => { const o = this.porId(this.idDe(h)); return !o || (o.type === 'isopor' && !flat(o)); };
+    const exatos = this.acertosDePeca();
+    if (exatos.length && !deFundo(exatos[0])) return exatos;
+    let perto: { hits: Intersection[]; d: [number, number] } | null = null;
+    for (const r of [DEDO_PX / 2, DEDO_PX]) for (let k = 0; k < 8; k++) {
+      const d: [number, number] = [r * Math.cos(k * Math.PI / 4), r * Math.sin(k * Math.PI / 4)];
+      this.apontar(x + d[0], y + d[1]);
+      const hits = this.acertosDePeca();
+      if (!hits.length || deFundo(hits[0])) continue;
+      const daSelecionada = this.idDe(hits[0]) === this.entradas?.selId;
+      if (!perto || daSelecionada) perto = { hits, d };
+      if (daSelecionada) { this.desvio = d; return hits; }
+    }
+    if (perto) { this.desvio = perto.d; return perto.hits; }
+    this.apontar(x, y);
+    return exatos;
   }
 
   private idDe(h: Intersection | undefined): string | undefined {
@@ -312,6 +340,7 @@ export class ControladorCena {
     this.selAntes = this.entradas.selId;
     this.idPressionado = null;
     this.selecionarAoSoltar = null;
+    this.desvio = [0, 0];
     this.apontar(e.clientX, e.clientY);
     this.toqueNoVazio = false;
     const escolha = this.entradas.escolha;
@@ -342,7 +371,7 @@ export class ControladorCena {
       return;
     }
 
-    const hits = this.acertosDePeca();
+    const hits = e.pointerType === 'touch' ? this.acertosPertoDoDedo(e.clientX, e.clientY) : this.acertosDePeca();
     const hh = hits.find(h => h.object.userData['h'] && h.object.visible);
     const hit = hh ?? this.preferir(hits);
     const ho = hit ? this.porId(this.idDe(hit)) : undefined;
@@ -350,9 +379,7 @@ export class ControladorCena {
     if (!hit || !ho) return;
     const o = ho;
     if (!hh) this.idPressionado = o.id;
-    // Movendo a vista, o toque só seleciona; o arraste é da câmera.
-    if (this.entradas.opcoes.moverVista) { this.selecionarAoSoltar = o.id; return; }
-    // No dedo, só a peça já selecionada se arrasta: noutra, o toque seleciona ao soltar e o arraste gira a câmera.
+    // No dedo, só a peça já selecionada se arrasta: noutra, o toque seleciona ao soltar e o arraste é da câmera.
     if (e.pointerType !== 'mouse' && !hh && o.id !== this.entradas.selId) { this.selecionarAoSoltar = o.id; return; }
     const cv = this.palco.tela;
 
@@ -393,7 +420,7 @@ export class ControladorCena {
     this.rascunho = { base: this.rascunho?.base ?? res, projeto, res };
     this.arraste = { peca, st, iniciado: false };
     // No dedo, a câmera continua contando os toques, para o segundo dedo virar zoom.
-    if (e.pointerType === 'touch') this.palco.controles.enableRotate = false;
+    if (e.pointerType === 'touch') this.palco.controles.enableRotate = this.palco.controles.enablePan = false;
     else this.palco.controles.enabled = false;
     this.palco.tela.style.cursor = 'grabbing';
     try { this.palco.tela.setPointerCapture(e.pointerId); } catch { /* ponteiro já liberado */ }
@@ -401,7 +428,7 @@ export class ControladorCena {
 
   private liberarCamera(): void {
     this.palco.controles.enabled = true;
-    this.palco.controles.enableRotate = true;
+    this.palco.controles.enableRotate = this.palco.controles.enablePan = true;
   }
 
   private readonly aoMover = (e: PointerEvent): void => {
@@ -421,7 +448,7 @@ export class ControladorCena {
     }
     a.st.grade = gradeDasTeclas(e);
     const novo = !this.pendente;
-    this.pendente = { x: e.clientX, y: e.clientY };
+    this.pendente = { x: e.clientX + this.desvio[0], y: e.clientY + this.desvio[1] };
     if (novo) this.palco.noProximoQuadro(() => this.processarMovimento());
   };
 
@@ -435,10 +462,23 @@ export class ControladorCena {
     if (a.st.giro) moveu = moverGiro(ctx, a.peca, a.st, raio);
     else if (a.st.cano) moveu = moverCano(ctx, a.peca, a.st, raio);
     else { const r = moverPeca(ctx, a.peca, a.st, raio); moveu = r.moveu; if (r.moveu) this.viz = r.viz; }
-    if (!moveu) return;
-    a.st.moved = true;
-    this.rascunho.res = calcular(ctx);
-    this.redesenhar();
+    if (moveu) {
+      a.st.moved = true;
+      this.rascunho.res = calcular(ctx);
+      this.redesenhar();
+    }
+    if (!a.st.giro && !a.st.cano) this.acompanharNaBorda(p);
+  }
+
+  /** Peça arrastada até a borda da tela: a vista anda junto enquanto o dedo ou o mouse ficar ali. */
+  private acompanharNaBorda(p: { x: number; y: number }): void {
+    const r = this.palco.tela.getBoundingClientRect();
+    const forca = (v: number, min: number, max: number): number =>
+      v < min + BORDA_PX ? -Math.min(1, (min + BORDA_PX - v) / BORDA_PX) : v > max - BORDA_PX ? Math.min(1, (v - max + BORDA_PX) / BORDA_PX) : 0;
+    const dx = forca(p.x, r.left, r.right), dy = forca(p.y, r.top, r.bottom);
+    if (!dx && !dy) return;
+    this.palco.deslocar(dx * PASSO_NA_BORDA_PX, dy * PASSO_NA_BORDA_PX);
+    if (!this.pendente) { this.pendente = p; this.palco.noProximoQuadro(() => this.processarMovimento()); }
   }
 
   private readonly aoSoltar = (e: PointerEvent): void => {
@@ -459,6 +499,7 @@ export class ControladorCena {
       this.dentro(() => this.emitir({ tipo: 'alterar', pecaId: id, patch }));
     } else if (toque && aSelecionar) {
       this.selecionar(aSelecionar);
+      this.palco.centralizarSeNoCanto(aSelecionar);
     } else if (toque && this.toqueNoVazio) {
       this.apontar(e.clientX, e.clientY);
       const h = this.preferir(this.acertosDePeca());

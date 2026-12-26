@@ -4,7 +4,7 @@
  * (amortecimento da câmera, animação de soltar a peça).
  */
 import {
-  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, CylinderGeometry, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial, MOUSE, TOUCH,
+  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, CylinderGeometry, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial, TOUCH,
   LineSegments, LinearSRGBColorSpace, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Scene, TorusGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -46,6 +46,9 @@ export interface EstadoDeCena {
 /** Peças finas que ganham área de toque invisível (cm de cada lado). */
 export const PECAS_FINAS = ['janela', 'luz', 'isopor'] as const;
 export const MARGEM_DE_TOQUE = 4;
+
+/** Fração da meia tela, a partir do centro, em que a peça ainda conta como visível de frente. */
+const MEIO_DA_TELA = 0.45;
 
 export class Palco {
   readonly cena = new Scene();
@@ -116,10 +119,29 @@ export class Palco {
     this.pedir();
   }
 
-  /** Um dedo ou o botão esquerdo levam a vista para o lado (`true`) ou giram a câmera. */
-  arrastarMoveAVista(mover: boolean): void {
-    this.controles.touches.ONE = mover ? TOUCH.PAN : TOUCH.ROTATE;
-    this.controles.mouseButtons.LEFT = mover ? MOUSE.PAN : MOUSE.ROTATE;
+  /** Um dedo gira a câmera ou, no padrão, arrasta a tela. */
+  umDedoGira(gira: boolean): void { this.controles.touches.ONE = gira ? TOUCH.ROTATE : TOUCH.PAN; }
+
+  /** Leva a peça para o meio da tela quando ela está perto da borda ou fora da vista. */
+  centralizarSeNoCanto(id: string): void {
+    const g = this.grupos.get(id);
+    if (!g) return;
+    const b = new Box3().setFromObject(g);
+    if (b.isEmpty()) return;
+    this.camera.updateMatrixWorld();
+    const p = b.getCenter(new Vector3()).project(this.camera);
+    if (Math.abs(p.x) > MEIO_DA_TELA || Math.abs(p.y) > MEIO_DA_TELA || p.z > 1) this.focar(id);
+  }
+
+  /** Desloca a vista em pixels da tela (arraste de peça perto da borda). */
+  deslocar(dx: number, dy: number): void {
+    const cm = 2 * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.position.distanceTo(this.controles.target) / (this.tela.clientHeight || 1);
+    const d = new Vector3().setFromMatrixColumn(this.camera.matrix, 0).multiplyScalar(dx * cm)
+      .addScaledVector(new Vector3().setFromMatrixColumn(this.camera.matrix, 1), -dy * cm);
+    this.controles.target.add(d);
+    this.camera.position.add(d);
+    this.camera.updateMatrixWorld();
+    this.pedir();
   }
 
   /** Pede um quadro (no máximo um por vez), fora da zona do Angular. */
