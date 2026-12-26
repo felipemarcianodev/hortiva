@@ -114,3 +114,18 @@ export function isoporDoMolde(o: Peca): number {
   const m = medidasDoTanque(o);
   return (m.L * m.W + facesDoMolde(o, MOLDE_ISOPOR.e).reduce((s, [a, h]) => s + a * h, 0)) * MOLDE_ISOPOR.perda;
 }
+
+/** Cenário da estimativa de aquecimento: 6 horas de tarde quente, com o ar 10 °C acima da água. Trocas em W/m²·K e sol em W/m². */
+export const TARDE = { horas: 6, ar: 10, sol: 400, sombrite: 0.3, isopor: 2, naAgua: 12, noAr: 10, cimento: 1.2, kIsopor: 0.04, calorDoCimento: 900, calorDaAgua: 4186 };
+
+/** Quantos °C a água sobe na tarde do cenário. `sol` é a fração do sol direto que chega à água; `isopor`, a placa por fora, em cm. */
+export function aquecimento(o: Peca, extra: { sol?: number; isopor?: number } = {}): number {
+  const m = medidasDoTanque(o), T = TARDE, superficie = m.n * m.li * m.wi / 1e4;
+  if (!(litrosUteis(o) > 0)) return 0;
+  // O fundo só troca calor com o ar quando o tanque tem pés.
+  const volta = m.faixa ? m.n * 2 * (m.lt + m.W) : 2 * (m.L + m.W), lado = (volta * m.H + (o.pe ? m.L * m.W : 0)) / 1e4;
+  const u = 1 / (1 / T.noAr + m.e / 100 / T.cimento + (extra.isopor ?? 0) / 100 / T.kIsopor);
+  const troca = superficie * T.naAgua + lado * u;
+  const massa = litrosUteis(o) * T.calorDaAgua + pesoDoTanqueVazio(o) * T.calorDoCimento;
+  return (T.ar + (extra.sol ?? 0) * T.sol * superficie / troca) * (1 - Math.exp(-troca * T.horas * 3600 / massa));
+}

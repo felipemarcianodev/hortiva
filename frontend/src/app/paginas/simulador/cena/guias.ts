@@ -2,7 +2,7 @@
  * Réguas pontilhadas do cômodo e cotas da peça selecionada (função `guides` do protótipo).
  * Tudo puro: devolve linhas tracejadas e textos; o construtor desenha.
  */
-import { box, flat, fmt, jw } from '../../../../dominio';
+import { box, ficaNaAgua, flat, fmt, jw } from '../../../../dominio';
 import type { Contexto, Peca } from '../../../../dominio';
 import type { SpriteDesc, Vet } from './descricao';
 
@@ -56,7 +56,7 @@ export function descreverGuias(ctx: Contexto, sel: Peca | undefined): Guias {
   }
   g.sprites.push({ texto: `pé-direito ${fmt(c.rh, 0)} cm`, H: fs, fg: '#fff3c4', bg: 'rgba(16,28,22,.8)', pos: [-fs * 3, c.rh, 0.5] });
 
-  if (!sel || ['cano', 'arco', 'bomba', 'chuveiro', 'timer'].includes(sel.type)) return g;
+  if (!sel || ficaNaAgua(sel) || ['cano', 'arco', 'bomba', 'chuveiro', 'timer'].includes(sel.type)) return g;
   const B = box(ctx, sel), col = 0xf0c419;
   const lab = (t: string, p: number[]) => g.sprites.push({ texto: t, H: fs * 0.95, fg: '#1b1d1f', bg: '#f0c419', pos: p as Vet });
   const wall = paredeDaPeca(sel);

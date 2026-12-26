@@ -2,9 +2,10 @@
  * Descrição pura da animação (sem three.js): os cardumes, os caminhos das gotas e onde cada um está num instante.
  * É uma representação guiada pelas vazões do circuito, não física de fluidos.
  */
-import { box, medidasDaSementeira, medidasDoTanque, porId, rodH, route, vaosDoBloco, vol } from '../../../../dominio';
+import { aguaDaPeca, aguasDe, areiaDe, box, medidasDaSementeira, medidasDoTanque, porId, rodH, route, vol } from '../../../../dominio';
 import type { Circuito, Contexto, Peca } from '../../../../dominio';
 import type { Vet } from './descricao';
+import { semente } from './descricao-aquario';
 
 /** Região de água livre onde os peixes nadam (centro e meia-medida, em cm) e o tamanho deles. */
 export interface Cardume { id: string; n: number; centro: Vet; meio: Vet; tamanho: number }
@@ -28,10 +29,10 @@ export function cardumes(ctx: Contexto): Cardume[] {
   for (const o of ctx.objs) {
     const n = numeroDePeixes(o);
     if (!n) continue;
-    const B = box(ctx, o), tq = o.type === 'tanque' ? medidasDoTanque(o) : null;
-    // No bloco com vários tanques, um cardume em cada um, dividindo os peixes.
-    const vaos = tq ? vaosDoBloco(ctx, o).tanques : [{ cx: B.cx, cz: B.cz, mx: B.w / 2 - 0.5, mz: B.d / 2 - 0.5 }];
-    const fundo = B.y0 + rodH(o) + (tq ? tq.ef : 0.5), agua = tq ? tq.agua : o.H * 0.85;
+    // No bloco com vários tanques, um cardume em cada um, dividindo os peixes. A areia sobe o fundo.
+    const vaos = aguasDe(ctx, o), areia = areiaDe(ctx, o.id);
+    if (!vaos.length) continue;
+    const fundo = vaos[0].fundo + areia, agua = vaos[0].agua - areia;
     const w = 2 * vaos[0].mx, d = 2 * vaos[0].mz, menor = Math.min(w, d, agua * 1.5);
     if (menor < 4) continue;
     const tamanho = Math.min(9, Math.max(2.5, menor * 0.22));
@@ -54,7 +55,6 @@ export function superficieDaPeca(ctx: Contexto, o: Peca): number {
 
 const distancia = (a: number[], b: number[]): number => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
 const medir = (pts: Vet[]): number => pts.slice(1).reduce((s, p, i) => s + distancia(pts[i], p), 0);
-const semente = (k: number): number => { const x = Math.sin(k * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
 /** Um caminho por trecho com água: dentro do cano, na queda da ponta do cano e nos pingos entre as bandejas. */
 export function correntes(ctx: Contexto, c: Circuito): Corrente[] {
@@ -99,6 +99,37 @@ export function pontoNoCaminho(c: Corrente, f: number): Vet {
 export function posicaoDaGota(c: Corrente, i: number, t: number): Vet {
   const f = (i / c.n + t * c.velocidade / c.comprimento) % 1;
   return pontoNoCaminho(c, c.cai ? f * f : f);
+}
+
+/** Bolhas de um filtro de esponja: sobem da saída do tubo (`base`) até a superfície. */
+export interface Bolhas { base: Vet; altura: number; n: number }
+
+export function bolhas(ctx: Contexto): Bolhas[] {
+  return ctx.objs.filter(o => o.type === 'esponja').flatMap(o => {
+    const v = aguaDaPeca(ctx, o), B = box(ctx, o), topo = v ? v.fundo + v.agua : 0;
+    // A saída de ar fica na ponta do tubo; com pouca água por cima, as bolhas saem do lado da esponja.
+    return v ? [{ base: [B.cx + 2, Math.min(B.y1, topo - 4), B.cz] as Vet, altura: Math.max(2, topo - Math.min(B.y1, topo - 4)), n: 14 }] : [];
+  });
+}
+
+/** Posição e raio da bolha `i` no instante `t`: sobe em zigue-zague, cresce e recomeça embaixo. */
+export function posicaoDaBolha(b: Bolhas, i: number, t: number): { pos: Vet; raio: number } {
+  const f = (semente(i + 0.4) + t * (9 + 5 * semente(i + 0.7)) / b.altura) % 1, a = semente(i) * Math.PI * 2;
+  return {
+    pos: [b.base[0] + Math.cos(a) * 1.8 * f + 0.5 * Math.sin(t * 5 + i), b.base[1] + b.altura * f, b.base[2] + Math.sin(a) * 1.8 * f + 0.5 * Math.cos(t * 4 + i)],
+    raio: 0.22 + 0.3 * semente(i + 0.2) + 0.12 * f,
+  };
+}
+
+/** Desvio de um ponto da planta no instante `t`: o pé fica parado e a ponta balança no máximo 1,5 cm. */
+export function balanco(x: number, y: number, z: number, altura: number, t: number, fase: number): [number, number] {
+  const u = Math.max(0, y) / Math.max(1, altura), k = Math.min(1.5, altura * 0.08) * u * u;
+  return [k * Math.sin(t * 1.3 + fase + x * 0.12 + y * 0.09), k * 0.7 * Math.sin(t * 0.9 + fase * 1.7 + z * 0.14 + y * 0.07)];
+}
+
+/** Desvio de uma folha da lemna: deriva devagar e sobe e desce com a água. */
+export function deriva(x: number, z: number, t: number): Vet {
+  return [0.7 * Math.sin(t * 0.35 + z * 0.07), 0.18 * Math.sin(t * 1.6 + x * 0.16 + z * 0.11), 0.7 * Math.cos(t * 0.28 + x * 0.07)];
 }
 
 /** Posição e direção do peixe `i` no instante `t`: voltas suaves que nunca saem da água. */

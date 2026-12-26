@@ -4,7 +4,8 @@
  * descrições em objetos do three.js. Mantê-las separadas permite testar sem WebGL.
  * A fonte da verdade do visual é o bloco de render de `docs/referencia/simulador.html` (função build3d).
  */
-import { andaresDoCanteiro, box, FUNC, levels, porId, route, vaosDoBloco } from '../../../../dominio';
+import { andaresDoCanteiro, box, ficaNaAgua, FUNC, levels, porId, route, vaosDoBloco } from '../../../../dominio';
+import { malhasNaAgua, PARTES_NA_AGUA, type Folha } from './descricao-aquario';
 import { corEmNumero, SELECAO_PADRAO } from './estados';
 import type { Caixa3D, Contexto, Parte, Peca, Resultado, Rota } from '../../../../dominio';
 
@@ -19,6 +20,7 @@ export type GeoDesc =
   | { t: 'esfera'; r: number; ws: number; hs: number }
   | { t: 'cone'; r: number; h: number; seg: number; aberto?: boolean }
   | { t: 'plano'; w: number; h: number }
+  | { t: 'folhas'; folhas: Folha[] }
   | { t: 'tubo'; pts: number[][]; raio: number };
 
 export interface MatDesc {
@@ -40,6 +42,10 @@ export interface MalhaDesc {
   rot?: Vet;
   esc?: Vet;
   bordas?: { cor: number; op: number };
+  /** Como a animação mexe na malha: planta que balança, lemna que boia ou luz do termostato que pisca. */
+  mov?: 'balanca' | 'boia' | 'pisca';
+  /** Fica de fora do contorno de seleção (pontas do tronco). */
+  semContorno?: boolean;
   /** Fantasma: aparece, mas não recebe toque (cones de luz e de água). */
   fantasma?: boolean;
   /** Invisível, mas recebe toque (área de toque do chuveiro). */
@@ -114,6 +120,7 @@ export function transformacaoDoGrupo(ctx: Contexto, o: Peca): { pos: Vet; rotY: 
   if (!host) return null;
   const B = box(ctx, host);
   const rot = +host.rot;
+  if (o.type === 'tronco' || o.type === 'toca') return { pos: [B.cx, o.y, B.cz], rotY: (+o.giro || 0) * Math.PI / 180 };
   return { pos: [B.cx, host.y, B.cz], rotY: rot === 90 ? Math.PI / 2 : rot === 270 ? -Math.PI / 2 : 0 };
 }
 
@@ -138,9 +145,11 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
   const c = ctx.cfg;
   const id = o.id;
   const sel = opc.selId ? porId(ctx, opc.selId) : undefined;
+  const temEnfeite = ctx.objs.some(x => ficaNaAgua(x) && x.em === o.id), selDentro = !!sel && ficaNaAgua(sel) && sel.em === o.id;
   const temBomba = ctx.objs.some(x => x.type === 'bomba' && x.em === o.id);
 
   for (const p of partes) {
+    if (PARTES_NA_AGUA.includes(p.k)) { d.malhas.push(...malhasNaAgua(ctx, o, p)); continue; }
     if (p.k === 'ferro') {
       d.malhas.push({ id, geo: { t: 'tubo', pts: p.curve!, raio: 0.7 }, mat: { cor: '#5d6166' }, pos: [0, 0, 0] });
       continue;
@@ -222,10 +231,13 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
     } else {
       geo = { t: 'caixa', s: vet(size) };
       mat = materialDaCaixa(p, o);
-      if (opc.verAgua && p.k === 'concreto') mat = { ...mat, op: 0.4 };
+      // O cimento fica translúcido na animação e quando a peça selecionada está dentro dele.
+      if ((opc.verAgua || selDentro) && p.k === 'concreto') mat = { ...mat, op: 0.4 };
+      // Com areia e plantas, a água clareia para as cores delas aparecerem.
+      if (temEnfeite && p.k === 'agua') mat = { ...mat, op: 0.2 };
       if (typeof p['rz'] === 'number') rot = [0, 0, p['rz']];
     }
-    const bordas = ['tabua', 'caibro', 'isopor', 'vidro', 'concreto', 'bandeja', 'metalon', 'pronta'].includes(p.k) ? { cor: p.k === 'vidro' || p.k === 'bandeja' ? 0x8fc3d6 : p.k === 'concreto' ? 0x5d5f5b : 0x5a3d12, op: 0.6 } : undefined;
+    const bordas = ['tabua', 'caibro', 'isopor', 'vidro', 'concreto', 'bandeja', 'metalon', 'pronta', 'tijolo'].includes(p.k) ? { cor: p.k === 'vidro' || p.k === 'bandeja' ? 0x8fc3d6 : p.k === 'concreto' ? 0x5d5f5b : 0x5a3d12, op: 0.6 } : undefined;
     d.malhas.push({ id, geo, mat, pos, rot, esc, bordas });
 
     if (p.k === 'suspenso') {
@@ -290,6 +302,7 @@ export function materialDaCaixa(p: Parte, o: Peca): MatDesc {
   switch (p.k) {
     case 'tabua': return { cor: TONES[(p.b || 0) % TONES.length] };
     case 'caibro': return { cor: '#c48a4c' };
+    case 'tijolo': return { cor: String(p['col']) };
     case 'pronta': return { cor: String(p['col'] ?? '#d3ab74') };
     case 'metalon': return { cor: '#4d565c' };
     case 'metal': return { cor: '#9aa3a8' };

@@ -8,7 +8,7 @@ import { parts } from './partes';
 import { carregarProjeto } from './carga';
 import { colocarEm } from './edicao';
 import { box, oQueRecebe, vaosDoBloco } from './geometria';
-import { espessuraMinima, isoporDoMolde, litrosAteABorda, litrosDeCadaTanque, litrosDeMassa, litrosUteis, materiaisDoTanque, medidasDoTanque, pesoDoTanqueVazio, tabuasDoMolde } from './tanque';
+import { aquecimento, espessuraMinima, isoporDoMolde, litrosAteABorda, litrosDeCadaTanque, litrosDeMassa, litrosUteis, materiaisDoTanque, medidasDoTanque, pesoDoTanqueVazio, tabuasDoMolde } from './tanque';
 
 const t = (extra: Record<string, unknown> = {}): any => peca('t1', 'tanque', extra);
 const textos = (...ps: any[]): string[] => calcular(projetoCom(...ps)).avisos.map(a => a.texto);
@@ -116,7 +116,7 @@ describe('tanque de cimento: avisos', () => {
 
 describe('tanque de cimento: encaixe e edição', () => {
   it('recebe bomba e luz, fica na bancada e tem menu de massa e molde', () => {
-    expect(ALLOW.tanque.recebe).toEqual(['bomba', 'sementeira', 'luz']);
+    expect(ALLOW.tanque.recebe).toEqual(['bomba', 'areia', 'plantagua', 'tronco', 'toca', 'aquecedor', 'esponja', 'sementeira', 'luz']);
     expect(ALLOW.bancada.recebe).toContain('tanque');
     const m = opcoesDoMenuDaPeca(projetoCom(t()), 't1')!.itens.map(i => i.rotulo);
     expect(m).toEqual(expect.arrayContaining(['Massa', 'Como moldar', 'Rodízios', 'Ligar um cano daqui']));
@@ -225,5 +225,26 @@ describe('tanque de cimento: bloco único', () => {
     const recebe = (o: any) => { const p = projetoCom(o); return oQueRecebe(p, p.objs[0]); };
     expect(recebe(bloco())).toContain('vaso');
     expect(recebe(bloco({ faixa: 0 }))).not.toContain('vaso');
+  });
+});
+
+describe('aquecimento da água numa tarde quente', () => {
+  const g = (extra: Record<string, unknown> = {}): any => t({ L: 150, W: 60, H: 40, traco: 2, pe: 'madeira', ...extra });
+
+  it('mais água sobe menos; isopor por fora segura e o sol direto pesa mais que a profundidade', () => {
+    const raso = aquecimento(g({ W: 70, H: 30 })), fundo = aquecimento(g());
+    expect(fundo).toBeLessThan(raso);
+    expect(fundo).toBeGreaterThan(3);
+    expect(raso).toBeLessThan(6);
+    expect(aquecimento(g(), { isopor: 2 })).toBeLessThan(fundo * 0.7);
+    expect(aquecimento(g(), { sol: 1 }) - fundo).toBeGreaterThan(raso - fundo);
+    expect(aquecimento(g(), { sol: 0.3 })).toBeLessThan(aquecimento(g(), { sol: 1 }));
+  });
+
+  it('no chão troca menos calor que nos pés; na sombra nunca passa do ar; bloco com faixa e tanque sem água não quebram', () => {
+    expect(aquecimento(g({ pe: '' }))).toBeLessThan(aquecimento(g()));
+    expect(aquecimento(t({ L: 20, W: 15, H: 12 }))).toBeLessThanOrEqual(10);
+    expect(aquecimento(g({ ntq: 2, faixa: 20 }))).toBeGreaterThan(aquecimento(g()));
+    expect(aquecimento(t({ H: 5 }))).toBe(0);
   });
 });

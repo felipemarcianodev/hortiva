@@ -4,8 +4,8 @@
  * Roda fora da zona do Angular e volta a ela só para emitir eventos.
  */
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
-import type { Intersection } from 'three';
-import { calcular, CONT, flat, PLACE, porId } from '../../../../dominio';
+import type { Intersection, Material, Mesh } from 'three';
+import { calcular, cobreTudo, COM_PEIXES, CONT, ficaNaAgua, flat, PLACE, porId } from '../../../../dominio';
 import type { Peca, Projeto, Resultado } from '../../../../dominio';
 import {
   ehMovivel, alternarGiro, gradeDasTeclas, iniciarGiro, moverGiro, iniciarArrasteCano, iniciarArrastePeca, moverCano, moverPeca, patchDoArraste,
@@ -217,6 +217,27 @@ export class ControladorCena {
     const f = hs[0];
     if (!f) return f;
     const fo = this.porId(this.idDe(f));
+    const agua = fo && ficaNaAgua(fo) ? this.porId(fo.em) : fo && (COM_PEIXES as string[]).includes(fo.type) ? fo : undefined;
+    if (agua && fo) {
+      // Pela água ou pelo vidro, o toque vai para a peça de dentro. A areia e a lemna tomam tudo: só contam com o recipiente (ou algo dele) já selecionado.
+      const sel = this.porId(this.entradas?.selId ?? undefined), dentro = sel?.id === agua.id || (!!sel && sel.em === agua.id);
+      let cobre: Intersection | undefined, dono: Intersection | undefined, visivel: Intersection | undefined, area: Intersection | undefined;
+      for (const h of hs) {
+        const o = this.porId(this.idDe(h));
+        if (o?.id === agua.id) dono ??= h;
+        const m = h.object as Mesh, interna = !!o && ficaNaAgua(o) && o.em === agua.id;
+        if (interna && cobreTudo(o)) cobre ??= h;
+        else if (interna) {
+          // A peça já selecionada ganha; depois, o que se vê; por último, a área de toque em volta de uma planta ou galho.
+          if (o.id === sel?.id) return h;
+          if (m.visible) visivel ??= h; else area ??= h;
+        }
+        if (m.visible && !(m.material as Material).transparent && !interna) break;
+      }
+      if (visivel ?? area) return visivel ?? area;
+      if (cobre && (dentro || !dono)) return cobre;
+      if (dono && ficaNaAgua(fo)) return dono;
+    }
     if (fo && (CONT as string[]).includes(fo.type)) {
       const pb = hs.find(h => { const o = this.porId(this.idDe(h)); return !!o && o.type === 'bomba' && o.em === fo.id; });
       if (pb) return pb;

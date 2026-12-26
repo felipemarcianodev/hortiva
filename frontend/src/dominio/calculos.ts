@@ -1,8 +1,10 @@
+import { AREIA_KG_L, ficaNaAgua, tocaDe } from './aquario';
 import { MADEIRA_TAMPO, PUMPS, RODS, VASO_MAT, VASO_PET } from './constantes';
-import { andaresDoCanteiro, apoiosDe, box, levels, lvIdx, medidasDoVaso, porId } from './geometria';
+import { aguasDe, medidasNaAgua, andaresDoCanteiro, apoiosDe, box, levels, lvIdx, medidasDoVaso, porId } from './geometria';
 import { cargaNosPes, parts } from './partes';
 import { arranjoDosPes, BALANCO, capacidadeDosPes, paresDePes, perfilDosPes, temPes, type ArranjoDosPes, type PerfilDosPes } from './pes';
 import { capacidadeDaBase, capacidadeDaMesa, EMPILHAVEIS } from './bases';
+import { CARGA_DA_LAJOTA, medidasDaLajota, pesoDasLajotas } from './tijolos';
 import { aguaRetida, pesoDaSementeira } from './sementeira';
 import { litrosUteis, pesoDoTanqueVazio } from './tanque';
 import type { Barra, CargaDoAndar, Contexto, Corte, InfoRodizio, Nivel, Peca } from './tipos';
@@ -41,17 +43,31 @@ export function pesoDoVasoVazio(o: Peca): number {
   return area * A / 1000 * (VASO_MAT[o.mat] || VASO_MAT['plastico'])[1];
 }
 
+/** Litros de areia no fundo, somando os tanques do bloco. */
+export const litrosDeAreia = (ctx: Contexto, o: Peca): number =>
+  aguasDe(ctx, porId(ctx, o.em)).reduce((s, a) => s + 4 * a.mx * a.mz, 0) * medidasNaAgua(ctx, o).h / 1000;
+
+/** Peso, fora da água, de uma peça que fica dentro do aquário ou do tanque. */
+export function pesoNaAgua(ctx: Contexto, o: Peca): number {
+  const m = medidasNaAgua(ctx, o), l = m.L * m.W * m.h / 1000;
+  return o.type === 'areia' ? litrosDeAreia(ctx, o) * AREIA_KG_L : o.type === 'toca' ? l * tocaDe(o).kgPorL : o.type === 'tronco' ? l * 0.3 : 0.3;
+}
+
 export function pesoProprio(ctx: Contexto, o: Peca): number {
+  if (ficaNaAgua(o)) return pesoNaAgua(ctx, o);
   let kg = 0;
   try { parts(ctx, o).forEach(p => { if (p.k === 'tabua' || p.k === 'caibro' || p.k === 'pronta') kg += p.size![0] * p.size![1] * p.size![2] * 0.00055; else if (p.k === 'metalon') { const q = perfilDosPes(o); kg += (q.a ** 2 - q.b ** 2) * p.len! * 0.00785; } }); } catch { /* como no protótipo */ }
   const T = ctx.cfg.tt;
   if (o.type === 'caixa') kg += Math.max(0, (o.L - 2 * T) * (o.W - 2 * T) * (o.H - (o.fundo ? T : 0))) / 1000 * 1.3;
+  if (o.type === 'lajota') kg += pesoDasLajotas(o);
   if (o.type === 'vaso') kg += litrosDoVaso(o) * 1.3 + pesoDoVasoVazio(o);
   if (o.type === 'tambor') kg += vol(o) + 10;
   if (o.type === 'caixad') kg += vol(o) + 20;
   if (o.type === 'aquario') kg += vol(o) * 1.3;
   if (o.type === 'sementeira') kg += pesoDaSementeira(o);
   if (o.type === 'tanque') kg += vol(o) + pesoDoTanqueVazio(o);
+  // Areia e pedra tomam o lugar de parte da água: só a diferença, perto de 60% do peso delas, soma no recipiente.
+  if (o.type === 'aquario' || o.type === 'tanque') kg += 0.6 * ctx.objs.filter(x => ficaNaAgua(x) && x.em === o.id).reduce((s, x) => s + pesoNaAgua(ctx, x), 0);
   if (o.type === 'jardim') kg += o.tipo === 'pet' ? Math.max(1, Math.round(o.n)) * 2.5
     : o.tipo === 'pvc' ? Math.max(1, Math.round(o.n)) * o.L / 100 * (3 + 6)
     : o.tipo === 'ripasc' ? Math.max(1, Math.round(o.n)) * Math.max(1, Math.round(o.col)) * 3.5 + o.L * o.H / 1500
@@ -77,8 +93,8 @@ function pesoEmCima(ctx: Contexto, o: Peca, d = 0, soNoTopo = false): number {
 
 /** Carga em cima de um palete ou caixote e o que ele aguenta (Hortiva, estimativa). */
 export function cargaDaBase(ctx: Contexto, o: Peca): { kg: number; capacidade: number; ok: boolean } | null {
-  if (!EMPILHAVEIS.includes(o.type)) return null;
-  const kg = pesoEmCima(ctx, o, 0, true), capacidade = capacidadeDaBase(ctx, o);
+  if (!EMPILHAVEIS.includes(o.type) && o.type !== 'lajota') return null;
+  const kg = pesoEmCima(ctx, o, 0, true), capacidade = o.type === 'lajota' ? CARGA_DA_LAJOTA * medidasDaLajota(o).L * medidasDaLajota(o).W : capacidadeDaBase(ctx, o);
   return { kg, capacidade, ok: kg <= capacidade };
 }
 
@@ -167,7 +183,7 @@ export interface SobraNoApoio {
 }
 /** Vão aceito no meio, entre dois apoios separados. */
 export const VAO_ENTRE_APOIOS = 40;
-const APOIOS_COM_SOBRA = ['bancada', 'estante', 'caixa', 'mesa', 'palete', 'caixote', 'tampo'];
+const APOIOS_COM_SOBRA = ['bancada', 'estante', 'caixa', 'mesa', 'palete', 'caixote', 'tampo', 'lajota'];
 
 /** Maior trecho descoberto entre faixas [início, fim]. */
 function maiorVao(fs: Array<[number, number]>): number {

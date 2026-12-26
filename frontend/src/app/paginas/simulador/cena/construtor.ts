@@ -1,13 +1,39 @@
 /** Transforma as descrições puras (`descricao.ts`, `guias.ts`) em objetos do three.js. */
 import {
-  BoxGeometry, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, EdgesGeometry, Group, Line,
+  BoxGeometry, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, EdgesGeometry, Float32BufferAttribute, Group, Line,
   LineSegments, Mesh, Object3D, PlaneGeometry, SphereGeometry, TubeGeometry, Vector3,
 } from 'three';
 import type { DescCena, GeoDesc, LinhaDesc, MalhaDesc, Vet } from './descricao';
+import type { Folha } from './descricao-aquario';
 import type { Guias } from './guias';
 import type { Materiais } from './materiais';
 
 const v3 = (a: number[]): Vector3 => new Vector3(a[0], a[1], a[2]);
+
+const SEGMENTOS = 3;
+
+/** Todas as folhas numa geometria só, com as duas faces. As normais para cima dão luz igual nos dois lados. */
+function geometriaDasFolhas(folhas: Folha[]): BufferGeometry {
+  const pos: number[] = [], idx: number[] = [];
+  for (const f of folhas) {
+    const deitada = f.inc > 1.5, s = deitada ? 2 : SEGMENTOS, i0 = pos.length / 3, dx = Math.cos(f.giro), dz = -Math.sin(f.giro);
+    let r = 0, y = 0;
+    for (let k = 0; k <= s; k++) {
+      // Estreita na base, larga no meio e quase fechada na ponta.
+      const l = f.larg / 2 * Math.sin(Math.PI * (0.14 + 0.8 * k / s));
+      const x = f.base[0] + dx * r, z = f.base[2] + dz * r;
+      pos.push(x + dz * l, f.base[1] + y, z - dx * l, x - dz * l, f.base[1] + y, z + dx * l);
+      const a = f.inc + f.curva * (k + 0.5) / s;
+      r += Math.sin(a) * f.comp / s; y += Math.cos(a) * f.comp / s;
+      if (k < s) { const i = i0 + 2 * k; idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2, i + 2, i + 1, i, i + 2, i + 3, i + 1); }
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+  g.setIndex(idx);
+  return g;
+}
 
 export function criarGeometria(g: GeoDesc): BufferGeometry {
   switch (g.t) {
@@ -16,6 +42,7 @@ export function criarGeometria(g: GeoDesc): BufferGeometry {
     case 'esfera': return new SphereGeometry(g.r, g.ws, g.hs);
     case 'cone': return new ConeGeometry(g.r, g.h, g.seg, 1, !!g.aberto);
     case 'plano': return new PlaneGeometry(g.w, g.h);
+    case 'folhas': return geometriaDasFolhas(g.folhas);
     case 'tubo': return new TubeGeometry(new CatmullRomCurve3(g.pts.map(v3)), 48, g.raio, 8, false);
   }
 }
@@ -29,6 +56,8 @@ export function adicionarMalha(grupo: Object3D, d: MalhaDesc, mats: Materiais): 
   if (d.esc) m.scale.set(...d.esc);
   if (d.id) m.userData['id'] = d.id;
   if (d.fantasma) m.userData['ghost'] = 1;
+  if (d.mov) m.userData['mov'] = d.mov;
+  if (d.semContorno) m.userData['semContorno'] = 1;
   if (d.alca) m.userData['h'] = d.alca;
   if (d.invisivel) m.visible = false;
   if (d.ordem !== undefined) m.renderOrder = d.ordem;
@@ -74,7 +103,7 @@ export function adicionarDescricao(grupo: Object3D, d: DescCena, mats: Materiais
  */
 export function adicionarContorno(grupo: Object3D, cor: number, espessura: number, mats: Materiais, op = 1, veu = 0): number {
   const malhas: Mesh[] = [];
-  grupo.traverse(x => { if ((x as Mesh).isMesh && x.visible && !x.userData['ghost'] && !x.userData['contorno']) malhas.push(x as Mesh); });
+  grupo.traverse(x => { if ((x as Mesh).isMesh && x.visible && !x.userData['ghost'] && !x.userData['contorno'] && !x.userData['semContorno']) malhas.push(x as Mesh); });
   const mat = mats.contorno(cor, op);
   let n = 0;
   for (const m of malhas) {

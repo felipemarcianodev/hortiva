@@ -1,5 +1,7 @@
 import { FURO, FUNC, RODS, WOOD } from './constantes';
-import { andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
+import { aguasDe, box, medidasNaAgua, andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
+import { cobreTudo, ficaNaAgua } from './aquario';
+import { partesDaLajota } from './tijolos';
 import { partesDaBase, partesDaMesa } from './bases';
 import { medidasDaSementeira, temAguaLivre } from './sementeira';
 import { centrosDoBloco, litrosUteis, medidasDoTanque, pesoDoTanqueVazio } from './tanque';
@@ -131,7 +133,14 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
   }
   if (o.type === 'mesa') partesDaMesa(ctx, o, p => P.push(p));
   if (o.type === 'palete' || o.type === 'caixote' || o.type === 'tampo') partesDaBase(ctx, o, p => P.push(p));
+  if (o.type === 'lajota') partesDaLajota(o, p => P.push(p));
   if (o.type === 'bomba') vis('bomba', [10, 10, 8], [0, 5, 0]);
+  if (ficaNaAgua(o)) {
+    const m = medidasNaAgua(ctx, o), k = cobreTudo(o) && o.type === 'plantagua' ? 'lemna' : o.type, B = box(ctx, o);
+    // A areia e a lemna têm uma parte em cada tanque do bloco.
+    if (cobreTudo(o)) for (const a of aguasDe(ctx, porId(ctx, o.em))) vis(k, [2 * a.mx - 0.2, m.h, 2 * a.mz - 0.2], [a.cx - B.cx, m.h / 2, a.cz - B.cz]);
+    else vis(k, [m.L, m.h, m.W], [0, m.h / 2, 0]);
+  }
   if (o.type === 'janela') {
     const L = Math.max(20, +o.L || 120), H = Math.max(20, +o.H || 100), f = 5, out = o.parede === 'dir' ? 1 : -1;
     vis('jmold', [L, f, 6], [0, f / 2, 0]); vis('jmold', [L, f, 6], [0, H - f / 2, 0]); vis('jmold', [f, H - 2 * f, 6], [-L / 2 + f / 2, H / 2, 0]); vis('jmold', [f, H - 2 * f, 6], [L / 2 - f / 2, H / 2, 0]);

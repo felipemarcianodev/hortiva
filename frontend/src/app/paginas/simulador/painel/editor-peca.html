@@ -76,6 +76,12 @@
       <button type="button" (click)="repetir(col.value, and.value)">Repetir</button>
     </div>
   }
+  @if (lajotas(); as j) {
+    <div class="repetir" data-testid="sobre-lajotas">
+      <label>Andares de lajota <input type="number" inputmode="numeric" min="1" [max]="j.max" [value]="j.andares" #laj></label>
+      <button type="button" (click)="porSobreLajotas(laj.value)">{{ j.tem ? 'Mudar os andares' : 'Pôr sobre lajotas' }}</button>
+    </div>
+  }
   @if (temMover()) {
     <div class="passo" role="radiogroup" aria-label="Passo dos botões de mover">
       <span>Passo</span>

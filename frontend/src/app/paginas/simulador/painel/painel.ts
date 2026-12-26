@@ -50,7 +50,7 @@ export class PainelComponent {
       { t: 'caixa', rotulo: 'Canteiro' }, { t: 'vaso', rotulo: 'Vaso' }, { t: 'bancada', rotulo: 'Bancada' }, { t: 'estante', rotulo: 'Estante de andares' },
       { t: 'arco', rotulo: 'Arco para trepadeira' }, { t: 'jardim', rotulo: 'Jardim vertical' } ] },
     { titulo: 'Mesas e bases', botoes: [
-      { t: 'mesa', rotulo: 'Mesa de cavalete' }, { t: 'caixote', rotulo: 'Caixote' }, { t: 'palete', rotulo: 'Palete' }, { t: 'tampo', rotulo: 'Tampo envernizado' },
+      { t: 'mesa', rotulo: 'Mesa de cavalete' }, { t: 'caixote', rotulo: 'Caixote' }, { t: 'palete', rotulo: 'Palete' }, { t: 'tampo', rotulo: 'Tampo envernizado' }, { t: 'lajota', rotulo: 'Base de lajotas' },
       { id: 'kitIlha', rotulo: 'Ilha de caixotes com tampo', faz: () => this.store.kitIlha() } ] },
     { titulo: 'Água', botoes: [
       { t: 'aquario', rotulo: 'Aquário' }, { t: 'tanque', rotulo: 'Tanque de cimento' }, { t: 'sementeira', rotulo: 'Sementeira (filtro)' }, { t: 'caixad', rotulo: 'Caixa d\'água' }, { t: 'tambor', rotulo: 'Tambor' },
@@ -59,6 +59,9 @@ export class PainelComponent {
       { id: 'kit', rotulo: 'Sistema de recirculação (Embrapa)', faz: () => this.store.kit() },
       { id: 'kitFiltroV', rotulo: 'Filtro de sementeiras em pilha', faz: () => this.store.kitDeFiltro('vertical') },
       { id: 'kitFiltroH', rotulo: 'Filtro de sementeiras lado a lado', faz: () => this.store.kitDeFiltro('horizontal') } ] },
+    { titulo: 'Dentro do aquário', botoes: [
+      { t: 'areia', rotulo: 'Areia do fundo' }, { t: 'plantagua', rotulo: 'Planta aquática' }, { t: 'tronco', rotulo: 'Tronco' }, { t: 'toca', rotulo: 'Toca (esconderijo)' },
+      { t: 'aquecedor', rotulo: 'Aquecedor com termostato' }, { t: 'esponja', rotulo: 'Filtro de esponja' } ] },
     { titulo: 'Luz, janela e isolamento', botoes: [
       { t: 'luz', rotulo: 'Luz' }, { t: 'isopor', rotulo: 'Placa de isopor' }, { t: 'suspenso', rotulo: 'Vaso suspenso' }, { t: 'janela', rotulo: 'Janela' },
       { id: 'isoAll', rotulo: 'Isopor nas 3 paredes', faz: () => this.store.isoporEmTudo() } ] },

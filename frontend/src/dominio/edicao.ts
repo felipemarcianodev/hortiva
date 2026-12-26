@@ -16,11 +16,13 @@ import { temAguaLivre } from './sementeira';
 import { canteiroDoMolde, vaoDoCanteiro } from './tanque';
 import { cobrirComIsopor } from './isopor';
 import { route } from './canos';
-import { cargasDosNiveis, minFlow } from './calculos';
+import { cargasDosNiveis, minFlow, vol } from './calculos';
+import { AQUECEDORES, cobreTudo, COM_PEIXES, DENTRO_DA_AGUA, ESPECIES, ficaNaAgua, potenciaSugerida, TOCAS } from './aquario';
 import { EMPILHAVEIS } from './bases';
-import { ilhaDeCaixotes, porSobreBase, repetirNoProjeto, VAI_SOBRE_BASE } from './montar-base';
+import { ilhaDeCaixotes, porSobreBase, porSobreLajotas, repetirNoProjeto, VAI_SOBRE_BASE } from './montar-base';
 import { COM_PES, PES, PES_FERRO, PES_MADEIRA, temPes } from './pes';
-import { andaresDoCanteiro, apoiosDe, box, completarAndares, flat, fp, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn, vaosDoBloco } from './geometria';
+import { aguaDaPeca, andaresDoCanteiro, apoiosDe, box, completarAndares, flat, fp, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn, vaosDoBloco } from './geometria';
+import { MAX_ANDARES_DE_LAJOTA } from './tijolos';
 import { fmt } from './util';
 import type { Peca, Projeto, TipoPeca } from './tipos';
 
@@ -94,6 +96,14 @@ export function adicionarPeca(projeto: Projeto, tipo: TipoPeca, extra?: Record<s
   return S;
 }
 
+/** Lugar (em % do vão) mais longe do que já está dentro do recipiente, para a peça nova não cair em cima de outra. */
+function lugarLivre(S: Projeto, em: string): [number, number] {
+  const usados = S.objs.filter(o => ficaNaAgua(o) && !cobreTudo(o) && o.em === em).map(o => [+o.px || 0, +o.pz || 0]);
+  const longe = ([x, z]: number[]): number => Math.min(200, ...usados.map(([a, b]) => Math.hypot(x - a, z - b)));
+  const vagas: Array<[number, number]> = [[50, 50], [15, 50], [85, 60], [50, 5], [25, 95], [75, 95], [30, 10], [70, 25], [5, 80], [95, 95]];
+  return vagas.reduce((m, v) => longe(v) > longe(m) ? v : m);
+}
+
 /** Clique nos botões "Adicionar" do painel (inclusive "Cano com furos", que é um chuveiro furado). */
 export function adicionarPeloBotao(projeto: Projeto, botao: string, selecionadaId?: string | null): ResultadoEdicao {
   const S = clonar(projeto);
@@ -114,6 +124,14 @@ export function adicionarPeloBotao(projeto: Projeto, botao: string, selecionadaI
     const h = sel && cs.includes(sel) ? sel : cs[0], ok = PUMPS.find(p => p[0] >= minFlow(h));
     if (!ok) return { projeto, aviso: `Nenhuma bomba da lista atende ${h.name}.` };
     x['em'] = h.id; x['vz'] = ok[0];
+  }
+  if (DENTRO_DA_AGUA.includes(t)) {
+    const hs = S.objs.filter(o => COM_PEIXES.includes(o.type)), h = hs.find(o => o === sel) ?? hs.find(o => o.id === sel?.em) ?? hs[0];
+    if (!h) return { projeto, aviso: 'Adicione antes um aquário ou um tanque de cimento para colocar esta peça dentro.' };
+    if (t === 'areia' && S.objs.some(o => o.type === 'areia' && o.em === h.id)) return { projeto, aviso: `${h.name} já tem areia. Mude a altura dela no editor.` };
+    x['em'] = h.id;
+    if (t === 'aquecedor') x['W'] = potenciaSugerida(vol(h));
+    if (['plantagua', 'tronco', 'toca'].includes(t)) [x['px'], x['pz']] = lugarLivre(S, h.id);
   }
   if (t === 'chuveiro' || t === 'timer') {
     const ps = S.objs.filter(o => o.type === 'cano' && route(S, o));
@@ -141,7 +159,7 @@ export function adicionarPeloBotao(projeto: Projeto, botao: string, selecionadaI
 
 /** putOn: coloca uma peça em cima (ou dentro) de outra, a partir do menu "Colocar aqui". */
 export function colocarEm(projeto: Projeto, tipo: string, pecaId: string): ResultadoEdicao {
-  if (['luz', 'arco', 'bomba', 'chuveiro', 'timer', 'furado'].includes(tipo)) return adicionarPeloBotao(projeto, tipo, pecaId);
+  if (['luz', 'arco', 'bomba', 'chuveiro', 'timer', 'furado', ...DENTRO_DA_AGUA].includes(tipo)) return adicionarPeloBotao(projeto, tipo, pecaId);
   const S = clonar(projeto), o = achar(S, pecaId);
   if (!o) return { projeto };
   const n: any = adicionarPecaNoProjeto(S, tipo as TipoPeca, { x: 0, z: 0 });
@@ -219,13 +237,14 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo 
     }
     S.objs = S.objs.filter(x => x !== o);
     S.objs.forEach((x: any) => { for (const k of ['de', 'para', 'em', 'host', 'sobre', 'cano', 'molde']) if (x[k] === o.id) x[k] = ''; });
-    S.objs = S.objs.filter((x: any) => !(['chuveiro', 'timer'].includes(x.type) && !x.cano) && !(x.type === 'bomba' && !x.em) && !(x.type === 'arco' && !x.host));
+    S.objs = S.objs.filter((x: any) => !(['chuveiro', 'timer'].includes(x.type) && !x.cano) && !((x.type === 'bomba' || ficaNaAgua(x as Peca)) && !x.em) && !(x.type === 'arco' && !x.host));
     aplicarSel(S, S.objs[0]?.id || null);
     return { projeto: S };
   }
   if (m === 'dup') {
     const n: any = { ...structuredClone(o), id: 'o' + (++S.seq), name: o.name + ' (cópia)' };
     if (PLACE.includes(n.type) || n.type === 'luz') n.x += 10;
+    if (ficaNaAgua(n)) n.px = (+n.px || 0) + (+n.px > 70 ? -20 : 20);
     S.objs.push(n);
     S.sel = n.id;
     return { projeto: S };
@@ -263,6 +282,10 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo 
     S.sel = v.id;
     return { projeto: S };
   }
+  if (/^base:lajota:\d+$/.test(m) && VAI_SOBRE_BASE.includes(o.type)) {
+    const aviso = porSobreLajotas(S, o, +m.split(':')[2]);
+    return aviso ? { projeto, aviso } : { projeto: { ...S, sel: o.id } };
+  }
   if (/^base:(palete|caixote|mesa)$/.test(m) && VAI_SOBRE_BASE.includes(o.type)) {
     const aviso = porSobreBase(S, o, m.slice(5) as 'palete' | 'caixote' | 'mesa');
     if (aviso) return { projeto, aviso };
@@ -286,6 +309,13 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo 
     return { projeto: S };
   }
   if (m === 'rot') { o.rot = +o.rot === 90 ? 0 : 90; return { projeto: S }; }
+  if (ficaNaAgua(o) && /^[+-][xyz]$/.test(m)) {
+    // Dentro da água, a posição é em % do vão: o passo em cm vira %.
+    const v = aguaDaPeca(S, o), k = m[1] === 'x' ? 'px' : 'pz', [w, d] = fp(S, o), livre = v ? (k === 'px' ? 2 * v.mx - w : 2 * v.mz - d) : 0;
+    if (m[1] === 'y' || cobreTudo(o) || livre <= 0) return { projeto };
+    o[k] = Math.round(Math.min(100, Math.max(0, (+o[k] || 0) + (m[0] === '+' ? 100 : -100) * passo / livre)) * 10) / 10;
+    return { projeto: S };
+  }
   if (/^[+-][xyz]$/.test(m)) {
     const ax = m[1], d = m[0] === '+' ? passo : -passo;
     if (ax === 'y') o.apoio = '';
@@ -313,7 +343,7 @@ export function kitIlhaDeCaixotes(projeto: Projeto): ResultadoEdicao {
 
 /** Peça que os botões de mover (e as setas do teclado) deslocam: as posicionáveis, o isopor e a luz solta. */
 export const movivelPorPasso = (o: Peca): boolean =>
-  o.type === 'isopor' || PLACE.includes(o.type) || (o.type === 'luz' && !o.sobre && o.fix !== 'parede');
+  o.type === 'isopor' || PLACE.includes(o.type) || (ficaNaAgua(o) && !cobreTudo(o)) || (o.type === 'luz' && !o.sobre && o.fix !== 'parede');
 
 /** Peça que o botão Girar (e a tecla R) gira. */
 export const giravel = (o: Peca): boolean => PLACE.includes(o.type);
@@ -367,7 +397,7 @@ export function alterarCampo(projeto: Projeto, pecaId: string, campo: string, va
     const h = canteiroDoMolde(S, o);
     if (h) Object.assign(o, vaoDoCanteiro(S, h));
   }
-  if (k === 'em') {
+  if (k === 'em' && o.type === 'bomba') {
     const h = achar(S, o.em), ok = h && PUMPS.find(p => p[0] >= minFlow(h));
     if (ok && +o.vz < ok[0]) o.vz = ok[0];
   }
@@ -495,6 +525,7 @@ const PUTL: Record<string, string> = {
   luz: 'Luz em cima', arco: 'Arco para trepadeira', bomba: 'Bomba dentro', chuveiro: 'Chuveiro na chegada',
   furado: 'Cano com furos na chegada', timer: 'Timer', caixa: 'Canteiro em cima', aquario: 'Aquário em cima',
   tambor: 'Tambor em cima', caixad: 'Caixa d\'água em cima', vaso: 'Vaso em cima', tanque: 'Tanque de cimento em cima', sementeira: 'Sementeira em cima',
+  areia: 'Areia no fundo', plantagua: 'Planta aquática', tronco: 'Tronco', toca: 'Toca (esconderijo)', aquecedor: 'Aquecedor com termostato', esponja: 'Filtro de esponja',
   caixote: 'Caixote em cima', palete: 'Palete em cima', tampo: 'Tampo em cima', bancada: 'Bancada em cima',
 };
 const NOME_DA_PAREDE: Record<string, string> = { fundo: 'Parede do fundo', esq: 'Parede da esquerda', dir: 'Parede da direita' };
@@ -518,7 +549,7 @@ export function opcoesDoMenuDaSuperficie(projeto: Projeto, sf: SuperficieTocada,
     return {
       titulo: 'Piso: colocar aqui',
       itens: [
-        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'tanque', 'sementeira', 'caixad', 'tambor', 'jardim', 'mesa', 'palete', 'caixote', 'tampo'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
+        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'tanque', 'sementeira', 'caixad', 'tambor', 'jardim', 'mesa', 'palete', 'caixote', 'tampo', 'lajota'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
         sep(), btn('Placa de isopor aqui', 'new:iso1'), btn('Isopor no piso inteiro', 'new:isofull'),
         sep(), tit('No teto, acima daqui'),
         btn('Luz', 'new:luzteto'), btn('Vaso suspenso', 'new:susteto'), btn('Placa de isopor no teto', 'new:isoteto1'), btn('Isopor no teto inteiro', 'new:isotetofull'),
@@ -583,6 +614,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     case 'caixote': fsel('boca'); fsel('cor'); chk('ref', 'Reforço'); break;
     case 'mesa': fsel('cav'); fsel('montantes'); chk('maos', 'Mãos-francesas'); break;
     case 'tampo': fsel('cor'); break;
+    case 'lajota': nums('andares', 'Andares de lajota', 1, MAX_ANDARES_DE_LAJOTA); fsel('tijolo'); break;
     case 'estante': nums('andares', 'Andares', 1, 6); break;
     case 'tambor': fsel('func'); pre(); break;
     case 'aquario': case 'caixad': pre(); break;
@@ -595,6 +627,14 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
       main.push(['Vazão', 'sub:vz', o.vz + ' L/h']);
       break;
     }
+    case 'areia': sel('alt', 'Altura da camada', [1, 2, 3, 4, 5].map(v => [v, v + ' cm'])); fsel('cor'); break;
+    case 'plantagua':
+      sel('especie', 'Espécie', Object.entries(ESPECIES).map(([k, v]) => [k, v.nome]));
+      if (cobreTudo(o)) sel('cob', 'Superfície coberta', [10, 20, 30, 40, 50].map(v => [v, v + '%'])); else nums('n', 'Mudas juntas', 1, 9);
+      break;
+    case 'tronco': sel('L', 'Comprimento', [15, 20, 25, 30, 40, 50].map(v => [v, v + ' cm'])); fsel('giro'); break;
+    case 'toca': sel('tipo', 'Tipo', Object.entries(TOCAS).map(([k, v]) => [k, v.nome])); sel('L', 'Comprimento', [10, 12, 15, 20, 25].map(v => [v, v + ' cm'])); fsel('giro'); break;
+    case 'aquecedor': sel('W', 'Potência', AQUECEDORES.map(([w]) => [w, w + ' W'])); sel('temp', 'Liga abaixo de', [22, 23, 24, 25, 26].map(v => [v, v + ' °C'])); break;
     case 'janela': fsel('tipo'); fsel('grade'); fsel('parede'); break;
     case 'suspenso':
       fsel('fix'); fsel('D');
@@ -637,7 +677,8 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     case 'arco': fsel('mat'); fsel('dir'); break;
   }
   const rc = oQueRecebe(S, o).filter(t =>
-    t === 'bomba' ? !S.objs.some(x => x.type === 'bomba' && x.em === o.id)
+    t === 'areia' ? !S.objs.some(x => x.type === 'areia' && x.em === o.id)
+      : t === 'bomba' ? !S.objs.some(x => x.type === 'bomba' && x.em === o.id)
       : t === 'furado' ? !S.objs.some(x => x.type === 'chuveiro' && x.cano === o.id)
         : ['chuveiro', 'timer'].includes(t) ? !S.objs.some(x => x.type === t && x.cano === o.id) : true);
   if (rc.length) {

@@ -42,7 +42,7 @@ export function passosDaMontagem(ctx: Contexto, o: Peca): PassoDaMontagem[] {
 }
 
 /** Ordem de montar por tipo: o cômodo, as estruturas, os recipientes, a parte hidráulica, a elétrica e as plantas. */
-const ORDEM: TipoPeca[] = ['janela', 'isopor', 'palete', 'caixote', 'mesa', 'tampo', 'bancada', 'estante', 'caixa', 'tanque', 'caixad', 'tambor', 'aquario', 'sementeira', 'jardim', 'arco', 'cano', 'chuveiro', 'bomba', 'timer', 'luz', 'vaso', 'suspenso'];
+const ORDEM: TipoPeca[] = ['janela', 'isopor', 'lajota', 'palete', 'caixote', 'mesa', 'tampo', 'bancada', 'estante', 'caixa', 'tanque', 'caixad', 'tambor', 'aquario', 'sementeira', 'jardim', 'arco', 'cano', 'chuveiro', 'bomba', 'areia', 'tronco', 'toca', 'plantagua', 'esponja', 'aquecedor', 'timer', 'luz', 'vaso', 'suspenso'];
 
 /** Peças do projeto na ordem de montagem; quem apoia vem antes de quem fica em cima. */
 export function ordemDeMontagem(ctx: Contexto): Peca[] {
@@ -102,13 +102,16 @@ function passosDoTanque(ctx: Contexto, o: Peca): PassoDaMontagem[] {
       ...(isopor ? ['Prenda os cantos com fita adesiva larga e palitos de churrasco.'] : canteiro ? [] : ['Parafuse por fora, para desmontar sem bater.']),
       'Escore as laterais por fora com sarrafos ou tijolos: a massa molhada empurra as paredes.',
       ...(m.faixa ? [`Molde a faixa de ${fmt(m.faixa)} cm entre os tanques com duas placas a mais.`] : []),
-      'Forre tudo por dentro com a lona, sem rugas, para a massa não grudar.',
+      ...(contra && !isopor ? ['Para sair liso, o lado que encosta na massa tem que ser liso: compensado plastificado ou MDF revestido, com desmoldante no lugar da lona. A lona deixa marca de dobra.',
+        'Meça as duas diagonais: iguais, a caixa está no esquadro. Passe silicone nos cantos e alise com o dedo, para a quina sair arredondada.']
+        : ['Forre tudo por dentro com a lona, sem rugas, para a massa não grudar.']),
       'Se o tanque for ter saída de água, atravesse agora a flange ou o pedaço de cano no molde.',
     ],
     materiais: [
       ...(isopor ? [`Placas de EPS (isopor) de ${MOLDE_ISOPOR.e} cm: ${Math.ceil(placas - 1e-9)} de ${fmt(ctx.cfg.ipw)} × ${fmt(ctx.cfg.iph)} cm`, 'Fita adesiva larga e palitos de churrasco']
         : canteiro ? [] : [`Tábuas: ${tabuasDoMolde(ctx, o).length} cortes`, 'Parafusos para madeira']),
       `Lona plástica: ${fmt(q.lona, 1)} m²`,
+      ...(contra && !isopor ? ['Desmoldante e silicone, para o acabamento liso'] : []),
     ],
     ferramentas: [isopor ? 'Estilete' : 'Parafusadeira', 'Trena', 'Esquadro'],
     corte: corte({ molde: true, lona: true }),
@@ -133,10 +136,11 @@ function passosDoTanque(ctx: Contexto, o: Peca): PassoDaMontagem[] {
       'Peneire a areia e misture a seco com o cimento até ficar de uma cor só.',
       ...(leve ? ['Junte a vermiculita ou as pérolas de EPS.'] : []),
       `Ponha a água aos poucos, até uns ${kg(aguaDaMassa)} L no total. A massa certa é pastosa e não escorre da colher.`,
+      ...(contra ? ['Para descer no vão estreito, deixe a massa mole com aditivo plastificante, na dose da embalagem. Mais água enfraquece e faz vazar.', `Antes do tanque, teste: duas tábuas com ${parede} cm entre elas e um pedaço de tela no meio. Encha, abra no dia seguinte e veja se ficou buraco.`] : []),
       `Faça por partes: uns ${fmt(partes * 100, 0)}% da massa vão no fundo e o resto, nas paredes.`,
       'Prepare só o que usar em cerca de 1 hora e não ponha mais água depois que ela começar a endurecer.',
     ],
-    materiais: ['Cimento Portland CP II', 'Areia média lavada e peneirada', ...(leve ? ['Vermiculita expandida ou pérolas de EPS'] : []), `No total, já com a perda: ${dosagem} e uns ${kg(aguaDaMassa)} L de água limpa`],
+    materiais: ['Cimento Portland CP II', 'Areia média lavada e peneirada', ...(leve ? ['Vermiculita expandida ou pérolas de EPS'] : []), ...(contra ? ['Aditivo plastificante para argamassa'] : []), `No total, já com a perda: ${dosagem} e uns ${kg(aguaDaMassa)} L de água limpa`],
     ferramentas: ['Masseira', 'Enxada', 'Peneira', 'Balde graduado'],
     cuidado: 'Cimento queima a pele e irrita os olhos e o pulmão: use luvas de borracha, óculos e máscara PFF2.',
     corte: corte({ molde: true, lona: true }),
@@ -160,7 +164,9 @@ function passosDoTanque(ctx: Contexto, o: Peca): PassoDaMontagem[] {
       id: 'miolo', titulo: 'Coloque o molde de dentro, com o balde no meio',
       fazer: [
         `Monte uma caixa de isopor ou madeira de ${fmt(m.li)} × ${fmt(m.wi)} × ${fmt(m.hi)} cm${umDeCada} e forre por fora com lona.`,
-        `Apoie a caixa no fundo já pronto e deixe ${parede} cm livres em toda a volta, com calços do mesmo tamanho.`,
+        `Apoie a caixa no fundo já pronto e deixe ${parede} cm livres em toda a volta, com tacos de massa já seca do mesmo tamanho. Eles podem ficar dentro da parede.`,
+        'Trave a caixa por cima com duas ripas parafusadas no molde de fora.',
+        'Faça a caixa em placas que desmontem para dentro: o cimento encolhe e agarra nela.',
         'Ponha baldes com água ou areia dentro dela: o peso impede que a massa empurre a caixa para cima ou para o lado.',
       ],
       materiais: ['Placas de EPS (isopor) ou tábuas', 'Lona plástica', 'Baldes com água ou areia'],
@@ -171,9 +177,11 @@ function passosDoTanque(ctx: Contexto, o: Peca): PassoDaMontagem[] {
     passos.push({
       id: 'paredes', titulo: 'Encha as paredes',
       fazer: [
-        'Ponha a massa em volta, em camadas de uns 10 cm, por igual em todos os lados.',
+        'Tampe a caixa de dentro com uma tábua, ponha a massa em cima e puxe para o vão. Uma calha larga também serve; funil comum entope.',
+        'Encha em volta, em camadas de uns 10 cm, por igual em todos os lados.',
         'A cada camada, soque com uma vareta e bata de leve no molde por fora, para o ar sair.',
-        'Tire os calços conforme a massa sobe e complete até a borda.',
+        'Não pare no meio: se uma camada secar antes da outra, a emenda pode vazar.',
+        'Complete até a borda.',
         'Alise a borda com a colher.',
       ],
       materiais: [`Massa: uns ${kg((litrosDeMassa(o) - fundoL) * TANQUE.perda)} L`],

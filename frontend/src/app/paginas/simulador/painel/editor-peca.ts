@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
-  ALLOW, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, litrosDeCadaTanque, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
+  ALLOW, MAX_ANDARES_DE_LAJOTA, medidasDaLajota, pesoDasLajotas, cobreTudo, COM_PEIXES, especieDe, ficaNaAgua, litrosDeAreia, medidasNaAgua, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, aquecimento, litrosDeCadaTanque, TARDE, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -22,7 +22,7 @@ export interface CampoDoEditor {
 /** Seção do editor e os campos dela, com o rótulo sem a unidade e a unidade à parte (sufixo no campo). */
 export interface SecaoDoEditor { titulo: string; campos: Array<CampoDoEditor & { rotulo: string; unidade: string; medida: boolean }> }
 
-const POSICAO = new Set(['apoio', 'x', 'y', 'z', 'rot', 'pos', 'parede', 'fix', 'teto', 'afast', 'dist', 'ry', 'saida', 'alt', 'nivel']);
+const POSICAO = new Set(['apoio', 'x', 'y', 'z', 'rot', 'pos', 'parede', 'fix', 'teto', 'afast', 'dist', 'ry', 'saida', 'alt', 'nivel', 'tq', 'px', 'pz', 'giro']);
 const PES = new Set(['pe', 'peh', 'pesm', 'pesf', 'pen', 'perec', 'rod', 'nrod']);
 const LIGACOES = new Set(['de', 'para', 'em', 'host', 'sobre', 'cano', 'chuveiro', 'vaso', 'caixa', 'molde']);
 /** Unidade no fim do rótulo, como "Comprimento (cm)"; "(0 a 4)" não é unidade. */
@@ -94,6 +94,8 @@ export class EditorPecaComponent {
         ? !['cantos', 'tampa'].includes(f[0]) && (o.meio || !['mea', 'meb'].includes(f[0]))
         : !['vao', 'esa', 'esb', 'meio', 'mea', 'meb', 'furo', 'trava'].includes(f[0])))
       .filter(f => o.type !== 'tanque' || (f[0] === 'traco' ? o.massa !== 'leve' : f[0] === 'faixa' ? +o.ntq > 1 : f[0] === 'fborda' ? +o.ntq > 1 && +o.faixa > 0 : true))
+      .filter(f => !ficaNaAgua(o) || (f[0] === 'tq' ? !cobreTudo(o) && +(objs.find(x => x.id === o.em)?.ntq) > 1
+        : o.type !== 'plantagua' || (cobreTudo(o) ? !['n', 'alt', 'px', 'pz'].includes(f[0]) : f[0] !== 'cob')))
       .filter(f => o.type !== 'vaso' || o.formato !== 'pet' || !['D', 'A', 'mat'].includes(f[0]))
       .filter(f => o.type !== 'luz' || ((o.fix === 'andar' || !['nivel', 'afast'].includes(f[0])) && (o.fix === 'estaca' || f[0] !== 'estaca')))
       .filter(f => o.type !== 'arco' || f[0] !== 'nivel' || andaresDoCanteiro(S, objs.find(x => x.id === o.host) ?? o).n > 0)
@@ -106,10 +108,11 @@ export class EditorPecaComponent {
         if (t === 'numo') {
           const rt = o.type === 'cano' && route(S, o);
           c.t = 'numo';
-          c.placeholder = k === 'espf' ? 'a da parede' : k === 'perec' ? `automático, ${fmt(o.type === 'mesa' ? medidasDaMesa(S, { ...o, perec: '' }).recuo : infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
+          c.placeholder = k === 'espf' ? 'a da parede' : k === 'alt' && o.type === 'plantagua' ? `da espécie, ${especieDe(o).alt}` : k === 'perec' ? `automático, ${fmt(o.type === 'mesa' ? medidasDaMesa(S, { ...o, perec: '' }).recuo : infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
         } else if (t === 'chk') c.t = 'chk';
         else if (t === 'sel') { c.t = 'sel'; c.opcoes = (opts as any[][]).map(([a, b]) => ({ v: String(a), l: String(b) })); c.valor = String(v); }
         else if (t === 'obj') { c.t = 'lista'; c.opcoes = lst(x => PLACE.includes(x.type), 'Escolha'); }
+        else if (t === 'aquario') { c.t = 'lista'; c.opcoes = lst(x => COM_PEIXES.includes(x.type), 'Escolha'); }
         else if (t === 'cont') { c.t = 'lista'; c.opcoes = lst(x => CONT.includes(x.type), 'Escolha'); }
         else if (t === 'molde') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'caixa', 'Tábuas novas'); c.opcoes.splice(1, 0, { v: MOLDE_ISOPOR.valor, l: 'Placas de isopor, retiradas depois' }); }
         else if (t === 'host') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'caixa' || x.type === 'bancada', 'Escolha'); }
@@ -166,7 +169,28 @@ export class EditorPecaComponent {
       // Com tamanho de fábrica vale o volume nominal; com medidas digitadas, a conta cheia até a borda.
       out.push({ texto: `Cabem uns ${fmt(vol(o), 0)} L${o.vol ? ', o volume de fábrica' : o.type === 'aquario' ? ' até a borda, com as medidas por dentro' : ' com as medidas digitadas'}.` });
     }
+    if (o.type === 'lajota') {
+      const m = medidasDaLajota(o);
+      out.push({ texto: `São ${m.total} lajotas: ${m.nx} × ${m.nz} por andar, em ${m.andares} ${m.andares === 1 ? 'andar' : 'andares'}. A base fica com ${fmt(m.H)} cm de altura e pesa uns ${fmt(pesoDasLajotas(o), 0)} kg.` });
+      out.push({ texto: 'Ponha isopor ou EVA entre a lajota e o fundo da peça de cima, para apoiar por igual.' });
+    }
+    if (ficaNaAgua(o)) {
+      const D: Record<string, string> = {
+        areia: 'De 1 a 3 cm bastam. Camada fina junta menos sujeira e é mais fácil de limpar com o sifão.',
+        plantagua: `${especieDe(o).dica} A planta quase não esfria a água: ela ajuda fazendo sombra.`,
+        tronco: 'Deixe de molho ou ferva antes. O tronco solta uma cor de chá e pode baixar um pouco o pH.',
+        toca: 'Esconderijo deixa o peixe mais calmo e salva filhotes. Deixe a entrada larga o bastante para ele virar.',
+        aquecedor: `Ele só segura o mínimo: liga abaixo de ${fmt(+o.temp || 25)} °C e desliga ao chegar. No calor, ele não esfria a água. Use tomada com DR.`,
+        esponja: 'Filtra e põe ar na água, sem sugar filhote nem entupir com a lemna. Precisa de um compressor de ar fora da água.',
+      };
+      out.push({ texto: D[o.type] });
+      if (o.type === 'areia') out.push({ texto: `Leva uns ${fmt(litrosDeAreia(S, o), 1)} L de areia, uns ${fmt(peso(S, o), 0)} kg.` });
+      if (o.type === 'aquecedor' && medidasNaAgua(S, o).deitado) out.push({ texto: 'Falta altura de água para ele ficar em pé, então ele aparece deitado. Compre um que possa ficar todo dentro da água.' });
+    }
     if (o.type === 'tanque') {
+      const g = (v: number): string => fmt(Math.max(1, Math.round(v)), 0), sobe = aquecimento(o), i = TARDE.isopor;
+      if (sobe > 0) out.push({ texto: `Calor: numa tarde quente (${TARDE.horas} horas com o ar ${TARDE.ar} °C acima da água), a água sobe uns ${g(sobe)} °C na sombra e uns ${g(aquecimento(o, { sol: 1 }))} °C com sol direto. `
+        + `Com isopor de ${i} cm por fora, sobe uns ${g(aquecimento(o, { isopor: i }))} °C na sombra; com o isopor e um sombrite de 70%, uns ${g(aquecimento(o, { isopor: i, sol: TARDE.sombrite }))} °C no sol. É uma estimativa: meça com termômetro.` });
       out.push({ texto: `Cabem uns ${fmt(litrosAteABorda(o), 0)} L até a borda e ${fmt(vol(o), 0)} L com a folga. Vazio pesa uns ${fmt(pesoDoTanqueVazio(o), 0)} kg.` });
       const n = medidasDoTanque(o).n;
       if (n > 1) out.push({ texto: `São ${n} tanques de uns ${fmt(litrosDeCadaTanque(o), 0)} L cada. A água não passa de um para o outro: cada um precisa do próprio filtro. A bomba e a vazão mínima daqui contam o bloco inteiro.` });
@@ -237,6 +261,9 @@ export class EditorPecaComponent {
       b.push({ m: '-x', rotulo: '←', aria: 'Mover para trás ao longo' }, { m: '+x', rotulo: '→', aria: 'Mover para a frente ao longo' },
         { m: '+y', rotulo: 'Subir', aria: 'Subir a placa' }, { m: '-y', rotulo: 'Descer', aria: 'Descer a placa' }, { m: 'full', rotulo: 'Cobrir tudo' });
       if (!flat(o)) b.push({ m: 'isocut', rotulo: 'Recortar em volta das peças' });
+    } else if (ficaNaAgua(o)) {
+      if (!cobreTudo(o)) b.push({ m: '-x', rotulo: '←', aria: 'Mover para a esquerda' }, { m: '+x', rotulo: '→', aria: 'Mover para a direita' },
+        { m: '-z', rotulo: '↑', aria: 'Mover para o fundo' }, { m: '+z', rotulo: '↓', aria: 'Mover para a frente' });
     } else if (PLACE.includes(o.type) || (o.type === 'luz' && !o.sobre && o.fix !== 'parede')) {
       b.push({ m: '-x', rotulo: '←', aria: 'Mover para a esquerda' }, { m: '+x', rotulo: '→', aria: 'Mover para a direita' },
         { m: '-z', rotulo: '↑', aria: 'Mover para o fundo' }, { m: '+z', rotulo: '↓', aria: 'Mover para a frente' },
@@ -300,7 +327,7 @@ export class EditorPecaComponent {
   protected readonly secoes = computed<SecaoDoEditor[]>(() => {
     const comPes = COM_PES.includes(this.peca()?.type as TipoPeca), g: Record<string, SecaoDoEditor['campos']> = { Medidas: [], 'Pés e rodízios': [], 'Posição': [], 'Ligações': [] };
     for (const c of this.campos()) {
-      const s = comPes && PES.has(c.k) ? 'Pés e rodízios' : LIGACOES.has(c.k) ? 'Ligações' : POSICAO.has(c.k) ? 'Posição' : 'Medidas';
+      const s = c.k === 'alt' && ficaNaAgua(this.peca()!) ? 'Medidas' : comPes && PES.has(c.k) ? 'Pés e rodízios' : LIGACOES.has(c.k) ? 'Ligações' : POSICAO.has(c.k) ? 'Posição' : 'Medidas';
       g[s].push({ ...c, ...separarUnidade(c.l), medida: s === 'Medidas' || s === 'Pés e rodízios' });
     }
     return Object.entries(g).filter(([, cs]) => cs.length).map(([titulo, campos]) => ({ titulo, campos }));
@@ -317,6 +344,20 @@ export class EditorPecaComponent {
   }
 
   /** Repetir palete ou caixote: quantos lado a lado e quantos andares, contando o próprio. */
+  /** Controle "Pôr sobre lajotas": aparece na peça solta e na que já está em cima de lajotas. */
+  protected readonly lajotas = computed<{ andares: number; max: number; tem: boolean } | null>(() => {
+    const o = this.peca();
+    if (!o || !VAI_SOBRE_BASE.includes(o.type)) return null;
+    const s = o.apoio ? this.store.normalizado().objs.find(x => x.id === o.apoio) : undefined;
+    if (o.apoio && s?.type !== 'lajota') return null;
+    return { andares: s ? medidasDaLajota(s).andares : 2, max: MAX_ANDARES_DE_LAJOTA, tem: !!s };
+  });
+
+  protected porSobreLajotas(andares: string): void {
+    const o = this.peca();
+    if (o) this.store.acaoDoEditor(o.id, `base:lajota:${Math.max(1, Math.round(+andares) || 1)}`);
+  }
+
   protected readonly repete = computed(() => EMPILHAVEIS.includes(this.peca()?.type as TipoPeca));
   protected readonly limites = LIMITE_REPETIR;
   protected repetir(colunas: string, andares: string): void { const id = this.store.selecionadaId(); if (id) this.store.repetirPeca(id, +colunas, +andares); }

@@ -306,7 +306,7 @@ describe('painel', () => {
     it('grupos de peças: Madeira começa aberto; a busca ignora acentos, mostra só o que combina e abre o grupo', async () => {
       const { fx, el } = await montar(PainelComponent);
       const grupos = () => [...el.querySelectorAll<HTMLDetailsElement>('details.add')].map(g => [g.dataset['grupo'], g.open]);
-      expect(grupos()).toEqual([['Madeira', true], ['Mesas e bases', false], ['Água', false], ['Luz, janela e isolamento', false]]);
+      expect(grupos()).toEqual([['Madeira', true], ['Mesas e bases', false], ['Água', false], ['Dentro do aquário', false], ['Luz, janela e isolamento', false]]);
       const agua = el.querySelector<HTMLDetailsElement>('[data-grupo="Água"]')!;
       agua.open = true;
       agua.dispatchEvent(new Event('toggle'));
@@ -319,7 +319,7 @@ describe('painel', () => {
       procurar('geladeira');
       expect(el.textContent).toContain('Nenhuma peça para adicionar com esse nome.');
       procurar('');
-      expect(grupos()).toEqual([['Madeira', true], ['Mesas e bases', false], ['Água', true], ['Luz, janela e isolamento', false]]);
+      expect(grupos()).toEqual([['Madeira', true], ['Mesas e bases', false], ['Água', true], ['Dentro do aquário', false], ['Luz, janela e isolamento', false]]);
     });
 
     it('gaveta do celular: mostra os avisos e a peça escolhida, e abre sozinha num conflito', async () => {

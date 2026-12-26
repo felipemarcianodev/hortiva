@@ -159,8 +159,48 @@
 - O aviso de mesa que pode tombar de lado aparece acima de 100 kg com os montantes juntos.
 - Campos novos: `cav`, `montantes`, `maos`, `boca`, `cor` e `ref`. O backend não mudou.
 
+### Calor no tanque (EXECUTADO em 26/12/2026)
+
+> Pedido do Felipe em 26/12/2026: saber se a água esquenta rápido e o que ajuda a segurar. Não existe no protótipo.
+
+- [x] O editor do tanque mostra quantos graus a água sobe numa tarde quente, na sombra e no sol, e quanto muda com isopor por fora e sombrite.
+- [x] O aviso de água rasa diz que o tanque serve para guppy (lebiste) e pede sombra e termômetro.
+
+O cenário é de 6 horas com o ar 10 °C acima da água. A conta usa a massa da água e do cimento, a troca de calor pela superfície e pelas paredes e, no sol, 400 W/m² absorvidos em média. Os coeficientes são típicos, não medidos.
+
+### Peças de dentro do aquário (EXECUTADO em 26/12/2026)
+
+> Pedido do Felipe em 26/12/2026: colocar areia, plantas, tronco e esconderijo no aquário comum e no de cimento, com animação, para ter a ideia do todo. Não existe no protótipo.
+
+- [x] Peças novas: `areia`, `plantagua` (lemna, musgo de java, anúbia, samambaia de java, rabo-de-raposa e valisnéria), `tronco`, `toca` (pedras, casca de coco, vaso de barro e cano), `aquecedor` e `esponja` (filtro).
+- [x] Cada uma fica dentro de um aquário ou tanque de cimento (campo `em`, como a bomba), em cima da areia e sem sair da água. A posição é em % do vão (`px` e `pz`), então ela acompanha a mudança de tamanho do tanque.
+- [x] Arrastar move dentro da água e passa a peça para outro aquário ou tanque. Excluir o recipiente leva junto o que está dentro.
+- [x] Com "Animar" ligado, as plantas balançam, a lemna deriva, o filtro solta bolhas e a luz do aquecedor pulsa. Os peixes nadam acima da areia.
+- [x] O cimento fica translúcido quando a peça selecionada está dentro dele.
+- [x] Lista de compras, passo a passo, peso da areia e das pedras no recipiente e consumo de energia do aquecedor e do compressor de ar.
+- [x] Avisos: areia alta demais, lemna em mais da metade da superfície, peça que não cabe ou sai da água e aquecedor fora da medida.
+
+Campos novos: `tq`, `px`, `pz`, `giro`, `especie`, `cob` e `temp`. O backend não mudou. São estimativas: 1,5 kg por litro de areia, perto de 1 W por litro no aquecedor e 30% do dia ligado.
+
+### Guia do molde duplo (EXECUTADO em 26/12/2026)
+
+- [x] O passo a passo do contramolde explica o acabamento liso, a massa com aditivo, os tacos de massa, o travamento da caixa de dentro e como pôr a massa no vão estreito.
+- [ ] Parede em sanduíche (cimento, isopor e cimento): o app ainda não calcula.
+
+### Base de lajotas (EXECUTADO em 26/12/2026)
+
+> Pedido do Felipe em 26/12/2026: pôr o tanque sobre lajotas e escolher quantos andares.
+
+- [x] Peça `lajota`: base com lajota furada, tijolo maciço ou bloco de concreto, de 1 a 6 andares.
+- [x] Controle "Pôr sobre lajotas" no tanque, aquário, canteiro, tambor e outros, com o número de andares. Com a peça já em cima, ele muda os andares.
+- [x] Quantidade de lajotas na lista de compras, peso, passo a passo por andar e avisos de peso e de pilha solta acima de 40 cm.
+
+A carga aceita é de 0,5 kg por cm² da base: é uma estimativa conservadora, não ensaio. Campo novo: `tijolo`.
+
 #### Pendências
 
+- [ ] As peças de dentro da água não evitam umas às outras, e o peixe pode atravessar um tronco alto.
+- [ ] Comparar a estimativa de calor com a temperatura medida no tanque.
 - [ ] Conferir na obra a capacidade da base e as quantidades de parafusos do passo a passo.
 - [ ] Conferir na prática a carga da mesa, dos paletes e dos caixotes antes de pôr água em cima.
 - [ ] O tampo envernizado não tem cálculo próprio de carga; só a sobra e o vão são conferidos.

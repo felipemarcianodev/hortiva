@@ -1,6 +1,8 @@
 import { ALLOW, ANDARES_PADRAO, FURO, MAX_ANDARES, RODS, ROT, VASO_PET } from './constantes';
 import { centrosDoBloco, medidasDoTanque } from './tanque';
+import { alturaDaAreia, cobreTudo, COM_PEIXES, comprimentoDoAquecedor, especieDe, ficaNaAgua, mudasDe, tocaDe } from './aquario';
 import { CAIXOTE, EMPILHAVEIS } from './bases';
+import { medidasDaLajota } from './tijolos';
 import { alturaDosPes, temPes } from './pes';
 import type { Caixa3D, Contexto, Nivel, Peca } from './tipos';
 
@@ -59,6 +61,7 @@ export function fp(ctx: Contexto, o: Peca): [number, number] {
   if (o.type === 'tambor' || o.type === 'caixad') w = d = o.D;
   else if (o.type === 'isopor') [w, d] = flat(o) ? [o.L, o.H] : [o.L, +o.e || 2];
   else if (o.type === 'jardim') [w, d] = o.tipo === 'pet' ? [14, 16] : [o.L, 20];
+  else if (ficaNaAgua(o)) { const m = medidasNaAgua(ctx, o); return [m.w, m.d]; }
   else if (o.type === 'bomba') w = d = 10;
   else if (o.type === 'vaso') w = d = medidasDoVaso(o)[0];
   else if (o.type === 'suspenso') w = d = +o.D || 25;
@@ -83,6 +86,8 @@ export function height0(ctx: Contexto, o: Peca): number {
   if (o.type === 'tambor' || o.type === 'caixad') return o.A;
   if (o.type === 'isopor' && flat(o)) return +o.e || 2;
   if (o.type === 'bomba') return 10;
+  if (o.type === 'lajota') return medidasDaLajota(o).H;
+  if (ficaNaAgua(o)) return medidasNaAgua(ctx, o).h;
   if (o.type === 'vaso') return medidasDoVaso(o)[1];
   if (o.type === 'luz') return 6;
   if (o.type === 'suspenso') return Math.round((+o.D || 25) * 0.8);
@@ -218,6 +223,57 @@ export function vaosDoBloco(ctx: Contexto, o: Peca): { tanques: VaoDoBloco[]; fa
     return { cx, cz, mx: (girado ? w : l) / 2, mz: (girado ? l : w) / 2 };
   };
   return { tanques: c.tanques.map(vao(m.li, m.wi)), faixas: c.faixas.map(vao(m.faixa, m.W)) };
+}
+
+/** Água livre de um recipiente, em cm do cômodo: centro, meia-medida, o fundo e a altura da água. */
+export interface Agua extends VaoDoBloco { fundo: number; agua: number }
+
+/** A água do aquário, ou de cada tanque do bloco de cimento. Quem não tem água à vista devolve lista vazia. */
+export function aguasDe(ctx: Contexto, h: Peca | undefined): Agua[] {
+  if (!h || !COM_PEIXES.includes(h.type)) return [];
+  const B = box(ctx, h), base = B.y0 + rodH(h);
+  if (h.type === 'aquario') return [{ cx: B.cx, cz: B.cz, mx: B.w / 2 - 0.5, mz: B.d / 2 - 0.5, fundo: base + 0.5, agua: h.H * 0.85 }];
+  const m = medidasDoTanque(h);
+  return m.agua > 0 && m.li > 0 && m.wi > 0 ? vaosDoBloco(ctx, h).tanques.map(v => ({ ...v, fundo: base + m.ef, agua: m.agua })) : [];
+}
+
+/** Água em que a peça está (o tanque do bloco, quando há mais de um). */
+export function aguaDaPeca(ctx: Contexto, o: Peca): Agua | undefined {
+  const as = aguasDe(ctx, porId(ctx, o.em));
+  return as[Math.min(as.length, Math.max(1, Math.round(+o.tq || 1))) - 1];
+}
+
+/** Altura da areia que há dentro de um recipiente. */
+export const areiaDe = (ctx: Contexto, id: string): number =>
+  ctx.objs.filter(x => x.type === 'areia' && x.em === id).reduce((s, x) => Math.max(s, alturaDaAreia(x)), 0);
+
+export interface MedidasNaAgua { L: number; W: number; h: number; w: number; d: number; deitado: boolean }
+
+/** Medidas de uma peça de dentro da água: `L` e `W` sem giro, `w` e `d` no piso já girada, `h` a altura. */
+export function medidasNaAgua(ctx: Contexto, o: Peca): MedidasNaAgua {
+  const as = aguasDe(ctx, porId(ctx, o.em)), v = aguaDaPeca(ctx, o), livre = v ? Math.max(1, v.agua - areiaDe(ctx, o.em)) : 30;
+  const m = (L: number, W: number, h: number, deitado = false): MedidasNaAgua => {
+    const g = o.type === 'tronco' || o.type === 'toca' ? (+o.giro || 0) * Math.PI / 180 : 0, s = Math.abs(Math.sin(g)), c = Math.abs(Math.cos(g));
+    return { L, W, h, w: L * c + W * s, d: L * s + W * c, deitado };
+  };
+  if (cobreTudo(o)) {
+    const h = o.type === 'areia' ? alturaDaAreia(o) : 0.6;
+    if (!as.length) return m(20, 20, h);
+    const lim = (k: 'cx' | 'cz', r: 'mx' | 'mz'): number => Math.max(...as.map(a => a[k] + a[r])) - Math.min(...as.map(a => a[k] - a[r]));
+    return m(lim('cx', 'mx'), lim('cz', 'mz'), h);
+  }
+  if (o.type === 'plantagua') {
+    const e = especieDe(o), l = e.larg * Math.sqrt(mudasDe(o));
+    return m(v ? Math.min(l, 2 * v.mx) : l, v ? Math.min(l, 2 * v.mz) : l, Math.min(livre, Math.max(2, +o.alt || e.alt)));
+  }
+  if (o.type === 'aquecedor') {
+    // Sem altura para ficar em pé coberto de água, o aquecedor vai deitado.
+    const c = comprimentoDoAquecedor(o), deitado = c + 3 > livre;
+    return deitado ? m(c, 3, 3, true) : m(3, 3, c);
+  }
+  if (o.type === 'esponja') return m(10, 10, Math.max(8, Math.min(24, livre - 1)));
+  const L = Math.max(5, +o.L || (o.type === 'tronco' ? 25 : 15)), t = tocaDe(o);
+  return o.type === 'tronco' ? m(L, Math.max(6, L * 0.4), L * 0.5) : m(L, L * t.w, L * t.h);
 }
 
 export interface VaoDoBloco { cx: number; cz: number; mx: number; mz: number }

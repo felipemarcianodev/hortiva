@@ -276,7 +276,7 @@ export class Palco {
       m.position.set(...rot.pos);
       this.grp.add(m);
     }
-    if (e.opcoes.animar) this.animacao.montar(ctx); else this.animacao.limpar();
+    if (e.opcoes.animar) this.animacao.montar(ctx, this.grp); else this.animacao.limpar();
     this.grp.updateMatrixWorld(true);
     if (this.passagemId) this.desenharPassagem(this.passagemId);
     if (enquadrar) this.vista('iso');

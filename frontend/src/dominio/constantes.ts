@@ -1,4 +1,6 @@
+import { AQUECEDORES, AREIAS, DENTRO_DA_AGUA, ESPECIES, TOCAS } from './aquario';
 import { CORES_DO_CAIXOTE, CORES_DO_TAMPO } from './cores';
+import { TIJOLOS } from './tijolos';
 import { COM_PES, PES_FERRO, PES_MADEIRA } from './pes';
 import type { Config, Peca, TipoPeca } from './tipos';
 
@@ -23,7 +25,7 @@ export const ETAPAS_DE_STATUS: Array<{ titulo: string; indices: number[] }> = [
 
 export const WOOD: TipoPeca[] = ['caixa', 'bancada', 'estante'];
 export const CONT: TipoPeca[] = ['aquario', 'caixad', 'tambor', 'tanque', 'sementeira'];
-export const PLACE: TipoPeca[] = ['caixa','bancada','estante','tambor','aquario','caixad','jardim','vaso','tanque','sementeira','mesa','palete','caixote','tampo'];
+export const PLACE: TipoPeca[] = ['caixa','bancada','estante','tambor','aquario','caixad','jardim','vaso','tanque','sementeira','mesa','palete','caixote','tampo','lajota'];
 
 export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> = {
   caixa:{label:'Canteiro',d:{dob:false,name:'Canteiro',L:150,W:40,H:35,fundo:true,cantos:true,tampa:false,pes:3,hq:0,hl:'fora',hb:'tampa'}},
@@ -49,6 +51,13 @@ export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> 
   palete:{label:'Palete',d:{name:'Palete',L:70,W:70,H:7,e:1.5}},
   caixote:{label:'Caixote',d:{name:'Caixote',L:50,W:30,H:30,boca:'frente',cor:'natural',ref:false}},
   tampo:{label:'Tampo envernizado',d:{name:'Tampo',L:150,W:60,H:2.5,cor:'claro'}},
+  lajota:{label:'Base de lajotas',d:{name:'Lajotas',L:57,W:57,tijolo:'furado19',andares:2}},
+  areia:{label:'Areia do fundo',d:{name:'Areia',em:'',alt:2,cor:'clara'}},
+  plantagua:{label:'Planta aquática',d:{name:'Planta aquática',em:'',especie:'anubia',n:1,alt:'',cob:40,tq:1,px:50,pz:50}},
+  tronco:{label:'Tronco',d:{name:'Tronco',em:'',L:25,tq:1,px:50,pz:50,giro:0}},
+  toca:{label:'Toca (esconderijo)',d:{name:'Toca',em:'',tipo:'pedras',L:15,tq:1,px:50,pz:50,giro:0}},
+  aquecedor:{label:'Aquecedor com termostato',d:{name:'Aquecedor',em:'',W:100,temp:25,tq:1,px:95,pz:5}},
+  esponja:{label:'Filtro de esponja',d:{name:'Filtro de esponja',em:'',tq:1,px:5,pz:5}},
 };
 
 /** Padrões dos andares de bancada do canteiro (Hortiva). Só entram na peça quando ela ganha andares. */
@@ -128,7 +137,7 @@ export const ALLOW: Record<TipoPeca, { fica: string[]; recebe: string[] }> = {
   bancada:{fica:['piso'],recebe:['caixa','vaso','aquario','tambor','caixad','tanque','sementeira','luz','arco']},
   estante:{fica:['piso'],recebe:['caixa','vaso','aquario','tambor','sementeira','luz']},
   jardim:{fica:['piso','parede'],recebe:['luz']},
-  aquario:{fica:['piso','sobre'],recebe:['bomba','luz']},
+  aquario:{fica:['piso','sobre'],recebe:['bomba',...DENTRO_DA_AGUA,'luz']},
   caixad:{fica:['piso','sobre'],recebe:['bomba','luz']},
   tambor:{fica:['piso','sobre'],recebe:['bomba','luz']},
   bomba:{fica:['dentro'],recebe:[]},
@@ -141,14 +150,26 @@ export const ALLOW: Record<TipoPeca, { fica: string[]; recebe: string[] }> = {
   isopor:{fica:['parede','piso','teto'],recebe:[]},
   arco:{fica:['preso'],recebe:[]},
   vaso:{fica:['piso','sobre'],recebe:['luz']},
-  tanque:{fica:['piso','sobre'],recebe:['bomba','sementeira','luz']},
+  tanque:{fica:['piso','sobre'],recebe:['bomba',...DENTRO_DA_AGUA,'sementeira','luz']},
   sementeira:{fica:['piso','sobre'],recebe:['bomba','sementeira','luz']},
   mesa:{fica:['piso'],recebe:['caixa','vaso','aquario','tambor','caixad','tanque','sementeira','caixote','luz']},
   palete:{fica:['piso','sobre'],recebe:['palete','caixote','tampo','caixa','vaso','aquario','tambor','caixad','tanque','sementeira','bancada','luz']},
   caixote:{fica:['piso','sobre'],recebe:['caixote','tampo','palete','caixa','vaso','aquario','tanque','sementeira','luz']},
   tampo:{fica:['sobre','piso'],recebe:['caixa','vaso','aquario','tambor','caixad','tanque','sementeira','caixote','luz']},
+  lajota:{fica:['piso'],recebe:['tampo','caixa','vaso','aquario','tambor','caixad','tanque','sementeira','caixote','palete','luz']},
+  areia:{fica:['dentro'],recebe:[]},
+  plantagua:{fica:['dentro'],recebe:[]},
+  tronco:{fica:['dentro'],recebe:[]},
+  toca:{fica:['dentro'],recebe:[]},
+  aquecedor:{fica:['dentro'],recebe:[]},
+  esponja:{fica:['dentro'],recebe:[]},
 };
 export const ONDE: Record<string, string> = {piso:'no piso',sobre:'em cima de outra peça',parede:'na parede',teto:'pendurado no teto',dentro:'dentro de um recipiente',ligacao:'ligando duas peças',cano:'num cano',preso:'preso a um canteiro ou bancada'};
+
+/** Campos comuns das peças de dentro da água: onde fica e a posição em % do vão. */
+const NA_AGUA: CampoDef = ['em','Fica dentro de','aquario'];
+const NO_VAO: CampoDef[] = [['tq','Em qual tanque do bloco','sel',[[1,'1º'],[2,'2º'],[3,'3º'],[4,'4º']]],['px','Da esquerda para a direita (%)','num'],['pz','Do fundo para a frente (%)','num']];
+const GIRO: CampoDef = ['giro','Virado','sel',[[0,'Reto'],[45,'45°'],[90,'90°'],[135,'135°'],[180,'180°'],[270,'270°']]];
 
 export const FIELDS: Record<TipoPeca, CampoDef[]> = {
   caixa:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['pes','Caibros por baixo','num'],['fundo','Fundo de madeira','chk'],['cantos','Sarrafos nos cantos','chk'],['tampa','Tampa','chk'],['nband','Andares de bancada (0 a 4)','num'],['vao','Vão entre os andares (cm)','num'],['esa','Estacas: largura (cm)','num'],['esb','Estacas: espessura (cm)','num'],['meio','Reforço no meio','chk'],['mea','Reforço: largura (cm)','num'],['meb','Reforço: espessura (cm)','num'],['furo','Furo de drenagem com pingadeira','chk'],['trava','Travamento em X no fundo','chk'],...HINGE,...POS],
@@ -173,6 +194,13 @@ export const FIELDS: Record<TipoPeca, CampoDef[]> = {
   palete:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['e','Espessura das ripas (cm)','num'],...POS],
   caixote:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura (cm)','num'],['boca','Lado aberto','sel',[['frente','Para a frente, como prateleira'],['tras','Para trás'],['cima','Para cima, como caixa'],['baixo','Para baixo']]],['cor','Cor','sel',Object.entries(CORES_DO_CAIXOTE).map(([k,v])=>[k,v[0]])],['ref','Reforço: tampo e caibros nos cantos','chk'],...POS],
   tampo:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Espessura (cm)','num'],['cor','Acabamento','sel',Object.entries(CORES_DO_TAMPO).map(([k,v])=>[k,v[0]])],...POS],
+  lajota:[['andares','Andares de lajota','num'],['tijolo','Lajota','sel',Object.entries(TIJOLOS).map(([k,v])=>[k,v.nome])],['L','Comprimento da base (cm)','num'],['W','Largura da base (cm)','num'],...POS],
+  areia:[NA_AGUA,['alt','Altura da camada (cm)','num'],['cor','Cor','sel',Object.entries(AREIAS).map(([k,v])=>[k,v[0]])]],
+  plantagua:[NA_AGUA,['especie','Espécie','sel',Object.entries(ESPECIES).map(([k,v])=>[k,v.nome])],['n','Mudas juntas (1 a 9)','num'],['alt','Altura (cm)','numo'],['cob','Superfície coberta (%)','num'],...NO_VAO],
+  tronco:[NA_AGUA,['L','Comprimento (cm)','num'],...NO_VAO,GIRO],
+  toca:[NA_AGUA,['tipo','Tipo','sel',Object.entries(TOCAS).map(([k,v])=>[k,v.nome])],['L','Comprimento (cm)','num'],...NO_VAO,GIRO],
+  aquecedor:[NA_AGUA,['W','Potência','sel',AQUECEDORES.map(([w])=>[w,w+' W'])],['temp','Liga abaixo de (°C)','num'],...NO_VAO],
+  esponja:[NA_AGUA,...NO_VAO],
   isopor:[['parede','Onde','sel',[...WALL3,['teto','Teto'],['chao','Chão']]],['L','Comprimento (cm)','num'],['H','Altura, ou profundidade no teto e chão (cm)','num'],['e','Espessura','sel',[[1,'1 cm'],[2,'2 cm'],[3,'3 cm'],[5,'5 cm']]],['pos','Posição ao longo (cm)','num'],['pos2','Posição Z no teto e chão (cm)','num'],['y','Altura do chão (cm)','num']],
 };
 // Rodízios acrescentados aos campos das peças que rodam, como no protótipo.

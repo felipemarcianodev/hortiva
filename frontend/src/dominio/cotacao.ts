@@ -1,3 +1,4 @@
+import { ficaNaAgua } from './aquario';
 import { calcular } from './calcular';
 import { itensDeCompra } from './compras';
 import { STATUS } from './constantes';
@@ -16,7 +17,7 @@ export function subconjuntoDaCotacao(projeto: Projeto): Peca[] {
   const q = projeto.quotes, objs = projeto.objs;
   if (q.mode !== 'st1' && q.mode !== 'custom') return objs;
   const ids = new Set(pecasDaCotacao(projeto).map(o => o.id));
-  objs.forEach(o => { if ((o.type === 'bomba' && ids.has(o.em)) || (o.type === 'arco' && ids.has(o.host)) || (o.type === 'luz' && ids.has(o.sobre))) ids.add(o.id); });
+  objs.forEach(o => { if (((o.type === 'bomba' || ficaNaAgua(o)) && ids.has(o.em)) || (o.type === 'arco' && ids.has(o.host)) || (o.type === 'luz' && ids.has(o.sobre))) ids.add(o.id); });
   objs.forEach(o => { if (o.type === 'cano' && (ids.has(o.de) || ids.has(o.para))) ids.add(o.id); });
   objs.forEach(o => { if (['chuveiro', 'timer'].includes(o.type) && ids.has(o.cano)) ids.add(o.id); });
   return objs.filter(o => ids.has(o.id));

@@ -1,8 +1,8 @@
-/** Peixes e gotas da animação no three.js: duas malhas instanciadas, num grupo à parte que não recebe toque. */
-import { ConeGeometry, Group, Material, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, SphereGeometry, Color, type BufferGeometry } from 'three';
+/** Peixes, gotas e bolhas no three.js: malhas instanciadas, num grupo à parte que não recebe toque. As plantas se mexem na própria malha da peça. */
+import { type BufferAttribute, type Mesh, ConeGeometry, Group, Material, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, SphereGeometry, Color, type BufferGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { circuitoDaAgua, type Contexto } from '../../../../dominio';
-import { cardumes, correntes, posicaoDaGota, posicaoDoPeixe, type Cardume, type Corrente } from './descricao-animacao';
+import { balanco, bolhas, cardumes, correntes, deriva, posicaoDaBolha, posicaoDaGota, posicaoDoPeixe, type Bolhas, type Cardume, type Corrente } from './descricao-animacao';
 
 const CORES = ['#ff8a3d', '#ffb347', '#f25c3b', '#ffd9a8'];
 
@@ -26,17 +26,23 @@ export class AnimacaoDaAgua {
   private readonly gota = new SphereGeometry(1, 8, 6);
   private readonly matPeixe = new MeshBasicMaterial({ color: '#ffffff' });
   private readonly matGota = new MeshLambertMaterial({ color: '#4db8ee', emissive: '#0c4a70' });
+  private readonly matBolha = new MeshLambertMaterial({ color: '#eaf8ff', emissive: '#7fb4cc', transparent: true, opacity: 0.8 });
   private readonly aux = new Object3D();
-  private lista: { cardumes: Cardume[]; correntes: Corrente[] } = { cardumes: [], correntes: [] };
+  private lista: { cardumes: Cardume[]; correntes: Corrente[]; bolhas: Bolhas[] } = { cardumes: [], correntes: [], bolhas: [] };
+  /** Malhas com `mov` na cena: plantas e lemna guardam a posição de repouso de cada ponto. */
+  private vivas: Array<{ m: Mesh; repouso: Float32Array; altura: number; fase: number }> = [];
+  private luzes: Object3D[] = [];
   private peixes: InstancedMesh | null = null;
   private gotas: InstancedMesh | null = null;
+  private ar: InstancedMesh | null = null;
 
   /** Há algo se mexendo? Sem isso a cena não pede quadros. */
-  get ativa(): boolean { return !!this.peixes || !!this.gotas; }
+  get ativa(): boolean { return !!this.peixes || !!this.gotas || !!this.ar || this.vivas.length > 0 || this.luzes.length > 0; }
 
-  montar(ctx: Contexto): void {
+  /** `raiz` é o grupo das peças já desenhadas, onde estão as plantas. */
+  montar(ctx: Contexto, raiz?: Object3D): void {
     this.limpar();
-    this.lista = { cardumes: cardumes(ctx), correntes: correntes(ctx, circuitoDaAgua(ctx)) };
+    this.lista = { cardumes: cardumes(ctx), correntes: correntes(ctx, circuitoDaAgua(ctx)), bolhas: bolhas(ctx) };
     const nova = (g: BufferGeometry, m: Material, n: number): InstancedMesh | null => {
       if (!n) return null;
       const x = new InstancedMesh(g, m, n);
@@ -46,6 +52,17 @@ export class AnimacaoDaAgua {
     };
     this.peixes = nova(this.peixe, this.matPeixe, this.lista.cardumes.reduce((s, c) => s + c.n, 0));
     this.gotas = nova(this.gota, this.matGota, this.lista.correntes.reduce((s, c) => s + c.n, 0));
+    this.ar = nova(this.gota, this.matBolha, this.lista.bolhas.reduce((s, b) => s + b.n, 0));
+    raiz?.traverse(x => {
+      const mov = x.userData['mov'];
+      if (mov === 'pisca') this.luzes.push(x);
+      else if (mov) {
+        const m = x as Mesh, repouso = Float32Array.from(m.geometry.getAttribute('position').array);
+        let altura = 0;
+        for (let i = 1; i < repouso.length; i += 3) altura = Math.max(altura, repouso[i]);
+        this.vivas.push({ m, repouso, altura, fase: this.vivas.length * 1.9 });
+      }
+    });
     for (let i = 0; this.peixes && i < this.peixes.count; i++) this.peixes.setColorAt(i, new Color(CORES[i % CORES.length]));
   }
 
@@ -69,18 +86,40 @@ export class AnimacaoDaAgua {
       a.updateMatrix();
       this.gotas!.setMatrixAt(k++, a.matrix);
     }
+    k = 0;
+    for (const b of this.lista.bolhas) for (let i = 0; i < b.n; i++) {
+      const { pos, raio } = posicaoDaBolha(b, i, t);
+      a.position.set(...pos);
+      a.scale.setScalar(raio);
+      a.updateMatrix();
+      this.ar!.setMatrixAt(k++, a.matrix);
+    }
+    if (this.ar) this.ar.instanceMatrix.needsUpdate = true;
+    for (const v of this.vivas) {
+      const p = v.m.geometry.getAttribute('position') as BufferAttribute, q = v.repouso, boia = v.m.userData['mov'] === 'boia';
+      for (let i = 0; i < p.count; i++) {
+        const x = q[3 * i], y = q[3 * i + 1], z = q[3 * i + 2];
+        const [dx, dy, dz] = boia ? deriva(x, z, t) : (([bx, bz]) => [bx, 0, bz])(balanco(x, y, z, v.altura, t, v.fase));
+        p.setXYZ(i, x + dx, y + dy, z + dz);
+      }
+      p.needsUpdate = true;
+    }
+    // A luz do termostato cresce e diminui, como a do aparelho quando está ligado.
+    for (const l of this.luzes) l.scale.setScalar(1 + 0.35 * Math.sin(t * 3));
     if (this.peixes) this.peixes.instanceMatrix.needsUpdate = true;
     if (this.gotas) this.gotas.instanceMatrix.needsUpdate = true;
   }
 
   limpar(): void {
-    for (const m of [this.peixes, this.gotas]) if (m) { this.grupo.remove(m); m.dispose(); }
-    this.peixes = this.gotas = null;
-    this.lista = { cardumes: [], correntes: [] };
+    for (const m of [this.peixes, this.gotas, this.ar]) if (m) { this.grupo.remove(m); m.dispose(); }
+    this.peixes = this.gotas = this.ar = null;
+    this.vivas = [];
+    this.luzes = [];
+    this.lista = { cardumes: [], correntes: [], bolhas: [] };
   }
 
   destruir(): void {
     this.limpar();
-    [this.peixe, this.gota, this.matPeixe, this.matGota].forEach(x => x.dispose());
+    [this.peixe, this.gota, this.matPeixe, this.matGota, this.matBolha].forEach(x => x.dispose());
   }
 }

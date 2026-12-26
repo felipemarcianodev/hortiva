@@ -10,7 +10,8 @@
 export type TipoPeca =
   | 'caixa' | 'bancada' | 'estante' | 'arco' | 'jardim' | 'aquario' | 'caixad' | 'tambor'
   | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor' | 'vaso' | 'tanque' | 'sementeira'
-  | 'mesa' | 'palete' | 'caixote' | 'tampo';
+  | 'mesa' | 'palete' | 'caixote' | 'tampo' | 'lajota'
+  | 'areia' | 'plantagua' | 'tronco' | 'toca' | 'aquecedor' | 'esponja';
 
 /** Ponto 3D [x, y, z] em centímetros. */
 export type Ponto = number[];
@@ -55,6 +56,10 @@ export interface PecaBase {
   ntq?: any; faixa?: any; fborda?: any;
   // aquário e tanque: peixes na animação (vazio = automático)
   peixes?: any;
+  // base de lajotas: a lajota escolhida (os andares usam `andares`)
+  tijolo?: any;
+  // peças de dentro da água: tanque do bloco, posição em % do vão, giro em graus, planta, cobertura da lemna e termostato
+  tq?: any; px?: any; pz?: any; giro?: any; especie?: any; cob?: any; temp?: any;
   // pés do tanque e do aquário (pes, no canteiro, são os caibros por baixo) e passos da montagem já feitos
   pe?: any; peh?: any; pesm?: any; pesf?: any; pen?: any; perec?: any; mont?: any;
   // mesa de cavalete, caixote e tampo pronto
@@ -103,13 +108,15 @@ export interface PecaMesa extends PecaBase { type: 'mesa' }
 export interface PecaPalete extends PecaBase { type: 'palete' }
 export interface PecaCaixote extends PecaBase { type: 'caixote' }
 export interface PecaTampo extends PecaBase { type: 'tampo' }
+export interface PecaLajota extends PecaBase { type: 'lajota' }
+export interface PecaDentroDaAgua extends PecaBase { type: 'areia' | 'plantagua' | 'tronco' | 'toca' | 'aquecedor' | 'esponja' }
 
 /** União discriminada por `type`. */
 export type Peca =
   | PecaCaixa | PecaBancada | PecaEstante | PecaArco | PecaJardim | PecaAquario | PecaCaixaD
   | PecaTambor | PecaBomba | PecaCano | PecaLuz | PecaJanela | PecaSuspenso | PecaChuveiro
   | PecaTimer | PecaIsopor | PecaVaso | PecaTanque | PecaSementeira
-  | PecaMesa | PecaPalete | PecaCaixote | PecaTampo;
+  | PecaMesa | PecaPalete | PecaCaixote | PecaTampo | PecaLajota | PecaDentroDaAgua;
 
 /** Preços por chave: [loja 1, loja 2, loja 3] (texto vazio = sem preço). */
 export type PrecosDaCotacao = Record<string, Array<number | string | null>>;

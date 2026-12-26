@@ -7,6 +7,8 @@ export * from './pes';
 export * from './bases';
 export { LIMITE_REPETIR, VAI_SOBRE_BASE } from './montar-base';
 export * from './cores';
+export * from './aquario';
+export * from './tijolos';
 export * from './montagem';
 export { cortesDasPartes } from './montagem-pecas';
 export * from './tanque';

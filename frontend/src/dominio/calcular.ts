@@ -1,4 +1,5 @@
 import { PLACE } from './constantes';
+import { AQUECEDOR_LIGADO, COMPRESSOR_W, ficaNaAgua } from './aquario';
 import { avisoDeEmenda, avisosDaPeca, avisosDeVao, avisosDoCano } from './avisos';
 import { litrosDoVaso, pack, pumpOf } from './calculos';
 import { avisosDoCircuito } from './circuito';
@@ -26,6 +27,7 @@ export function calcular(projeto: Projeto, ids?: string[]): Resultado {
   for (let i = 0; i < 6; i++) proj.objs.forEach(o => PLACE.includes(o.type) && o.apoio && placeOn(ctx, o));
   avisos.push(...avisosDeVao(ctx));
   proj.objs.forEach(o => (['isopor', 'bomba', 'chuveiro', 'timer', 'suspenso', 'janela'].includes(o.type) || jw(o)) && place(ctx, o));
+  proj.objs.forEach(o => ficaNaAgua(o) && place(ctx, o));
   proj.objs.forEach(o => o.type === 'luz' && place(ctx, o));
 
   for (const o of objs) {
@@ -96,7 +98,9 @@ export function calcular(projeto: Projeto, ids?: string[]): Resultado {
   const kwh = (lights.reduce((s, o) => s + o.W, 0) * 12 + pumps.reduce((s, o) => {
     const t = proj.objs.find(x => x.type === 'timer' && porId(ctx, x.cano)?.de === o.em), f = t && +t.cada > 0 ? Math.min(1, Math.max(0, +t.dura) / +t.cada) : 1;
     return s + pumpOf(o.vz)[2] * f;
-  }, 0) * 24) * 30 / 1000;
+  }, 0) * 24
+    // Aquecedor e compressor de ar do filtro de esponja (Hortiva): o termostato liga só parte do dia.
+    + objs.reduce((s, o) => s + (o.type === 'aquecedor' ? (+o.W || 0) * AQUECEDOR_LIGADO : o.type === 'esponja' ? COMPRESSOR_W : 0), 0) * 24) * 30 / 1000;
   const ferro = all.filter(p => p.k === 'ferro').reduce((s, p) => s + p.len!, 0), fio = all.filter(p => p.k === 'fio').reduce((s, p) => s + p.len!, 0);
   return {
     projeto: proj, objs, elbD, luvD, all, tabs, cais, tb, cb, cbs, pipes, pb, elb, luvas, hinge, lit, iso, isoA, isoBy, lights, pumps, cable, kwh, ferro, fio, avisos,

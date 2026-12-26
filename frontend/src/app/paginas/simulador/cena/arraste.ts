@@ -4,7 +4,7 @@
  * que mutam a cópia de trabalho da peça (o rascunho) e dizem o que flutua e onde cai.
  * No fim do arraste, `patchDoArraste`/`patchDoCano` devolvem os campos que o `drop()` gravaria.
  */
-import { AX, box, conjuntoEncostado, EMPILHAVEIS, fp, furInfo, height, jw, levels, PLACE, placeOn, porId, route } from '../../../../dominio';
+import { aguasDe, areiaDe, AX, box, cobreTudo, COM_PEIXES, ficaNaAgua, conjuntoEncostado, EMPILHAVEIS, fp, furInfo, height, jw, levels, PLACE, placeOn, porId, route } from '../../../../dominio';
 import type { Contexto, Peca } from '../../../../dominio';
 import type { VisualArraste, Vet } from './descricao';
 
@@ -54,7 +54,7 @@ export const gradeDasTeclas = (e: { altKey: boolean; shiftKey: boolean }): numbe
 export const limitar = (v: number, mn: number, mx: number): number => Math.min(Math.max(mn, v), mx);
 
 /** Peças que o usuário pode arrastar pelo 3D. */
-export const ehMovivel = (o: Peca): boolean => (PLACE as string[]).includes(o.type) || ['isopor', 'luz', 'suspenso', 'janela'].includes(o.type);
+export const ehMovivel = (o: Peca): boolean => (PLACE as string[]).includes(o.type) || (ficaNaAgua(o) && !cobreTudo(o)) || ['isopor', 'luz', 'suspenso', 'janela'].includes(o.type);
 
 /** Estado inicial do arraste de uma peça, a partir do ponto tocado. */
 export function iniciarArrastePeca(ctx: Contexto, o: Peca, ponto: Vet): EstadoArraste {
@@ -109,7 +109,7 @@ export interface PassoArraste {
   viz: VisualArraste | null;
 }
 
-const BASES = ['mesa', 'palete', 'caixote', 'tampo'];
+const BASES = ['mesa', 'palete', 'caixote', 'tampo', 'lajota'];
 /** Distância, em cm, em que um palete ou caixote gruda na borda do vizinho. */
 const IMA = 6;
 
@@ -230,6 +230,23 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
     return { moveu: true, viz: { id: o.id, lift: 20, landY: o.y, target: alvo ? alvo.id : '', w, d, cx: nx + w / 2, cz: nz + d / 2 } };
   }
 
+  if (ficaNaAgua(o)) {
+    // Dentro da água: segue o ponteiro no chão do recipiente e passa para outro aquário ou tanque quando o ponteiro chega nele.
+    for (const h of raio.acertos()) {
+      const x = h.id && !h.fantasma && h.id !== o.id ? porId(ctx, h.id) : undefined, r = x && ficaNaAgua(x) ? porId(ctx, x.em) : x;
+      if (!r) continue;
+      if (COM_PEIXES.includes(r.type)) o.em = r.id;
+      break;
+    }
+    const as = aguasDe(ctx, porId(ctx, o.em)), q = as.length ? raio.plano('y', as[0].fundo + areiaDe(ctx, o.em) + st.gy) : null;
+    if (!q) return nada;
+    const x = q[0] + st.dx, z = q[2] + st.dz, fora = (a: typeof as[number]): number => Math.hypot(Math.max(0, Math.abs(x - a.cx) - a.mx), Math.max(0, Math.abs(z - a.cz) - a.mz));
+    const v = as.reduce((m, a) => fora(a) < fora(m) ? a : m), [w, d] = fp(ctx, o);
+    const em = (p: number, c: number, m: number, t: number): number => t >= 2 * m ? 50 : Math.round(Math.min(100, Math.max(0, (p - t / 2 - c + m) / (2 * m - t) * 100)) * 10) / 10;
+    o.tq = as.indexOf(v) + 1; o.px = em(x, v.cx, v.mx, w); o.pz = em(z, v.cz, v.mz, d);
+    return feito;
+  }
+
   if (o.type === 'luz') {
     if (o.fix === 'parede') {
       const q = raio.plano('y', o.y);
@@ -331,6 +348,7 @@ export function moverCano(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio)
 const CAMPOS_PARA_PECA = (o: Peca): string[] => {
   if (jw(o) || o.type === 'janela') return ['pos', 'y'];
   if (o.type === 'suspenso') return o.fix === 'parede' ? ['pos', 'y'] : ['x', 'z'];
+  if (ficaNaAgua(o)) return ['em', 'tq', 'px', 'pz'];
   if ((PLACE as string[]).includes(o.type)) return o.apoio ? ['x', 'z', 'y', 'apoio', 'apoioN'] : ['x', 'z', 'y', 'apoio'];
   if (o.type === 'luz') return o.fix === 'parede' ? ['pos'] : o.sobre ? ['sobre'] : ['sobre', 'x', 'z', 'y'];
   if (o.type === 'isopor') return o.parede === 'teto' || o.parede === 'chao' ? ['pos', 'pos2', 'x', 'z'] : ['pos', 'y'];

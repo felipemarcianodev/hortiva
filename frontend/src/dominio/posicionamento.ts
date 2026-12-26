@@ -1,4 +1,5 @@
-import { afastamentoDaLuz, andaresDoCanteiro, box, fp, height, jw, localParaMundo, porId, rodH, vaosDoBloco } from './geometria';
+import { cobreTudo, ficaNaAgua } from './aquario';
+import { aguaDaPeca, aguasDe, areiaDe, afastamentoDaLuz, andaresDoCanteiro, box, fp, height, jw, localParaMundo, porId, rodH, vaosDoBloco } from './geometria';
 import { route } from './canos';
 import { medidasDoTanque } from './tanque';
 import type { Contexto, Peca } from './tipos';
@@ -54,6 +55,21 @@ export function place(ctx: Contexto, o: Peca): void {
     if (h) { const B = box(ctx, h); o.x = B.cx - 5; o.z = B.cz - 5; o.y = h.y + 1 + rodH(h);
       // Bloco com vários tanques (Hortiva): a bomba fica no primeiro deles, e não na divisória ou na faixa.
       if (h.type === 'tanque' && medidasDoTanque(h).n > 1) { const v = vaosDoBloco(ctx, h).tanques[0]; o.x = v.cx - 5; o.z = v.cz - 5; } }
+  }
+  if (ficaNaAgua(o)) {
+    const v = aguaDaPeca(ctx, o), [w, d] = fp(ctx, o);
+    o.rot = 0;
+    if (!v) return;
+    if (cobreTudo(o)) {
+      const as = aguasDe(ctx, porId(ctx, o.em));
+      o.x = Math.min(...as.map(a => a.cx - a.mx)); o.z = Math.min(...as.map(a => a.cz - a.mz));
+      o.y = o.type === 'areia' ? v.fundo : v.fundo + v.agua - 0.3;
+      return;
+    }
+    const em = (c: number, m: number, t: number, p: any): number => t >= 2 * m ? c - t / 2 : c - m + (2 * m - t) * Math.min(100, Math.max(0, +p || 0)) / 100;
+    o.x = em(v.cx, v.mx, w, o.px); o.z = em(v.cz, v.mz, d, o.pz);
+    o.y = v.fundo + areiaDe(ctx, o.em) + (o.type === 'aquecedor' ? 1.5 : 0);
+    return;
   }
   if (o.type === 'luz') {
     o.rot = 0;

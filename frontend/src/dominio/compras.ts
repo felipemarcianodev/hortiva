@@ -1,5 +1,7 @@
+import { AREIAS, COMPRESSOR_W, especieDe, mudasDe, tocaDe } from './aquario';
+import { medidasDaLajota, TIJOLOS } from './tijolos';
 import { MOLDE_ISOPOR, RODS, ROT, SEMENTEIRA, VASO_MAT } from './constantes';
-import { pack, pumpOf, vol } from './calculos';
+import { litrosDeAreia, pack, pesoNaAgua, pumpOf, vol } from './calculos';
 import { route } from './canos';
 import { furInfo, porId } from './geometria';
 import { litrosDoRecheio, medidasDaSementeira } from './sementeira';
@@ -24,6 +26,26 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   grp('caixad', o => 'caixad|' + Math.round(vol(o)), o => `Caixa d'água de ${fmt(vol(o), 0)} L`);
   grp('tambor', o => 'tambor|' + Math.round(vol(o)), o => `Tambor de ${fmt(vol(o), 0)} L`);
   grp('bomba', o => 'bomba|' + o.vz, o => { const p = pumpOf(o.vz); return `Bomba submersível ${p[0]} L/h (sobe ${fmt(p[1])} m, ${p[2]} W)`; });
+  {
+    const g: Record<string, { q: number; n: string[] }> = {};
+    r.objs.filter(o => o.type === 'lajota').forEach(o => { const k = TIJOLOS[o.tijolo] ? String(o.tijolo) : 'furado19', x = (g[k] ??= { q: 0, n: [] }); x.q += medidasDaLajota(o).total; x.n.push(o.name); });
+    Object.entries(g).forEach(([k, x]) => add('tijolo|' + k, TIJOLOS[k].compra, x.q, 'un.', x.n.join(', ')));
+  }
+  {
+    // Peças de dentro do aquário e do tanque (Hortiva).
+    const ar: Record<string, { kg: number; l: number; n: string[] }> = {}, pl: Record<string, { q: number; e: string; n: string[] }> = {};
+    r.objs.filter(o => o.type === 'areia').forEach(o => { const k = AREIAS[o.cor] ? o.cor : 'clara', g = (ar[k] ??= { kg: 0, l: 0, n: [] }); g.kg += pesoNaAgua(ctx, o); g.l += litrosDeAreia(ctx, o); g.n.push(o.name); });
+    Object.entries(ar).forEach(([k, g]) => add('areiaaq|' + k, `Areia fina para aquário, ${AREIAS[k][0].toLowerCase()}`, Math.ceil(g.kg), 'kg', `uns ${fmt(g.l, 1)} L, lavada e que não solte pó nem altere o pH: ${g.n.join(', ')}`));
+    r.objs.filter(o => o.type === 'plantagua').forEach(o => { const e = especieDe(o), g = (pl[e.compra] ??= { q: 0, e: String(o.especie), n: [] }); g.q += o.especie === 'lemna' ? 1 : mudasDe(o); g.n.push(o.name); });
+    Object.entries(pl).forEach(([nome, g]) => add('plantaaq|' + g.e, nome, g.q, g.e === 'lemna' ? 'porção' : 'muda', g.n.join(', ')));
+    const es = r.objs.filter(o => o.type === 'esponja').length;
+    add('esponjafiltro', 'Filtro de esponja para aquário', es, 'un.', 'pequeno, de até 100 L');
+    add('compressorar', `Compressor de ar para aquário (${COMPRESSOR_W} W)`, es, 'un.', 'um para cada filtro de esponja');
+    add('mangueiraar', 'Mangueira de ar de 4 mm', es * 2, 'm', 'com válvula de retenção, para a água não voltar ao compressor');
+  }
+  grp('tronco', o => 'tronco|' + Math.round(+o.L || 25), o => `Tronco para aquário de uns ${Math.round(+o.L || 25)} cm`);
+  grp('toca', o => `toca|${o.tipo}|${Math.round(+o.L || 15)}`, o => `${tocaDe(o).compra}, uns ${Math.round(+o.L || 15)} cm`);
+  grp('aquecedor', o => 'aquecedor|' + (+o.W || 100), o => `Aquecedor com termostato de ${+o.W || 100} W`);
   grp('vaso', o => o.formato === 'pet' ? 'vaso|pet' : `vaso|${o.formato === 'quadrado' ? 'quadrado' : 'redondo'}|${Math.round(+o.D || 30)}|${VASO_MAT[o.mat] ? o.mat : 'plastico'}`,
     o => o.formato === 'pet' ? 'Garrafa PET de 2 L para vaso' : `Vaso ${o.formato === 'quadrado' ? 'quadrado' : 'redondo'} de ${(VASO_MAT[o.mat] || VASO_MAT['plastico'])[0]} de ${Math.round(+o.D || 30)} cm`);
   grp('palete', o => `palete|${+o.L}x${+o.W}x${+o.H}`, o => `Palete de madeira de ${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm`);

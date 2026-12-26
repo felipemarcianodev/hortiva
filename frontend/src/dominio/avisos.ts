@@ -1,8 +1,10 @@
+import { AREIA_ALTA, cobertura, COM_PEIXES, ficaNaAgua, alturaDaAreia } from './aquario';
 import { RODS, TANQUE, WOOD } from './constantes';
-import { afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, dentroDeUmVao, height, levels, lvIdx, porId, vaosDoBloco } from './geometria';
-import { cargaDaBase, cargasDosAndares, cargasDosNiveis, infoDosPes, minFlow, pumpOf, rodInfo, sobraNoApoio } from './calculos';
+import { aguaDaPeca, areiaDe, medidasNaAgua, afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, dentroDeUmVao, height, levels, lvIdx, porId, vaosDoBloco } from './geometria';
+import { cargaDaBase, cargasDosAndares, cargasDosNiveis, infoDosPes, minFlow, pumpOf, rodInfo, sobraNoApoio, vol } from './calculos';
 import { route } from './canos';
 import { medidasDaSementeira, recebeAgua, temAguaLivre, temSaida } from './sementeira';
+import { LAJOTA_SOLTA_ATE, medidasDaLajota } from './tijolos';
 import { canteiroDoMolde, espessuraMinima, medidasDoTanque, moldeDeIsopor, vaoDoCanteiro } from './tanque';
 import type { Aviso, Contexto, Peca, Rota } from './tipos';
 import { fmt } from './util';
@@ -44,6 +46,7 @@ export function avisosDaPeca(ctx: Contexto, o: Peca): Aviso[] {
     else if (o.type === 'timer' && +o.dura >= +o.cada) w.push(aviso(o.id, `${o.name}: o tempo ligado precisa ser menor que o intervalo, senão ele nunca desliga.`));
     return w;
   }
+  if (ficaNaAgua(o)) return avisosNaAgua(ctx, o);
   if (o.type === 'bomba') {
     const h = porId(ctx, o.em);
     if (!h) w.push(aviso(o.id, `${o.name}: escolha em qual recipiente ela fica.`));
@@ -87,7 +90,7 @@ export function avisosDosAndares(ctx: Contexto, o: Peca): Aviso[] {
 const AGUA = ['aquario', 'tambor', 'caixad', 'tanque', 'sementeira'];
 /** Peças novas do Hortiva cujo peso é conferido no tampo da bancada ou da estante (sem elas, valem os avisos do protótipo). */
 const CONFERE_CARGA = ['tanque', 'sementeira'];
-const BASES = ['mesa', 'palete', 'caixote', 'tampo'];
+const BASES = ['mesa', 'palete', 'caixote', 'tampo', 'lajota'];
 
 /** Base com pés (Hortiva): carga acima do que ela aguenta e peça alta demais para a largura da base. */
 export function avisosDosPes(ctx: Contexto, o: Peca): Aviso[] {
@@ -112,7 +115,11 @@ export function avisosDaSobra(ctx: Contexto, o: Peca): Aviso[] {
 /** Mesa, palete e caixote (Hortiva): carga acima do que aguentam e mesa pouco firme de lado com água em cima. */
 export function avisosDaBase(ctx: Contexto, o: Peca): Aviso[] {
   const c = cargaDaBase(ctx, o), w: Aviso[] = [];
-  if (c && !c.ok) w.push(aviso(o.id, `${o.name}: recebe uns ${fmt(c.kg, 0)} kg e aguenta uns ${fmt(c.capacidade, 0)} kg. ${o.type === 'caixote' && !o.ref ? 'Ligue o reforço, ponha mais caixotes ao lado' : 'Ponha mais apoios ao lado'} ou tire peso.`));
+  if (c && !c.ok) w.push(aviso(o.id, `${o.name}: recebe uns ${fmt(c.kg, 0)} kg e aguenta uns ${fmt(c.capacidade, 0)} kg. ${o.type === 'caixote' && !o.ref ? 'Ligue o reforço, ponha mais caixotes ao lado' : o.type === 'lajota' ? 'Aumente a base' : 'Ponha mais apoios ao lado'} ou tire peso.`));
+  if (o.type === 'lajota') {
+    const m = medidasDaLajota(o);
+    if (m.H > LAJOTA_SOLTA_ATE) w.push(aviso(o.id, `${o.name}: ${m.andares} andares dão ${fmt(m.H)} cm de altura, e lajota solta acima de ${LAJOTA_SOLTA_ATE} cm pode escorregar com um esbarrão. Assente com argamassa ou use menos andares.`));
+  }
   if (o.type === 'mesa') {
     const kg = cargasDosNiveis(ctx, o)[0].kg;
     if (o.montantes !== 'separados' && kg > 100) w.push(aviso(o.id, `${o.name}: com uns ${fmt(kg, 0)} kg em cima e os montantes juntos no meio, a mesa pode balançar ou tombar de lado. Use os montantes separados.`));
@@ -158,7 +165,7 @@ export function avisosDoTanque(ctx: Contexto, o: Peca): Aviso[] {
   if (m.n > 1) w.push(...avisosDoBloco(ctx, o));
   if (m.e < min) w.push(aviso(o.id, `${o.name}: a parede de ${fmt(m.e)} cm é fina para esse tipo de massa e molde. Use pelo menos ${fmt(min)} cm.`));
   if (m.ef < min && m.ef !== m.e) w.push(aviso(o.id, `${o.name}: o fundo de ${fmt(m.ef)} cm é fino para esse tipo de massa e molde. Use pelo menos ${fmt(min)} cm.`));
-  if (m.agua < TANQUE.raso) w.push(aviso(o.id, `${o.name}: a água fica com ${fmt(m.agua)} cm de profundidade e esquenta rápido. Serve para peixes pequenos, como lebiste e plati.`));
+  if (m.agua < TANQUE.raso) w.push(aviso(o.id, `${o.name}: a água fica com ${fmt(m.agua)} cm de profundidade e esquenta mais rápido. Dá para criar guppy (lebiste) e plati: deixe o tanque na sombra e meça a temperatura.`));
   const h = canteiroDoMolde(ctx, o);
   if (o.molde && !h && !moldeDeIsopor(o)) w.push(aviso(o.id, `${o.name}: o canteiro escolhido como molde não existe mais. Escolha outro ou use tábuas novas.`));
   if (h) {
@@ -211,3 +218,29 @@ export function avisosDoCano(ctx: Contexto, o: Peca, r: Rota | null): Aviso[] {
 export const avisoDeEmenda = (donoNome: string, nomeDaParte: string, len: number, rotulo: string): Aviso =>
   aviso(null, `${donoNome}: ${nomeDaParte} de ${fmt(len)} cm é maior que o ${rotulo} e precisa de emenda.`);
 
+
+/** Avisos das peças de dentro do aquário e do tanque de cimento (Hortiva). */
+function avisosNaAgua(ctx: Contexto, o: Peca): Aviso[] {
+  const h = porId(ctx, o.em), v = aguaDaPeca(ctx, o), w: Aviso[] = [], diz = (t: string): void => { w.push(aviso(o.id, `${o.name}: ${t}`)); };
+  if (!h || !COM_PEIXES.includes(h.type)) { diz('escolha em qual aquário ou tanque de cimento ela fica.'); return w; }
+  if (!v) { diz(`${h.name} está sem espaço para água.`); return w; }
+  const m = medidasNaAgua(ctx, o), livre = v.agua - areiaDe(ctx, h.id);
+  if (o.type === 'areia') {
+    if (alturaDaAreia(o) > v.agua / 2) diz(`a camada de ${fmt(alturaDaAreia(o))} cm toma mais da metade da água de ${h.name}.`);
+    else if (alturaDaAreia(o) > AREIA_ALTA) diz(`acima de ${AREIA_ALTA} cm, o fundo da areia fica sem oxigênio e pode soltar gás tóxico. Use de 1 a 3 cm.`);
+    return w;
+  }
+  if (o.type === 'plantagua' && o.especie === 'lemna') {
+    if (cobertura(o) > 0.5) diz('cobrindo mais da metade da superfície, falta luz para as plantas de baixo e troca de ar com a água. Retire uma parte.');
+    return w;
+  }
+  if (m.w > 2 * v.mx + 0.1 || m.d > 2 * v.mz + 0.1) diz(`não cabe em ${h.name}: precisa de ${fmt(m.w, 0)} × ${fmt(m.d, 0)} cm e o vão tem ${fmt(2 * v.mx, 0)} × ${fmt(2 * v.mz, 0)} cm.`);
+  else if ((o.type === 'tronco' || o.type === 'toca') && m.h > livre) diz(`fica com uns ${fmt(m.h - livre, 0)} cm para fora da água.`);
+  if (o.type === 'aquecedor') {
+    const l = vol(h), wt = +o.W || 0;
+    if (wt < l * 0.5) diz(`${fmt(wt, 0)} W é pouco para os ${fmt(l, 0)} L de ${h.name}. Conte perto de 1 W por litro.`);
+    else if (wt > l * 4) diz(`${fmt(wt, 0)} W é muito para os ${fmt(l, 0)} L de ${h.name}: se o termostato travar ligado, a água esquenta depressa. Conte perto de 1 W por litro.`);
+    if (+o.temp > 28) diz('acima de 28 °C, a água segura pouco oxigênio. Para guppy, use de 24 a 26 °C.');
+  }
+  return w;
+}

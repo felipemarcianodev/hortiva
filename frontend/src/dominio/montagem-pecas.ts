@@ -1,8 +1,10 @@
 /** Passos de montagem das peças que não são o tanque de cimento, montados a partir das partes que a peça já tem (Hortiva). */
 import { route } from './canos';
-import { infoDosPes, litrosDoVaso, minFlow, pumpOf, vol } from './calculos';
+import { infoDosPes, litrosDeAreia, pesoNaAgua, litrosDoVaso, minFlow, pumpOf, vol } from './calculos';
+import { especieDe, mudasDe, tocaDe } from './aquario';
+import { medidasDaLajota } from './tijolos';
 import { RODS } from './constantes';
-import { andaresDoCanteiro, flat, furInfo, porId } from './geometria';
+import { andaresDoCanteiro, flat, furInfo, medidasNaAgua, porId } from './geometria';
 import type { PassoDaMontagem } from './montagem';
 import { CAIXOTE, medidasDaMesa } from './bases';
 import { parts } from './partes';
@@ -137,6 +139,17 @@ export function passosDaPeca(ctx: Contexto, o: Peca): PassoDaMontagem[] {
       R.passo(null, { id: 'acabamento', titulo: 'Dê o acabamento e teste', fazer: ['Lixe o tampo no sentido da madeira e tire o pó.', 'Passe três demãos de verniz, lixando de leve entre elas.', `Coloque ${local}, confira o nível e empurre de lado: não pode balançar.`, 'Ponha o peso aos poucos, no meio da largura.'], materiais: ['Lixa grão 120 e 220', 'Verniz marítimo'], ferramentas: ['Pincel ou rolo de espuma', 'Régua de nível'], espera: 'a secagem que a embalagem manda entre as demãos' });
       break;
     }
+    case 'lajota': {
+      const m = medidasDaLajota(o);
+      R.passo(null, { id: 'lugar', titulo: 'Prepare o piso', fazer: ['Varra o lugar e confira o nível do piso nos dois sentidos.', 'Se o piso tiver caimento, espalhe uma camada fina de areia peneirada e nivele com a régua.', 'Separe lajotas inteiras, sem trinca e da mesma altura.'], materiais: ['Areia peneirada, só se o piso não for plano'], ferramentas: ['Vassoura', 'Régua de nível'] });
+      for (let j = 1; j <= m.andares; j++) R.passo(new RegExp(`^tijolo:Lajota do andar ${j}$`), {
+        id: 'andar' + j, titulo: `Assente o ${j}º andar`,
+        fazer: [`Deite ${m.nx} × ${m.nz} lajotas, encostadas umas nas outras.`, j % 2 ? 'Confira se nenhuma balança e calce as que ficarem baixas.' : 'Desencontre as juntas em meia lajota do andar de baixo, cortando as das pontas.', 'Confira o nível antes de seguir.'],
+        materiais: [`${m.t.compra}: ${m.nx * m.nz}`], ferramentas: ['Régua de nível', 'Martelo de borracha', ...(j % 2 ? [] : ['Talhadeira'])],
+      });
+      R.passo(null, { id: 'forrar', titulo: 'Forre antes de pôr o peso', fazer: ['Estenda isopor de 2 cm ou manta de EVA em cima, para o fundo apoiar por igual.', 'Desça a peça vazia, com duas pessoas, e só então encha.', 'Balance de leve: se mexer, tire e nivele de novo.'], materiais: ['Isopor de 2 cm ou manta de EVA'], ferramentas: ['Estilete'], cuidado: 'Lajota solta não prende nada: se passa criança ou bicho por perto, assente com argamassa.' });
+      break;
+    }
     case 'palete': case 'caixote': {
       const pal = o.type === 'palete', vizinhos = ctx.objs.filter(x => x !== o && (x.type === 'palete' || x.type === 'caixote')).length;
       R.passo(null, { id: 'conferir', titulo: pal ? 'Escolha e confira o palete' : 'Escolha e confira o caixote', fazer: [...(pal ? ['Procure o carimbo na lateral: HT é tratado com calor e pode usar. MB é brometo de metila, veneno: não use.'] : ['Prefira caixote novo ou de fruta, sem mancha de produto químico.']), 'Descarte ripa rachada, mofo e cupim.', 'Bata os pregos soltos e troque por parafuso os que não firmarem.'], materiais: [`${pal ? 'Palete' : 'Caixote'} de ${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm: 1`, 'Parafuso chipboard de 3,5 × 30 mm'], ferramentas: ['Martelo', 'Parafusadeira'] });
@@ -200,6 +213,26 @@ export function passosDaPeca(ctx: Contexto, o: Peca): PassoDaMontagem[] {
       R.passo(/^(recheio|agua):/, { id: 'recheio', titulo: 'Coloque o recheio', fazer: ['Lave o recheio até a água sair limpa.', `Espalhe por igual, com ${fmt(+o.camada || 0)} cm de altura, e deixe 3 cm livres até a borda.`, 'Ligue a água devagar e veja se ela não transborda.'], materiais: [o.recheio === 'argila' ? 'Argila expandida' : o.recheio === 'pedras' ? 'Pedra ou brita lavada, que não solte pó' : o.recheio === 'la' ? 'Lã acrílica (perlon) para filtro' : 'Só água, sem recheio'], ferramentas: ['Balde', 'Peneira'] });
       break;
     case 'cano': passosDoCano(ctx, o, R); break;
+    case 'areia':
+      R.passo(/^areia:/, { id: 'areia', titulo: 'Lave e espalhe a areia', fazer: ['Lave a areia num balde, mexendo, até a água sair limpa.', `Com o recipiente ainda sem peixes, espalhe uns ${fmt(+o.alt || 2)} cm por igual.`, 'Ponha um prato em cima da areia e despeje a água nele, devagar, para não levantar o fundo.'], materiais: [`Areia fina lavada: uns ${fmt(litrosDeAreia(ctx, o), 1)} L (${fmt(pesoNaAgua(ctx, o), 0)} kg)`], ferramentas: ['Balde', 'Prato'], cuidado: 'Não use areia de praia nem de obra sem lavar. Para testar, pingue vinagre num pouco dela: se borbulhar, ela altera o pH.' });
+      break;
+    case 'tronco':
+      R.passo(/^tronco:/, { id: 'tronco', titulo: 'Prepare o tronco', fazer: ['Escove o tronco sem sabão e ferva por uma hora, ou deixe de molho por uma ou duas semanas.', 'Troque a água do molho até ela parar de sair escura.', 'Quando ele afundar sozinho, apoie na areia. Se ainda boiar, prenda numa pedra.'], materiais: ['Tronco vendido para aquário ou galho seco sem resina'], ferramentas: ['Escova', 'Balde'], espera: 'Uma a duas semanas de molho' });
+      break;
+    case 'toca':
+      R.passo(/^toca:/, { id: 'toca', titulo: 'Monte a toca', fazer: [o.tipo === 'pedras' ? 'Apoie as pedras maiores direto no fundo, antes da areia, e confira se nenhuma balança.' : 'Lave bem, sem sabão, e lixe as bordas que cortam.', 'Deixe a entrada larga o bastante para o peixe entrar e virar.', 'Vire a entrada para o lado mais calmo da água.'], materiais: [tocaDe(o).compra], ferramentas: ['Escova', 'Lixa'], cuidado: o.tipo === 'pedras' ? 'Pedra que borbulha com vinagre altera o pH: não use.' : 'Não use peça pintada, envernizada ou que já levou produto químico.' });
+      break;
+    case 'plantagua': {
+      const e = especieDe(o), lemna = o.especie === 'lemna', preso = ['musgo', 'anubia', 'samambaia'].includes(o.especie);
+      R.passo(/^(plantagua|lemna):/, { id: 'plantar', titulo: lemna ? 'Solte a lemna' : 'Plante', fazer: ['Lave as mudas em água limpa e tire folhas podres e caramujos.', lemna ? 'Solte um punhado na superfície e desligue a queda de água forte por perto.' : preso ? 'Amarre a muda num tronco ou pedra com linha de algodão, sem enterrar o rizoma.' : 'Enterre só a raiz ou a ponta na areia.', 'Espere uma semana de adaptação antes de colocar os peixes.'], materiais: [lemna ? 'Lemna: 1 porção' : `${e.compra}: ${mudasDe(o)}`, ...(preso ? ['Linha de algodão'] : [])], ferramentas: ['Tesoura', 'Balde'] });
+      break;
+    }
+    case 'esponja':
+      R.passo(/^esponja:/, { id: 'esponja', titulo: 'Instale o filtro de esponja', fazer: ['Lave a esponja só com água.', 'Encaixe a mangueira de ar, com a válvula de retenção no caminho, e ponha o filtro no fundo.', 'Deixe o compressor acima do nível da água, ligue e confira as bolhas.', 'Espere de três a quatro semanas para as bactérias crescerem antes de colocar todos os peixes.'], materiais: ['Filtro de esponja: 1', 'Compressor de ar: 1', 'Mangueira de ar de 4 mm: uns 2 m', 'Válvula de retenção: 1'], ferramentas: ['Tesoura'], espera: 'Três a quatro semanas', cuidado: 'Lave a esponja sempre na água tirada do próprio aquário: a água da torneira mata as bactérias.' });
+      break;
+    case 'aquecedor':
+      R.passo(/^aquecedor:/, { id: 'aquecedor', titulo: 'Instale o aquecedor', fazer: [`Prenda o aquecedor ${medidasNaAgua(ctx, o).deitado ? 'deitado, perto do fundo' : 'em pé'}, coberto de água, sem encostar na areia nem nas plantas.`, `Gire o termostato para ${fmt(+o.temp || 25)} °C.`, 'Espere 20 minutos dentro da água e só então ligue na tomada.', 'Confira com um termômetro do outro lado no dia seguinte e ajuste.'], materiais: [`Aquecedor com termostato de ${fmt(+o.W || 100, 0)} W, submersível`, 'Termômetro de aquário'], ferramentas: [], cuidado: 'Use tomada com DR (dispositivo diferencial residual). Tire da tomada antes de pôr a mão na água ou baixar o nível: fora da água, o vidro estoura.' });
+      break;
     case 'bomba': {
       const p = pumpOf(o.vz);
       R.passo(null, { id: 'bomba', titulo: 'Instale a bomba', fazer: [`Ponha a bomba no fundo de ${porId(ctx, o.em)?.name ?? 'o recipiente'}, sempre coberta de água.`, 'Encaixe a mangueira ou o cano na saída e aperte a abraçadeira.', 'Faça uma alça no fio abaixo da tomada, para a água pingar antes de chegar nela.', 'Ligue e confira se a água chega ao outro lado.'], materiais: [`Bomba submersível de ${p[0]} L/h, que sobe ${fmt(p[1])} m`, 'Mangueira ou adaptador da bomba para o cano', 'Abraçadeira de rosca sem fim de aço inox: 1'], ferramentas: ['Chave de fenda'], cuidado: 'Use tomada com DR (dispositivo diferencial residual) e tire da tomada antes de pôr a mão na água. Bomba a seco queima.' });

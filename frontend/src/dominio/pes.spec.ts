@@ -110,6 +110,13 @@ describe('passo a passo da montagem', () => {
     expect(ps.every(x => x.fazer.length > 1 && x.materiais.length > 0)).toBe(true);
     expect(ps.at(-1)!.corte!.agua).toBe(true);
   });
+  it('contramolde de tábuas: acabamento liso, massa mole com aditivo e calha no vão', () => {
+    const t = passos({ metodo: 'contramolde', molde: '' }).flatMap(p => p.fazer).join(' ');
+    for (const s of ['compensado plastificado', 'aditivo plastificante', 'tacos de massa', 'funil comum entope']) expect(t).toContain(s);
+    expect(t).not.toContain('Forre tudo por dentro com a lona');
+    expect(passos({ metodo: 'ferro', molde: '' }).flatMap(p => p.fazer).join(' ')).not.toContain('aditivo');
+  });
+
   it('contramolde: o molde de dentro com o balde entra depois do fundo', () => {
     const ps = passos({ metodo: 'contramolde', massa: 'leve', ntq: 2, faixa: 20 });
     expect(ps.map(x => x.id)).toEqual(['base', 'molde', 'tela', 'massa', 'fundo', 'miolo', 'paredes', 'cura', 'desmoldar', 'imper', 'agua']);

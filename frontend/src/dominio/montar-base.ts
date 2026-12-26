@@ -3,6 +3,7 @@ import { EMPILHAVEIS } from './bases';
 import { cargaDaBase, cargasDosNiveis, peso } from './calculos';
 import { box, fp, levels, placeOn } from './geometria';
 import { adicionarPeca } from './isopor';
+import { MAX_ANDARES_DE_LAJOTA, TIJOLOS } from './tijolos';
 import type { Peca, Projeto, TipoPeca } from './tipos';
 
 export const LIMITE_REPETIR = { fileira: 8, andares: 5 };
@@ -70,6 +71,20 @@ export function porSobreBase(S: Projeto, o: Peca, tipo: 'palete' | 'caixote' | '
     novas.forEach(x => placeOn(S, x));
     placeOn(S, o);
   }
+  return null;
+}
+
+/** Põe a peça sobre lajotas, ou muda os andares das que já estão embaixo dela (muta `S`). */
+export function porSobreLajotas(S: Projeto, o: Peca, andares: number): string | null {
+  const n = limitar(Math.round(andares) || 1, 1, MAX_ANDARES_DE_LAJOTA), ja = S.objs.find(x => x.id === o.apoio && x.type === 'lajota');
+  if (ja) { ja.andares = n; placeOn(S, o); return null; }
+  semApoio(o); o.pe = ''; o.rod = '';
+  // A base passa um pouco da peça, para o fundo inteiro ficar apoiado.
+  const A = box(S, o), t = TIJOLOS['furado19'], L = Math.ceil(A.w / t.c - 0.05) * t.c, W = Math.ceil(A.d / t.l - 0.05) * t.l;
+  if (L > S.cfg.rw || W > S.cfg.rd) return 'A base não cabe no cômodo.';
+  const b = adicionarPeca(S, 'lajota', { name: `Lajotas de ${o.name}`, L, W, andares: n, x: Math.round(limitar(A.cx - L / 2, 0, S.cfg.rw - L)), z: Math.round(limitar(A.cz - W / 2, 0, S.cfg.rd - W)) });
+  o.x = Math.max(0, b.x + (L - A.w) / 2); o.z = Math.max(0, b.z + (W - A.d) / 2);
+  apoiar(S, o, b);
   return null;
 }
 
