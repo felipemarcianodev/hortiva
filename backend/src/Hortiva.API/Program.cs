@@ -29,6 +29,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddLimiteDoMcp();
 builder.Services.AddLoginDoKeycloak(builder.Configuration);
 if (builder.Configuration.GetValue("Lembretes:Ligados", true)) builder.Services.AddHostedService<LembretesWorker>();
+if (builder.Configuration.GetValue("Backup:Ligado", true)) builder.Services.AddHostedService<BackupWorker>();
 builder.Services.AddHortiva(builder.Configuration);
 
 var app = builder.Build();

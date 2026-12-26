@@ -107,6 +107,66 @@ namespace Hortiva.Infra.Data.Migrations
                     b.ToTable("chamadas_de_agente", (string)null);
                 });
 
+            modelBuilder.Entity("Hortiva.Domain.Entities.ConfiguracaoDeBackup", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<string>("Bucket")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)")
+                        .HasColumnName("bucket");
+
+                    b.Property<string>("ChaveCifrada")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("chave_cifrada");
+
+                    b.Property<string>("ChaveId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("chave_id");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<string>("Endereco")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("endereco");
+
+                    b.Property<string>("Horario")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("horario");
+
+                    b.Property<bool>("Ligado")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ligado");
+
+                    b.Property<string>("SenhaCifrada")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("senha_cifrada");
+
+                    b.HasKey("Id")
+                        .HasName("pk_configuracao_de_backup");
+
+                    b.ToTable("configuracao_de_backup", (string)null);
+                });
+
             modelBuilder.Entity("Hortiva.Domain.Entities.ConfiguracaoDeEmail", b =>
                 {
                     b.Property<int>("Id")
@@ -162,6 +222,55 @@ namespace Hortiva.Infra.Data.Migrations
                         .HasName("pk_configuracao_de_email");
 
                     b.ToTable("configuracao_de_email", (string)null);
+                });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.ExecucaoDeBackup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long?>("BytesNovos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bytes_novos");
+
+                    b.Property<long?>("BytesTotais")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bytes_totais");
+
+                    b.Property<string>("CopiaId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("copia_id");
+
+                    b.Property<DateTime>("CriadaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criada_em");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("integer")
+                        .HasColumnName("estado");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("motivo");
+
+                    b.Property<int>("Origem")
+                        .HasColumnType("integer")
+                        .HasColumnName("origem");
+
+                    b.Property<DateTime?>("TerminadaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("terminada_em");
+
+                    b.HasKey("Id")
+                        .HasName("pk_execucoes_de_backup");
+
+                    b.HasIndex("CriadaEm")
+                        .HasDatabaseName("ix_execucoes_de_backup_criada_em");
+
+                    b.ToTable("execucoes_de_backup", (string)null);
                 });
 
             modelBuilder.Entity("Hortiva.Domain.Entities.ItemCatalogo", b =>

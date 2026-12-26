@@ -21,6 +21,9 @@ public class HortivaDbContext(DbContextOptions<HortivaDbContext> options, IUsuar
     public DbSet<Lembrete> Lembretes => Set<Lembrete>();
     public DbSet<ConfiguracaoDeEmail> ConfiguracoesDeEmail => Set<ConfiguracaoDeEmail>();
 
+    public DbSet<ConfiguracaoDeBackup> ConfiguracoesDeBackup => Set<ConfiguracaoDeBackup>();
+    public DbSet<ExecucaoDeBackup> ExecucoesDeBackup => Set<ExecucaoDeBackup>();
+
     public DbSet<Loja> Lojas => Set<Loja>();
     public DbSet<ItemCatalogo> ItensCatalogo => Set<ItemCatalogo>();
     public DbSet<Preco> Precos => Set<Preco>();
@@ -30,7 +33,7 @@ public class HortivaDbContext(DbContextOptions<HortivaDbContext> options, IUsuar
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HortivaDbContext).Assembly);
 
         // Cada um só enxerga o que é seu, em toda consulta. Sem usuário definido, nada aparece.
-        // O catálogo de preços e o e-mail valem para todos e ficam sem filtro.
+        // O catálogo de preços, o e-mail e o backup valem para todos e ficam sem filtro.
         modelBuilder.Entity<Projeto>().HasQueryFilter(p => VeTudo || p.DonoId == DonoId);
         modelBuilder.Entity<ProjetoVersao>().HasQueryFilter(v => VeTudo || Projetos.Any(p => p.Id == v.ProjetoId));
         modelBuilder.Entity<Caderno>().HasQueryFilter(c => VeTudo || Projetos.Any(p => p.Id == c.ProjetoId));

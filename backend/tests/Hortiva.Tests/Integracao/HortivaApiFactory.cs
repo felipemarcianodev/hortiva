@@ -64,6 +64,7 @@ public class HortivaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:Hortiva", _postgres.GetConnectionString());
         builder.UseSetting("Banco:AplicarMigracoesAoIniciar", "true");
         builder.UseSetting("Lembretes:Ligados", "false");
+        builder.UseSetting("Backup:Ligado", "false");
         builder.UseSetting("Segredos:PastaDasChaves", Path.Combine(Path.GetTempPath(), "hortiva-testes-chaves"));
         builder.UseSetting("Mcp:RequisicoesPorMinuto", "100000");
         builder.UseSetting("Login:Emissor", Emissor);

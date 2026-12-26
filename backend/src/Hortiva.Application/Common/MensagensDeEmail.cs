@@ -22,6 +22,10 @@ internal static class MensagensDeEmail
         return Montar($"Hortiva: {lembrete.Texto}", lembrete.Texto, linhas);
     }
 
+    public static MensagemDeEmail FalhaNoBackup(string motivo) => Montar(
+        "Hortiva: o backup não saiu", "O backup de hoje não saiu",
+        [$"Motivo: {motivo}", $"Foram {AgendaDoBackup.TentativasPorHorario} tentativas. A próxima é no horário de amanhã, ou agora, em Configurações > Backup."]);
+
     private static string Hora(DateTime utc) => HoraDeBrasilia.DeUtc(utc).ToString("dd/MM/yyyy 'às' HH:mm", CultureInfo.InvariantCulture);
 
     private static MensagemDeEmail Montar(string assunto, string titulo, IReadOnlyList<string> linhas)

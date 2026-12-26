@@ -1,0 +1,44 @@
+<h3>Backup</h3>
+<p>Uma cópia por dia dos projetos, dos cadernos e do login, cifrada neste computador e guardada no Backblaze B2. O passo a passo da conta e da restauração está em <code>docs/backup.md</code>.</p>
+@if (atual(); as b) {
+  @if (b.atrasado) { <p class="aviso-erro" role="alert" data-testid="backup-atrasado">Nenhuma cópia deu certo nos últimos dois dias. Veja o motivo no histórico abaixo.</p> }
+  <form class="cartao" data-testid="form-backup" (submit)="salvar($event)" (input)="editar($event)">
+    <div class="flex flex-wrap items-end gap-3">
+      <label class="marcar grow"><input name="ligado" type="checkbox" [checked]="b.ligado"> Fazer backup todo dia</label>
+      <label class="basis-[130px]">Horário<input name="horario" type="time" required [value]="b.horario"></label>
+    </div>
+    <label>Endereço S3<input name="endereco" type="text" maxlength="200" required autocomplete="off" [value]="b.endereco ?? ''" placeholder="s3.us-west-004.backblazeb2.com"></label>
+    <label>Bucket<input name="bucket" type="text" maxlength="63" required autocomplete="off" [value]="b.bucket ?? ''"></label>
+    <label>ID da chave (keyID)<input name="chaveId" type="text" maxlength="128" required autocomplete="off" [value]="b.chaveId ?? ''"></label>
+    <label>Chave de aplicação (applicationKey)<input name="chave" type="password" maxlength="256" autocomplete="new-password" [required]="!b.temChave" [placeholder]="b.temChave ? 'Vazia, mantém a chave salva' : ''"></label>
+    <div class="flex flex-wrap items-end gap-2">
+      <label class="grow basis-[200px]">Senha das cópias<input #senha name="senha" [type]="senhaVisivel() ? 'text' : 'password'" minlength="32" maxlength="256" autocomplete="new-password" [required]="!b.temSenha" [placeholder]="b.temSenha ? 'Vazia, mantém a senha salva' : 'Pelo menos 32 caracteres'"></label>
+      @if (!b.temSenha) { <button type="button" data-testid="gerar-senha" (click)="gerarSenha(senha)">Gerar senha</button> }
+    </div>
+    @if (senhaNova()) {
+      <label class="marcar"><input name="senhaGuardada" type="checkbox" required data-testid="senha-guardada"> Guardei esta senha fora deste computador. Sem ela, ninguém abre as cópias.</label>
+    }
+    @if (b.configurado && (!b.temChave || !b.temSenha)) { <p class="aviso-erro" data-testid="segredo-perdido">A chave ou a senha salva não pode mais ser lida. Digite de novo e salve.</p> }
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="primario" data-testid="salvar-backup" [disabled]="!!ocupado()">{{ ocupado() === 'salvando' ? 'Salvando…' : 'Salvar' }}</button>
+      @if (b.configurado) {
+        <button type="button" data-testid="testar-backup" [disabled]="!!ocupado() || alterado() || b.emAndamento" (click)="testar()">{{ ocupado() === 'testando' ? 'Testando…' : 'Testar conexão' }}</button>
+        <button type="button" data-testid="fazer-backup" [disabled]="!!ocupado() || alterado() || b.emAndamento" (click)="copiar()">{{ b.emAndamento ? 'Copiando…' : 'Fazer backup agora' }}</button>
+      }
+    </div>
+    @if (b.configurado && alterado()) { <small>Salve antes de testar ou copiar.</small> }
+  </form>
+  @if (erro(); as e) { <p class="aviso-erro" role="alert" data-testid="erro-backup">{{ e }}</p> }
+  @if (aviso(); as a) { <p role="status" data-testid="aviso-backup">{{ a }}</p> }
+  @if (b.configurado) {
+    <p data-testid="situacao-backup">
+      {{ b.ultimaCopiaEm ? 'Última cópia: ' + hora(b.ultimaCopiaEm) + '.' : 'Nenhuma cópia feita ainda.' }}
+      @if (b.proximaEm) { Próximo horário: {{ hora(b.proximaEm) }}. Com o computador desligado, a cópia sai quando ele voltar. }
+    </p>
+  }
+  @if (b.execucoes.length) {
+    <ul class="m-0 flex list-none flex-col gap-2 p-0" data-testid="historico-backup" aria-live="polite">
+      @for (e of b.execucoes; track e.id) { <li class="cartao"><small>{{ hora(e.criadaEm) }}</small><span class="break-words">{{ descrever(e) }}</span></li> }
+    </ul>
+  }
+} @else if (erro()) { <p class="aviso-erro" role="alert" data-testid="erro-backup">{{ erro() }}</p> }

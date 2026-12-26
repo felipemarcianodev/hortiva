@@ -37,7 +37,7 @@ O token só alcança os projetos de quem o criou. Trocar a senha ou desativar o 
 
 ## Só neste computador
 
-A API atende apenas neste computador, então o Claude Code daqui alcança o MCP, mas o chat do Claude e o celular não. Para eles, o Hortiva precisaria de endereço público com HTTPS (Fase 8 do plano).
+A API atende apenas neste computador, então o Claude Code daqui alcança o MCP, mas o chat do Claude e o celular não. Para eles, o Hortiva precisaria de endereço público com HTTPS (Fase 9 do plano).
 
 ## Detalhes técnicos
 

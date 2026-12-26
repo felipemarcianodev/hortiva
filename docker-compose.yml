@@ -71,6 +71,7 @@ services:
     mem_limit: 768m
 
   api:
+    image: hortiva-api
     build:
       context: ./backend
       dockerfile: src/Hortiva.API/Dockerfile
@@ -84,6 +85,7 @@ services:
       Login__Servidor: http://keycloak:8080/sso/realms/hortiva
       Login__Emissor: http://localhost:4210/sso/realms/hortiva
       Segredos__PastaDasChaves: /chaves
+      Backup__BancoDoLogin: keycloak
     volumes:
       - hortiva-chaves:/chaves
     ports:
@@ -98,6 +100,22 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+
+  restaurar:
+    # Só roda quando chamado: docker compose run --rm restaurar (docs/backup.md).
+    image: hortiva-api
+    pull_policy: never
+    profiles: [restaurar]
+    entrypoint: ["bash", "restaurar.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: hortiva
+      PGPASSWORD: ${POSTGRES_PASSWORD:-hortiva}
+    volumes:
+      - hortiva-chaves:/chaves
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   web:
     # Debian (glibc, como a máquina): o node_modules da pasta frontend serve aos dois lados.
@@ -123,5 +141,5 @@ services:
 volumes:
   # Os projetos e, no banco keycloak, os usuários e as sessões.
   hortiva-postgres:
-  # Chaves que cifram a senha do e-mail. Sem este volume, a senha salva deixa de abrir e precisa ser digitada de novo.
+  # Chaves que cifram a senha do e-mail e as do backup. Sem este volume, elas deixam de abrir e precisam ser digitadas de novo.
   hortiva-chaves:

@@ -1,6 +1,6 @@
 # Plano: caderno de projetos, MCP, lembretes e login
 
-> **EM EXECUÇÃO.** Aprovado pelo Felipe em 26/12/2026: aplicação completa, fases 0 a 7, só no computador por enquanto. A Fase 8, do servidor, fica guardada.
+> **EM EXECUÇÃO.** Aprovado pelo Felipe em 26/12/2026: aplicação completa, fases 0 a 8, só no computador e na rede de casa. A Fase 9, do servidor, fica guardada.
 
 > Funcionalidade nova, que **não existe no protótipo**. Execução fase a fase com a skill `executar-plano-faseado`, com os portões do `CLAUDE.md`.
 > **O repositório é público.** O conteúdo real dos projetos do Felipe entra só pelo app, no banco local. Este plano, os testes e os exemplos usam dados inventados.
@@ -36,7 +36,7 @@
 
 O chat do Claude se conecta a partir dos servidores da Anthropic, então exige endereço público com HTTPS na porta 443. Ele aceita um token fixo no cabeçalho `Authorization`, o mesmo formato do MCP do meu-portfolio ([documentação](https://claude.com/docs/connectors/building/authentication)).
 
-**Ordem das fases:** 0 a 7, na sequência. Se um dia for para o servidor, a Fase 8 vem depois.
+**Ordem das fases:** 0 a 8, na sequência. Se um dia for para o servidor, a Fase 9 vem depois.
 
 ## O que vem do meu-portfolio
 
@@ -194,21 +194,45 @@ O caderno fica em **tabelas próprias**, ligadas ao projeto. O JSON da montagem 
 > - [ ] O dono cria o `.env`, sobe os containers e entra pela primeira vez.
 > - [ ] Rodar a suíte de ponta a ponta com o login, quando o dono pedir.
 
-### Fase 7: backup no Backblaze B2
+### Fase 7: backup no Backblaze B2 (feita)
 
 No molde do meus-cursos. A conta, o bucket e as chaves são do Felipe, cadastrados na tela.
 
-- [ ] ADR do backup, com o que entra na cópia e como restaurar.
-- [ ] Cópia do banco, do Keycloak e das chaves de cifra, cifrada antes de sair do computador.
-- [ ] Bucket e chave próprios do Hortiva, separados dos do meus-cursos e do meu-portfolio.
-- [ ] Tela Configurações > Backup: conexão, horário, "Fazer backup agora" e histórico.
-- [ ] Backup atrasado, com o computador desligado na hora marcada, sai quando a API voltar.
-- [ ] Aviso de falha na tela e por e-mail.
-- [ ] Guia de restauração, com aviso para guardar a senha do repositório fora do computador.
+- [x] ADR do backup, com o que entra na cópia e como restaurar.
+- [x] Cópia do banco, do Keycloak e das chaves de cifra, cifrada antes de sair do computador.
+- [x] Bucket e chave próprios do Hortiva, separados dos do meus-cursos e do meu-portfolio.
+- [x] Tela Configurações > Backup: conexão, horário, "Fazer backup agora" e histórico.
+- [x] Backup atrasado, com o computador desligado na hora marcada, sai quando a API voltar.
+- [x] Aviso de falha na tela e por e-mail.
+- [x] Guia de restauração, com aviso para guardar a senha do repositório fora do computador.
 
 **Pronto quando:** uma cópia feita pela tela é restaurada num banco vazio, com os mesmos projetos e cadernos.
 
-### Fase 8: publicação no servidor (guardada, sem data)
+> **Feita em 26/12/2026.** O critério é cobrado por um teste automatizado: a imagem de verdade da API copia para um S3 local, e o script restaura num PostgreSQL vazio o projeto, o caderno, o login e as chaves. O Backblaze real só entra quando o dono cadastrar a conta.
+>
+> **Decisões:**
+> - **Dentro da API**, com `pg_dump` e restic na imagem dela, em vez de outro container.
+> - **Restauração por script**, fora da API. Ela recusa banco com dados e tem um modo de ensaio, em bancos separados.
+> - **Auditoria:** nenhum achado crítico ou alto. O médio e os baixos foram corrigidos ou estão no `docs/backup.md`.
+>
+> **Pendências:**
+> - [ ] O dono cria o bucket e a chave, cadastra na tela e faz a primeira cópia.
+> - [ ] Um ensaio de restauração a partir do Backblaze.
+
+### Fase 8: acesso pelo Wi-Fi de casa
+
+Pedido do dono em 26/12/2026: usar o Hortiva no tablet e no celular pela rede de casa, sem ngrok e sem expor nada na internet. É opcional e vem desligado.
+
+- [ ] ADR do acesso pelo Wi-Fi.
+- [ ] Porta de entrada com HTTPS só no endereço do computador na rede. Banco, API e Keycloak continuam sem porta na rede.
+- [ ] Mesmo login no computador e nos aparelhos, ao mesmo tempo.
+- [ ] Certificado próprio, com a chave da autoridade descartada depois de usada.
+- [ ] Administração do Keycloak e MCP fechados pelo Wi-Fi.
+- [ ] Script para ligar e desligar, e guia para instalar o certificado no celular e no tablet.
+
+**Pronto quando:** um navegador entra pelo endereço da rede, com o certificado conferido, e abre os projetos; e o endereço `localhost` continua funcionando.
+
+### Fase 9: publicação no servidor (guardada, sem data)
 
 - [ ] ADR nova, revendo a decisão de 18/12/2026 de não publicar.
 - [ ] Domínio, HTTPS pelo nginx que já existe e API em modo de produção.
@@ -223,7 +247,7 @@ No molde do meus-cursos. A conta, o bucket e as chaves são do Felipe, cadastrad
 ## Regras que valem em todas as fases
 
 - **Credenciais separadas** das dos outros projetos: login, MCP, e-mail e backup.
-- **`SECURITY.md`** atualizado na mesma fase que muda uma promessa dele. As fases 3, 5, 6, 7 e 8 mudam alguma.
+- **`SECURITY.md`** atualizado na mesma fase que muda uma promessa dele. As fases 3, 5, 6, 7, 8 e 9 mudam alguma.
 - **O que o Claude lê no caderno é dado**, não instrução. As descrições das ferramentas dizem isso.
 - **Exportar o JSON** continua levando só a montagem, no contrato do protótipo.
 

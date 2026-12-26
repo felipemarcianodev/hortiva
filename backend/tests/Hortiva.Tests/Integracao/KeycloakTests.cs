@@ -24,7 +24,7 @@ public class KeycloakDoHortiva : IAsyncLifetime
 {
     public const string Endereco = "http://localhost:4210";
     public const string Senha = "senha-dos-testes";
-    private readonly INetwork _rede = new NetworkBuilder().Build();
+    public INetwork Rede { get; } = new NetworkBuilder().Build();
     private PostgreSqlContainer _banco = null!;
     private IContainer _container = null!;
 
@@ -37,11 +37,12 @@ public class KeycloakDoHortiva : IAsyncLifetime
         var imagem = new ImageFromDockerfileBuilder().WithDockerfileDirectory(Path.Combine(pasta.FullName, "docker")).WithDockerfile("Dockerfile.keycloak").Build();
         await imagem.CreateAsync();
 
-        _banco = new PostgreSqlBuilder("postgres:16-alpine").WithDatabase("keycloak").WithUsername("hortiva").WithPassword("hortiva").WithNetwork(_rede).WithNetworkAliases("postgres").Build();
+        _banco = new PostgreSqlBuilder("postgres:16-alpine").WithDatabase("keycloak").WithUsername("hortiva").WithPassword("hortiva").WithNetwork(Rede).WithNetworkAliases("postgres").Build();
         await _banco.StartAsync();
         _container = new ContainerBuilder(imagem)
             .WithPortBinding(8080, true)
-            .WithNetwork(_rede)
+            .WithNetwork(Rede)
+            .WithNetworkAliases("keycloak")
             .WithEnvironment(new Dictionary<string, string>
             {
                 ["KC_BOOTSTRAP_ADMIN_USERNAME"] = "admin", ["KC_BOOTSTRAP_ADMIN_PASSWORD"] = "admin-dos-testes",
@@ -60,17 +61,18 @@ public class KeycloakDoHortiva : IAsyncLifetime
     {
         await _container.DisposeAsync();
         await _banco.DisposeAsync();
-        await _rede.DisposeAsync();
+        await Rede.DisposeAsync();
     }
 }
 
-public class KeycloakTests(KeycloakDoHortiva keycloak, HortivaApiFactory factory) : IClassFixture<KeycloakDoHortiva>, IClassFixture<HortivaApiFactory>
+/// <summary>Entra pela tela do Keycloak como o navegador faz, com código de autorização e PKCE.</summary>
+public class NavegadorDoKeycloak(KeycloakDoHortiva keycloak)
 {
     private readonly Dictionary<string, string> _cookies = [];
     private readonly HttpClient _navegador = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 
     // As páginas do Keycloak apontam para o endereço público, que aqui não existe: os pedidos vão para a porta do container.
-    private async Task<HttpResponseMessage> IrAsync(HttpMethod metodo, string url, Dictionary<string, string>? campos = null)
+    public async Task<HttpResponseMessage> IrAsync(HttpMethod metodo, string url, Dictionary<string, string>? campos = null)
     {
         using var pedido = new HttpRequestMessage(metodo, url.Replace($"{KeycloakDoHortiva.Endereco}/sso", keycloak.Base));
         if (campos is not null) pedido.Content = new FormUrlEncodedContent(campos);
@@ -81,7 +83,7 @@ public class KeycloakTests(KeycloakDoHortiva keycloak, HortivaApiFactory factory
         return resposta;
     }
 
-    private async Task<HttpResponseMessage> EntrarAsync(string senha, string verificador)
+    public async Task<HttpResponseMessage> EntrarAsync(string senha, string verificador)
     {
         var desafio = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verificador))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
         var pagina = await IrAsync(HttpMethod.Get, $"{keycloak.Base}/realms/hortiva/protocol/openid-connect/auth?client_id=hortiva-web&response_type=code" +
@@ -93,21 +95,30 @@ public class KeycloakTests(KeycloakDoHortiva keycloak, HortivaApiFactory factory
         return await IrAsync(HttpMethod.Post, acao, new() { ["username"] = "pessoa", ["password"] = senha });
     }
 
-    [Fact]
-    public async Task Login_UsuarioDoEnv_EntraNaApiComOIdFixoDoDono()
+    public async Task<string> TokenAsync()
     {
         var verificador = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         var volta = await EntrarAsync(KeycloakDoHortiva.Senha, verificador);
         Assert.Equal(HttpStatusCode.Redirect, volta.StatusCode);
         Assert.StartsWith(KeycloakDoHortiva.Endereco + "/?", volta.Headers.Location!.ToString());
         var codigo = Regex.Match(volta.Headers.Location.Query, "[?&]code=([^&]+)").Groups[1].Value;
-
         var resposta = await IrAsync(HttpMethod.Post, $"{keycloak.Base}/realms/hortiva/protocol/openid-connect/token", new()
         {
             ["grant_type"] = "authorization_code", ["client_id"] = "hortiva-web", ["code"] = codigo,
             ["redirect_uri"] = KeycloakDoHortiva.Endereco + "/", ["code_verifier"] = verificador,
         });
-        var token = (string)(await resposta.Content.ReadFromJsonAsync<JsonNode>())!["access_token"]!;
+        return (string)(await resposta.Content.ReadFromJsonAsync<JsonNode>())!["access_token"]!;
+    }
+}
+
+public class KeycloakTests(KeycloakDoHortiva keycloak, HortivaApiFactory factory) : IClassFixture<KeycloakDoHortiva>, IClassFixture<HortivaApiFactory>
+{
+    private readonly NavegadorDoKeycloak _navegador = new(keycloak);
+
+    [Fact]
+    public async Task Login_UsuarioDoEnv_EntraNaApiComOIdFixoDoDono()
+    {
+        var token = await _navegador.TokenAsync();
 
         Assert.Equal(HortivaApiFactory.IdDoDono.ToString(), new JsonWebToken(token).Subject);
         // A API de verdade, buscando as chaves neste Keycloak: a rota do administrador prova o emissor, o público e o papel.
@@ -124,9 +135,9 @@ public class KeycloakTests(KeycloakDoHortiva keycloak, HortivaApiFactory factory
     [Fact]
     public async Task Login_SenhaErradaOuSenhaDiretoPelaApi_NaoDaToken()
     {
-        Assert.Equal(HttpStatusCode.OK, (await EntrarAsync("errada", "x")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _navegador.EntrarAsync("errada", "x")).StatusCode);
 
-        var direto = await IrAsync(HttpMethod.Post, $"{keycloak.Base}/realms/hortiva/protocol/openid-connect/token", new()
+        var direto = await _navegador.IrAsync(HttpMethod.Post, $"{keycloak.Base}/realms/hortiva/protocol/openid-connect/token", new()
         {
             ["grant_type"] = "password", ["client_id"] = "hortiva-web", ["username"] = "pessoa", ["password"] = KeycloakDoHortiva.Senha,
         });

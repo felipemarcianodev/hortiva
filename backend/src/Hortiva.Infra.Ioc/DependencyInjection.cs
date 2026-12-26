@@ -1,6 +1,8 @@
 using Hortiva.Application;
+using Hortiva.Application.Common;
 using Hortiva.Infra.Data;
 using Hortiva.Infra.Data.Context;
+using Hortiva.Infra.Data.Servicos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,8 +19,9 @@ public static class DependencyInjection
         var conexao = configuration.GetConnectionString(NomeDaConexao)
             ?? throw new InvalidOperationException($"Falta a connection string '{NomeDaConexao}'.");
 
-        services.AddApplication();
-        services.AddInfraData(conexao, configuration["Segredos:PastaDasChaves"]);
+        var enderecoDeTeste = configuration["Backup:EnderecoDeTeste"];
+        services.AddApplication(new OpcoesDoBackup(enderecoDeTeste));
+        services.AddInfraData(new OpcoesDasFerramentas(conexao, configuration["Backup:BancoDoLogin"], configuration["Segredos:PastaDasChaves"], enderecoDeTeste));
 
         services.AddHealthChecks().AddDbContextCheck<HortivaDbContext>("banco");
 

@@ -10,8 +10,9 @@ namespace Hortiva.Application;
 public static class DependencyInjection
 {
     /// <summary>Registra os serviços de aplicação e os serviços de domínio que eles usam.</summary>
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(this IServiceCollection services, OpcoesDoBackup backup)
     {
+        services.AddSingleton(backup);
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<UsuarioAtual>();
         services.AddScoped<IUsuarioAtual>(s => s.GetRequiredService<UsuarioAtual>());
@@ -23,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<ICadernoAppService, CadernoAppService>();
         services.AddScoped<ILembreteAppService, LembreteAppService>();
         services.AddScoped<IEmailAppService, EmailAppService>();
+        services.AddScoped<IBackupAppService, BackupAppService>();
         services.AddScoped<IAgenteAppService, AgenteAppService>();
         services.AddScoped<FerramentasDoCaderno>();
         services.AddScoped<IServidorMcp, ServidorMcp>();
