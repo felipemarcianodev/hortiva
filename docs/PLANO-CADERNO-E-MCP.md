@@ -152,15 +152,24 @@ O caderno fica em **tabelas próprias**, ligadas ao projeto. O JSON da montagem 
 
 ### Fase 5: lembretes por e-mail
 
-- [ ] Tela Configurações > E-mail, no padrão do meu-portfolio, com e-mail de teste.
-- [ ] Senha cifrada no banco, com as chaves num volume próprio, fora do Git.
-- [ ] Lembrete ligado ao projeto ou ao próximo passo, com data e hora de Brasília.
-- [ ] Estados: agendado, enviado, falhou e cancelado, com novas tentativas limitadas.
-- [ ] Lembrete vencido com o computador desligado sai quando a API voltar, com a data original e sem duplicar.
-- [ ] Mudar ou concluir o próximo passo cancela o lembrete dele.
-- [ ] O MCP não cria lembretes nesta fase.
+- [x] Tela Configurações > E-mail, no padrão do meu-portfolio, com e-mail de teste.
+- [x] Senha cifrada no banco, com as chaves num volume próprio, fora do Git.
+- [x] Lembrete ligado ao projeto ou ao próximo passo, com data e hora de Brasília.
+- [x] Estados: agendado, enviado, falhou e cancelado, com novas tentativas limitadas.
+- [x] Lembrete vencido com o computador desligado sai quando a API voltar, com a data original e sem duplicar.
+- [x] Mudar ou concluir o próximo passo cancela o lembrete dele.
+- [x] O MCP não cria lembretes nesta fase.
 
 **Pronto quando:** um lembrete chega na caixa de entrada, uma falha aparece na tela com o motivo e reiniciar a API não repete o envio.
+
+> **Feita em 26/12/2026.** Backend com 236 testes e front com 535.
+>
+> - **MailKit no lugar do `SmtpClient` do .NET**, usado no meu-portfolio: ele atende a porta 465 (TLS direto) e a 587.
+> - **Sem envio em dobro:** o lembrete é reservado no banco antes de sair. Se a API cair no meio, ele vira falha com aviso para conferir a caixa de entrada, em vez de sair de novo sozinho.
+> - **Tentativas:** cinco, com espera de 5 minutos, 15 minutos, 1 hora e 4 horas. Sem e-mail cadastrado, o lembrete espera na fila sem gastar tentativa.
+>
+> **Pendência:**
+> - [ ] O dono cadastra o e-mail e recebe um lembrete de verdade (exige os containers no ar).
 
 ### Fase 6: login com Keycloak
 

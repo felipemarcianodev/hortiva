@@ -17,6 +17,8 @@ public static class DependencyInjection
         services.AddScoped<ImportadorDePrecos>();
         services.AddScoped<IProjetoAppService, ProjetoAppService>();
         services.AddScoped<ICadernoAppService, CadernoAppService>();
+        services.AddScoped<ILembreteAppService, LembreteAppService>();
+        services.AddScoped<IEmailAppService, EmailAppService>();
         services.AddScoped<IAgenteAppService, AgenteAppService>();
         services.AddScoped<FerramentasDoCaderno>();
         services.AddScoped<IServidorMcp, ServidorMcp>();

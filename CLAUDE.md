@@ -61,7 +61,7 @@ hortiva/
 │           │   ├── projetos/          # tela principal: lista de projetos com pesquisa
 │           │   ├── caderno/           # situação, próximo passo e registros do projeto aberto
 │           │   ├── simulador/         # cena/ (three.js) e painel/, na rota /montagem
-│           │   ├── configuracoes/     # acesso de agentes (tokens do MCP)
+│           │   ├── configuracoes/     # e-mail dos lembretes e acesso de agentes (tokens do MCP)
 │           │   ├── cotacoes/
 │           │   └── saude/
 │           ├── compartilhado/

@@ -37,7 +37,8 @@ describe('aba Caderno', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     http = TestBed.inject(HttpTestingController);
   });
-  afterEach(() => http.verify());
+  // Os lembretes têm teste próprio: aqui o pedido deles só é descartado.
+  afterEach(() => { http.match(r => r.url.endsWith('/lembretes')); http.verify(); });
 
   it('mostra situação, próximo passo atrasado e registros como texto, sem interpretar HTML', async () => {
     const { el } = await montar();

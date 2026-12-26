@@ -1,0 +1,27 @@
+<h3>E-mail</h3>
+<p>O servidor que manda os lembretes do caderno. Use o e-mail profissional: os dados do SMTP ficam no painel de quem hospeda o e-mail.</p>
+@if (atual(); as c) {
+  <form class="cartao" data-testid="form-email" (submit)="salvar($event)" (input)="alterado.set(true); aviso.set('')">
+    <div class="flex flex-wrap gap-3">
+      <label class="grow-[3] basis-[200px]">Servidor SMTP<input name="servidor" type="text" maxlength="200" required [value]="c.servidor ?? ''" placeholder="smtp.exemplo.com.br"></label>
+      <label class="grow basis-[90px]">Porta<input name="porta" type="number" min="1" max="65535" required [value]="c.porta ?? 465"></label>
+    </div>
+    <label class="marcar"><input name="segura" type="checkbox" [checked]="c.conexaoSegura"> Conexão segura (portas 465 e 587)</label>
+    <label>Usuário<input name="usuario" type="text" maxlength="200" autocomplete="off" [value]="c.usuario ?? ''"></label>
+    <label>Senha<input name="senha" type="password" maxlength="500" autocomplete="new-password" [placeholder]="c.temSenha ? 'Vazia, mantém a senha salva' : ''"></label>
+    <label>E-mail do remetente<input name="remetente" type="email" maxlength="200" required [value]="c.remetente ?? ''"></label>
+    <label>Nome do remetente (opcional)<input name="nomeDoRemetente" type="text" maxlength="200" [value]="c.nomeDoRemetente ?? ''" placeholder="Hortiva"></label>
+    <label>Quem recebe os lembretes<input name="destinatario" type="email" maxlength="200" required [value]="c.destinatario ?? ''"></label>
+    @if (c.configurado && c.usuario && !c.temSenha) { <p class="aviso-erro" data-testid="senha-perdida">A senha salva não pode mais ser lida. Digite de novo e salve.</p> }
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="primario" data-testid="salvar-email" [disabled]="!!ocupado()">{{ ocupado() === 'salvando' ? 'Salvando…' : 'Salvar' }}</button>
+      @if (c.configurado) {
+        <button type="button" data-testid="testar-email" [disabled]="!!ocupado() || alterado()" (click)="testar()">{{ ocupado() === 'testando' ? 'Enviando…' : 'Enviar teste' }}</button>
+        <button type="button" data-testid="apagar-email" [disabled]="!!ocupado()" (click)="apagar()">Apagar</button>
+      }
+    </div>
+    @if (c.configurado && alterado()) { <small>Salve antes de enviar o teste.</small> }
+  </form>
+}
+@if (erro(); as e) { <p class="aviso-erro" role="alert" data-testid="erro-email">{{ e }}</p> }
+@if (aviso(); as a) { <p role="status" data-testid="aviso-email">{{ a }}</p> }

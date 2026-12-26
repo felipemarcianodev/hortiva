@@ -31,6 +31,9 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Hortiva: Host=postgres;Port=5432;Database=hortiva;Username=hortiva;Password=${POSTGRES_PASSWORD:-hortiva}
       Banco__AplicarMigracoesAoIniciar: "true"
+      Segredos__PastaDasChaves: /chaves
+    volumes:
+      - hortiva-chaves:/chaves
     ports:
       - "127.0.0.1:5140:8080"
     depends_on:
@@ -64,3 +67,5 @@ services:
 
 volumes:
   hortiva-postgres:
+  # Chaves que cifram a senha do e-mail. Sem este volume, a senha salva deixa de abrir e precisa ser digitada de novo.
+  hortiva-chaves:

@@ -10,6 +10,7 @@ namespace Hortiva.Application.Services;
 public class CadernoAppService(
     IProjetoRepositorio projetos,
     ICadernoRepositorio cadernos,
+    ILembreteRepositorio lembretes,
     IUnidadeDeTrabalho unidadeDeTrabalho,
     TimeProvider relogio) : ICadernoAppService
 {
@@ -17,19 +18,21 @@ public class CadernoAppService(
         ExecutarAsync(projetoId, null, cancellationToken);
 
     public Task<Resultado<CadernoDto>> MudarSituacaoAsync(Guid projetoId, MudarSituacaoRequest? requisicao, AutorDaGravacao autor, CancellationToken cancellationToken = default) =>
-        ExecutarAsync(projetoId, (caderno, agora) =>
+        ExecutarAsync(projetoId, async (caderno, agora) =>
         {
             if (requisicao?.Situacao is not { } situacao) throw new EntradaInvalidaException("A situação é obrigatória.");
-            Guardar(caderno.MudarSituacao(situacao, autor.Origem, agora));
-            return Task.CompletedTask;
+            var registro = caderno.MudarSituacao(situacao, autor.Origem, agora);
+            Guardar(registro);
+            if (registro is not null && situacao == EnumSituacaoProjeto.Concluido) await CancelarLembretesDoPassoAsync(projetoId, cancellationToken);
         }, cancellationToken);
 
     public Task<Resultado<CadernoDto>> DefinirProximoPassoAsync(Guid projetoId, DefinirProximoPassoRequest? requisicao, AutorDaGravacao autor, CancellationToken cancellationToken = default) =>
-        ExecutarAsync(projetoId, (caderno, agora) =>
+        ExecutarAsync(projetoId, async (caderno, agora) =>
         {
             if (requisicao is null) throw new EntradaInvalidaException("Informe o próximo passo.");
-            Guardar(caderno.DefinirProximoPasso(requisicao.Texto, requisicao.Data, autor.Origem, agora));
-            return Task.CompletedTask;
+            var registro = caderno.DefinirProximoPasso(requisicao.Texto, requisicao.Data, autor.Origem, agora);
+            Guardar(registro);
+            if (registro is not null) await CancelarLembretesDoPassoAsync(projetoId, cancellationToken);
         }, cancellationToken);
 
     public Task<Resultado<CadernoDto>> AcrescentarAsync(Guid projetoId, AcrescentarRegistroRequest? requisicao, AutorDaGravacao autor, CancellationToken cancellationToken = default) =>
@@ -51,7 +54,14 @@ public class CadernoAppService(
             var registro = await cadernos.ObterRegistroAsync(projetoId, registroId, cancellationToken)
                 ?? throw new RecursoNaoEncontradoException("Registro não encontrado.");
             caderno.Desfazer(registro, await cadernos.HaMaisNovoAsync(registro, cancellationToken), agora);
+            if (registro.Tipo == EnumTipoRegistro.MudancaDeProximoPasso) await CancelarLembretesDoPassoAsync(projetoId, cancellationToken);
         }, cancellationToken);
+
+    /// <summary>O lembrete é do passo que valia: mudou ou concluiu, ele não sai mais.</summary>
+    private async Task CancelarLembretesDoPassoAsync(Guid projetoId, CancellationToken cancellationToken)
+    {
+        foreach (var lembrete in await lembretes.ListarAgendadosDoPassoAsync(projetoId, cancellationToken)) lembrete.Cancelar();
+    }
 
     private void Guardar(RegistroDoCaderno? registro)
     {

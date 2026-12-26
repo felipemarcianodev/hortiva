@@ -16,7 +16,7 @@ public class UnidadeDeTrabalho(HortivaDbContext contexto) : IUnidadeDeTrabalho
         {
             await contexto.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateConcurrencyException ex) when (ex.Entries.Any(e => e.Entity is Caderno or RegistroDoCaderno))
+        catch (DbUpdateConcurrencyException ex) when (ex.Entries.Any(e => e.Entity is Caderno or RegistroDoCaderno or Lembrete))
         {
             contexto.ChangeTracker.Clear();
             throw new ConflitoDoCadernoException();

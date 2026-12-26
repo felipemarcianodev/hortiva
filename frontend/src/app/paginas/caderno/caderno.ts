@@ -4,6 +4,7 @@ import { ORIGEM_MCP, RegistroDoCaderno, SITUACOES, TIPO, dataCurta, estaAtrasado
 import { CadernoStore } from '../../nucleo/servicos/caderno.store';
 import { ConexaoService } from '../../nucleo/servicos/conexao.service';
 import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
+import { Lembretes } from './lembretes/lembretes';
 
 const DATA_E_HORA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -16,7 +17,7 @@ const NOVOS = [
 /** Aba Caderno: situação, próximo passo e o histórico de anotações, decisões e links do projeto aberto. */
 @Component({
   selector: 'app-caderno',
-  imports: [CabecalhoAbasComponent],
+  imports: [CabecalhoAbasComponent, Lembretes],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './caderno.html',
 })

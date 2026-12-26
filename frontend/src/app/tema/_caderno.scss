@@ -20,6 +20,8 @@
   .passo-atual { flex: 1 1 200px; font-size: 17px; font-weight: 600; }
   .passo-atual.vazio { color: var(--mut); font-weight: 400; }
   .aviso-copia { padding: 10px 12px; border-radius: 10px; background: #6b4a00; color: #fff3d6; font-size: 14px; }
+  .aviso-copia a { color: inherit; }
+  .motivo { color: var(--alerta); font-size: 14px; }
   .aviso-erro { padding: 10px 12px; border: 1px solid #c0392b; border-radius: 10px; }
 }
 .data { white-space: nowrap; }

@@ -14,6 +14,9 @@ public class HortivaDbContext(DbContextOptions<HortivaDbContext> options) : DbCo
     public DbSet<TokenDeAgente> TokensDeAgente => Set<TokenDeAgente>();
     public DbSet<ChamadaDeAgente> ChamadasDeAgente => Set<ChamadaDeAgente>();
 
+    public DbSet<Lembrete> Lembretes => Set<Lembrete>();
+    public DbSet<ConfiguracaoDeEmail> ConfiguracoesDeEmail => Set<ConfiguracaoDeEmail>();
+
     public DbSet<Loja> Lojas => Set<Loja>();
     public DbSet<ItemCatalogo> ItensCatalogo => Set<ItemCatalogo>();
     public DbSet<Preco> Precos => Set<Preco>();

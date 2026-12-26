@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Hortiva.API.Dtos;
 using Hortiva.API.Filters;
 using Hortiva.API.Mcp;
+using Hortiva.API.Workers;
 using Hortiva.Infra.Ioc;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
@@ -25,6 +26,7 @@ builder.Services.AddControllers()
     });
 builder.Services.AddOpenApi();
 builder.Services.AddLimiteDoMcp();
+if (builder.Configuration.GetValue("Lembretes:Ligados", true)) builder.Services.AddHostedService<LembretesWorker>();
 builder.Services.AddHortiva(builder.Configuration);
 
 var app = builder.Build();

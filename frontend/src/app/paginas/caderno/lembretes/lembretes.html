@@ -1,0 +1,45 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h3>Lembretes por e-mail</h3>
+  @if (!criando()) { <button type="button" data-testid="novo-lembrete" [disabled]="!dados()" (click)="abrir()">Novo lembrete</button> }
+</div>
+@if (erro(); as e) { <p class="aviso-erro" role="alert" data-testid="erro-lembretes">{{ e }}</p> }
+@if (dados(); as d) {
+  @if (!d.emailConfigurado && (criando() || d.lembretes.length)) {
+    <p class="aviso-copia" data-testid="sem-email">O e-mail ainda não foi cadastrado, então os lembretes esperam na fila. <a routerLink="/configuracoes">Cadastrar o e-mail</a></p>
+  }
+  @if (criando()) {
+    <form class="cartao" data-testid="form-lembrete" (submit)="criar($event)">
+      @if (caderno().proximoPasso; as p) {
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Lembrar de">
+          <button type="button" class="opcao" data-testid="lembrar-passo" [attr.aria-pressed]="doPasso()" (click)="doPasso.set(true)">Do próximo passo</button>
+          <button type="button" class="opcao" data-testid="lembrar-texto" [attr.aria-pressed]="!doPasso()" (click)="doPasso.set(false)">De outra coisa</button>
+        </div>
+        @if (doPasso()) { <p>{{ p.texto }}</p><small>Se o próximo passo mudar ou o projeto for concluído, o lembrete é cancelado.</small> }
+      }
+      @if (!doPasso()) { <label>Lembrar de quê<input name="texto" type="text" maxlength="300" required placeholder="Ex.: trocar a água do balde"></label> }
+      <div class="flex flex-wrap gap-3">
+        <label class="flex-1">Data<input name="data" type="date" required [value]="doPasso() ? dataDoPasso() : ''"></label>
+        <label class="flex-1">Hora de Brasília<input name="hora" type="time" required value="08:00"></label>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="submit" class="primario" data-testid="salvar-lembrete" [disabled]="ocupado()">Agendar</button>
+        <button type="button" (click)="criando.set(false)">Cancelar</button>
+      </div>
+    </form>
+  }
+  <ul class="registros" data-testid="lembretes">
+    @for (l of lista(); track l.id) {
+      <li>
+        <div class="cabeca">
+          <b>{{ l.hora }}</b>
+          <small>{{ l.rotulo }}@if (l.doPasso) { · do próximo passo }</small>
+          @if (l.podeCancelar) { <button type="button" data-testid="cancelar-lembrete" [disabled]="ocupado()" [attr.aria-label]="'Cancelar o lembrete de ' + l.hora" (click)="cancelar(l.id)">Cancelar</button> }
+          @if (l.podeTentar) { <button type="button" data-testid="tentar-lembrete" [disabled]="ocupado()" [attr.aria-label]="'Tentar de novo o lembrete de ' + l.hora" (click)="tentarDeNovo(l.id)">Tentar de novo</button> }
+        </div>
+        <p>{{ l.texto }}</p>
+        @if (l.envio) { <small>{{ l.envio }}</small> }
+        @if (l.motivo) { <p class="motivo">{{ l.motivo }}</p> }
+      </li>
+    } @empty { <li class="vazio">Nenhum lembrete.</li> }
+  </ul>
+}

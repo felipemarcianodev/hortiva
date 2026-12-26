@@ -44,6 +44,8 @@
       }
     </div>
 
+    @if (!store.daCopia()) { <app-lembretes [caderno]="c" /> }
+
     <form class="cartao" data-testid="form-registro" (submit)="acrescentar($event)">
       <h3>Registrar</h3>
       <div class="flex flex-wrap gap-2" role="group" aria-label="Tipo do registro">

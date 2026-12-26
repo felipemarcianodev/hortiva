@@ -18,7 +18,7 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException($"Falta a connection string '{NomeDaConexao}'.");
 
         services.AddApplication();
-        services.AddInfraData(conexao);
+        services.AddInfraData(conexao, configuration["Segredos:PastaDasChaves"]);
 
         services.AddHealthChecks().AddDbContextCheck<HortivaDbContext>("banco");
 

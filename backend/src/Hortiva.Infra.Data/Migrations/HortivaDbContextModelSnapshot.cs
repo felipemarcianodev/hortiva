@@ -107,6 +107,63 @@ namespace Hortiva.Infra.Data.Migrations
                     b.ToTable("chamadas_de_agente", (string)null);
                 });
 
+            modelBuilder.Entity("Hortiva.Domain.Entities.ConfiguracaoDeEmail", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<bool>("ConexaoSegura")
+                        .HasColumnType("boolean")
+                        .HasColumnName("conexao_segura");
+
+                    b.Property<string>("Destinatario")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("destinatario");
+
+                    b.Property<string>("NomeDoRemetente")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nome_do_remetente");
+
+                    b.Property<int>("Porta")
+                        .HasColumnType("integer")
+                        .HasColumnName("porta");
+
+                    b.Property<string>("Remetente")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("remetente");
+
+                    b.Property<string>("SenhaCifrada")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("senha_cifrada");
+
+                    b.Property<string>("Servidor")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("servidor");
+
+                    b.Property<string>("Usuario")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("usuario");
+
+                    b.HasKey("Id")
+                        .HasName("pk_configuracao_de_email");
+
+                    b.ToTable("configuracao_de_email", (string)null);
+                });
+
             modelBuilder.Entity("Hortiva.Domain.Entities.ItemCatalogo", b =>
                 {
                     b.Property<Guid>("Id")
@@ -139,6 +196,72 @@ namespace Hortiva.Infra.Data.Migrations
                         .HasDatabaseName("ix_itens_catalogo_chave");
 
                     b.ToTable("itens_catalogo", (string)null);
+                });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.Lembrete", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<bool>("DoPasso")
+                        .HasColumnType("boolean")
+                        .HasColumnName("do_passo");
+
+                    b.Property<DateTime?>("EnviadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enviado_em");
+
+                    b.Property<string>("Erro")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("erro");
+
+                    b.Property<int>("Estado")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("estado");
+
+                    b.Property<Guid>("ProjetoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("projeto_id");
+
+                    b.Property<DateTime>("ProximaTentativaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("proxima_tentativa_em");
+
+                    b.Property<DateTime>("Quando")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("quando");
+
+                    b.Property<DateTime?>("ReservadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reservado_em");
+
+                    b.Property<int>("Tentativas")
+                        .HasColumnType("integer")
+                        .HasColumnName("tentativas");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("texto");
+
+                    b.HasKey("Id")
+                        .HasName("pk_lembretes");
+
+                    b.HasIndex("ProjetoId")
+                        .HasDatabaseName("ix_lembretes_projeto_id");
+
+                    b.HasIndex("Estado", "ProximaTentativaEm")
+                        .HasDatabaseName("ix_lembretes_estado_proxima_tentativa_em");
+
+                    b.ToTable("lembretes", (string)null);
                 });
 
             modelBuilder.Entity("Hortiva.Domain.Entities.Loja", b =>
@@ -461,6 +584,16 @@ namespace Hortiva.Infra.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_chamadas_de_agente_tokens_de_agente_token_id");
+                });
+
+            modelBuilder.Entity("Hortiva.Domain.Entities.Lembrete", b =>
+                {
+                    b.HasOne("Hortiva.Domain.Entities.Projeto", null)
+                        .WithMany()
+                        .HasForeignKey("ProjetoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_lembretes_projetos_projeto_id");
                 });
 
             modelBuilder.Entity("Hortiva.Domain.Entities.Preco", b =>
