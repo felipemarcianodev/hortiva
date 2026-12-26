@@ -19,6 +19,21 @@ test.describe('zoom no celular', () => {
     expect([depois.x, depois.z]).toEqual([antes.x, antes.z]);
   });
 
+  test('torcer dois dedos no fundo gira a vista, sem mexer na peça', async ({ page, context }) => {
+    await abrirComProjeto(page, projeto(peca('c1', 'caixa', { L: 30, W: 30, H: 20, x: 20, z: 20 })));
+    const p = await pontoDaPeca(page, 'c1'), antes = await pecaDe(page, 'c1');
+    const cdp = await context.newCDPSession(page), meio = { x: p.x + 60, y: p.y - 100 };
+    const dedos = (type: 'touchStart' | 'touchMove', graus: number) => {
+      const c = 50 * Math.cos(graus * Math.PI / 180), s = 50 * Math.sin(graus * Math.PI / 180);
+      return cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: meio.x - c, y: meio.y - s, id: 0 }, { x: meio.x + c, y: meio.y + s, id: 1 }] });
+    };
+    await dedos('touchStart', 0);
+    for (let g = 5; g <= 60; g += 5) await dedos('touchMove', g);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(async () => { const q = await pontoDaPeca(page, 'c1'); return Math.hypot(q.x - p.x, q.y - p.y); }).toBeGreaterThan(30);
+    expect((await pecaDe(page, 'c1')).x).toBe(antes.x);
+  });
+
   test('um dedo no fundo arrasta a tela', async ({ page }) => {
     await abrirComProjeto(page, projeto(peca('c1', 'caixa', { L: 30, W: 30, H: 20, x: 100, z: 80 })));
     const p = await pontoDaPeca(page, 'c1');

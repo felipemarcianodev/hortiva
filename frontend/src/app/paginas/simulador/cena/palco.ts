@@ -30,6 +30,7 @@ import { descreverGuias } from './guias';
 import { AnimacaoDaAgua } from './animacao';
 import { Materiais } from './materiais';
 import { calcularVista, type NomeDaVista } from './superficie';
+import { Torcao } from './torcao';
 
 export interface EstadoDeCena {
   resultado: Resultado;
@@ -49,6 +50,7 @@ export const MARGEM_DE_TOQUE = 4;
 
 /** Fração da meia tela, a partir do centro, em que a peça ainda conta como visível de frente. */
 const MEIO_DA_TELA = 0.45;
+const EVENTOS_DO_DEDO = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const;
 
 export class Palco {
   readonly cena = new Scene();
@@ -65,6 +67,7 @@ export class Palco {
   private readonly ajudantes = new Map<string, BoxHelper>();
   private readonly tarefas: Array<() => void> = [];
   private readonly observador: ResizeObserver;
+  private readonly torcao = new Torcao();
   private raf = 0;
   private morto = false;
   private ultimo: EstadoDeCena | null = null;
@@ -87,6 +90,7 @@ export class Palco {
     cv.style.touchAction = 'none';
     host.prepend(cv);
 
+    for (const t of EVENTOS_DO_DEDO) cv.addEventListener(t, this.aoTocar, { capture: true });
     this.controles = new OrbitControls(this.camera, cv);
     this.controles.enableDamping = true;
     // Limites: a câmera não passa por baixo do piso nem se afasta até sumir o cômodo; o zoom vai para o cursor.
@@ -120,7 +124,25 @@ export class Palco {
   }
 
   /** Um dedo gira a câmera ou, no padrão, arrasta a tela. */
-  umDedoGira(gira: boolean): void { this.controles.touches.ONE = gira ? TOUCH.ROTATE : TOUCH.PAN; }
+  umDedoGira(gira: boolean): void {
+    this.controles.touches.ONE = gira ? TOUCH.ROTATE : TOUCH.PAN;
+    // Dois dedos dão zoom e fazem o que um dedo não faz.
+    this.controles.touches.TWO = gira ? TOUCH.DOLLY_PAN : TOUCH.DOLLY_ROTATE;
+  }
+
+  /** Torcer dois dedos gira a vista em volta do ponto que está no meio da tela. */
+  private readonly aoTocar = (e: PointerEvent): void => {
+    if (e.pointerType !== 'touch') return;
+    if (e.type === 'pointerdown') { this.torcao.pressionar(e.pointerId, e.clientX, e.clientY); return; }
+    if (e.type !== 'pointermove') { this.torcao.soltar(e.pointerId); return; }
+    const giro = this.torcao.mover(e.pointerId, e.clientX, e.clientY);
+    if (!giro || !this.controles.enabled) return;
+    const alvo = this.controles.target;
+    this.camera.position.sub(alvo).applyAxisAngle(new Vector3(0, 1, 0), giro).add(alvo);
+    this.camera.lookAt(alvo);
+    this.camera.updateMatrixWorld();
+    this.pedir();
+  };
 
   /** Leva a peça para o meio da tela quando ela está perto da borda ou fora da vista. */
   centralizarSeNoCanto(id: string): void {

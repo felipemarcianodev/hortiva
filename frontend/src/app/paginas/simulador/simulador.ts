@@ -44,7 +44,9 @@ export class Simulador {
     { tecla: 'Esc', faz: 'Fecha o menu ou tira a seleção' },
     { tecla: 'Arrastar + Alt / Shift', faz: 'Grade de 1 cm / 10 cm no arraste' },
     { tecla: 'Duplo clique', faz: 'Leva a câmera até a peça' },
-    { tecla: 'Um dedo', faz: 'Arrasta a tela, ou gira com o botão Girar ligado' },
+    { tecla: 'Um dedo', faz: 'Arrasta a tela' },
+    { tecla: 'Dois dedos', faz: 'Deslizar ou torcer gira a vista; abrir ou fechar dá zoom' },
+    { tecla: 'Botão Girar', faz: 'Ligado, um dedo gira e dois arrastam' },
     { tecla: 'Dois dedos', faz: 'Zoom' },
   ];
 
