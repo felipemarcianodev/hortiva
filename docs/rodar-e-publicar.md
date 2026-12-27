@@ -27,6 +27,8 @@ No Linux, o Docker do sistema e o Docker Desktop são instalações separadas, c
 
 O Docker Desktop precisa estar aberto para o Hortiva funcionar. Para ele abrir junto com o computador, ligue **Settings > General > Start Docker Desktop when you sign in to your computer**.
 
+Com isso, o Hortiva volta sozinho depois de reiniciar o computador, a menos que você o tenha parado com `docker compose stop`.
+
 Se os projetos sumirem ou voltarem a uma versão antiga, veja qual Docker está em uso:
 
 ```bash

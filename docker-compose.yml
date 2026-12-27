@@ -6,6 +6,7 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: hortiva-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: hortiva
       POSTGRES_USER: hortiva
@@ -28,6 +29,7 @@ services:
       context: ./docker
       dockerfile: Dockerfile.keycloak
     container_name: hortiva-keycloak
+    restart: unless-stopped
     environment:
       # O administrador e o usuário só são criados num banco novo (realm-hortiva.json).
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
@@ -68,6 +70,7 @@ services:
       args:
         APP_VERSION: ${APP_VERSION:-0.0.0}
     container_name: hortiva-api
+    restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Hortiva: Host=postgres;Port=5432;Database=hortiva;Username=hortiva;Password=${POSTGRES_PASSWORD:-hortiva}
@@ -112,6 +115,7 @@ services:
     # Debian (glibc, como a máquina): o node_modules da pasta frontend serve aos dois lados.
     image: node:22-bookworm-slim
     container_name: hortiva-web
+    restart: unless-stopped
     # Mesmo usuário da máquina: o cache .angular e o node_modules não ficam com dono root na pasta montada.
     user: "${UID:-1000}:${GID:-1000}"
     working_dir: /app
@@ -137,6 +141,7 @@ services:
       target: wifi
     profiles: [wifi]
     container_name: hortiva-wifi
+    restart: unless-stopped
     user: "${UID:-1000}:${GID:-1000}"
     environment:
       HORTIVA_WIFI_IP: ${HORTIVA_WIFI_IP:-127.0.0.1}
