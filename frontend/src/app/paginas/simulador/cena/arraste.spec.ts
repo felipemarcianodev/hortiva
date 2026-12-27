@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcular, route, sifaoDe } from '../../../../dominio';
+import { box, calcular, route, sifaoDe } from '../../../../dominio';
 import { peca, projetoCom } from '../../../../dominio/auxiliar';
 import { alcaTocada, iniciarArrasteCano, iniciarArrastePeca, gradeDasTeclas, alternarGiro, iniciarGiro, moverCano, moverGiro, moverPeca, naGrade, patchDoArraste, snap5, type Raio } from './arraste';
 
@@ -241,6 +241,15 @@ describe('arraste', () => {
     expect(moverGiro(proj, ap, st, raioFalso({ x: 150, z: 300 }))).toBe(true);
     expect(patchDoArraste(ap, st)).toEqual({ rot: 90 });
     expect(iniciarGiro(proj, { ...o, rot: 90 } as typeof o, [0, 0, 0]).giro!.rot0).toBe(90);
+  });
+
+  it('anel de giro do tambor: a frente segue o dedo pelos quatro lados', () => {
+    const proj = calcular(projetoCom(peca('t', 'tambor', { x: 100, z: 100 }))).projeto, o = proj.objs[0], B = box(proj, o);
+    const st = iniciarGiro(proj, o, [B.cx, 0, B.cz + 80]);
+    const em = (dx: number, dz: number): unknown => { moverGiro(proj, o, st, raioFalso({ x: B.cx + dx, z: B.cz + dz })); return o['rot']; };
+    expect([em(80, 0), em(0, -80), em(-80, 0), em(0, 80)]).toEqual([90, 180, 270, 0]);
+    expect([1, 2, 3, 4].map(() => alternarGiro(proj, o, st)['rot'])).toEqual([90, 180, 270, 0]);
+    expect([o['x'], o['z']]).toEqual([100, 100]);
   });
 
   it('o balde do sifão anda sozinho pelo chão; pelo tubo, quem anda é o sifão', () => {

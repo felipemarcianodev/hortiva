@@ -4,7 +4,7 @@
  * que mutam a cópia de trabalho da peça (o rascunho) e dizem o que flutua e onde cai.
  * No fim do arraste, `patchDoArraste`/`patchDoCano` devolvem os campos que o `drop()` gravaria.
  */
-import { aguasDe, areiaDe, AX, box, cobreTudo, COM_PEIXES, ficaNaAgua, conjuntoEncostado, porBalde, sifaoDe, tocouNoBalde, EMPILHAVEIS, fp, furInfo, height, jw, levels, PLACE, placeOn, porId, route } from '../../../../dominio';
+import { aguasDe, areiaDe, AX, box, cobreTudo, COM_PEIXES, ficaNaAgua, conjuntoEncostado, porBalde, sifaoDe, tocouNoBalde, EMPILHAVEIS, fp, furInfo, giroAtual, height, jw, levels, PLACE, placeOn, porId, proximoGiro, route } from '../../../../dominio';
 import type { Contexto, Peca } from '../../../../dominio';
 import type { VisualArraste, Vet } from './descricao';
 
@@ -377,14 +377,14 @@ export function alcaTocada<T extends { object: { userData: Record<string, unknow
 export function iniciarGiro(ctx: Contexto, o: Peca, ponto: Vet): EstadoArraste {
   const B = box(ctx, o);
   return {
-    giro: { cx: B.cx, cz: B.cz, y: B.y0 + 1, a0: Math.atan2(ponto[2] - B.cz, ponto[0] - B.cx), rot0: +o.rot === 90 ? 90 : 0 },
+    giro: { cx: B.cx, cz: B.cz, y: B.y0 + 1, a0: Math.atan2(ponto[2] - B.cz, ponto[0] - B.cx), rot0: giroAtual(o) },
     py: o.y, wasOn: !!o.apoio, gy: 0, dx: 0, dz: 0, moved: false,
   };
 }
 
 /**
- * Giro pelo anel: a volta do ponteiro em torno da peça, em passos de 90°. A peça só tem 0° e 90° (como o botão
- * Girar do protótipo), então 180° volta a 0°. Devolve se a rotação mudou.
+ * Giro pelo anel: a volta do ponteiro em torno da peça, em passos de 90°. A redonda tem quatro lados; as
+ * outras só têm 0° e 90° (como o botão Girar do protótipo), então 180° volta a 0°. Devolve se a rotação mudou.
  */
 export function moverGiro(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio): boolean {
   const g = st.giro;
@@ -393,15 +393,16 @@ export function moverGiro(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio)
   if (!q) return false;
   let d = (Math.atan2(q[2] - g.cz, q[0] - g.cx) - g.a0) * 180 / Math.PI;
   d = ((d % 360) + 540) % 360 - 180;
-  const novo = (((g.rot0 + Math.round(d / 90) * 90) % 180) + 180) % 180;
-  if (novo === (+o.rot || 0)) return false;
+  // Ângulo de x para z cresce ao contrário do giro do desenho (de z para x): o sinal faz a peça seguir o dedo.
+  const novo = giroAtual({ ...o, rot: g.rot0 } as Peca, -Math.round(d / 90) * 90);
+  if (novo === giroAtual(o)) return false;
   aplicarGiro(ctx, o, g, novo);
   return true;
 }
 
 /** Toque no anel sem arrastar: 90° a mais, também em torno do centro. Devolve o patch. */
 export function alternarGiro(ctx: Contexto, o: Peca, st: EstadoArraste): Record<string, unknown> {
-  if (st.giro) aplicarGiro(ctx, o, st.giro, +o.rot === 90 ? 0 : 90);
+  if (st.giro) aplicarGiro(ctx, o, st.giro, proximoGiro(o));
   return patchDoArraste(o, st);
 }
 

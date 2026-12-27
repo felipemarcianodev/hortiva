@@ -11,7 +11,7 @@
 import type { MaterialBruto } from './materiais-brutos';
 import { passosDaMontagem } from './montagem';
 import { adicionarPeca as adicionarPecaNoProjeto, isoCut, isoTile, wallObs } from './isopor';
-import { CONT, ETAPAS_DE_STATUS, FIELDS, MAX_ANDARES, PLACE, PUMPS, ROT, STATUS, TAMB, TYPES, AQ, CXD } from './constantes';
+import { CONT, ETAPAS_DE_STATUS, FIELDS, MAX_ANDARES, PLACE, PUMPS, REDONDAS, ROT, STATUS, TAMB, TYPES, AQ, CXD } from './constantes';
 import { pecasDaCotacao } from './cotacao';
 import { montarFiltro, type ArranjoDoFiltro } from './kit-filtro';
 import { temAguaLivre } from './sementeira';
@@ -23,7 +23,7 @@ import { AQUECEDORES, cobreTudo, COM_PEIXES, DENTRO_DA_AGUA, ESPECIES, ficaNaAgu
 import { EMPILHAVEIS } from './bases';
 import { ilhaDeCaixotes, porSobreBase, porSobreLajotas, repetirNoProjeto, VAI_SOBRE_BASE } from './montar-base';
 import { COM_PES, PES, PES_FERRO, PES_MADEIRA, temPes } from './pes';
-import { aguaDaPeca, andaresDoCanteiro, apoiosDe, box, completarAndares, flat, fp, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn, vaosDoBloco } from './geometria';
+import { aguaDaPeca, andaresDoCanteiro, apoiosDe, box, completarAndares, flat, fp, jw, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn, vaosDoBloco } from './geometria';
 import { MAX_ANDARES_DE_LAJOTA } from './tijolos';
 import { fmt } from './util';
 import type { Peca, Projeto, TipoPeca } from './tipos';
@@ -312,7 +312,11 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo 
     S.sel = o.id;
     return { projeto: S };
   }
-  if (m === 'rot') { o.rot = +o.rot === 90 ? 0 : 90; return { projeto: S }; }
+  if (m === 'rot') {
+    if (PLACE.includes(o.type) && !giravel(o)) return { projeto };
+    o.rot = proximoGiro(o);
+    return { projeto: S };
+  }
   if (ficaNaAgua(o) && /^[+-][xyz]$/.test(m)) {
     // Dentro da água, a posição é em % do vão: o passo em cm vira %.
     const v = aguaDaPeca(S, o), k = m[1] === 'x' ? 'px' : 'pz', [w, d] = fp(S, o), livre = v ? (k === 'px' ? 2 * v.mx - w : 2 * v.mz - d) : 0;
@@ -349,8 +353,20 @@ export function kitIlhaDeCaixotes(projeto: Projeto): ResultadoEdicao {
 export const movivelPorPasso = (o: Peca): boolean =>
   o.type === 'isopor' || PLACE.includes(o.type) || (ficaNaAgua(o) && !cobreTudo(o)) || (o.type === 'luz' && !o.sobre && o.fix !== 'parede');
 
-/** Peça que o botão Girar (e a tecla R) gira. */
-export const giravel = (o: Peca): boolean => PLACE.includes(o.type);
+/** Peça que o botão Girar (e a tecla R) gira. Fora: vaso, igual por todos os lados, e jardim de parede, virado pela parede dele. */
+export const giravel = (o: Peca): boolean => PLACE.includes(o.type) && !jw(o) && o.type !== 'vaso';
+
+/** Graus que a peça dá antes de repetir: a redonda tem quatro lados (Hortiva); as outras têm 0° e 90°, como no protótipo. */
+export const voltaDoGiro = (o: Peca): number => REDONDAS.includes(o.type) ? 360 : 180;
+
+/** Rotação guardada, em passos de 90°, dentro da volta da peça. */
+export const giroAtual = (o: Peca, mais = 0): number => {
+  const v = voltaDoGiro(o);
+  return (((Math.round((+o.rot || 0) / 90) * 90 + mais) % v) + v) % v;
+};
+
+/** Um quarto de volta a mais. */
+export const proximoGiro = (o: Peca): number => giroAtual(o, 90);
 
 /** Excluir a peça (e o que dependia dela), como o botão Excluir do protótipo. */
 export const excluirPeca = (projeto: Projeto, pecaId: string): Projeto => acaoDoEditor(projeto, pecaId, 'del').projeto;
@@ -706,7 +722,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
   const sup = o.apoio && achar(S, o.apoio);
   if (sup && levels(S, sup).length > 1) main.push(['Nível acima', 'm:lv+'], ['Nível abaixo', 'm:lv-']);
   if (PLACE.includes(o.type)) main.push(['Ligar um cano daqui', 'm:pipe']);
-  if (PLACE.includes(o.type) && o.type !== 'luz') main.push(['Girar', 'm:rot']);
+  if (giravel(o)) main.push(['Girar', 'm:rot']);
   return { main, subs };
 }
 

@@ -148,6 +148,28 @@ describe('descrição das malhas', () => {
     expect(rot.pos[1]).toBeGreaterThan(20);
   });
 
+  it('a etiqueta acompanha o giro da peça redonda ou quadrada e fica na frente das outras', () => {
+    const em = (t: Parameters<typeof peca>[1], extra: object, rot: number): number[] => {
+      const p = calcular(projetoCom(peca('o1', t, { x: 100, z: 100, ...extra, rot }))).projeto, B = box(p, p.objs[0]), r = descreverRotulo(p, p.objs[0], opc, 0);
+      return [Math.sign(Math.round(r.pos[0] - B.cx)), Math.sign(Math.round(r.pos[2] - B.cz)), Math.round(r.rotY * 180 / Math.PI)].map(v => v + 0);
+    };
+    for (const t of ['tambor', 'caixad'] as const) {
+      expect([0, 90, 180, 270].map(g => em(t, {}, g))).toEqual([[0, 1, 0], [1, 0, 90], [0, -1, 180], [-1, 0, -90]]);
+    }
+    expect(em('aquario', { L: 40, W: 40 }, 90)).toEqual([1, 0, 90]);
+    expect(em('aquario', { L: 60, W: 30 }, 90)).toEqual([0, 1, 0]);
+  });
+
+  it('as marcas da tampa ficam em cima do corpo, com e sem rodízios', () => {
+    for (const t of ['tambor', 'caixad'] as const) for (const rod of ['', 'gel50', 'tart']) {
+      const r = calcular(projetoCom(peca('o1', t, { rod }))), o = r.projeto.objs[0];
+      const m = descreverPeca(r.projeto, o, agruparPartes(r).get('o1')!, opc).malhas, topo = box(r.projeto, o).y1;
+      const acima = m.filter(x => (x.pos?.[1] ?? 0) > topo);
+      expect([t, rod, acima.length]).toEqual([t, rod, 2]);
+      expect(acima.some(x => x.pos![2] > 0)).toBe(true);
+    }
+  });
+
   it('marcador de queda fica 0,6 cm acima do ponto de apoio', () => {
     const d = descreverMarcador({ id: 'a', lift: 20, landY: 90, target: 'b', w: 40, d: 30, cx: 5, cz: 6 });
     expect(d.malhas[0].pos).toEqual([5, 90.6, 6]);

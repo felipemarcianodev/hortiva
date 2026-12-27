@@ -236,6 +236,15 @@ Campo novo: `bruto` na peça, uma lista de `{ t, L, W, e, n }`. O backend não m
 - [x] Tocar no meio da peça já selecionada a girava em 90°: o anel de giro passa por trás dela e recebia o toque. Agora o anel só vale onde está à vista.
 - [x] Com o menu do dedo segurado aberto, mover o dedo não arrasta mais a peça.
 
+### Girar tambor e caixa d'água (EXECUTADO em 27/12/2026)
+
+- [x] Tambor e caixa d'água giram pelos quatro lados, e a etiqueta e a tampa acompanham. Antes o giro era gravado, mas nada mudava no desenho.
+- [x] Aquário, tanque e sementeira de lados iguais também levam a etiqueta ao girar.
+- [x] Vaso e jardim de parede não mostram mais o botão "Girar", que não tinha efeito neles. O jardim muda de lado pelo campo "Parede".
+- [x] No celular, o botão que gira a tela com um dedo passou a se chamar "Girar vista", para não ser confundido com o "Girar" da peça.
+
+Diferença para o protótipo: 180° e 270° só existem nas peças redondas, e o protótipo aceita o arquivo sem mudar o espaço que elas ocupam.
+
 ### Guia do molde duplo (EXECUTADO em 26/12/2026)
 
 - [x] O passo a passo do contramolde explica o acabamento liso, a massa com aditivo, os tacos de massa, o travamento da caixa de dentro e como pôr a massa no vão estreito.

@@ -1,4 +1,5 @@
 import { peca, projetoCom } from './auxiliar';
+import { FIELDS } from './constantes';
 import type { SuperficieTocada } from './edicao';
 import {
   acaoDoEditor, adicionarPeca, adicionarPeloBotao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, alternarNaCotacao,
@@ -504,5 +505,20 @@ describe('mover com passo (botões e setas do Hortiva)', () => {
     expect(movivelPorPasso(peca('a', 'cano') as any)).toBe(false);
     expect(giravel(peca('a', 'bancada') as any)).toBe(true);
     expect(giravel(peca('a', 'luz') as any)).toBe(false);
+    // Sem efeito, sem botão: vaso e jardim preso na parede.
+    for (const [t, extra, gira] of [['vaso', {}, false], ['vaso', { formato: 'pet' }, false], ['vaso', { formato: 'quadrado' }, false], ['jardim', {}, false], ['jardim', { tipo: 'pet' }, true]] as const) {
+      const p = projetoCom(peca('a', t, extra)), girado = acaoDoEditor(p, 'a', 'rot').projeto;
+      expect([t, extra, giravel(p.objs[0]), get(girado, 'a').rot]).toEqual([t, extra, gira, gira ? 90 : 0]);
+      expect(JSON.stringify(opcoesDoMenuDaPeca(p, 'a')).includes('m:rot')).toBe(gira);
+    }
+  });
+
+  it('peça redonda gira pelos quatro lados; as outras voltam a 0° depois de 90°', () => {
+    for (const t of ['tambor', 'caixad', 'aquario', 'tanque', 'caixa'] as const) {
+      let p = projetoCom(peca('a', t));
+      const voltas = Array.from({ length: 4 }, () => { p = acaoDoEditor(p, 'a', 'rot').projeto; return get(p, 'a').rot; });
+      expect([t, ...voltas]).toEqual([t, ...(t === 'tambor' || t === 'caixad' ? [90, 180, 270, 0] : [90, 0, 90, 0])]);
+      expect(FIELDS[t].find(f => f[0] === 'rot')![3]).toHaveLength(t === 'tambor' || t === 'caixad' ? 4 : 2);
+    }
   });
 });

@@ -1,7 +1,7 @@
 import { PreferenciasService } from '../../../nucleo/servicos/preferencias.service';
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
-  ALLOW, MAX_ANDARES_DE_LAJOTA, medidasDaLajota, pesoDasLajotas, cobreTudo, COM_PEIXES, especieDe, ficaNaAgua, litrosDeAreia, medidasNaAgua, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, aquecimento, litrosDeCadaTanque, TARDE, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
+  ALLOW, MAX_ANDARES_DE_LAJOTA, medidasDaLajota, pesoDasLajotas, cobreTudo, COM_PEIXES, especieDe, ficaNaAgua, litrosDeAreia, medidasNaAgua, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, giravel, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, aquecimento, litrosDeCadaTanque, TARDE, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -272,7 +272,7 @@ export class EditorPecaComponent {
       b.push({ m: '-x', rotulo: '←', aria: 'Mover para a esquerda' }, { m: '+x', rotulo: '→', aria: 'Mover para a direita' },
         { m: '-z', rotulo: '↑', aria: 'Mover para o fundo' }, { m: '+z', rotulo: '↓', aria: 'Mover para a frente' },
         { m: '+y', rotulo: 'Subir', aria: 'Subir a peça' }, { m: '-y', rotulo: 'Descer', aria: 'Descer a peça' });
-      if (o.type !== 'luz') b.push({ m: 'rot', rotulo: 'Girar' });
+      if (giravel(o)) b.push({ m: 'rot', rotulo: 'Girar' });
     }
     return { acoes: b, rodape: [{ m: 'dup', rotulo: 'Duplicar' }, { m: 'del', rotulo: 'Excluir', perigo: true, atalho: 'Delete' }] };
   });

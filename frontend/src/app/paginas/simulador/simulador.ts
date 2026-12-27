@@ -49,7 +49,7 @@ export class Simulador {
     { tecla: 'Duplo clique', faz: 'Leva a câmera até a peça' },
     { tecla: 'Um dedo', faz: 'Arrasta a tela' },
     { tecla: 'Dois dedos', faz: 'Deslizar ou torcer gira a vista; abrir ou fechar dá zoom' },
-    { tecla: 'Botão Girar', faz: 'Ligado, um dedo gira e dois arrastam' },
+    { tecla: 'Botão Girar vista', faz: 'Ligado, um dedo gira e dois arrastam' },
     { tecla: 'Dois dedos', faz: 'Zoom' },
   ];
 

@@ -96,6 +96,18 @@ test('clicar no meio da peça selecionada não gira a peça', async ({ page }) =
   expect([c.x, c.z, +(c['rot'] ?? 0)]).toEqual([100, 80, 0]);
 });
 
+test('o botão Girar vira o tambor pelos quatro lados e some no vaso, que é igual por todos', async ({ page }) => {
+  await abrirComProjeto(page, projeto(peca('t1', 'tambor', { name: 'Tambor', x: 100, z: 80 }), peca('v1', 'vaso', { name: 'Vaso', x: 220, z: 80 })));
+  await page.locator('#objs button[data-id=t1]').click();
+  const girar = page.getByRole('button', { name: 'Girar', exact: true });
+  for (const lado of [90, 180, 270, 0]) {
+    await girar.click();
+    await expect.poll(async () => (await pecaDe(page, 't1'))['rot']).toBe(lado);
+  }
+  await page.locator('#objs button[data-id=v1]').click();
+  await expect(girar).toHaveCount(0);
+});
+
 test.describe('toque no celular', () => {
   test.use({ hasTouch: true });
 

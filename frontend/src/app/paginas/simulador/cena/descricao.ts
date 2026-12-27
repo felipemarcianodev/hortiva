@@ -4,7 +4,7 @@
  * descrições em objetos do three.js. Mantê-las separadas permite testar sem WebGL.
  * A fonte da verdade do visual é o bloco de render de `docs/referencia/simulador.html` (função build3d).
  */
-import { andaresDoCanteiro, box, ficaNaAgua, FUNC, levels, porId, route, vaosDoBloco } from '../../../../dominio';
+import { andaresDoCanteiro, box, ficaNaAgua, FUNC, levels, porId, REDONDAS, route, vaosDoBloco } from '../../../../dominio';
 import { malhasNaAgua, PARTES_NA_AGUA, type Folha } from './descricao-aquario';
 import { malhasDaHorta, type Bola } from './descricao-horta';
 import { corEmNumero, SELECAO_PADRAO } from './estados';
@@ -82,6 +82,8 @@ export interface RotuloDesc {
   maxW: number;
   maxH: number;
   pos: Vet;
+  /** Giro em torno do eixo vertical: a etiqueta da peça redonda ou quadrada acompanha o lado dela. */
+  rotY: number;
 }
 
 export interface DescCena {
@@ -125,7 +127,7 @@ export function transformacaoDoGrupo(ctx: Contexto, o: Peca): { pos: Vet; rotY: 
   const B = box(ctx, host);
   const rot = +host.rot;
   if (o.type === 'tronco' || o.type === 'toca') return { pos: [B.cx, o.y, B.cz], rotY: (+o.giro || 0) * Math.PI / 180 };
-  return { pos: [B.cx, host.y, B.cz], rotY: rot === 90 ? Math.PI / 2 : rot === 270 ? -Math.PI / 2 : 0 };
+  return { pos: [B.cx, host.y, B.cz], rotY: rot === 90 ? Math.PI / 2 : rot === 270 ? -Math.PI / 2 : rot === 180 && REDONDAS.includes(host.type) ? Math.PI : 0 };
 }
 
 /** A peça aparece esmaecida (opção "Só em cotação")? Arcos nunca esmaecem, como no protótipo. */
@@ -280,10 +282,20 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
     if (p.k === 'timer') {
       d.malhas.push({ id, geo: { t: 'cilindro', rs: 2.6, ri: 2.6, h: 0.6, seg: 20 }, mat: { cor: '#2b2f33' }, pos: [0, 7, 5.2], rot: [Math.PI / 2, 0, 0] });
     }
+    // O corpo já vem erguido pelos rodízios: o topo sai da posição dele.
+    const topo = pos[1] + size[1] / 2;
+    if (p.k === 'tambor') {
+      // As duas bocas da tampa: sem elas, o tambor é igual por todos os lados e o giro não aparece visto de cima.
+      for (const [r, lado] of [[size[0] * 0.07, 1], [size[0] * 0.035, -1]]) d.malhas.push({
+        id, geo: { t: 'cilindro', rs: r, ri: r, h: 2, seg: 16 }, mat: { cor: '#22262a', op: temBomba ? 0.5 : 1 }, pos: [0, topo + 1, lado * size[0] * 0.34],
+      });
+    }
     if (p.k === 'caixad') {
+      // Trava da tampa, na frente: mostra para que lado a caixa está virada.
+      d.malhas.push({ id, geo: { t: 'caixa', s: [size[0] * 0.14, 2, size[0] * 0.07] }, mat: { cor: '#1d4f85', op: temBomba ? 0.5 : 1 }, pos: [0, topo + 4, size[0] * 0.42] });
       d.malhas.push({
         id, geo: { t: 'cilindro', rs: size[0] / 2 + 1, ri: size[0] / 2 + 1, h: 3, seg: 32 }, mat: { cor: '#2a6fb8', op: temBomba ? 0.5 : 1 },
-        pos: [0, size[1] + 1.5, 0],
+        pos: [0, topo + 1.5, 0],
       });
     }
     if (p.k === 'luz') {
@@ -455,7 +467,12 @@ export function descreverRotulo(ctx: Contexto, o: Peca, opc: OpcoesDescricao, li
   const redondo = o.type !== 'aquario' && o.type !== 'tanque' && o.type !== 'sementeira', nl = t.split('\n').length;
   const maxW = Math.max(larg * (redondo ? 0.72 : 0.86), Math.min(34, larg * 0.95));
   const maxH = Math.max(5, Math.min(h * (redondo ? 0.42 : 0.34), larg * 0.24 * nl));
-  return { texto: t, dim, maxW, maxH, pos: [v?.cx ?? B.cx, B.y0 + h * (o.type === 'aquario' ? 0.5 : 0.62) + lift, B.z0 + B.d + 0.6] };
+  // De lados iguais, só a etiqueta mostra para onde a peça está virada; nas outras, ela fica sempre na frente (protótipo).
+  const rotY = !v && B.w === B.d ? transformacaoDoGrupo(ctx, o)?.rotY ?? 0 : 0, r = B.d / 2 + 0.6;
+  return {
+    texto: t, dim, maxW, maxH, rotY,
+    pos: [(v?.cx ?? B.cx) + Math.sin(rotY) * r, B.y0 + h * (o.type === 'aquario' ? 0.5 : 0.62) + lift, B.cz + Math.cos(rotY) * r],
+  };
 }
 
 /** Marcador verde de onde a peça cai e a linha até ela flutuando. */

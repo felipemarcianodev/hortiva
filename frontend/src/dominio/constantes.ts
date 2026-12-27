@@ -123,6 +123,9 @@ export type CampoDef = [chave: string, rotulo: string, tipo: string, opcoes?: an
 
 const HINGE: CampoDef[] = [['dob','Tem dobradiças','chk'],['hq','Dobradiças (qtd)','num'],['hl','Dobradiças por','sel',[['fora','Fora'],['dentro','Dentro']]],['hb','Onde','sel',[['tampa','Tampa (borda de trás)'],['esq','Porta (frente esquerda)'],['dir','Porta (frente direita)']]]];
 const POS: CampoDef[] = [['apoio','Apoiado em','apoio'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num'],['rot','Girar','sel',[[0,'0°'],[90,'90°']]]];
+/** Peças redondas: giram pelos quatro lados, levando a etiqueta e a tampa (Hortiva). */
+export const REDONDAS: TipoPeca[] = ['tambor','caixad'];
+const POS_REDONDA: CampoDef[] = POS.map(f => f[0] === 'rot' ? ['rot','Girar','sel',[[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']]] : f);
 const WALL3 = [['fundo','Parede do fundo'],['esq','Parede da esquerda'],['dir','Parede da direita']];
 
 export interface DefRodizio { lab: string; kg: number; h: number; d: number; base?: boolean; buy: string; col: string }
@@ -183,8 +186,8 @@ export const FIELDS: Record<TipoPeca, CampoDef[]> = {
   arco:[['host','Preso em','host'],['nivel','No andar (0 = na terra do canteiro)','numo'],['mat','Material','sel',[['madeira','Madeira (caibro)'],['ferro','Ferro']]],['alt','Altura acima da peça (cm)','num'],['dir','Sentido','sel',[['comp','Ao longo do comprimento'],['larg','Ao longo da largura']]]],
   jardim:[['tipo','Tipo','sel',[['ripas','Painel de ripas sem suporte'],['ripasc','Painel de ripas com cachepôs'],['pvc','Canos de PVC com furos'],['pet','Torre de garrafas PET']]],['L','Largura (cm)','num'],['H','Altura (cm)','num'],['n','Níveis (fileiras)','num'],['col','Cachepôs por fileira','num'],['parede','Qual parede','sel',WALL3],['pos','Posição na parede (cm)','num'],...POS],
   aquario:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['peixes','Peixes na animação','numo'],...POS],
-  caixad:[['D','Diâmetro (cm)','num'],['A','Altura (cm)','num'],...POS],
-  tambor:[['func','Função','sel',Object.entries(FUNC).map(([k,v])=>[k,v[0]])],['D','Diâmetro (cm)','num'],['A','Altura (cm)','num'],...POS],
+  caixad:[['D','Diâmetro (cm)','num'],['A','Altura (cm)','num'],...POS_REDONDA],
+  tambor:[['func','Função','sel',Object.entries(FUNC).map(([k,v])=>[k,v[0]])],['D','Diâmetro (cm)','num'],['A','Altura (cm)','num'],...POS_REDONDA],
   bomba:[['em','Fica dentro de','cont'],['vz','Vazão','pump'],['reg','Registro aberto (%)','numo']],
   cano:[['de','Sai de','obj'],['saida','Saída','sel',[['fundo','Pelo fundo'],['topo','Pelo ladrão, perto da borda']]],['para','Chega por cima de','obj'],['dm','Diâmetro','sel',[[20,'20 mm'],[25,'25 mm'],[32,'32 mm'],[40,'40 mm'],[50,'50 mm']]],['ry','Altura da passagem (cm)','numo']],
   luz:[['W','Potência (W, mínimo 20)','num'],['fix','Presa em','sel',[['teto','Teto, com fio extensor'],['parede','Parede'],['andar','Embaixo de um andar do canteiro'],['estaca','Numa estaca do canteiro']]],['sobre','Acima de','sobre'],['nivel','Embaixo do andar','num'],['afast','Afastada do centro (cm)','num'],['estaca','Estaca','sel',[[1,'1 (fundo, esquerda)'],[2,'2 (fundo, direita)'],[3,'3 (frente, esquerda)'],[4,'4 (frente, direita)'],[5,'5 (meio, fundo)'],[6,'6 (meio, frente)']]],['dist','Distância acima da peça (cm)','num'],['parede','Qual parede','sel',WALL3],['pos','Posição na parede (cm)','num'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num']],

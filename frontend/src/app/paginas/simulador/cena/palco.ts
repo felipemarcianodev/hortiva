@@ -300,6 +300,7 @@ export class Palco {
       const rot = descreverRotulo(ctx, o, opc, levantar(o.id));
       const m = mats.rotulo(rot.texto, rot.dim, rot.maxW, rot.maxH);
       m.position.set(...rot.pos);
+      m.rotation.y = rot.rotY;
       this.grp.add(m);
     }
     if (e.opcoes.animar) this.animacao.montar(ctx, this.grp); else this.animacao.limpar();
