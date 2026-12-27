@@ -5,6 +5,7 @@ import {
 } from 'three';
 import type { DescCena, GeoDesc, LinhaDesc, MalhaDesc, Vet } from './descricao';
 import type { Folha } from './descricao-aquario';
+import type { Bola } from './descricao-horta';
 import type { Guias } from './guias';
 import type { Materiais } from './materiais';
 
@@ -35,6 +36,23 @@ function geometriaDasFolhas(folhas: Folha[]): BufferGeometry {
   return g;
 }
 
+/** Várias bolas numa geometria só: miolos de flor e frutos. */
+function geometriaDasBolas(bolas: Bola[]): BufferGeometry {
+  const molde = new SphereGeometry(1, 8, 6), p = molde.getAttribute('position').array, n = molde.getAttribute('normal').array, idx = molde.getIndex()!.array;
+  const pos: number[] = [], nor: number[] = [], ind: number[] = [];
+  for (const b of bolas) {
+    const i0 = pos.length / 3;
+    for (let i = 0; i < p.length; i++) { pos.push(p[i] * b.r + b.c[i % 3]); nor.push(n[i]); }
+    for (let i = 0; i < idx.length; i++) ind.push(i0 + idx[i]);
+  }
+  molde.dispose();
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new Float32BufferAttribute(nor, 3));
+  g.setIndex(ind);
+  return g;
+}
+
 export function criarGeometria(g: GeoDesc): BufferGeometry {
   switch (g.t) {
     case 'caixa': return new BoxGeometry(...g.s);
@@ -42,6 +60,7 @@ export function criarGeometria(g: GeoDesc): BufferGeometry {
     case 'esfera': return new SphereGeometry(g.r, g.ws, g.hs);
     case 'cone': return new ConeGeometry(g.r, g.h, g.seg, 1, !!g.aberto);
     case 'plano': return new PlaneGeometry(g.w, g.h);
+    case 'bolas': return geometriaDasBolas(g.bolas);
     case 'folhas': return geometriaDasFolhas(g.folhas);
     case 'tubo': return new TubeGeometry(new CatmullRomCurve3(g.pts.map(v3)), 48, g.raio, 8, false);
   }
@@ -57,6 +76,7 @@ export function adicionarMalha(grupo: Object3D, d: MalhaDesc, mats: Materiais): 
   if (d.id) m.userData['id'] = d.id;
   if (d.fantasma) m.userData['ghost'] = 1;
   if (d.mov) m.userData['mov'] = d.mov;
+  if (d.altMov) m.userData['altMov'] = d.altMov;
   if (d.semContorno) m.userData['semContorno'] = 1;
   if (d.alca) m.userData['h'] = d.alca;
   if (d.invisivel) m.visible = false;

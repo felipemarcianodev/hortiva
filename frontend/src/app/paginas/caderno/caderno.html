@@ -66,7 +66,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h3>Histórico</h3>
       <label class="filtro">Mostrar
-        <select data-testid="filtro-registros" [value]="filtro()" (change)="filtro.set(+$any($event.target).value)">
+        <select data-testid="filtro-registros" [value]="filtro()" (change)="filtrar(+$any($event.target).value)">
           <option value="0">Tudo</option>
           <option value="1">Anotações</option>
           <option value="2">Decisões</option>

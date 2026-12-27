@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import type { Resultado } from '../../../../dominio';
 import { ControladorCena } from './controlador';
-import type { EventoCena, ModoEscolha, OpcoesDaCena } from './eventos';
+import type { EventoCena, ModoEscolha, OpcoesDaCena, VistaDaCamera } from './eventos';
 import type { NomeDaVista } from './superficie';
 
 /**
@@ -30,6 +30,8 @@ export class CenaComponent {
   readonly opcoes = input<OpcoesDaCena>({ guias: true, soEmCotacao: false });
   /** Cada incremento pede para enquadrar a câmera no cômodo (como `later(true)` do protótipo). */
   readonly enquadrar = input<number>(0);
+  /** Câmera guardada deste projeto: vale ao abrir, no lugar do enquadramento do cômodo. */
+  readonly vista = input<VistaDaCamera | null>(null);
   /** Modo de escolha (startPick do protótipo): destaca e aceita só as peças elegíveis. */
   readonly modoEscolha = input<ModoEscolha | null>(null);
   /** Cada pedido novo leva a câmera até a peça e pisca o realce. */
@@ -43,6 +45,7 @@ export class CenaComponent {
   private controlador: ControladorCena | null = null;
   private enquadramentoVisto = 0;
   private focoVisto = 0;
+  private aberta = false;
   /** Sem WebGL (navegador ou placa sem suporte): mostra o aviso do protótipo e o resto da tela segue funcionando. */
   protected readonly semTresD = signal(false);
 
@@ -70,11 +73,15 @@ export class CenaComponent {
           this.semTresD.set(true);
           return;
         }
+        const abrindo = !this.aberta, vista = this.vista();
+        this.aberta = true;
+        // Voltando à tela com a câmera guardada, o foco pedido antes já foi atendido.
+        if (abrindo && vista && foco) this.focoVisto = foco.n;
         this.zona.runOutsideAngular(() => {
           this.controlador!.atualizar({ resultado, selId, opcoes, escolha });
-          if (pedido !== this.enquadramentoVisto) {
+          if (pedido !== this.enquadramentoVisto || abrindo) {
             this.enquadramentoVisto = pedido;
-            this.controlador!.enquadrar();
+            this.controlador!.enquadrar(vista);
           }
           if (foco && foco.n !== this.focoVisto) {
             this.focoVisto = foco.n;

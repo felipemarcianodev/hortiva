@@ -1,3 +1,4 @@
+import { PreferenciasService } from '../../nucleo/servicos/preferencias.service';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CabecalhoAbasComponent } from '../../layout/cabecalho-abas/cabecalho-abas';
 import { ORIGEM_MCP, RegistroDoCaderno, SITUACOES, TIPO, dataCurta, estaAtrasado, rotuloDaSituacao, type ProximoPasso } from '../../nucleo/modelos/caderno';
@@ -34,7 +35,9 @@ export class Caderno {
   protected readonly novo = signal<(typeof NOVOS)[number]>(NOVOS[0]);
   protected readonly editandoPasso = signal(false);
   /** 0 mostra tudo; os outros valores são o tipo do registro. */
-  protected readonly filtro = signal(0);
+  private readonly preferencias = inject(PreferenciasService);
+  protected readonly filtro = signal(this.preferencias.tela().registros);
+  protected filtrar(registros: number): void { this.filtro.set(registros); this.preferencias.lembrar({ registros }); }
 
   protected readonly atrasado = computed(() => estaAtrasado(this.store.caderno()?.proximoPasso, this.store.caderno()?.situacao));
 

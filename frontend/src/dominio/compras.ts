@@ -1,3 +1,4 @@
+import { sifaoDe } from './sifao';
 import { AREIAS, COMPRESSOR_W, especieDe, mudasDe, tocaDe } from './aquario';
 import { medidasDaLajota, TIJOLOS } from './tijolos';
 import { MOLDE_ISOPOR, RODS, ROT, SEMENTEIRA, VASO_MAT } from './constantes';
@@ -6,6 +7,8 @@ import { route } from './canos';
 import { furInfo, porId } from './geometria';
 import { litrosDoRecheio, medidasDaSementeira } from './sementeira';
 import { PES, PES_FERRO, temPes } from './pes';
+import { medidasDoBruto, planoDoBruto } from './bruto';
+import { MATERIAIS_BRUTOS } from './materiais-brutos';
 import { isoporDoMolde, materiaisDoTanque, tabuasDoMolde } from './tanque';
 import type { ItemDeCompra, Parte, Resultado } from './tipos';
 import { fmt } from './util';
@@ -17,6 +20,16 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   add(`tabua|${c.th}x${c.tw}x${c.tt}`, 'Tábua', r.tb.length, 'peça', `${fmt(c.th)} × ${fmt(c.tw)} × ${fmt(c.tt)} cm`);
   add(`caibro|${c.ch}x${c.cs}`, 'Caibro', r.cb.length, 'peça', `${fmt(c.ch)} cm, seção ${fmt(c.cs)} × ${fmt(c.cs)} cm`);
   r.cbs.forEach(s => add(`madeira|${c.ch}|${s.a}x${s.b}`, `Madeira ${fmt(s.a)} × ${fmt(s.b)} cm`, s.bins.length, 'peça', `${fmt(c.ch)} cm, para ${s.partes.every(p => p.name?.startsWith('Pingadeira')) ? 'as pingadeiras' : s.partes.some(p => p.name?.startsWith('Pingadeira')) ? 'as estacas e as pingadeiras' : 'as estacas'} dos andares`));
+  {
+    // "Montar a partir de" (Hortiva): só o que falta além do que a pessoa já tem.
+    const g: Record<string, { nome: string; q: number; m: string; n: string[] }> = {};
+    r.objs.forEach(o => planoDoBruto(ctx, o)?.grupos.forEach(({ material: m, faltam }) => {
+      if (!faltam) return;
+      const x = (g[`bruto|${m.t}|${m.L}x${m.W}x${m.e}`] ??= { nome: MATERIAIS_BRUTOS[m.t].nome, q: 0, m: medidasDoBruto(m), n: [] });
+      x.q += faltam; x.n.push(o.name);
+    }));
+    Object.entries(g).forEach(([k, x]) => add(k, x.nome, x.q, 'peça', `${x.m}, para ${x.n.join(', ')}; já descontado o que você tem`));
+  }
   const grp = (type: string, kf: (o: any) => string, nf: (o: any) => string) => {
     const g: Record<string, { o: any; n: string[]; q: number }> = {};
     r.objs.filter(o => o.type === type).forEach(o => { const k = kf(o); (g[k] = g[k] || { o, n: [], q: 0 }).q++; g[k].n.push(o.name); });
@@ -42,6 +55,12 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
     add('esponjafiltro', 'Filtro de esponja para aquário', es, 'un.', 'pequeno, de até 100 L');
     add('compressorar', `Compressor de ar para aquário (${COMPRESSOR_W} W)`, es, 'un.', 'um para cada filtro de esponja');
     add('mangueiraar', 'Mangueira de ar de 4 mm', es * 2, 'm', 'com válvula de retenção, para a água não voltar ao compressor');
+  }
+  {
+    const sifoes = r.objs.filter(o => o.type === 'sifao'), n = sifoes.length;
+    const metros = Math.ceil(Math.max(0, ...sifoes.map(o => sifaoDe(r.projeto, o)?.mangueira ?? 0)) / 10) / 10;
+    add('sifao', 'Sifão para aquário, com tubo e mangueira', n ? 1 : 0, 'un.', `${metros ? `mangueira de pelo menos ${fmt(metros, 1)} m; ` : ''}com bomba de apertar é mais fácil de começar. Um serve para todos os aquários`);
+    add('baldeaq', 'Balde de 15 a 20 L', n ? 1 : 0, 'un.', 'só para o aquário, sem uso com sabão');
   }
   grp('tronco', o => 'tronco|' + Math.round(+o.L || 25), o => `Tronco para aquário de uns ${Math.round(+o.L || 25)} cm`);
   grp('toca', o => `toca|${o.tipo}|${Math.round(+o.L || 15)}`, o => `${tocaDe(o).compra}, uns ${Math.round(+o.L || 15)} cm`);
@@ -158,11 +177,15 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   {
     // Sementeiras usadas como filtro (Hortiva): as bandejas por medida e os recheios somados.
     const med = (o: any): string => { const m = medidasDaSementeira(o); return `${fmt(m.L)} × ${fmt(m.W)} × ${fmt(m.H)} cm`; };
-    grp('sementeira', o => { const m = medidasDaSementeira(o); return `sementeira|${m.L}x${m.W}x${m.H}`; }, o => `Sementeira (bandeja) de ${med(o)}`);
-    const de = (k: string) => r.objs.filter(o => o.type === 'sementeira' && o.recheio === k), litros = (k: string): number => de(k).reduce((s, o) => s + litrosDoRecheio(o), 0);
-    const la = de('la').reduce((s, o) => { const m = medidasDaSementeira(o); return s + m.L * m.W / 1e4 * Math.ceil(m.camada / SEMENTEIRA.manta - 1e-9); }, 0);
+    grp('sementeira', o => { const m = medidasDaSementeira(o); return `${o.forma === 'jardineira' ? 'jardineira' : 'sementeira'}|${m.L}x${m.W}x${m.H}`; }, o => `${o.forma === 'jardineira' ? 'Jardineira (floreira) de plástico' : 'Sementeira (bandeja)'} de ${med(o)}`);
+    const de = (k: string) => r.objs.filter(o => o.type === 'sementeira' && o.recheio === k), divididas = de('partes'), litros = (k: string): number => de(k).reduce((s, o) => s + litrosDoRecheio(o), 0) + (k === 'argila' || k === 'midia' ? divididas.reduce((s, o) => s + litrosDoRecheio(o) / 3, 0) : 0);
+    const la = [...de('la'), ...divididas].reduce((s, o) => { const m = medidasDaSementeira(o); return s + m.L * m.W / 1e4 / (o.recheio === 'partes' ? 3 : 1) * Math.ceil(m.camada / SEMENTEIRA.manta - 1e-9); }, 0);
     add('lafiltro', 'Lã de filtro (manta de 3 cm)', Math.ceil(la), 'm²', `uns ${fmt(la)} m², contando as camadas`);
     add('argila', 'Argila expandida', Math.ceil(litros('argila') / 50), 'saco de 50 L', `uns ${fmt(litros('argila'), 0)} L para o filtro`);
+    add('divisoria', 'Placa rígida de PVC ou plástico de 3 a 5 mm, para as divisórias', 2 * divididas.length, 'un.', divididas.length ? `uns ${fmt(+divididas[0].W, 0)} × ${fmt(+divididas[0].H, 0)} cm cada uma, para cortar no formato` : '');
+    add('tampao', 'Tampão de borracha ou bujão com anel de vedação', divididas.length, 'jogo', 'um para cada furo de drenagem que não for usado');
+    add('siliconeaq', 'Silicone para aquário, acético e sem fungicida', Math.ceil(divididas.length / 4), 'tubo', 'para calafetar as divisórias; em polipropileno ele só veda, não segura');
+    add('midiabio', 'Mídia biológica de cerâmica (anéis)', Math.ceil(litros('midia')), 'L', 'para as bactérias que limpam a água');
     add('pedras', 'Pedras para filtro, lavadas', Math.ceil(litros('pedras') / 10), 'saco de 10 L', `uns ${fmt(litros('pedras'), 0)} L para o filtro`);
   }
   add('pote', 'Vaso pequeno', r.potes, 'un.', 'para o painel');

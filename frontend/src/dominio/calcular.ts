@@ -1,6 +1,7 @@
 import { PLACE } from './constantes';
 import { AQUECEDOR_LIGADO, COMPRESSOR_W, ficaNaAgua } from './aquario';
 import { avisoDeEmenda, avisosDaPeca, avisosDeVao, avisosDoCano } from './avisos';
+import { brutoDaParte } from './bruto';
 import { litrosDoVaso, pack, pumpOf } from './calculos';
 import { avisosDoCircuito } from './circuito';
 import { route } from './canos';
@@ -51,10 +52,12 @@ export function calcular(projeto: Projeto, ids?: string[]): Resultado {
     return cuts;
   };
   const tabs = all.filter(p => p.k === 'tabua' && p.len! > 0), cais = all.filter(p => p.k === 'caibro' && p.len! > 0 && !p.sec);
-  const tb = pack(split(tabs, c.th, 'comprimento da tábua'), c.th, K), cb = pack(split(cais, c.ch, 'comprimento do caibro'), c.ch, K);
+  // Madeira que sai do material bruto da própria peça (Hortiva) tem plano à parte e não entra nas barras do projeto.
+  const comprar = (p: Parte): boolean => !brutoDaParte(ctx, p.o!, p);
+  const tb = pack(split(tabs.filter(comprar), c.th, 'comprimento da tábua'), c.th, K), cb = pack(split(cais.filter(comprar), c.ch, 'comprimento do caibro'), c.ch, K);
   // Estacas de seção própria (andares do canteiro, Hortiva): um plano de corte por seção, em barras do comprimento do caibro.
   const secoes = new Map<string, { a: number; b: number; partes: Parte[] }>();
-  all.filter(p => p.k === 'caibro' && p.len! > 0 && p.sec).forEach(p => {
+  all.filter(p => p.k === 'caibro' && p.len! > 0 && p.sec && comprar(p)).forEach(p => {
     const [a, b] = p.sec!, k = `${a}x${b}`;
     if (!secoes.has(k)) secoes.set(k, { a, b, partes: [] });
     secoes.get(k)!.partes.push(p);

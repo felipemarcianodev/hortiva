@@ -9,6 +9,7 @@
           </div>
           <button type="button" class="fechar" aria-label="Fechar o passo a passo" (click)="fechar()">✕</button>
         </header>
+        @if (aceitaBruto()) { <app-montar-a-partir [peca]="o" [projeto]="projeto()" /> }
         <nav class="guia-passos" aria-label="Passos">
           @for (s of passos(); track s.id; let i = $index) {
             <button type="button" [class.feito]="i < feitos()" [attr.aria-current]="i === indice() ? 'step' : null" [attr.aria-label]="'Passo ' + (i + 1) + ': ' + s.titulo + (i < feitos() ? ', feito' : '')" (click)="ir(i)">{{ i < feitos() ? '✓' : i + 1 }}</button>

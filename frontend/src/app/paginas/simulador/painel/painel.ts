@@ -1,3 +1,4 @@
+import { PreferenciasService } from '../../../nucleo/servicos/preferencias.service';
 import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, effect, inject, signal } from '@angular/core';
 import { STATUS, TYPES, type Aviso } from '../../../../dominio';
 import { ListaMontagemComponent } from '../montagem/lista-montagem';
@@ -24,6 +25,7 @@ const semAcento = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '
 })
 export class PainelComponent {
   protected readonly store = inject(ProjetoStore);
+  private readonly preferencias = inject(PreferenciasService);
   protected readonly texto = signal('');
   private readonly el = inject(ElementRef<HTMLElement>);
   /** No modo de escolha, as peças que podem ser a ponta do cano também ficam marcadas na lista. */
@@ -58,10 +60,11 @@ export class PainelComponent {
       { t: 'furado', rotulo: 'Cano com furos' }, { t: 'timer', rotulo: 'Timer' },
       { id: 'kit', rotulo: 'Sistema de recirculação (Embrapa)', faz: () => this.store.kit() },
       { id: 'kitFiltroV', rotulo: 'Filtro de sementeiras em pilha', faz: () => this.store.kitDeFiltro('vertical') },
-      { id: 'kitFiltroH', rotulo: 'Filtro de sementeiras lado a lado', faz: () => this.store.kitDeFiltro('horizontal') } ] },
+      { id: 'kitFiltroH', rotulo: 'Filtro de sementeiras lado a lado', faz: () => this.store.kitDeFiltro('horizontal') },
+      { id: 'kitFiltroJ', rotulo: 'Filtro de jardineira em 3 partes', faz: () => this.store.kitDeFiltro('jardineira') } ] },
     { titulo: 'Dentro do aquário', botoes: [
       { t: 'areia', rotulo: 'Areia do fundo' }, { t: 'plantagua', rotulo: 'Planta aquática' }, { t: 'tronco', rotulo: 'Tronco' }, { t: 'toca', rotulo: 'Toca (esconderijo)' },
-      { t: 'aquecedor', rotulo: 'Aquecedor com termostato' }, { t: 'esponja', rotulo: 'Filtro de esponja' } ] },
+      { t: 'aquecedor', rotulo: 'Aquecedor com termostato' }, { t: 'esponja', rotulo: 'Filtro de esponja' }, { t: 'sifao', rotulo: 'Sifão de limpeza' } ] },
     { titulo: 'Luz, janela e isolamento', botoes: [
       { t: 'luz', rotulo: 'Luz' }, { t: 'isopor', rotulo: 'Placa de isopor' }, { t: 'suspenso', rotulo: 'Vaso suspenso' }, { t: 'janela', rotulo: 'Janela' },
       { id: 'isoAll', rotulo: 'Isopor nas 3 paredes', faz: () => this.store.isoporEmTudo() } ] },
@@ -69,7 +72,7 @@ export class PainelComponent {
 
   /** Busca nos botões de adicionar, sem diferenciar acentos. */
   protected readonly busca = signal('');
-  private readonly abertos = signal<ReadonlySet<string>>(new Set(['Madeira']));
+  private readonly abertos = signal<ReadonlySet<string>>(new Set(this.preferencias.tela().grupos));
 
   /** Com busca, só os botões que combinam, com o grupo aberto; sem busca, cada grupo como a pessoa deixou. */
   protected readonly gruposVisiveis = computed(() => {
@@ -84,6 +87,7 @@ export class PainelComponent {
     const abertos = new Set(this.abertos());
     if ((ev.target as HTMLDetailsElement).open) abertos.add(titulo); else abertos.delete(titulo);
     this.abertos.set(abertos);
+    this.preferencias.lembrar({ grupos: [...abertos] });
   }
 
   /** Celular e tablet em pé: o painel é uma gaveta embaixo do 3D. Em tela larga, ele fica sempre aberto (CSS). */

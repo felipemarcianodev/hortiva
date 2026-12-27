@@ -1,3 +1,4 @@
+import { PreferenciasService } from '../../nucleo/servicos/preferencias.service';
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, afterRenderEffect, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CabecalhoAbasComponent } from '../../layout/cabecalho-abas/cabecalho-abas';
@@ -20,7 +21,9 @@ export class Projetos {
 
   protected readonly busca = signal('');
   /** Situação escolhida no filtro; 0 mostra todas. */
-  protected readonly situacao = signal(0);
+  private readonly preferencias = inject(PreferenciasService);
+  protected readonly situacao = signal(this.preferencias.tela().situacao);
+  protected filtrar(situacao: number): void { this.situacao.set(situacao); this.preferencias.lembrar({ situacao }); }
   protected readonly situacoes = SITUACOES;
   /** Formulário aberto: projeto com montagem ou só a ideia. */
   protected readonly criando = signal<'projeto' | 'ideia' | null>(null);

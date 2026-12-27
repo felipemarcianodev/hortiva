@@ -5,7 +5,7 @@ import { AnimacaoDaAgua } from './animacao';
 import { iniciarArrastePeca, moverPeca, patchDoArraste, type Raio } from './arraste';
 import { adicionarDescricao } from './construtor';
 import { agruparPartes, descreverPeca, transformacaoDoGrupo } from './descricao';
-import { balanco, bolhas, cardumes, deriva, posicaoDaBolha } from './descricao-animacao';
+import { balanco, bolhas, cardumes, correntesDoSifao, deriva, posicaoDaBolha } from './descricao-animacao';
 import { folhasDaLemna, folhasDaPlanta } from './descricao-aquario';
 import { Materiais } from './materiais';
 
@@ -32,7 +32,7 @@ describe('desenho das peças de dentro da água', () => {
     expect(folhasDaLemna(300, 200, 1).length).toBe(1500);
   });
 
-  it.each([...Object.keys(TOCAS).map(tipo => ['toca', { tipo }]), ['tronco', {}], ['aquecedor', {}], ['esponja', {}], ['areia', {}]] as any[])('%s %j tem malhas da própria peça', (t, x) => {
+  it.each([...Object.keys(TOCAS).map(tipo => ['toca', { tipo }]), ['tronco', {}], ['aquecedor', {}], ['esponja', {}], ['sifao', {}], ['areia', {}]] as any[])('%s %j tem malhas da própria peça', (t, x) => {
     const r = montar(peca('a', t, { em: 'q', ...x })), ms = descreverPeca(r.projeto, r.projeto.objs[1], agruparPartes(r).get('a')!, { selId: null, soEmCotacao: false }).malhas;
     expect(ms.length).toBeGreaterThan(0);
     expect(ms.every(m => m.id === 'a')).toBe(true);
@@ -53,6 +53,19 @@ describe('animação de dentro da água', () => {
       expect(pos[1]).toBeGreaterThanOrEqual(b.base[1] - 0.01);
       expect(pos[1]).toBeLessThanOrEqual(v.fundo + v.agua + 0.01);
     }
+  });
+
+  it('no sifão, a água e a sujeira vão do fundo do tanque até o balde', () => {
+    const p = montar(peca('a', 'sifao', { em: 'q' })).projeto, { agua, sujeira } = correntesDoSifao(p), [v] = aguasDe(p, p.objs[0]);
+    expect([agua.length, sujeira.length]).toEqual([1, 6]);
+    for (const c of [...agua, ...sujeira]) {
+      expect(c.pts[0][1]).toBeGreaterThan(v.fundo);
+      expect(c.pts[0][1]).toBeLessThan(v.fundo + 4);
+      expect(c.pts.at(-1)![1]).toBeLessThan(28);
+    }
+    const an = new AnimacaoDaAgua(); an.montar(p); an.passo(1);
+    expect(an.ativa).toBe(true);
+    an.destruir();
   });
 
   it('o pé da planta fica parado, a ponta balança pouco e a lemna deriva pouco', () => {

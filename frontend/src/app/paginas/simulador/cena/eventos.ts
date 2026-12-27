@@ -12,6 +12,9 @@ export interface OpcoesDaCena {
   selecao?: PreferenciasDeSelecao;
 }
 
+/** Lugar da câmera e ponto para onde ela olha, em cm do cômodo. */
+export interface VistaDaCamera { pos: [number, number, number]; alvo: [number, number, number] }
+
 /** Modo de escolha (startPick do protótipo): a cena aceita só as peças elegíveis. */
 export interface ModoEscolha {
   pecaId: string;
@@ -32,4 +35,6 @@ export type EventoCena =
   | { tipo: 'alterar'; pecaId: string; patch: Record<string, unknown>; /** Peça em que a arrastada foi empilhada ('' = chão). */ sobre?: string }
   | { tipo: 'menuPeca'; pecaId: string; clienteX: number; clienteY: number }
   | { tipo: 'menuSuperficie'; superficie: Superficie; clienteX: number; clienteY: number; vista?: 'conf' | 'confteto' }
-  | { tipo: 'escolhida'; pecaId: string };
+  | { tipo: 'escolhida'; pecaId: string }
+  /** A câmera parou num lugar novo. */
+  | { tipo: 'vista'; vista: VistaDaCamera };

@@ -2,11 +2,11 @@
  * Descrição pura (sem three.js) das peças de dentro da água: areia, plantas, tronco, toca, aquecedor e esponja.
  * As coordenadas são do grupo da peça: origem no centro dela, no ponto mais baixo.
  */
-import { cobertura, especieDe, medidasNaAgua, mudasDe, AREIAS } from '../../../../dominio';
+import { BALDE, box, cobertura, sifaoDe, especieDe, medidasNaAgua, mudasDe, AREIAS } from '../../../../dominio';
 import type { Contexto, Parte, Peca } from '../../../../dominio';
 import type { MalhaDesc, Vet } from './descricao';
 
-export const PARTES_NA_AGUA = ['areia', 'lemna', 'plantagua', 'tronco', 'toca', 'aquecedor', 'esponja'];
+export const PARTES_NA_AGUA = ['areia', 'lemna', 'plantagua', 'tronco', 'toca', 'aquecedor', 'esponja', 'sifao'];
 const MAX_FOLHAS = 1500;
 
 /** Uma folha em fita: nasce em `base`, sobe inclinada (`inc`, em radianos da vertical) para o lado `giro` e curva `curva` até a ponta. */
@@ -106,6 +106,19 @@ export function malhasNaAgua(ctx: Contexto, o: Peca, p: Parte): MalhaDesc[] {
       cil(1.3, 1.3, c * 0.8, em(c * 0.4), '#dff1f7', rot, 0.35);
       cil(1.5, 1.5, c * 0.2, em(c * 0.9), '#22262a', rot);
       m.push({ id, geo: { t: 'esfera', r: 0.5, ws: 10, hs: 8 }, mat: { cor: '#ff5a36', em: 0xc92a0c }, pos: deitado ? [em(c * 0.88)[0], 3, 0] : [0, c * 0.88, 1.5], mov: 'pisca' });
+      break;
+    }
+    case 'sifao': {
+      // Tubo largo e mangueira transparentes, para a água suja aparecer lá dentro, e o balde no chão.
+      const s = sifaoDe(ctx, o), B = box(ctx, o);
+      cil(2.4, 2.4, H, [0, H / 2, 0], '#bfe6f5', undefined, 0.35);
+      cil(1.2, 2.5, 1.6, [0, H + 0.6, 0], '#2f7fd0');
+      if (!s) break;
+      const aqui = (q: number[]): Vet => [q[0] - B.cx, q[1] - o.y, q[2] - B.cz], y = -o.y;
+      m.push({ id, geo: { t: 'tubo', pts: s.pts.map(aqui), raio: 0.9 }, mat: { cor: '#5fb7dc', op: 0.45 }, pos: [0, 0, 0] });
+      const [bx, , bz] = aqui([s.balde.x, 0, s.balde.z]);
+      m.push({ id, geo: { t: 'cilindro', rs: BALDE.d / 2, ri: BALDE.d * 0.4, h: BALDE.h, seg: 24, aberto: true }, mat: { cor: '#e0a13a', op: 0.6 }, pos: [bx, y + BALDE.h / 2, bz] });
+      cil(BALDE.d * 0.43, BALDE.d * 0.4, BALDE.h * 0.4, [bx, y + BALDE.h * 0.2 + 0.3, bz], '#8d8a5a', undefined, 0.75);
       break;
     }
     case 'esponja':

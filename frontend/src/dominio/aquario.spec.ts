@@ -103,7 +103,7 @@ describe('peças de dentro da água', () => {
     expect(JSON.stringify(subconjuntoDaCotacao(S))).toContain('esponja');
   });
 
-  it.each([...Object.keys(ESPECIES).map(e => ['plantagua', { especie: e }]), ...Object.keys(TOCAS).map(t => ['toca', { tipo: t }]), ['tronco', {}], ['areia', {}], ['aquecedor', {}], ['esponja', {}]] as Array<[TipoPeca, object]>)('%s %j tem passo de montagem e menu', (t, x) => {
+  it.each([...Object.keys(ESPECIES).map(e => ['plantagua', { especie: e }]), ...Object.keys(TOCAS).map(t => ['toca', { tipo: t }]), ['tronco', {}], ['areia', {}], ['aquecedor', {}], ['esponja', {}], ['sifao', {}]] as Array<[TipoPeca, object]>)('%s %j tem passo de montagem e menu', (t, x) => {
     const p = tq({}, peca('a', t, { em: 'q', ...x })), [s] = passosDaMontagem(p, de(p, 'a'));
     expect(s.fazer.length).toBeGreaterThan(2);
     expect(s.vista!.novas).toHaveLength(1);

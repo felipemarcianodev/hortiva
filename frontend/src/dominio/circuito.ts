@@ -4,10 +4,10 @@
  * altura, e o que chega numa peça se divide igualmente entre as saídas que descem.
  */
 import { CONT } from './constantes';
-import { pumpOf, vazaoNaAltura } from './calculos';
+import { pumpOf, vazaoDaBomba } from './calculos';
 import { route } from './canos';
-import { box, porId } from './geometria';
-import { capacidadeDeVazao, medidasDaSementeira, pingaEm } from './sementeira';
+import { box, porId, rodH } from './geometria';
+import { capacidadeDeVazao, medidasDaSementeira, peDaSementeira, pingaEm } from './sementeira';
 import { fmt } from './util';
 import type { Aviso, Contexto, Peca, Ponto } from './tipos';
 
@@ -49,7 +49,7 @@ export function circuitoDaAgua(ctx: Contexto): Circuito {
     }
     const alvo = pingaEm(ctx, o);
     if (alvo) {
-      const B = box(ctx, o), A = box(ctx, alvo), fundo = alvo.type === 'sementeira' ? A.y0 + medidasDaSementeira(alvo).camada : A.y0 + (A.y1 - A.y0) * 0.8;
+      const B = box(ctx, o), A = box(ctx, alvo), fundo = alvo.type === 'sementeira' ? A.y0 + rodH(alvo) + peDaSementeira(alvo) + medidasDaSementeira(alvo).camada : A.y0 + (A.y1 - A.y0) * 0.8;
       ligacoes.push({ trecho: { tipo: 'pingo', pecaId: o.id, de: o.id, para: alvo.id, pts: [[B.cx, B.y0, B.cz], [B.cx, Math.min(fundo, B.y0), B.cz]], vazao: 0 }, altura: 0, sobe: false });
     }
   }
@@ -65,7 +65,7 @@ export function circuitoDaAgua(ctx: Contexto): Circuito {
   // Canos que sobem: cada bomba divide a vazão entre os canos dela e perde com a altura de cada um.
   const bombeadas = ligadas.filter(l => l.sobe);
   for (const l of bombeadas) {
-    const irmas = bombeadas.filter(x => x.bomba === l.bomba).length, q = vazaoNaAltura(l.bomba!.vz, l.altura) / irmas;
+    const irmas = bombeadas.filter(x => x.bomba === l.bomba).length, q = vazaoDaBomba(l.bomba!, l.altura) / irmas;
     const adiante = alcance(l.trecho.para).add(l.trecho.para);
     if (q <= 0) l.trecho.motivo = 'bomba-fraca';
     else if (!adiante.has(l.trecho.de) && [...adiante].some(id => enche(porId(ctx, id)) && !saidas(id).length)) l.trecho.motivo = 'aberto';
@@ -117,7 +117,7 @@ export function avisosDoCircuito(ctx: Contexto): Aviso[] {
   c.trechos.filter(t => t.motivo === 'aberto' && (nova(t.de) || nova(t.para))).forEach(t => w.push({ pecaId: t.pecaId, nivel: 'aviso', texto: textoDoMotivo(ctx, t) }));
   ctx.objs.filter(o => o.type === 'sementeira').forEach(o => {
     const q = c.chega[o.id] ?? 0, cap = capacidadeDeVazao(o);
-    if (q > cap) w.push({ pecaId: o.id, nivel: 'aviso', texto: `${o.name} recebe uns ${fmt(q, 0)} L/h e o recheio deixa passar uns ${fmt(cap, 0)} L/h, então pode transbordar. Use uma bandeja maior ou uma bomba menor.` });
+    if (q > cap) w.push({ pecaId: o.id, nivel: 'aviso', texto: `${o.name} recebe uns ${fmt(q, 0)} L/h e o recheio deixa passar uns ${fmt(cap, 0)} L/h, então pode transbordar. Feche um pouco o registro da bomba ou use uma bandeja maior.` });
   });
   return w;
 }

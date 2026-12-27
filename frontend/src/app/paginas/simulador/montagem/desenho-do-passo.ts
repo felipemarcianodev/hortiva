@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { medidasDoTanque, type CorteDoTanque, type PassoDaMontagem, type Peca } from '../../../../dominio';
+import { fmt, MATERIAIS_BRUTOS, medidasDoTanque, type CorteDoTanque, type PlanoDoBruto, type PassoDaMontagem, type Peca } from '../../../../dominio';
 import { desenharIso } from './isometrica';
 
 interface Retangulo { x: number; y: number; w: number; h: number; c: string }
@@ -44,11 +44,41 @@ export function desenharCorte(o: Peca, c: CorteDoTanque): { rets: Retangulo[]; t
   return { rets, tela, rotulos };
 }
 
+/** Tábuas e placas em escala, com a letra e o comprimento de cada pedaço. */
+export function desenharPlano(p: PlanoDoBruto) {
+  const maior = Math.max(...p.grupos.flatMap(g => g.placas.map(x => x.L))), placas: { titulo: string; comprar: boolean; y: number; w: number; h: number; pedacos: { x: number; y: number; w: number; h: number; t: string }[] }[] = [];
+  let y = 0;
+  for (const g of p.grupos) {
+    // Placa curta cresce até metade da largura, para as letras caberem.
+    const e = 600 / Math.max(maior / 2, ...g.placas.map(x => x.L)), un = MATERIAIS_BRUTOS[g.material.t].un;
+    g.placas.forEach((b, i) => {
+      y += 36;
+      const h = Math.max(30, b.W * e), ey = h / b.W;
+      placas.push({ titulo: `${un} ${i + 1}: ${fmt(b.L)} × ${fmt(b.W)} cm${b.comprar ? ', para comprar' : ', você já tem'}`, comprar: b.comprar, y, w: b.L * e, h,
+        pedacos: b.pedacos.map(q => ({ x: q.x * e, y: y + q.y * ey, w: q.len * e, h: q.wid * ey, t: q.len * e < 26 || q.wid * ey < 24 ? '' : q.len * e < 74 ? q.sigla : `${q.sigla} ${fmt(q.len)}` })) });
+      y += h + 6;
+    });
+  }
+  return { placas, alto: Math.ceil(y + 4), legenda: p.legenda };
+}
+
 @Component({
   selector: 'app-desenho-do-passo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (iso(); as d) {
+    @if (plano(); as d) {
+      <svg class="plano" [attr.viewBox]="'0 0 600 ' + d.alto" role="img" aria-label="Desenho dos cortes em cada tábua ou placa">
+        @for (p of d.placas; track $index) {
+          <text x="0" [attr.y]="p.y - 8">{{ p.titulo }}</text>
+          <rect x="0" [attr.y]="p.y" [attr.width]="p.w" [attr.height]="p.h" class="c-bruto" [class.comprar]="p.comprar" />
+          @for (q of p.pedacos; track $index) {
+            <rect [attr.x]="q.x" [attr.y]="q.y" [attr.width]="q.w" [attr.height]="q.h" class="c-pedaco" />
+            <text [attr.x]="q.x + q.w / 2" [attr.y]="q.y + q.h / 2 + 8" text-anchor="middle" class="t-pedaco">{{ q.t }}</text>
+          }
+        }
+      </svg>
+      <ul class="letras">@for (l of d.legenda; track l.sigla) { <li><strong>{{ l.sigla }}</strong> {{ l.nome }}</li> }</ul>
+    } @else if (iso(); as d) {
       @if (d.faces.length) {
         <svg [attr.viewBox]="d.caixa" role="img" [attr.aria-label]="'Desenho do passo: ' + passo().titulo">
           @for (f of d.faces; track $index) {
@@ -72,6 +102,7 @@ export function desenharCorte(o: Peca, c: CorteDoTanque): { rets: Retangulo[]; t
 export class DesenhoDoPassoComponent {
   readonly passo = input.required<PassoDaMontagem>();
   readonly peca = input.required<Peca>();
+  protected readonly plano = computed(() => { const p = this.passo().cortes; return p ? desenharPlano(p) : null; });
   protected readonly iso = computed(() => { const v = this.passo().vista; return v ? desenharIso(v.antes, v.novas) : null; });
   protected readonly temNovas = computed(() => !!this.passo().vista?.novas.length && !!this.passo().vista?.antes.length);
   protected readonly corte = computed(() => { const c = this.passo().corte; return c ? desenharCorte(this.peca(), c) : null; });

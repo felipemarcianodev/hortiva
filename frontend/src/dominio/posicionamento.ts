@@ -68,7 +68,7 @@ export function place(ctx: Contexto, o: Peca): void {
     }
     const em = (c: number, m: number, t: number, p: any): number => t >= 2 * m ? c - t / 2 : c - m + (2 * m - t) * Math.min(100, Math.max(0, +p || 0)) / 100;
     o.x = em(v.cx, v.mx, w, o.px); o.z = em(v.cz, v.mz, d, o.pz);
-    o.y = v.fundo + areiaDe(ctx, o.em) + (o.type === 'aquecedor' ? 1.5 : 0);
+    o.y = v.fundo + areiaDe(ctx, o.em) + (o.type === 'aquecedor' || o.type === 'sifao' ? 1.5 : 0);
     return;
   }
   if (o.type === 'luz') {

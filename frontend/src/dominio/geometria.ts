@@ -12,8 +12,11 @@ export const porId = (ctx: Contexto, id: any): Peca | undefined => ctx.objs.find
 export const flat = (o: Peca): boolean => o.parede === 'teto' || o.parede === 'chao';
 /** Jardim vertical preso na parede (todo jardim que não é torre de PET). */
 export const jw = (o: Peca): boolean => o.type === 'jardim' && o.tipo !== 'pet';
-/** Altura que os rodízios ou os pés acrescentam. */
-export const rodH = (o: Peca): number => temPes(o) ? alturaDosPes(o) : (ROT.includes(o.type) && !jw(o) && RODS[o.rod] ? RODS[o.rod].h : 0);
+/** Ripas de madeira embaixo da jardineira, deitadas na borda do tanque: largura e espessura. */
+export const RIPA = { l: 5, h: 2.5 };
+export const temRipas = (o: Peca): boolean => o.type === 'sementeira' && !!o.ripas;
+/** Altura que os rodízios, os pés ou as ripas acrescentam. */
+export const rodH = (o: Peca): number => temPes(o) ? alturaDosPes(o) : (ROT.includes(o.type) && !jw(o) && RODS[o.rod] ? RODS[o.rod].h : temRipas(o) ? RIPA.h : 0);
 
 export function furInfo(ctx: Contexto, o: Peca): { L: number; auto?: number; ax: string; dm: number } {
   const pp = porId(ctx, o.cano), bb = pp && porId(ctx, pp.para);
@@ -193,6 +196,7 @@ export function placeOn(ctx: Contexto, o: Peca): void {
   o.y = s.y + L[i].y;
 }
 
+
 /** O que a peça recebe: as regras de encaixe, mais o que os andares de bancada do canteiro aguentam (Hortiva). */
 export function oQueRecebe(ctx: Contexto, o: Peca): string[] {
   const base = ALLOW[o.type]?.recebe ?? [];
@@ -271,6 +275,7 @@ export function medidasNaAgua(ctx: Contexto, o: Peca): MedidasNaAgua {
     const c = comprimentoDoAquecedor(o), deitado = c + 3 > livre;
     return deitado ? m(c, 3, 3, true) : m(3, 3, c);
   }
+  if (o.type === 'sifao') return m(5, 5, Math.max(8, Math.min(28, livre - 2)));
   if (o.type === 'esponja') return m(10, 10, Math.max(8, Math.min(24, livre - 1)));
   const L = Math.max(5, +o.L || (o.type === 'tronco' ? 25 : 15)), t = tocaDe(o);
   return o.type === 'tronco' ? m(L, Math.max(6, L * 0.4), L * 0.5) : m(L, L * t.w, L * t.h);

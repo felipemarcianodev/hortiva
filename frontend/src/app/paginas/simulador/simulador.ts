@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostListener, computed, inject, viewChild } from '@angular/core';
-import { circuitoDaAgua, ficaNaAgua, resumoDoCircuito } from '../../../dominio';
+import { circuitoDaAgua, resumoDoCircuito } from '../../../dominio';
 import { CenaComponent } from './cena/cena';
 import { ProjetoStore } from '../../nucleo/servicos/projeto.store';
 import { BarraEscolhaComponent } from './painel/barra-escolha';
@@ -27,8 +27,8 @@ export class Simulador {
     if (!this.store.opcoes().animar) return '';
     const p = this.store.normalizado();
     const c = circuitoDaAgua(p);
-    // Aquário montado, sem canos: as plantas e os peixes já se mexem, e a faixa só taparia a vista.
-    if (!c.trechos.length && p.objs.some(ficaNaAgua)) return '';
+    // Sem cano, não há circuito: a faixa só taparia a vista.
+    if (!p.objs.some(o => o.type === 'cano')) return '';
     return resumoDoCircuito(p, c);
   });
 

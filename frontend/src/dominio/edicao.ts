@@ -8,6 +8,8 @@
  * As funções assumem um projeto com as posições já resolvidas (o `resultado().projeto` do `calcular`),
  * que é o estado em que o protótipo guarda `S` depois de cada `compute()`.
  */
+import type { MaterialBruto } from './materiais-brutos';
+import { passosDaMontagem } from './montagem';
 import { adicionarPeca as adicionarPecaNoProjeto, isoCut, isoTile, wallObs } from './isopor';
 import { CONT, ETAPAS_DE_STATUS, FIELDS, MAX_ANDARES, PLACE, PUMPS, ROT, STATUS, TAMB, TYPES, AQ, CXD } from './constantes';
 import { pecasDaCotacao } from './cotacao';
@@ -131,7 +133,7 @@ export function adicionarPeloBotao(projeto: Projeto, botao: string, selecionadaI
     if (t === 'areia' && S.objs.some(o => o.type === 'areia' && o.em === h.id)) return { projeto, aviso: `${h.name} já tem areia. Mude a altura dela no editor.` };
     x['em'] = h.id;
     if (t === 'aquecedor') x['W'] = potenciaSugerida(vol(h));
-    if (['plantagua', 'tronco', 'toca'].includes(t)) [x['px'], x['pz']] = lugarLivre(S, h.id);
+    if (['plantagua', 'tronco', 'toca', 'sifao'].includes(t)) [x['px'], x['pz']] = lugarLivre(S, h.id);
   }
   if (t === 'chuveiro' || t === 'timer') {
     const ps = S.objs.filter(o => o.type === 'cano' && route(S, o));
@@ -243,6 +245,8 @@ export function acaoDoEditor(projeto: Projeto, pecaId: string, m: string, passo 
   }
   if (m === 'dup') {
     const n: any = { ...structuredClone(o), id: 'o' + (++S.seq), name: o.name + ' (cópia)' };
+    // O material que a pessoa tem é um só: não se repete na cópia.
+    delete n.bruto;
     if (PLACE.includes(n.type) || n.type === 'luz') n.x += 10;
     if (ficaNaAgua(n)) n.px = (+n.px || 0) + (+n.px > 70 ? -20 : 20);
     S.objs.push(n);
@@ -432,6 +436,15 @@ export function aplicarPatch(projeto: Projeto, pecaId: string, patch: Record<str
   return S;
 }
 
+/** Troca a lista de material bruto da peça. As etapas mudam, então o andamento segue a última etapa que já estava feita. */
+export function mudarBruto(projeto: Projeto, pecaId: string, lista: MaterialBruto[]): Projeto {
+  if (!achar(projeto, pecaId)) return projeto;
+  const S = clonar(projeto), o = achar(S, pecaId), ids = (): string[] => passosDaMontagem(S, o).map(p => p.id), feitas = ids().slice(0, Math.max(0, Math.round(+o.mont || 0)));
+  if (lista.length) o.bruto = structuredClone(lista); else delete o.bruto;
+  if (feitas.length) { const novas = ids(); o.mont = novas.reduce((m, id, i) => feitas.includes(id) ? i + 1 : m, 0); }
+  return S;
+}
+
 /** Status escolhido na lista da aba de status (valor vem do select, como texto). */
 export function alterarStatus(projeto: Projeto, pecaId: string, status: string | number): Projeto {
   const S = clonar(projeto), o = achar(S, pecaId);
@@ -493,7 +506,7 @@ export function kitDeAquaponia(projeto: Projeto, selecionadaId?: string | null):
   return S;
 }
 
-/** Botões que montam o filtro de sementeiras, em pilha ou lado a lado, ligado ao tanque selecionado, ao primeiro que existir ou a um novo (Hortiva). */
+/** Botões que montam o filtro de sementeiras, em pilha, lado a lado ou numa jardineira em 3 partes, ligado ao tanque selecionado, ao primeiro que existir ou a um novo (Hortiva). */
 export function kitDeFiltro(projeto: Projeto, arranjo: ArranjoDoFiltro, selecionadaId?: string | null): Projeto {
   const S = clonar(projeto);
   aplicarSel(S, selecionadaId);
@@ -525,7 +538,7 @@ const PUTL: Record<string, string> = {
   luz: 'Luz em cima', arco: 'Arco para trepadeira', bomba: 'Bomba dentro', chuveiro: 'Chuveiro na chegada',
   furado: 'Cano com furos na chegada', timer: 'Timer', caixa: 'Canteiro em cima', aquario: 'Aquário em cima',
   tambor: 'Tambor em cima', caixad: 'Caixa d\'água em cima', vaso: 'Vaso em cima', tanque: 'Tanque de cimento em cima', sementeira: 'Sementeira em cima',
-  areia: 'Areia no fundo', plantagua: 'Planta aquática', tronco: 'Tronco', toca: 'Toca (esconderijo)', aquecedor: 'Aquecedor com termostato', esponja: 'Filtro de esponja',
+  areia: 'Areia no fundo', plantagua: 'Planta aquática', tronco: 'Tronco', toca: 'Toca (esconderijo)', aquecedor: 'Aquecedor com termostato', esponja: 'Filtro de esponja', sifao: 'Sifão de limpeza',
   caixote: 'Caixote em cima', palete: 'Palete em cima', tampo: 'Tampo em cima', bancada: 'Bancada em cima',
 };
 const NOME_DA_PAREDE: Record<string, string> = { fundo: 'Parede do fundo', esq: 'Parede da esquerda', dir: 'Parede da direita' };
@@ -603,6 +616,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
       if (!an.n) { chk('cantos', 'Sarrafos nos cantos'); chk('tampa', 'Tampa'); }
       nums('nband', 'Andares de bancada', 0, MAX_ANDARES);
       if (an.n) { sel('vao', 'Vão entre os andares', [25, 30, 35, 40, 50, 60, 80].map(v => [v, v + ' cm'])); chk('meio', 'Reforço no meio'); chk('furo', 'Furo de drenagem'); chk('trava', 'Travamento em X'); }
+      if (an.n || !o.tampa) { fsel('horta'); fsel('fruta'); }
       main.push(['Transformar em vaso', 'm:vaso']);
       break;
     }
@@ -635,6 +649,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     case 'tronco': sel('L', 'Comprimento', [15, 20, 25, 30, 40, 50].map(v => [v, v + ' cm'])); fsel('giro'); break;
     case 'toca': sel('tipo', 'Tipo', Object.entries(TOCAS).map(([k, v]) => [k, v.nome])); sel('L', 'Comprimento', [10, 12, 15, 20, 25].map(v => [v, v + ' cm'])); fsel('giro'); break;
     case 'aquecedor': sel('W', 'Potência', AQUECEDORES.map(([w]) => [w, w + ' W'])); sel('temp', 'Liga abaixo de', [22, 23, 24, 25, 26].map(v => [v, v + ' °C'])); break;
+    case 'sifao': fsel('lado'); break;
     case 'janela': fsel('tipo'); fsel('grade'); fsel('parede'); break;
     case 'suspenso':
       fsel('fix'); fsel('D');

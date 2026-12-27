@@ -25,7 +25,7 @@ import {
 import type { VisualArraste } from './descricao';
 import { adicionarContorno, adicionarDescricao, adicionarGuias, limpar } from './construtor';
 import { corEmNumero, ESPESSURAS, ESTADOS, SELECAO_PADRAO, VEU } from './estados';
-import type { ModoEscolha, OpcoesDaCena } from './eventos';
+import type { ModoEscolha, OpcoesDaCena, VistaDaCamera } from './eventos';
 import { descreverGuias } from './guias';
 import { AnimacaoDaAgua } from './animacao';
 import { Materiais } from './materiais';
@@ -75,11 +75,13 @@ export class Palco {
   private passagemId: string | null = null;
   private passagem: BoxHelper | null = null;
   private piscando: ReturnType<typeof setTimeout> | null = null;
+  private vistaVista = '';
+  private parando: ReturnType<typeof setTimeout> | null = null;
   private voo: { de: Vector3; para: Vector3; inicio: number } | null = null;
   /** Raio mínimo das alças do cano na tela, em pixels (maior com o dedo). */
   private readonly alcaPx = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 18 : 12;
 
-  constructor(private readonly host: HTMLElement, private readonly fora: <T>(fn: () => T) => T) {
+  constructor(private readonly host: HTMLElement, private readonly fora: <T>(fn: () => T) => T, private readonly aoParar: (v: VistaDaCamera) => void = () => undefined) {
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -186,12 +188,36 @@ export class Palco {
     const voando = this.passoDoVoo();
     const mudou = this.controles.update();
     this.ajustarAlcas();
+    this.anotarVista();
     const animando = this.animacao.ativa;
     if (animando) this.animacao.passo(performance.now() / 1000);
     this.renderer.render(this.cena, this.camera);
     // Com a aba oculta o navegador não entrega quadros, então a animação pausa sozinha.
     if (mudou || voando || animando || this.tarefas.length) this.pedir();
   };
+
+  private vistaAtual(): VistaDaCamera {
+    const mm = (v: Vector3): [number, number, number] => [v.x, v.y, v.z].map(n => Math.round(n * 1e4) / 1e4) as [number, number, number];
+    return { pos: mm(this.camera.position), alvo: mm(this.controles.target) };
+  }
+
+  /** Avisa quando a câmera para num lugar novo, para a tela abrir igual da próxima vez. */
+  private anotarVista(): void {
+    const v = this.vistaAtual(), chave = JSON.stringify(v);
+    if (chave === this.vistaVista) return;
+    this.vistaVista = chave;
+    if (this.parando) clearTimeout(this.parando);
+    this.parando = setTimeout(() => { this.parando = null; this.aoParar(v); }, 250);
+  }
+
+  /** Põe a câmera num lugar guardado. */
+  irPara(v: VistaDaCamera): void {
+    this.voo = null;
+    this.controles.target.set(...v.alvo);
+    this.camera.position.set(...v.pos);
+    this.controles.update();
+    this.pedir();
+  }
 
   /** Câmera numa das vistas do protótipo (`view`). */
   vista(v: NomeDaVista): void {
@@ -452,6 +478,7 @@ export class Palco {
     this.morto = true;
     if (this.raf) cancelAnimationFrame(this.raf);
     if (this.piscando) clearTimeout(this.piscando);
+    if (this.parando) clearTimeout(this.parando);
     this.observador.disconnect();
     this.controles.dispose();
     limpar(this.grp);

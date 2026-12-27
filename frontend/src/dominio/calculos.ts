@@ -29,6 +29,12 @@ export function vazaoNaAltura(v: any, metros: number): number {
   return Math.max(0, p[0] * (1 - Math.max(0, metros) / p[1]));
 }
 
+/** Vazão da bomba na altura, já com o registro fechado em parte (`reg`, em %; vazio = todo aberto). */
+export function vazaoDaBomba(b: Peca, metros: number): number {
+  const r = b.reg === '' || b.reg == null || !isFinite(+b.reg) ? 100 : Math.min(100, Math.max(0, +b.reg));
+  return vazaoNaAltura(b.vz, metros) * r / 100;
+}
+
 /** Litros de terra de um vaso (85% do volume, como no canteiro). */
 export function litrosDoVaso(o: Peca): number {
   if (o.formato === 'pet') return VASO_PET.litros;

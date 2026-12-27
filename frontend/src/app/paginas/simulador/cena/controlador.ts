@@ -5,14 +5,14 @@
  */
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
 import type { Intersection, Material, Mesh } from 'three';
-import { calcular, cobreTudo, COM_PEIXES, CONT, ficaNaAgua, flat, PLACE, porId } from '../../../../dominio';
+import { tocouNoBalde, calcular, cobreTudo, COM_PEIXES, CONT, ficaNaAgua, flat, PLACE, porId } from '../../../../dominio';
 import type { Peca, Projeto, Resultado } from '../../../../dominio';
 import {
   ehMovivel, alternarGiro, gradeDasTeclas, iniciarGiro, moverGiro, iniciarArrasteCano, iniciarArrastePeca, moverCano, moverPeca, patchDoArraste,
   type EstadoArraste, type Raio,
 } from './arraste';
 import type { VisualArraste, Vet } from './descricao';
-import type { EventoCena, ModoEscolha, OpcoesDaCena } from './eventos';
+import type { EventoCena, VistaDaCamera, ModoEscolha, OpcoesDaCena } from './eventos';
 import { instalarGanchoSeAtivo } from './gancho-e2e';
 import { Palco, type EstadoDeCena } from './palco';
 import { superficieNoRaio, type NomeDaVista } from './superficie';
@@ -90,7 +90,7 @@ export class ControladorCena {
     fora: <T>(fn: () => T) => T,
     private readonly dentro: <T>(fn: () => T) => T,
   ) {
-    this.palco = new Palco(host, fora);
+    this.palco = new Palco(host, fora, vista => this.dentro(() => this.emitir({ tipo: 'vista', vista })));
     const cv = this.palco.tela;
     this.anel = document.createElement('div');
     this.anel.className = 'anel-toque';
@@ -119,9 +119,10 @@ export class ControladorCena {
     this.redesenhar();
   }
 
-  enquadrar(): void {
+  /** Enquadra o cômodo ou volta à câmera guardada. */
+  enquadrar(vista: VistaDaCamera | null = null): void {
     this.precisaEnquadrar = false;
-    this.palco.vista('iso');
+    if (vista) this.palco.irPara(vista); else this.palco.vista('iso');
   }
 
   vista(v: NomeDaVista): void { this.palco.vista(v); }
@@ -217,6 +218,8 @@ export class ControladorCena {
     const f = hs[0];
     if (!f) return f;
     const fo = this.porId(this.idDe(f));
+    // O balde do sifão fica fora da água: na frente do aquário, o toque é nele, e não numa planta atrás.
+    if (fo && tocouNoBalde(this.contexto, fo, f.point.toArray())) return f;
     const agua = fo && ficaNaAgua(fo) ? this.porId(fo.em) : fo && (COM_PEIXES as string[]).includes(fo.type) ? fo : undefined;
     if (agua && fo) {
       // Pela água ou pelo vidro, o toque vai para a peça de dentro. A areia e a lemna tomam tudo: só contam com o recipiente (ou algo dele) já selecionado.

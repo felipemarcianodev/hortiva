@@ -34,10 +34,40 @@ test.describe('sementeiras como filtro', () => {
   }
 });
 
+test('filtro de jardineira em 3 partes: monta em cima do tanque e lista os materiais', async ({ page }) => {
+  await abrirComProjeto(page, projeto());
+  await adicionarPeca(page, '#kitFiltroJ');
+  await expect.poll(async () => (await estado(page))?.objs.find(o => o.type === 'sementeira')?.recheio).toBe('partes');
+  expect(await avisos(page)).toEqual([]);
+  await expect(page.getByTestId('estado-da-agua')).toContainText('Água correndo');
+  await page.locator('[data-st=mat]').click();
+  await expect(page.getByTestId('compras')).toContainText('Silicone para aquário');
+  await expect(page.getByTestId('compras')).toContainText('Mídia biológica');
+});
+
+test('canteiro: escolher as plantas e a frutífera do desenho', async ({ page }) => {
+  await abrirComProjeto(page, projeto());
+  await adicionarPeca(page, '[data-t="caixa"]');
+  await page.locator('#editor [data-k="horta"]').selectOption('flores');
+  await page.locator('#editor [data-k="fruta"]').selectOption('limao');
+  await expect.poll(async () => { const c = (await estado(page))?.objs.find(o => o.type === 'caixa'); return [c?.horta, c?.fruta]; }).toEqual(['flores', 'limao']);
+});
+
+test('montar a partir de: a tábua que a pessoa tem vira plano de corte e lista do que falta', async ({ page }) => {
+  await abrirComProjeto(page, projeto());
+  await adicionarPeca(page, '[data-t="caixa"]');
+  await page.locator('.como-montar').click();
+  const guia = page.getByTestId('guia-montagem');
+  await guia.getByText('Montar a partir do material que eu tenho').click();
+  await guia.getByTestId('mais-material').click();
+  await expect(guia.getByTestId('resultado-bruto')).toContainText('Falta comprar');
+  await expect(guia.getByRole('heading', { name: '1. Prepare o material' })).toBeVisible();
+});
+
 test('animar a água: mostra o estado do circuito e desliga', async ({ page }) => {
   await abrirComProjeto(page, projeto());
   await adicionarPeca(page, '#kitFiltroV');
-  await page.locator('#animar').check();
+  await expect(page.locator('#animar')).toBeChecked();
   await expect(page.getByTestId('estado-da-agua')).toContainText('Água correndo');
   await page.locator('#animar').uncheck();
   await expect(page.getByTestId('estado-da-agua')).toHaveCount(0);

@@ -1,12 +1,21 @@
 import { FURO, FUNC, RODS, WOOD } from './constantes';
-import { aguasDe, box, medidasNaAgua, andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, rodH, shelvesY } from './geometria';
+import { aguasDe, box, medidasNaAgua, andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, RIPA, rodH, shelvesY, temRipas } from './geometria';
 import { cobreTudo, ficaNaAgua } from './aquario';
 import { partesDaLajota } from './tijolos';
 import { partesDaBase, partesDaMesa } from './bases';
-import { medidasDaSementeira, temAguaLivre } from './sementeira';
+import { medidasDaSementeira, partesDaJardineira, temAguaLivre } from './sementeira';
 import { centrosDoBloco, litrosUteis, medidasDoTanque, pesoDoTanqueVazio } from './tanque';
 import { arranjoDosPes, paresDePes, perfilDosPes, PES, temPes } from './pes';
 import type { Contexto, Parte, Peca, Ponto } from './tipos';
+
+/** Duas ripas deitadas na borda do tanque. Até 70 cm, vão ao longo da jardineira, uma de cada lado; em tanque mais comprido, atravessam embaixo dela. */
+function partesDasRipas(ctx: Contexto, o: Peca, P: (p: Parte) => void): void {
+  const t = porId(ctx, o.apoio), A = box(ctx, o), T = t ? box(ctx, t) : A, girada = +o.rot === 90 || +o.rot === 270, { l, h } = RIPA;
+  const ao = girada ? T.d : T.w, lado = girada ? T.w : T.d, dx = girada ? -(T.cz - A.cz) : T.cx - A.cx, dz = girada ? T.cx - A.cx : T.cz - A.cz, afasta = Math.max(l / 2, +o.W * 0.31 - l / 2);
+  for (const s of [-1, 1]) P(ao <= 70
+    ? { k: 'caibro', name: 'Ripa de apoio', len: ao, wid: l, sec: [l, h], size: [ao, h, l], pos: [dx, h / 2, s * afasta] }
+    : { k: 'caibro', name: 'Ripa de apoio', len: lado, wid: l, sec: [l, h], size: [l, h, lado], pos: [s * +o.L * 0.3, h / 2, dz] });
+}
 
 /** Peças físicas (tábuas, caibros, visuais) que compõem uma peça do projeto. */
 export function parts(ctx: Contexto, o: Peca): Parte[] {
@@ -124,7 +133,8 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
     if (m.mureta > 0) for (const x of faixas) for (const s of [-1, 1]) vis('concreto', [m.faixa, m.mureta, m.e], [x, m.ef + m.mureta / 2, s * (m.W / 2 - m.e / 2)], massa);
     if (m.agua > 0 && m.li > 0 && m.wi > 0) for (const t of tanques) vis('agua', [m.li, m.agua, m.wi], [t, m.ef + m.agua / 2, 0]);
   }
-  if (o.type === 'sementeira') {
+  if (o.type === 'sementeira' && o.forma === 'jardineira') partesDaJardineira(o, vis);
+  else if (o.type === 'sementeira') {
     const m = medidasDaSementeira(o), e = 0.6, li = Math.max(0.1, m.L - 2 * e), wi = Math.max(0.1, m.W - 2 * e), h = Math.min(m.camada, m.H - e);
     vis('bandeja', [m.L, e, m.W], [0, e / 2, 0]);
     for (const s of [-1, 1]) vis('bandeja', [m.L, m.H - e, e], [0, e + (m.H - e) / 2, s * (m.W / 2 - e / 2)]);
@@ -203,6 +213,7 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
         if (p.lines) p.lines = p.lines.map(l => l.map(q => [q[0], q[1] + rh, q[2]]));
       });
       if (temPes(o)) { P.push(...partesDosPes(ctx, o, rh)); return P; }
+      if (temRipas(o)) { partesDasRipas(ctx, o, p => P.push(p)); return P; }
       const r = RODS[o.rod];
       const [Lx, Wz] = o.type === 'tambor' || o.type === 'caixad' ? [o.D, o.D] : o.type === 'jardim' ? [o.L, 20] : [o.L, o.W];
       if (r.base) {

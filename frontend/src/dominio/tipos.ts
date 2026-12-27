@@ -11,7 +11,7 @@ export type TipoPeca =
   | 'caixa' | 'bancada' | 'estante' | 'arco' | 'jardim' | 'aquario' | 'caixad' | 'tambor'
   | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor' | 'vaso' | 'tanque' | 'sementeira'
   | 'mesa' | 'palete' | 'caixote' | 'tampo' | 'lajota'
-  | 'areia' | 'plantagua' | 'tronco' | 'toca' | 'aquecedor' | 'esponja';
+  | 'areia' | 'plantagua' | 'tronco' | 'toca' | 'aquecedor' | 'esponja' | 'sifao';
 
 /** Ponto 3D [x, y, z] em centímetros. */
 export type Ponto = number[];
@@ -58,6 +58,8 @@ export interface PecaBase {
   peixes?: any;
   // base de lajotas: a lajota escolhida (os andares usam `andares`)
   tijolo?: any;
+  // sifão: lado do balde (vazio = automático; livre = onde foi arrastado, em cm a partir do centro do recipiente)
+  lado?: any; baldex?: any; baldez?: any;
   // peças de dentro da água: tanque do bloco, posição em % do vão, giro em graus, planta, cobertura da lemna e termostato
   tq?: any; px?: any; pz?: any; giro?: any; especie?: any; cob?: any; temp?: any;
   // pés do tanque e do aquário (pes, no canteiro, são os caibros por baixo) e passos da montagem já feitos
@@ -66,7 +68,15 @@ export interface PecaBase {
   cav?: any; montantes?: any; maos?: any; boca?: any; cor?: any; ref?: any;
   // sementeira usada como filtro
   recheio?: any; camada?: any;
+  // jardineira do filtro: ripas que a apoiam na borda do tanque
+  ripas?: any;
+  // bomba: abertura do registro em % (vazio = todo aberto)
+  reg?: any;
   // andares de bancada no canteiro
+  // material bruto que a pessoa tem para montar a peça
+  bruto?: any;
+  // plantas do canteiro, só no desenho
+  horta?: any; fruta?: any;
   nband?: any; vao?: any; esa?: any; esb?: any; meio?: any; mea?: any; meb?: any;
   // arco e luz nos andares
   nivel?: any; afast?: any; estaca?: any;
@@ -109,7 +119,7 @@ export interface PecaPalete extends PecaBase { type: 'palete' }
 export interface PecaCaixote extends PecaBase { type: 'caixote' }
 export interface PecaTampo extends PecaBase { type: 'tampo' }
 export interface PecaLajota extends PecaBase { type: 'lajota' }
-export interface PecaDentroDaAgua extends PecaBase { type: 'areia' | 'plantagua' | 'tronco' | 'toca' | 'aquecedor' | 'esponja' }
+export interface PecaDentroDaAgua extends PecaBase { type: 'areia' | 'plantagua' | 'tronco' | 'toca' | 'aquecedor' | 'esponja' | 'sifao' }
 
 /** União discriminada por `type`. */
 export type Peca =

@@ -1,3 +1,4 @@
+import { PreferenciasService } from '../../../nucleo/servicos/preferencias.service';
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
   ALLOW, MAX_ANDARES_DE_LAJOTA, medidasDaLajota, pesoDasLajotas, cobreTudo, COM_PEIXES, especieDe, ficaNaAgua, litrosDeAreia, medidasNaAgua, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, aquecimento, litrosDeCadaTanque, TARDE, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
@@ -57,6 +58,7 @@ function infoDoTimer(S: Projeto, o: any): string {
   templateUrl: './editor-peca.html',
 })
 export class EditorPecaComponent {
+  private readonly preferencias = inject(PreferenciasService);
   protected readonly store = inject(ProjetoStore);
   protected readonly status = STATUS;
   protected readonly etapas = ETAPAS_DE_STATUS;
@@ -108,7 +110,7 @@ export class EditorPecaComponent {
         if (t === 'numo') {
           const rt = o.type === 'cano' && route(S, o);
           c.t = 'numo';
-          c.placeholder = k === 'espf' ? 'a da parede' : k === 'alt' && o.type === 'plantagua' ? `da espécie, ${especieDe(o).alt}` : k === 'perec' ? `automático, ${fmt(o.type === 'mesa' ? medidasDaMesa(S, { ...o, perec: '' }).recuo : infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
+          c.placeholder = k === 'reg' ? '100, todo aberto' : k === 'espf' ? 'a da parede' : k === 'alt' && o.type === 'plantagua' ? `da espécie, ${especieDe(o).alt}` : k === 'perec' ? `automático, ${fmt(o.type === 'mesa' ? medidasDaMesa(S, { ...o, perec: '' }).recuo : infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
         } else if (t === 'chk') c.t = 'chk';
         else if (t === 'sel') { c.t = 'sel'; c.opcoes = (opts as any[][]).map(([a, b]) => ({ v: String(a), l: String(b) })); c.valor = String(v); }
         else if (t === 'obj') { c.t = 'lista'; c.opcoes = lst(x => PLACE.includes(x.type), 'Escolha'); }
@@ -162,8 +164,9 @@ export class EditorPecaComponent {
     }
     if (o.type === 'sementeira') {
       const q = capacidadeDeVazao(o);
+      if (o.recheio === 'partes') out.push({ texto: 'A água entra na manta, passa por baixo da primeira divisória e por cima da segunda, e desce pelo cano em pé da mídia biológica. Lave a manta toda semana.' });
       out.push({ texto: `Segura uns ${fmt(aguaRetida(o), 0)} L de água e pesa uns ${fmt(pesoDaSementeira(o), 0)} kg molhada.${isFinite(q) ? ` O recheio deixa passar uns ${fmt(q, 0)} L/h.` : ''}` });
-      out.push({ texto: 'Sem cano de saída, a água pinga pelo fundo na bandeja ou no tanque de baixo. Lado a lado, ligue um cano de uma bandeja à outra.' });
+      if (o.recheio !== 'partes') out.push({ texto: 'Sem cano de saída, a água pinga pelo fundo na bandeja ou no tanque de baixo. Lado a lado, ligue um cano de uma bandeja à outra.' });
     }
     if (vol(o) > 0 && ['aquario', 'caixad', 'tambor'].includes(o.type)) {
       // Com tamanho de fábrica vale o volume nominal; com medidas digitadas, a conta cheia até a borda.
@@ -181,6 +184,7 @@ export class EditorPecaComponent {
         tronco: 'Deixe de molho ou ferva antes. O tronco solta uma cor de chá e pode baixar um pouco o pH.',
         toca: 'Esconderijo deixa o peixe mais calmo e salva filhotes. Deixe a entrada larga o bastante para ele virar.',
         aquecedor: `Ele só segura o mínimo: liga abaixo de ${fmt(+o.temp || 25)} °C e desliga ao chegar. No calor, ele não esfria a água. Use tomada com DR.`,
+        sifao: 'Tira o cocô e o resto de comida do fundo, sem motor: a água desce sozinha para o balde, que fica mais baixo. Toque no balde e arraste para pôr onde quiser no chão. Ligue "Animar" para ver a sujeira subindo. Ele é usado uma vez por semana e depois guardado.',
         esponja: 'Filtra e põe ar na água, sem sugar filhote nem entupir com a lemna. Precisa de um compressor de ar fora da água.',
       };
       out.push({ texto: D[o.type] });
@@ -363,7 +367,8 @@ export class EditorPecaComponent {
   protected repetir(colunas: string, andares: string): void { const id = this.store.selecionadaId(); if (id) this.store.repetirPeca(id, +colunas, +andares); }
 
   /** Passo dos botões de mover, em cm. */
-  protected readonly passo = signal(5);
+  protected readonly passo = signal(this.preferencias.tela().passo);
+  protected mudarPasso(p: number): void { this.passo.set(p); this.preferencias.lembrar({ passo: p }); }
   protected readonly passos = [1, 5, 10, 25];
   protected readonly temMover = computed(() => this.botoes().acoes.some(b => /^[+-][xyz]$/.test(b.m)));
 

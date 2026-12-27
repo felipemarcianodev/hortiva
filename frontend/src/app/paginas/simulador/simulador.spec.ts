@@ -15,6 +15,7 @@ class CenaFalsa {
   readonly selecionadaId = input<string | null>(null);
   readonly opcoes = input<OpcoesDaCena>({ guias: true, soEmCotacao: false });
   readonly enquadrar = input<number>(0);
+  readonly vista = input<unknown>(null);
   readonly modoEscolha = input<ModoEscolha | null>(null);
   readonly foco = input<{ id: string; n: number } | null>(null);
   readonly descricao = input('');
@@ -28,21 +29,39 @@ describe('Simulador (página)', () => {
     TestBed.overrideComponent(Simulador, { remove: { imports: [CenaComponent] }, add: { imports: [CenaFalsa] } });
   });
 
-  it('"Animar" começa desligado e, ligado, diz se a água corre ou por que está parada', async () => {
+  it('"Animar" começa ligado e diz se a água corre ou por que está parada', async () => {
     const fx = TestBed.createComponent(Simulador);
     await fx.whenStable();
     fx.detectChanges();
     const el = fx.nativeElement as HTMLElement, store = TestBed.inject(ProjetoStore), estado = () => el.querySelector('[data-testid=estado-da-agua]')?.textContent;
-    expect(el.querySelector<HTMLInputElement>('#animar')!.checked).toBe(false);
+    expect(el.querySelector<HTMLInputElement>('#animar')!.checked).toBe(true);
+    expect(estado()).toContain('Água correndo');
+    el.querySelector<HTMLInputElement>('#animar')!.click();
+    fx.detectChanges();
+    expect(store.opcoes().animar).toBe(false);
     expect(estado()).toBeUndefined();
     el.querySelector<HTMLInputElement>('#animar')!.click();
     fx.detectChanges();
-    expect(store.opcoes().animar).toBe(true);
     expect(estado()).toContain('Água correndo');
     store.selecionar('o7');
     store.excluirSelecionada();
     fx.detectChanges();
     expect(estado()).toContain('precisa de uma bomba dentro de');
+  });
+
+  it('recarregar mantém animação, aba, peça selecionada e câmera; mudar o cômodo enquadra de novo', async () => {
+    const abrir = async () => { const fx = TestBed.createComponent(Simulador); await fx.whenStable(); fx.detectChanges(); TestBed.tick(); return TestBed.inject(ProjetoStore); };
+    const a = await abrir(), vista = { pos: [10, 20, 30], alvo: [1, 2, 3] } as const;
+    a.alternarOpcao('animar'); a.aba.set('mat'); a.selecionar('o5');
+    a.aplicarEvento({ tipo: 'vista', vista: vista as never });
+    TestBed.tick();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [Simulador], providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    TestBed.overrideComponent(Simulador, { remove: { imports: [CenaComponent] }, add: { imports: [CenaFalsa] } });
+    const b = await abrir();
+    expect([b.opcoes().animar, b.aba(), b.selecionadaId(), b.vistaGuardada()]).toEqual([false, 'mat', 'o5', vista]);
+    b.alterarConfig('rw', '500');
+    expect(b.vistaGuardada()).toBeNull();
   });
 
   it('o botão "Peça" fica desativado sem seleção, e a barra do 3D tem o ⚙ da seleção', async () => {

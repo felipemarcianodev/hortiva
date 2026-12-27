@@ -1,5 +1,7 @@
 /** Passo a passo da montagem de cada peça e do projeto, como uma receita, com os números da própria peça (Hortiva). */
+import { passosDoBruto, planoDoBruto, type PlanoDoBruto } from './bruto';
 import { infoDosPes } from './calculos';
+import { classeDe, type MaterialBruto } from './materiais-brutos';
 import { MOLDE_ISOPOR, TANQUE, TRACO_ANTIGO, TRACOS } from './constantes';
 import { porId } from './geometria';
 import { temPes } from './pes';
@@ -29,6 +31,8 @@ export interface PassoDaMontagem {
   /** Desenho: o corte do tanque de cimento ou as partes da peça, com as que entram neste passo em destaque. */
   corte?: CorteDoTanque;
   vista?: { antes: Parte[]; novas: Parte[] };
+  /** Desenho dos cortes em cada tábua ou placa. */
+  cortes?: PlanoDoBruto;
 }
 
 /** Água da massa, em litros por kg de cimento, por traço. */
@@ -38,11 +42,21 @@ const AGUA_CIMENTO: Record<string, number> = { '2': 0.42, '2.5': 0.45, '3': 0.5 
 export const CURA = { umida: 10, molde: 7 };
 
 export function passosDaMontagem(ctx: Contexto, o: Peca): PassoDaMontagem[] {
-  return o.type === 'tanque' ? passosDoTanque(ctx, o) : passosDaPeca(ctx, o);
+  const plano = planoDoBruto(ctx, o);
+  if (o.type === 'tanque') {
+    const ps = passosDoTanque(ctx, o, plano);
+    return plano ? [ps[0], ...passosDoBruto(ctx, o, plano), ...ps.slice(1)] : ps;
+  }
+  const ps = passosDaPeca(ctx, o);
+  if (!plano) return ps;
+  // O corte sai do material da pessoa; do passo original fica a proteção da madeira.
+  return [...passosDoBruto(ctx, o, plano), ...ps.map(p => p.id !== 'cortar' ? p : { ...p, titulo: 'Proteja a madeira',
+    fazer: ['Lixe as arestas dos cortes e tire o pó.', 'Passe duas demãos de stain por fora. Deixe sem produto o lado que encosta na terra.'],
+    materiais: ['Lixa para madeira grão 120', 'Stain impregnante para madeira'], ferramentas: ['Pincel'], cuidado: 'Passe o stain em lugar aberto, com luvas.' })];
 }
 
 /** Ordem de montar por tipo: o cômodo, as estruturas, os recipientes, a parte hidráulica, a elétrica e as plantas. */
-const ORDEM: TipoPeca[] = ['janela', 'isopor', 'lajota', 'palete', 'caixote', 'mesa', 'tampo', 'bancada', 'estante', 'caixa', 'tanque', 'caixad', 'tambor', 'aquario', 'sementeira', 'jardim', 'arco', 'cano', 'chuveiro', 'bomba', 'areia', 'tronco', 'toca', 'plantagua', 'esponja', 'aquecedor', 'timer', 'luz', 'vaso', 'suspenso'];
+const ORDEM: TipoPeca[] = ['janela', 'isopor', 'lajota', 'palete', 'caixote', 'mesa', 'tampo', 'bancada', 'estante', 'caixa', 'tanque', 'caixad', 'tambor', 'aquario', 'sementeira', 'jardim', 'arco', 'cano', 'chuveiro', 'bomba', 'areia', 'tronco', 'toca', 'plantagua', 'esponja', 'aquecedor', 'sifao', 'timer', 'luz', 'vaso', 'suspenso'];
 
 /** Peças do projeto na ordem de montagem; quem apoia vem antes de quem fica em cima. */
 export function ordemDeMontagem(ctx: Contexto): Peca[] {
@@ -61,10 +75,11 @@ export function ordemDeMontagem(ctx: Contexto): Peca[] {
 export const ferramentasDoProjeto = (ctx: Contexto): string[] =>
   [...new Set(ctx.objs.flatMap(o => passosDaMontagem(ctx, o).flatMap(p => p.ferramentas)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-function passosDoTanque(ctx: Contexto, o: Peca): PassoDaMontagem[] {
+function passosDoTanque(ctx: Contexto, o: Peca, plano: PlanoDoBruto | null): PassoDaMontagem[] {
   const m = medidasDoTanque(o), q = materiaisDoTanque(o), leve = o.massa === 'leve', contra = o.metodo === 'contramolde';
   const chave = TRACOS[String(o.traco)] ? String(o.traco) : String(TRACO_ANTIGO), aguaDaMassa = q.cimento * (leve ? 0.45 : AGUA_CIMENTO[chave]);
-  const canteiro = canteiroDoMolde(ctx, o), isopor = moldeDeIsopor(o), apoio = o.apoio ? porId(ctx, o.apoio) : undefined, pes = temPes(o) ? infoDosPes(ctx, o) : null;
+  const canteiro = canteiroDoMolde(ctx, o), doBruto = (nome: string): MaterialBruto | undefined => plano?.grupos.find(g => g.placas.some(p => p.pedacos.some(q => q.nome.startsWith(nome))))?.material,
+    deFora = doBruto('Caixa de fora'), deDentro = doBruto('Caixa de dentro'), isopor = deFora ? classeDe(deFora) === 'isopor' : moldeDeIsopor(o), bruta = deFora?.t === 'tabua', apoio = o.apoio ? porId(ctx, o.apoio) : undefined, pes = temPes(o) ? infoDosPes(ctx, o) : null;
   const camadas = contra ? 'uma camada' : 'duas camadas', fundoL = m.L * m.W * m.ef / 1000, partes = fundoL / litrosDeMassa(o);
   const kg = (v: number): string => fmt(v, v < 10 ? 1 : 0), parede = fmt(m.e), fundo = fmt(m.ef), meio = fmt(m.ef / 2);
   const vazio = fmt(pesoDoTanqueVazio(o), 0), umDeCada = m.n > 1 ? ' em cada tanque' : '';
@@ -96,22 +111,23 @@ function passosDoTanque(ctx: Contexto, o: Peca): PassoDaMontagem[] {
   passos.push({
     id: 'molde', titulo: isopor ? 'Monte o molde de isopor' : canteiro ? `Use ${canteiro.name} como molde` : 'Monte o molde de tábuas',
     fazer: [
-      isopor ? `Corte as placas de ${MOLDE_ISOPOR.e} cm e monte uma caixa com o vão de ${fmt(m.L)} × ${fmt(m.W)} × ${fmt(m.H)} cm, a medida do tanque por fora.`
+      isopor ? `${deFora ? 'Junte os pedaços já cortados' : `Corte as placas de ${MOLDE_ISOPOR.e} cm`} e monte uma caixa com o vão de ${fmt(m.L)} × ${fmt(m.W)} × ${fmt(m.H)} cm, a medida do tanque por fora.`
         : canteiro ? `O vão de dentro do canteiro é a medida do tanque por fora: ${fmt(m.L)} × ${fmt(m.W)} × ${fmt(m.H)} cm. Tire os sarrafos dos cantos.`
           : `Monte uma caixa de tábuas com o vão de ${fmt(m.L)} × ${fmt(m.W)} × ${fmt(m.H)} cm, a medida do tanque por fora.`,
       ...(isopor ? ['Prenda os cantos com fita adesiva larga e palitos de churrasco.'] : canteiro ? [] : ['Parafuse por fora, para desmontar sem bater.']),
       'Escore as laterais por fora com sarrafos ou tijolos: a massa molhada empurra as paredes.',
       ...(m.faixa ? [`Molde a faixa de ${fmt(m.faixa)} cm entre os tanques com duas placas a mais.`] : []),
-      ...(contra && !isopor ? ['Para sair liso, o lado que encosta na massa tem que ser liso: compensado plastificado ou MDF revestido, com desmoldante no lugar da lona. A lona deixa marca de dobra.',
+      ...(bruta && !canteiro ? ['A tábua bruta marca o cimento, mesmo lixada: forre com plástico grosso bem esticado, sem dobras, porque cada dobra aparece na parede.', 'Meça as duas diagonais: iguais, a caixa está no esquadro.']
+        : contra && !isopor ? ['Para sair liso, o lado que encosta na massa tem que ser liso: compensado plastificado ou MDF revestido, com desmoldante no lugar da lona. A lona deixa marca de dobra.',
         'Meça as duas diagonais: iguais, a caixa está no esquadro. Passe silicone nos cantos e alise com o dedo, para a quina sair arredondada.']
         : ['Forre tudo por dentro com a lona, sem rugas, para a massa não grudar.']),
       'Se o tanque for ter saída de água, atravesse agora a flange ou o pedaço de cano no molde.',
     ],
     materiais: [
-      ...(isopor ? [`Placas de EPS (isopor) de ${MOLDE_ISOPOR.e} cm: ${Math.ceil(placas - 1e-9)} de ${fmt(ctx.cfg.ipw)} × ${fmt(ctx.cfg.iph)} cm`, 'Fita adesiva larga e palitos de churrasco']
+      ...(deFora ? ['Pedaços da caixa de fora e a base, já cortados', isopor ? 'Fita adesiva larga e palitos de churrasco' : 'Parafusos para madeira'] : isopor ? [`Placas de EPS (isopor) de ${MOLDE_ISOPOR.e} cm: ${Math.ceil(placas - 1e-9)} de ${fmt(ctx.cfg.ipw)} × ${fmt(ctx.cfg.iph)} cm`, 'Fita adesiva larga e palitos de churrasco']
         : canteiro ? [] : [`Tábuas: ${tabuasDoMolde(ctx, o).length} cortes`, 'Parafusos para madeira']),
       `Lona plástica: ${fmt(q.lona, 1)} m²`,
-      ...(contra && !isopor ? ['Desmoldante e silicone, para o acabamento liso'] : []),
+      ...(contra && !isopor && !bruta ? ['Desmoldante e silicone, para o acabamento liso'] : []),
     ],
     ferramentas: [isopor ? 'Estilete' : 'Parafusadeira', 'Trena', 'Esquadro'],
     corte: corte({ molde: true, lona: true }),
@@ -163,13 +179,15 @@ function passosDoTanque(ctx: Contexto, o: Peca): PassoDaMontagem[] {
     passos.push({
       id: 'miolo', titulo: 'Coloque o molde de dentro, com o balde no meio',
       fazer: [
-        `Monte uma caixa de isopor ou madeira de ${fmt(m.li)} × ${fmt(m.wi)} × ${fmt(m.hi)} cm${umDeCada} e forre por fora com lona.`,
+        `Monte uma caixa de ${!deDentro ? 'isopor ou madeira' : classeDe(deDentro) === 'isopor' ? 'isopor, com os pedaços já cortados,' : 'madeira, com os pedaços já cortados,'} de ${fmt(m.li)} × ${fmt(m.wi)} × ${fmt(m.hi)} cm${umDeCada} e forre por fora com lona.`,
         `Apoie a caixa no fundo já pronto e deixe ${parede} cm livres em toda a volta, com tacos de massa já seca do mesmo tamanho. Eles podem ficar dentro da parede.`,
         'Trave a caixa por cima com duas ripas parafusadas no molde de fora.',
-        'Faça a caixa em placas que desmontem para dentro: o cimento encolhe e agarra nela.',
+        deDentro && classeDe(deDentro) === 'isopor' ? 'Trave o isopor por dentro com sobras de madeira, para a massa não empurrar. Na hora de tirar, é só quebrar.'
+          : deDentro ? 'Parafuse com as cabeças viradas para o vão de dentro: o cimento encolhe e agarra na caixa, e assim ela desmonta sem bater.'
+            : 'Faça a caixa em placas que desmontem para dentro: o cimento encolhe e agarra nela.',
         'Ponha baldes com água ou areia dentro dela: o peso impede que a massa empurre a caixa para cima ou para o lado.',
       ],
-      materiais: ['Placas de EPS (isopor) ou tábuas', 'Lona plástica', 'Baldes com água ou areia'],
+      materiais: [deDentro ? 'Pedaços da caixa de dentro, já cortados' : 'Placas de EPS (isopor) ou tábuas', 'Lona plástica', 'Baldes com água ou areia'],
       ferramentas: ['Trena', 'Régua de nível'],
       cuidado: 'Não use só um balde solto como molde num tanque retangular: a parede fica grossa nos cantos e fina no meio.',
       corte: corte({ molde: true, lona: true, tela: true, fundo: 1, miolo: true, balde: true }),

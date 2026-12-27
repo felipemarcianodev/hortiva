@@ -371,7 +371,7 @@ describe('menu de contexto da peça', () => {
     expect(m.titulo).toBe('Canteiro');
     expect(m.itens[0]).toMatchObject({ rotulo: 'Status', direita: 'Cotando', submenu: true });
     const rot = m.itens.filter(i => i.tipo === 'item').map(i => i.rotulo);
-    expect(rot).toEqual(['Status', 'Colocar aqui', 'Fundo de madeira', 'Sarrafos nos cantos', 'Tampa', 'Andares de bancada', 'Transformar em vaso', 'Rodízios', 'Dobradiças', 'Ligar um cano daqui', 'Girar',
+    expect(rot).toEqual(['Status', 'Colocar aqui', 'Fundo de madeira', 'Sarrafos nos cantos', 'Tampa', 'Andares de bancada', 'Plantas no desenho', 'Frutífera', 'Transformar em vaso', 'Rodízios', 'Dobradiças', 'Ligar um cano daqui', 'Girar',
       'Cotação', 'Duplicar', 'Excluir']);
     expect(m.itens.find(i => i.rotulo === 'Cotação')).toMatchObject({ acao: 'sub:cot', direita: 'Na cotação', submenu: true });
     // submenu "Cotação ›" (Hortiva): as três ações e o Voltar

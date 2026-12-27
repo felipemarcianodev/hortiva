@@ -116,7 +116,7 @@ describe('tanque de cimento: avisos', () => {
 
 describe('tanque de cimento: encaixe e edição', () => {
   it('recebe bomba e luz, fica na bancada e tem menu de massa e molde', () => {
-    expect(ALLOW.tanque.recebe).toEqual(['bomba', 'areia', 'plantagua', 'tronco', 'toca', 'aquecedor', 'esponja', 'sementeira', 'luz']);
+    expect(ALLOW.tanque.recebe).toEqual(['bomba', 'areia', 'plantagua', 'tronco', 'toca', 'aquecedor', 'esponja', 'sifao', 'sementeira', 'luz']);
     expect(ALLOW.bancada.recebe).toContain('tanque');
     const m = opcoesDoMenuDaPeca(projetoCom(t()), 't1')!.itens.map(i => i.rotulo);
     expect(m).toEqual(expect.arrayContaining(['Massa', 'Como moldar', 'Rodízios', 'Ligar um cano daqui']));

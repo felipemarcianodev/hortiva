@@ -6,6 +6,7 @@
  */
 import { andaresDoCanteiro, box, ficaNaAgua, FUNC, levels, porId, route, vaosDoBloco } from '../../../../dominio';
 import { malhasNaAgua, PARTES_NA_AGUA, type Folha } from './descricao-aquario';
+import { malhasDaHorta, type Bola } from './descricao-horta';
 import { corEmNumero, SELECAO_PADRAO } from './estados';
 import type { Caixa3D, Contexto, Parte, Peca, Resultado, Rota } from '../../../../dominio';
 
@@ -21,6 +22,7 @@ export type GeoDesc =
   | { t: 'cone'; r: number; h: number; seg: number; aberto?: boolean }
   | { t: 'plano'; w: number; h: number }
   | { t: 'folhas'; folhas: Folha[] }
+  | { t: 'bolas'; bolas: Bola[] }
   | { t: 'tubo'; pts: number[][]; raio: number };
 
 export interface MatDesc {
@@ -44,6 +46,8 @@ export interface MalhaDesc {
   bordas?: { cor: number; op: number };
   /** Como a animação mexe na malha: planta que balança, lemna que boia ou luz do termostato que pisca. */
   mov?: 'balanca' | 'boia' | 'pisca';
+  /** Altura da planta inteira, quando ela é feita de várias malhas: todas balançam juntas. */
+  altMov?: number;
   /** Fica de fora do contorno de seleção (pontas do tronco). */
   semContorno?: boolean;
   /** Fantasma: aparece, mas não recebe toque (cones de luz e de água). */
@@ -148,6 +152,7 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
   const temEnfeite = ctx.objs.some(x => ficaNaAgua(x) && x.em === o.id), selDentro = !!sel && ficaNaAgua(sel) && sel.em === o.id;
   const temBomba = ctx.objs.some(x => x.type === 'bomba' && x.em === o.id);
 
+  if (o.type === 'caixa') d.malhas.push(...malhasDaHorta(ctx, o));
   for (const p of partes) {
     if (PARTES_NA_AGUA.includes(p.k)) { d.malhas.push(...malhasNaAgua(ctx, o, p)); continue; }
     if (p.k === 'ferro') {
@@ -313,8 +318,9 @@ export function materialDaCaixa(p: Parte, o: Peca): MatDesc {
     case 'vidro': return { cor: '#cdeef8', op: 0.25 };
     case 'agua': return { cor: '#3aa0d8', op: 0.45 };
     case 'concreto': return { cor: p['massa'] === 'leve' ? '#b9bab3' : '#9a9c98' };
-    case 'bandeja': return { cor: '#dfe9ec', op: 0.35 };
-    case 'recheio': return { cor: p['recheio'] === 'argila' ? '#a8592f' : p['recheio'] === 'pedras' ? '#7d8287' : '#f1f3ee' };
+    case 'bandeja': return o.forma === 'jardineira' ? { cor: '#2b2f33', op: 0.5 } : { cor: '#dfe9ec', op: 0.35 };
+    case 'divisoria': return { cor: '#eef3f5', op: 0.8 };
+    case 'recheio': return { cor: p['recheio'] === 'argila' ? '#a8592f' : p['recheio'] === 'midia' ? '#d9c7a3' : p['recheio'] === 'pedras' ? '#7d8287' : '#f1f3ee' };
     case 'bomba': return { cor: '#26292c' };
     case 'luz': return { cor: '#2b2f33' };
     case 'timer': return { cor: '#e8e9ea' };

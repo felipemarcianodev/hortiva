@@ -182,6 +182,53 @@ O cenário é de 6 horas com o ar 10 °C acima da água. A conta usa a massa da 
 
 Campos novos: `tq`, `px`, `pz`, `giro`, `especie`, `cob` e `temp`. O backend não mudou. São estimativas: 1,5 kg por litro de areia, perto de 1 W por litro no aquecedor e 30% do dia ligado.
 
+### Sifão de limpeza (EXECUTADO em 26/12/2026)
+
+- [x] Peça `sifao`: tubo na água, mangueira por cima da parede e balde no chão, no lado que tiver lugar (campo `lado`).
+- [x] O balde é arrastado no 3D para qualquer lugar livre do chão, com a mangueira junto (`lado` livre, `baldex` e `baldez` a partir do centro do recipiente).
+- [x] Na animação, a sujeira sai do fundo, sobe pelo tubo e cai no balde com a água.
+- [x] Passo a passo de uso, lista de compras e avisos: balde sem lugar no chão e aquário baixo demais para a água descer sozinha.
+
+### Filtro de jardineira em 3 partes (EXECUTADO em 26/12/2026)
+
+> Pedido do Felipe em 26/12/2026: uma jardineira só, dividida em manta, argila expandida e mídia biológica, em cima do tanque. Substitui a ideia de três jardineiras na parede, descartada no mesmo dia. Não existe no protótipo.
+
+- [x] Botão "Filtro de jardineira em 3 partes": jardineira sobre duas ripas na parte de trás do tanque ou aquário, bomba, subida de 20 mm e um cano em pé que devolve a água direto no tanque.
+- [x] Formato de jardineira na sementeira (47,5 × 17,5 × 15,5 cm e 8,5 L no kit), com pé e lados inclinados, e recheios "mídia biológica" e "dividida em 3".
+- [x] A primeira divisória deixa a água passar por baixo e a segunda, por cima. Se a manta entupir, a água passa por cima da primeira e não cai fora.
+- [x] Registro da bomba em %, para a vazão não passar do que o recheio deixa correr.
+- [x] Lista de compras e passo a passo, com teste de vazamento e o cuidado com silicone em polipropileno.
+
+Campos novos: `forma` e `ripas` na sementeira e `reg` na bomba. O backend não mudou. A vazão dos recheios é estimativa.
+
+### Plantas no canteiro (EXECUTADO em 26/12/2026)
+
+> Pedido do Felipe em 26/12/2026: plantas e flores no canteiro, balançando na animação, com escolha de ter ou não uma frutífera. Não existe no protótipo.
+
+- [x] Campo "Plantas no desenho" no canteiro: verduras e flores (o padrão), só verduras, só flores ou só terra.
+- [x] Campo "Frutífera": nenhuma, morango, tomate-cereja, pimenta ou limoeiro anão.
+- [x] As plantas respeitam o andar de cima e deixam livre o lugar de vasos e de outras peças. Sob a tampa e no canteiro que serve de molde, nada nasce.
+- [x] É só desenho: não muda peso, avisos nem lista de compras, e o toque passa pelas plantas.
+
+Campos novos: `horta` e `fruta` no canteiro. O backend não mudou.
+
+### Montar a partir do material que a pessoa tem (EXECUTADO em 26/12/2026)
+
+> Pedido do Felipe em 26/12/2026: informar o tipo e a medida do material bruto e receber as etapas, com o preparo de cada material. Não existe no protótipo.
+
+- [x] No passo a passo do tanque e das peças de madeira, a lista "Montar a partir do material que eu tenho": tábua de obra, tábua aplainada, compensado ou MDF, caibro e isopor, com medidas e quantidade.
+- [x] Plano de corte por tábua ou placa, com desenho, letra em cada pedaço, serra descontada e aproveitamento das sobras.
+- [x] Etapas novas de preparo e de corte: a tábua de obra é lixada e o isopor, não. O molde e a caixa de dentro do tanque passam a usar os pedaços cortados.
+- [x] A lista de compras traz só o que falta além do que a pessoa tem.
+
+Campo novo: `bruto` na peça, uma lista de `{ t, L, W, e, n }`. O backend não mudou.
+
+### Animação ligada por padrão e tela como a pessoa deixou (EXECUTADO em 26/12/2026)
+
+- [x] A tela abre com "Animar" ligado para quem nunca mexeu; depois vale a última escolha.
+- [x] O aparelho lembra as opções da vista, a aba do painel, os grupos abertos, o passo de mover, os filtros de projetos e do caderno e, por projeto, a câmera e a peça selecionada. Fica no navegador, fora do projeto e do servidor.
+- [x] A faixa do circuito da água só aparece quando o projeto tem cano.
+
 ### Guia do molde duplo (EXECUTADO em 26/12/2026)
 
 - [x] O passo a passo do contramolde explica o acabamento liso, a massa com aditivo, os tacos de massa, o travamento da caixa de dentro e como pôr a massa no vão estreito.

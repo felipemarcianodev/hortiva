@@ -4,7 +4,7 @@
  * que mutam a cópia de trabalho da peça (o rascunho) e dizem o que flutua e onde cai.
  * No fim do arraste, `patchDoArraste`/`patchDoCano` devolvem os campos que o `drop()` gravaria.
  */
-import { aguasDe, areiaDe, AX, box, cobreTudo, COM_PEIXES, ficaNaAgua, conjuntoEncostado, EMPILHAVEIS, fp, furInfo, height, jw, levels, PLACE, placeOn, porId, route } from '../../../../dominio';
+import { aguasDe, areiaDe, AX, box, cobreTudo, COM_PEIXES, ficaNaAgua, conjuntoEncostado, porBalde, sifaoDe, tocouNoBalde, EMPILHAVEIS, fp, furInfo, height, jw, levels, PLACE, placeOn, porId, route } from '../../../../dominio';
 import type { Contexto, Peca } from '../../../../dominio';
 import type { VisualArraste, Vet } from './descricao';
 
@@ -37,6 +37,8 @@ export interface EstadoArraste {
   gy: number;
   dx: number;
   dz: number;
+  /** Balde do sifão: só ele anda, pelo chão; o tubo fica onde está. */
+  balde?: boolean;
   /** Deslocamento do ponteiro em relação à peça de parede (definido no primeiro movimento). */
   jo?: [number, number];
   moved: boolean;
@@ -58,6 +60,8 @@ export const ehMovivel = (o: Peca): boolean => (PLACE as string[]).includes(o.ty
 
 /** Estado inicial do arraste de uma peça, a partir do ponto tocado. */
 export function iniciarArrastePeca(ctx: Contexto, o: Peca, ponto: Vet): EstadoArraste {
+  const s = tocouNoBalde(ctx, o, ponto) ? sifaoDe(ctx, o) : null;
+  if (s) return { balde: true, py: 0, wasOn: false, gy: Math.max(0, ponto[1]), dx: s.balde.x - ponto[0], dz: s.balde.z - ponto[2], moved: false };
   const B0 = box(ctx, o);
   return { py: o.y, wasOn: !!o.apoio, gy: Math.max(0, ponto[1] - o.y), dx: B0.cx - ponto[0], dz: B0.cz - ponto[2], moved: false };
 }
@@ -230,6 +234,11 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
     return { moveu: true, viz: { id: o.id, lift: 20, landY: o.y, target: alvo ? alvo.id : '', w, d, cx: nx + w / 2, cz: nz + d / 2 } };
   }
 
+  if (st.balde) {
+    const q = raio.plano('y', st.gy);
+    return q && porBalde(ctx, o, snap(q[0] + st.dx), snap(q[2] + st.dz)) ? feito : nada;
+  }
+
   if (ficaNaAgua(o)) {
     // Dentro da água: segue o ponteiro no chão do recipiente e passa para outro aquário ou tanque quando o ponteiro chega nele.
     for (const h of raio.acertos()) {
@@ -400,7 +409,7 @@ function aplicarGiro(ctx: Contexto, o: Peca, g: NonNullable<EstadoArraste['giro'
 
 export function patchDoArraste(o: Peca, st: EstadoArraste): Record<string, unknown> {
   if (st.giro) return o.apoio ? { rot: o.rot } : { rot: o.rot, x: o.x, z: o.z };
-  const campos = st.cano ? (st.cano === 'w' ? (st.trecho ? [st.trecho] : ['wx', 'wz']) : st.cano === 'y' ? ['ry'] : st.cano === 'a' ? ['ap'] : ['bp']) : CAMPOS_PARA_PECA(o);
+  const campos = st.balde ? ['lado', 'baldex', 'baldez'] : st.cano ? (st.cano === 'w' ? (st.trecho ? [st.trecho] : ['wx', 'wz']) : st.cano === 'y' ? ['ry'] : st.cano === 'a' ? ['ap'] : ['bp']) : CAMPOS_PARA_PECA(o);
   const patch: Record<string, unknown> = {};
   for (const k of campos) patch[k] = structuredClone(o[k]);
   return patch;

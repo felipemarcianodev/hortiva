@@ -54,4 +54,26 @@ describe('passo a passo da montagem', () => {
     const inclinada = desenharIso([], [{ k: 'caibro', size: [35, 5, 5], pos: [0, 50, 0], rz: Math.PI / 6 } as any]).faces;
     expect(inclinada.map(f => f.tom)).toEqual(['lado', 'topo', 'frente']);
   });
+
+  it('montar a partir de: informar a tábua cria o preparo, os cortes com desenho e o que falta comprar', () => {
+    const fx = TestBed.createComponent(GuiaMontagemComponent), el = fx.nativeElement as HTMLElement, ver = () => { TestBed.tick(); fx.detectChanges(); };
+    store.abrirMontagem('t');
+    ver();
+    const mais = (): void => { el.querySelector<HTMLButtonElement>('[data-testid=mais-material]')!.click(); ver(); };
+    mais(); mais();
+    const lista = () => store.normalizado().objs.find(o => o.id === 't')!.bruto;
+    expect(lista().map((b: any) => [b.t, b.n])).toEqual([['tabua', 1], ['isopor', 0]]);
+    expect(el.querySelector('[data-testid=resultado-bruto]')!.textContent).toContain('Falta comprar');
+    const n = el.querySelector<HTMLInputElement>('[data-b=n]')!;
+    n.value = '9'; n.dispatchEvent(new Event('change')); ver();
+    expect(lista()[0].n).toBe(9);
+    el.querySelector<HTMLButtonElement>('[aria-label^="Passo 3: Corte os pedaços"]')!.click(); ver();
+    expect(el.querySelectorAll('svg.plano .c-pedaco').length).toBeGreaterThan(8);
+    expect(el.querySelector('.letras')!.textContent).toContain('Base');
+    const tipo = el.querySelector<HTMLSelectElement>('.a-partir select')!;
+    tipo.value = 'compensado'; tipo.dispatchEvent(new Event('change')); ver();
+    expect(lista()[0]).toEqual({ t: 'compensado', L: 220, W: 110, e: 1.5, n: 9 });
+    el.querySelector<HTMLButtonElement>('[aria-label="Tirar o material 1"]')!.click(); ver();
+    expect(lista()).toHaveLength(1);
+  });
 });

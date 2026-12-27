@@ -1,22 +1,24 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
-import { ordemDeMontagem, passosDaMontagem } from '../../../../dominio';
+import { aceitaBruto, ordemDeMontagem, passosDaMontagem } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
 import { DesenhoDoPassoComponent } from './desenho-do-passo';
+import { MontarAPartirComponent } from './montar-a-partir';
 
 /** Passo a passo da montagem de uma peça, com desenho, materiais e ferramentas. O passo atual fica salvo na peça. */
 @Component({
   selector: 'app-guia-montagem',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DesenhoDoPassoComponent],
+  imports: [DesenhoDoPassoComponent, MontarAPartirComponent],
   templateUrl: './guia-montagem.html',
 })
 export class GuiaMontagemComponent {
   protected readonly store = inject(ProjetoStore);
   private readonly caixa = viewChild<ElementRef<HTMLElement>>('caixa');
 
-  private readonly projeto = computed(() => this.store.resultado().projeto);
+  protected readonly projeto = computed(() => this.store.resultado().projeto);
   protected readonly peca = computed(() => { const id = this.store.montagemDe(); return id ? this.projeto().objs.find(o => o.id === id) ?? null : null; });
   protected readonly passos = computed(() => { const o = this.peca(); return o ? passosDaMontagem(this.projeto(), o) : []; });
+  protected readonly aceitaBruto = computed(() => { const o = this.peca(); return !!o && aceitaBruto(this.projeto(), o); });
   /** Passos já feitos: o próximo é o que aparece ao abrir. */
   protected readonly feitos = computed(() => Math.min(this.passos().length, Math.max(0, Math.round(+this.peca()?.mont || 0))));
   protected readonly indice = computed(() => Math.min(this.passos().length - 1, this.store.passoDaMontagem() ?? this.feitos()));
@@ -27,7 +29,8 @@ export class GuiaMontagemComponent {
   });
 
   constructor() {
-    effect(() => { this.indice(); const el = this.caixa()?.nativeElement; if (el) { el.scrollTop = 0; el.focus({ preventScroll: true }); } });
+    effect(() => { this.indice(); const el = this.caixa()?.nativeElement; // Mudar o material troca as etapas; o foco fica no campo em que a pessoa está digitando.
+      if (el && !document.activeElement?.closest('.a-partir')) { el.scrollTop = 0; el.focus({ preventScroll: true }); } });
   }
 
   protected ir(i: number): void { this.store.passoDaMontagem.set(Math.max(0, Math.min(this.passos().length - 1, i))); }

@@ -4,11 +4,12 @@ import { infoDosPes, litrosDeAreia, pesoNaAgua, litrosDoVaso, minFlow, pumpOf, v
 import { especieDe, mudasDe, tocaDe } from './aquario';
 import { medidasDaLajota } from './tijolos';
 import { RODS } from './constantes';
-import { andaresDoCanteiro, flat, furInfo, medidasNaAgua, porId } from './geometria';
+import { andaresDoCanteiro, flat, furInfo, medidasNaAgua, porId, temRipas } from './geometria';
 import type { PassoDaMontagem } from './montagem';
 import { CAIXOTE, medidasDaMesa } from './bases';
 import { parts } from './partes';
 import { temPes } from './pes';
+import { medidasDaSementeira, peDaSementeira, temAguaLivre } from './sementeira';
 import type { Contexto, Parte, Peca } from './tipos';
 import { fmt } from './util';
 
@@ -47,6 +48,16 @@ class Receita {
     this.passos.push({ ...d, materiais: d.materiais ?? [], ferramentas: d.ferramentas ?? [], vista: { antes: this.antes, novas } });
     this.antes = [...this.antes, ...novas];
   }
+}
+
+/** Jardineira dividida em 3: furos, saída em pé, divisórias e recheios (Hortiva). */
+function passosDaDividida(o: Peca, R: Receita, sai: Peca | undefined): void {
+  const m = medidasDaSementeira(o), dentro = m.H - peDaSementeira(o), dm = sai ? +sai.dm : 25;
+  R.passo(/^bandeja:/, { id: 'furos', titulo: 'Feche os furos e faça a saída', fazer: ['Feche cada furo de drenagem com tampão de borracha ou bujão com anel de vedação.', `Na ponta da saída, fure o fundo e ponha uma flange de ${dm} mm com vedação.`, `Encaixe na flange um cano em pé, com a boca ${fmt(dentro - 5)} cm acima do fundo: é ele que segura o nível da água. Embaixo, deixe o cano pingar no tanque.`, 'Encha de água e espere 24 horas em cima de papel seco. Só siga se não vazar.'],
+    materiais: ['Jardineira de plástico: 1', 'Tampão de borracha ou bujão com anel: 1 por furo', `Flange de PVC de ${dm} mm: 1`], ferramentas: ['Furadeira', 'Serra-copo'], cuidado: 'Silicone gruda mal em polipropileno e polietileno, o plástico de quase toda jardineira. Não conte só com ele para fechar furo.', espera: '24 horas de teste' });
+  R.passo(/^divisoria:/, { id: 'divisorias', titulo: 'Ponha as duas divisórias', fazer: ['Faça um molde de papelão no formato da jardineira e corte as duas placas bem justas.', `Primeira, a ${fmt(m.L / 3, 0)} cm da ponta da entrada: deixe 2 cm abertos embaixo e o topo 1,5 cm abaixo da borda. Se a manta entupir, a água passa por cima dela em vez de cair fora.`, `Segunda, ${fmt(m.L / 3, 0)} cm depois: encostada no fundo e com ${fmt(4)} cm livres em cima.`, 'Prenda cada placa com dois parafusos de nylon ou de inox pela lateral, acima da água, e calafete as beiradas com silicone de aquário.', 'Ponha tela plástica na passagem de baixo e em volta do cano em pé.'],
+    materiais: ['Placa rígida de PVC ou plástico de 3 a 5 mm: 2', 'Silicone para aquário, acético e sem fungicida: 1 tubo', 'Parafuso de nylon ou inox com porca: 4', 'Tela plástica fina'], ferramentas: ['Estilete ou serra', 'Lixa', 'Pistola para silicone', 'Álcool isopropílico'], espera: 'A cura do silicone que estiver na embalagem, em geral de 48 a 72 horas' });
+  R.passo(/^recheio:/, { id: 'recheio', titulo: 'Coloque os três recheios', fazer: ['Lave a argila e a mídia até a água sair limpa.', `Na ordem da água: manta, argila e mídia biológica, com uns ${fmt(m.camada)} cm de altura. Usar um saquinho de tela para cada uma facilita a limpeza.`, 'Ligue a bomba com o registro quase fechado e abra aos poucos, olhando o nível nas três partes.'], materiais: ['Manta acrílica (perlon)', 'Argila expandida', 'Mídia biológica de cerâmica (anéis)', 'Saquinho de tela: 3'], ferramentas: ['Balde', 'Peneira'], espera: 'Umas 4 semanas para as bactérias crescerem', cuidado: 'Lave a manta toda semana. A argila e a mídia, só com água do próprio tanque: a da torneira mata as bactérias.' });
 }
 
 export function passosDaPeca(ctx: Contexto, o: Peca): PassoDaMontagem[] {
@@ -208,10 +219,14 @@ export function passosDaPeca(ctx: Contexto, o: Peca): PassoDaMontagem[] {
       R.passo(null, { id: 'testar', titulo: 'Encha e teste', fazer: ['Encha aos poucos e procure vazamento em volta de cada flange.', 'Deixe 24 horas cheio antes de ligar o resto.'], materiais: ['Água'], ferramentas: ['Pano seco'], espera: '24 horas' });
       break;
     }
-    case 'sementeira':
-      R.passo(/^bandeja:/, { id: 'bandeja', titulo: 'Prepare a bandeja', fazer: ['Lave a bandeja.', 'Fure o fundo ou ponha a flange, conforme a saída da água.', `Coloque ${local}, em nível.`], materiais: ['Bandeja plástica atóxica', 'Flange ou bucha de borracha para o cano'], ferramentas: ['Furadeira', 'Serra-copo', 'Régua de nível'] });
-      R.passo(/^(recheio|agua):/, { id: 'recheio', titulo: 'Coloque o recheio', fazer: ['Lave o recheio até a água sair limpa.', `Espalhe por igual, com ${fmt(+o.camada || 0)} cm de altura, e deixe 3 cm livres até a borda.`, 'Ligue a água devagar e veja se ela não transborda.'], materiais: [o.recheio === 'argila' ? 'Argila expandida' : o.recheio === 'pedras' ? 'Pedra ou brita lavada, que não solte pó' : o.recheio === 'la' ? 'Lã acrílica (perlon) para filtro' : 'Só água, sem recheio'], ferramentas: ['Balde', 'Peneira'] });
+    case 'sementeira': {
+      const jard = o.forma === 'jardineira', sai = ctx.objs.filter(x => x.type === 'cano' && x.de === o.id && x.para);
+      if (temRipas(o)) R.passo(/Ripa de apoio/, { id: 'ripas', titulo: 'Apoie as duas ripas', fazer: ['Corte as ripas do tamanho do tanque e passe stain.', 'Ponha uma tira de EVA embaixo de cada ponta, para não riscar nem escorregar.', 'Deite as duas na borda do tanque, na parte de trás, sem parafusar no cimento nem no vidro.'], materiais: [...R.cortes(/Ripa de apoio/), 'Tira de EVA: 4 pedaços'], ferramentas: ['Serra', 'Lixa', 'Trena'], cuidado: 'Não encaixe a jardineira direto na boca do tanque: ela afina para baixo e forçaria as paredes como uma cunha.' });
+      if (o.recheio === 'partes') { passosDaDividida(o, R, sai[0]); break; }
+      R.passo(/^bandeja:/, { id: 'bandeja', titulo: jard ? 'Prepare a jardineira' : 'Prepare a bandeja', fazer: [`Lave a ${jard ? 'jardineira' : 'bandeja'}.`, sai.length ? `${jard ? 'Feche os furos de drenagem com tampão de borracha. Depois fure' : 'Fure'} o fundo e ponha ${sai.length === 1 ? 'uma flange' : `${sai.length} flanges`} de ${sai[0].dm} mm, com vedação.` : jard ? 'Abra os furos de drenagem que já vêm nela e faça outros de 5 a 6 mm, espalhados, para a água pingar por igual.' : 'Fure o fundo todo com furos de 5 a 6 mm, para a água pingar por igual.', ...(jard ? ['Forre o fundo com tela plástica, para o recheio não sair pelos furos.', 'Faça um ladrão: um furo de 20 mm a 2 cm da borda, com um cano que desce até o tanque. Se o recheio entupir, a água sai por ali.'] : []), `Coloque ${local}, em nível.`], materiais: [jard ? 'Jardineira de plástico' : 'Bandeja plástica atóxica', 'Flange ou bucha de borracha para o cano', ...(jard ? ['Tela plástica fina', ...(sai.length ? ['Tampão de borracha para os furos'] : [])] : [])], ferramentas: ['Furadeira', 'Serra-copo', 'Régua de nível'] });
+      R.passo(/^(recheio|agua):/, { id: 'recheio', titulo: 'Coloque o recheio', fazer: ['Lave o recheio até a água sair limpa.', `Espalhe por igual, com ${fmt(+o.camada || 0)} cm de altura, e deixe 3 cm livres até a borda.`, 'Ligue a água devagar e veja se ela não transborda.'], materiais: [o.recheio === 'argila' ? 'Argila expandida' : o.recheio === 'midia' ? 'Mídia biológica de cerâmica (anéis)' : o.recheio === 'pedras' ? 'Pedra ou brita lavada, que não solte pó' : o.recheio === 'la' ? 'Lã acrílica (perlon) para filtro' : 'Só água, sem recheio'], ferramentas: ['Balde', 'Peneira'], ...(temAguaLivre(o) ? {} : { cuidado: o.recheio === 'la' ? 'Lave a manta toda semana: é ela que segura a sujeira.' : 'Lave só com água do próprio tanque: a da torneira mata as bactérias.' }) });
       break;
+    }
     case 'cano': passosDoCano(ctx, o, R); break;
     case 'areia':
       R.passo(/^areia:/, { id: 'areia', titulo: 'Lave e espalhe a areia', fazer: ['Lave a areia num balde, mexendo, até a água sair limpa.', `Com o recipiente ainda sem peixes, espalhe uns ${fmt(+o.alt || 2)} cm por igual.`, 'Ponha um prato em cima da areia e despeje a água nele, devagar, para não levantar o fundo.'], materiais: [`Areia fina lavada: uns ${fmt(litrosDeAreia(ctx, o), 1)} L (${fmt(pesoNaAgua(ctx, o), 0)} kg)`], ferramentas: ['Balde', 'Prato'], cuidado: 'Não use areia de praia nem de obra sem lavar. Para testar, pingue vinagre num pouco dela: se borbulhar, ela altera o pH.' });
@@ -229,6 +244,11 @@ export function passosDaPeca(ctx: Contexto, o: Peca): PassoDaMontagem[] {
     }
     case 'esponja':
       R.passo(/^esponja:/, { id: 'esponja', titulo: 'Instale o filtro de esponja', fazer: ['Lave a esponja só com água.', 'Encaixe a mangueira de ar, com a válvula de retenção no caminho, e ponha o filtro no fundo.', 'Deixe o compressor acima do nível da água, ligue e confira as bolhas.', 'Espere de três a quatro semanas para as bactérias crescerem antes de colocar todos os peixes.'], materiais: ['Filtro de esponja: 1', 'Compressor de ar: 1', 'Mangueira de ar de 4 mm: uns 2 m', 'Válvula de retenção: 1'], ferramentas: ['Tesoura'], espera: 'Três a quatro semanas', cuidado: 'Lave a esponja sempre na água tirada do próprio aquário: a água da torneira mata as bactérias.' });
+      break;
+    case 'sifao':
+      R.passo(/^sifao:/, { id: 'encher', titulo: 'Comece o sifão', fazer: ['Desligue da tomada o aquecedor e o compressor.', 'Ponha o balde no chão, mais baixo que o aquário.', 'Mergulhe o tubo e a mangueira até sair todo o ar e tampe a ponta com o dedo. Com bomba de apertar, basta deixar o tubo na água e apertar algumas vezes.', 'Leve a ponta tampada até o balde e solte: a água desce sozinha, porque o balde está mais baixo.'], materiais: ['Sifão para aquário: 1', 'Balde só para o aquário, sem resto de sabão: 1'], ferramentas: [], cuidado: 'Não puxe com a boca: a água suja pode ir junto.' });
+      R.passo(null, { id: 'limpar', titulo: 'Limpe o fundo', fazer: ['Passe o tubo logo acima da areia fina, sem enfiar: a sujeira leve sobe e a areia fica.', 'Quando a areia subir demais, aperte a mangueira com os dedos para a água correr mais devagar.', 'Limpe metade do fundo por vez, para manter as bactérias boas.', 'Pare quando sair de 20% a 25% da água. Para parar, tire o tubo da água.'], materiais: [], ferramentas: ['Balde'], cuidado: 'Com filhote no aquário, ponha um pedaço de tela fina na boca do tubo e olhe o balde antes de jogar fora.' });
+      R.passo(null, { id: 'repor', titulo: 'Reponha a água', fazer: ['Aproveite a água do balde para lavar a esponja do filtro e regar as plantas.', 'Ponha água sem cloro, com temperatura parecida, devagar.', 'Confira se o aquecedor está coberto e só então ligue tudo de novo.'], materiais: ['Condicionador que tira o cloro'], ferramentas: ['Balde', 'Termômetro'] });
       break;
     case 'aquecedor':
       R.passo(/^aquecedor:/, { id: 'aquecedor', titulo: 'Instale o aquecedor', fazer: [`Prenda o aquecedor ${medidasNaAgua(ctx, o).deitado ? 'deitado, perto do fundo' : 'em pé'}, coberto de água, sem encostar na areia nem nas plantas.`, `Gire o termostato para ${fmt(+o.temp || 25)} °C.`, 'Espere 20 minutos dentro da água e só então ligue na tomada.', 'Confira com um termômetro do outro lado no dia seguinte e ajuste.'], materiais: [`Aquecedor com termostato de ${fmt(+o.W || 100, 0)} W, submersível`, 'Termômetro de aquário'], ferramentas: [], cuidado: 'Use tomada com DR (dispositivo diferencial residual). Tire da tomada antes de pôr a mão na água ou baixar o nível: fora da água, o vidro estoura.' });

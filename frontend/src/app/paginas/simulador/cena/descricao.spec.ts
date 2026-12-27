@@ -12,7 +12,7 @@ const opc = { selId: null, soEmCotacao: false };
 
 describe('descrição das malhas', () => {
   it('converte as partes de um canteiro em caixas com tons de madeira e terra', () => {
-    const r = calcular(projetoCom(peca('o1', 'caixa')));
+    const r = calcular(projetoCom(peca('o1', 'caixa', { horta: 'nada' })));
     const d = descreverPeca(r.projeto, r.projeto.objs[0], agruparPartes(r).get('o1')!, opc);
     expect(d.malhas.length).toBe(r.all.length);
     const tabua = d.malhas.find(m => TONES.includes(m.mat.cor as string));

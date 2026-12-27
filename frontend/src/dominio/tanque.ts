@@ -1,5 +1,6 @@
 /** Tanque de cimento para peixes (Hortiva, não existe no protótipo): medidas, volumes, peso e materiais. */
 import { MASSAS, MAX_TANQUES, MOLDE_ISOPOR, TANQUE, TRACO_ANTIGO, TRACOS } from './constantes';
+import { moldeDoBruto } from './materiais-brutos';
 import type { Contexto, Peca } from './tipos';
 
 export interface MedidasDoTanque {
@@ -88,31 +89,33 @@ export function vaoDoCanteiro(ctx: Contexto, h: Peca): { L: number; W: number; H
   return { L: r(h.L - 2 * T), W: r(h.W - 2 * T), H: r(h.H - (h.fundo ? T : 0)) };
 }
 
-/** Faces do molde (e do contramolde), [comprimento, altura], com placas ou tábuas de espessura `T`. */
-function facesDoMolde(o: Peca, T: number): [number, number][] {
-  const m = medidasDoTanque(o), out: [number, number][] = [];
-  const caixa = (a: number, b: number, h: number): void => { out.push([a, h], [a, h], [b, h], [b, h]); };
+export interface FaceDoMolde { a: number; h: number; dentro: boolean; nome: string }
+/** Faces do molde e do contramolde, comprimento `a` por altura `h`, com material de espessura `T` por fora e `Td` por dentro. */
+export function facesDoMolde(o: Peca, T: number, Td = T): FaceDoMolde[] {
+  const m = medidasDoTanque(o), out: FaceDoMolde[] = [];
+  const face = (a: number, h: number, nome: string, dentro = false): void => { out.push({ a, h, nome, dentro }, { a, h, nome, dentro }); };
+  const fora = (a: number): void => { face(a, m.H, 'Caixa de fora, frente e fundo'); face(m.W, m.H, 'Caixa de fora, lados'); };
   if (m.faixa) {
-    for (let i = 0; i < m.n; i++) caixa(m.lt + 2 * T, m.W, m.H);
-    for (let i = 1; i < m.n; i++) out.push([m.faixa, m.ef + m.mureta], [m.faixa, m.ef + m.mureta]);
-  } else caixa(m.L + 2 * T, m.W, m.H);
-  if (o.metodo === 'contramolde') for (let i = 0; i < m.n; i++) caixa(m.li, Math.max(0, m.wi - 2 * T), m.hi);
+    for (let i = 0; i < m.n; i++) fora(m.lt + 2 * T);
+    for (let i = 1; i < m.n; i++) face(m.faixa, m.ef + m.mureta, 'Molde da faixa');
+  } else fora(m.L + 2 * T);
+  if (o.metodo === 'contramolde') for (let i = 0; i < m.n; i++) { face(m.li, m.hi, 'Caixa de dentro, frente e fundo', true); face(Math.max(0, m.wi - 2 * Td), m.hi, 'Caixa de dentro, lados', true); }
   // Ferrocimento à mão: a divisória precisa de um apoio de um lado só.
-  else if (!m.faixa) for (let i = 1; i < m.n; i++) out.push([m.wi, m.hi]);
-  return out.filter(([a, h]) => a > 0 && h > 0);
+  else if (!m.faixa) for (let i = 1; i < m.n; i++) out.push({ a: m.wi, h: m.hi, nome: 'Apoio da divisória', dentro: false });
+  return out.filter(f => f.a > 0 && f.h > 0);
 }
 
 /** Comprimentos das tábuas do molde, em fiadas da largura da tábua; vazio quando o molde é um canteiro ou de isopor. */
 export function tabuasDoMolde(ctx: Contexto, o: Peca): number[] {
-  if (moldeDeIsopor(o) || canteiroDoMolde(ctx, o)) return [];
-  return facesDoMolde(o, ctx.cfg.tt).flatMap(([a, h]) => Array<number>(Math.ceil(h / ctx.cfg.tw - 1e-9)).fill(a));
+  if (moldeDeIsopor(o) || moldeDoBruto(o) || canteiroDoMolde(ctx, o)) return [];
+  return facesDoMolde(o, ctx.cfg.tt).flatMap(({ a, h }) => Array<number>(Math.ceil(h / ctx.cfg.tw - 1e-9)).fill(a));
 }
 
 /** Área de isopor do molde em cm², com a base e a perda dos cortes; zero quando o molde não é de isopor. */
 export function isoporDoMolde(o: Peca): number {
-  if (!moldeDeIsopor(o)) return 0;
+  if (!moldeDeIsopor(o) || moldeDoBruto(o)) return 0;
   const m = medidasDoTanque(o);
-  return (m.L * m.W + facesDoMolde(o, MOLDE_ISOPOR.e).reduce((s, [a, h]) => s + a * h, 0)) * MOLDE_ISOPOR.perda;
+  return (m.L * m.W + facesDoMolde(o, MOLDE_ISOPOR.e).reduce((s, { a, h }) => s + a * h, 0)) * MOLDE_ISOPOR.perda;
 }
 
 /** Cenário da estimativa de aquecimento: 6 horas de tarde quente, com o ar 10 °C acima da água. Trocas em W/m²·K e sol em W/m². */

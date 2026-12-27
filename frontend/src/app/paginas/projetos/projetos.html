@@ -23,9 +23,9 @@
   <input type="search" class="filtro-pecas" data-testid="busca-projetos" placeholder="Procurar projeto pelo nome" aria-label="Procurar projeto pelo nome"
     [value]="busca()" (input)="busca.set($any($event.target).value)">
   <div class="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filtrar por situação">
-    <button type="button" class="opcao" data-testid="filtro-0" [attr.aria-pressed]="situacao() === 0" (click)="situacao.set(0)">Todos</button>
+    <button type="button" class="opcao" data-testid="filtro-0" [attr.aria-pressed]="situacao() === 0" (click)="filtrar(0)">Todos</button>
     @for (s of situacoes; track s.valor) {
-      <button type="button" class="opcao" [attr.data-testid]="'filtro-' + s.valor" [attr.aria-pressed]="situacao() === s.valor" (click)="situacao.set(s.valor)">{{ s.rotulo }}</button>
+      <button type="button" class="opcao" [attr.data-testid]="'filtro-' + s.valor" [attr.aria-pressed]="situacao() === s.valor" (click)="filtrar(s.valor)">{{ s.rotulo }}</button>
     }
   </div>
 

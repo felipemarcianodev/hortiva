@@ -5,7 +5,7 @@
  */
 import type { Peca, TipoPeca } from './tipos';
 
-export const DENTRO_DA_AGUA: TipoPeca[] = ['areia', 'plantagua', 'tronco', 'toca', 'aquecedor', 'esponja'];
+export const DENTRO_DA_AGUA: TipoPeca[] = ['areia', 'plantagua', 'tronco', 'toca', 'aquecedor', 'esponja', 'sifao'];
 /** Recipientes com água à vista, que recebem essas peças. */
 export const COM_PEIXES: TipoPeca[] = ['aquario', 'tanque'];
 

@@ -2,6 +2,7 @@ import { AQUECEDORES, AREIAS, DENTRO_DA_AGUA, ESPECIES, TOCAS } from './aquario'
 import { CORES_DO_CAIXOTE, CORES_DO_TAMPO } from './cores';
 import { TIJOLOS } from './tijolos';
 import { COM_PES, PES_FERRO, PES_MADEIRA } from './pes';
+import { FRUTAS, HORTAS } from './plantas-da-horta';
 import type { Config, Peca, TipoPeca } from './tipos';
 
 /** Tambores: [litros, diâmetro, altura]. */
@@ -46,7 +47,7 @@ export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> 
   isopor:{label:'Isopor (placas)',d:{name:'Isopor',parede:'fundo',L:100,H:100,e:2,pos:0,pos2:0}},
   vaso:{label:'Vaso',d:{name:'Vaso',formato:'redondo',D:30,A:25,mat:'plastico'}},
   tanque:{label:'Tanque de cimento',d:{name:'Tanque de cimento',L:138,W:48,H:30,esp:3,espf:'',folga:5,ntq:1,faixa:0,fborda:5,massa:'comum',traco:2,metodo:'ferro',molde:''}},
-  sementeira:{label:'Sementeira (filtro)',d:{name:'Sementeira',L:60,W:40,H:18,recheio:'la',camada:9}},
+  sementeira:{label:'Sementeira (filtro)',d:{name:'Sementeira',L:60,W:40,H:18,forma:'bandeja',recheio:'la',camada:9,ripas:false}},
   mesa:{label:'Mesa de cavalete',d:{name:'Mesa',L:150,W:70,H:75,pesm:'7.5',cav:2,montantes:'juntos',maos:false,perec:''}},
   palete:{label:'Palete',d:{name:'Palete',L:70,W:70,H:7,e:1.5}},
   caixote:{label:'Caixote',d:{name:'Caixote',L:50,W:30,H:30,boca:'frente',cor:'natural',ref:false}},
@@ -58,6 +59,7 @@ export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> 
   toca:{label:'Toca (esconderijo)',d:{name:'Toca',em:'',tipo:'pedras',L:15,tq:1,px:50,pz:50,giro:0}},
   aquecedor:{label:'Aquecedor com termostato',d:{name:'Aquecedor',em:'',W:100,temp:25,tq:1,px:95,pz:5}},
   esponja:{label:'Filtro de esponja',d:{name:'Filtro de esponja',em:'',tq:1,px:5,pz:5}},
+  sifao:{label:'Sifão de limpeza',d:{name:'Sifão de limpeza',em:'',lado:'',tq:1,px:50,pz:80}},
 };
 
 /** Padrões dos andares de bancada do canteiro (Hortiva). Só entram na peça quando ela ganha andares. */
@@ -110,6 +112,8 @@ export const RECHEIOS: Record<string, { rotulo: string; poros: number; kgPorLitr
   vazia: { rotulo: 'Vazia, só água (reservatório)', poros: 1, kgPorLitro: 0, vazao: 0 },
   la: { rotulo: 'Lã de filtro', poros: 0.9, kgPorLitro: 0.03, vazao: 4000 },
   argila: { rotulo: 'Argila expandida', poros: 0.45, kgPorLitro: 0.45, vazao: 6000 },
+  midia: { rotulo: 'Mídia biológica (cerâmica)', poros: 0.55, kgPorLitro: 0.6, vazao: 8000 },
+  partes: { rotulo: 'Dividida em 3: manta, argila e mídia biológica', poros: 0.63, kgPorLitro: 0.36, vazao: 3600 },
   pedras: { rotulo: 'Pedras', poros: 0.4, kgPorLitro: 1.5, vazao: 10000 },
 };
 /** Bandeja de plástico: kg por litro de volume; a manta de lã é vendida com 3 cm de espessura. */
@@ -163,6 +167,7 @@ export const ALLOW: Record<TipoPeca, { fica: string[]; recebe: string[] }> = {
   toca:{fica:['dentro'],recebe:[]},
   aquecedor:{fica:['dentro'],recebe:[]},
   esponja:{fica:['dentro'],recebe:[]},
+  sifao:{fica:['dentro'],recebe:[]},
 };
 export const ONDE: Record<string, string> = {piso:'no piso',sobre:'em cima de outra peça',parede:'na parede',teto:'pendurado no teto',dentro:'dentro de um recipiente',ligacao:'ligando duas peças',cano:'num cano',preso:'preso a um canteiro ou bancada'};
 
@@ -172,7 +177,7 @@ const NO_VAO: CampoDef[] = [['tq','Em qual tanque do bloco','sel',[[1,'1º'],[2,
 const GIRO: CampoDef = ['giro','Virado','sel',[[0,'Reto'],[45,'45°'],[90,'90°'],[135,'135°'],[180,'180°'],[270,'270°']]];
 
 export const FIELDS: Record<TipoPeca, CampoDef[]> = {
-  caixa:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['pes','Caibros por baixo','num'],['fundo','Fundo de madeira','chk'],['cantos','Sarrafos nos cantos','chk'],['tampa','Tampa','chk'],['nband','Andares de bancada (0 a 4)','num'],['vao','Vão entre os andares (cm)','num'],['esa','Estacas: largura (cm)','num'],['esb','Estacas: espessura (cm)','num'],['meio','Reforço no meio','chk'],['mea','Reforço: largura (cm)','num'],['meb','Reforço: espessura (cm)','num'],['furo','Furo de drenagem com pingadeira','chk'],['trava','Travamento em X no fundo','chk'],...HINGE,...POS],
+  caixa:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['pes','Caibros por baixo','num'],['fundo','Fundo de madeira','chk'],['cantos','Sarrafos nos cantos','chk'],['tampa','Tampa','chk'],['horta','Plantas no desenho','sel',HORTAS.map(([k,l])=>[k,l])],['fruta','Frutífera','sel',FRUTAS],['nband','Andares de bancada (0 a 4)','num'],['vao','Vão entre os andares (cm)','num'],['esa','Estacas: largura (cm)','num'],['esb','Estacas: espessura (cm)','num'],['meio','Reforço no meio','chk'],['mea','Reforço: largura (cm)','num'],['meb','Reforço: espessura (cm)','num'],['furo','Furo de drenagem com pingadeira','chk'],['trava','Travamento em X no fundo','chk'],...HINGE,...POS],
   bancada:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura do tampo (cm)','num'],['nprat','Prateleiras embaixo (0 a 3)','num'],...HINGE,...POS],
   estante:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura (cm)','num'],['andares','Andares','num'],...HINGE,...POS],
   arco:[['host','Preso em','host'],['nivel','No andar (0 = na terra do canteiro)','numo'],['mat','Material','sel',[['madeira','Madeira (caibro)'],['ferro','Ferro']]],['alt','Altura acima da peça (cm)','num'],['dir','Sentido','sel',[['comp','Ao longo do comprimento'],['larg','Ao longo da largura']]]],
@@ -180,7 +185,7 @@ export const FIELDS: Record<TipoPeca, CampoDef[]> = {
   aquario:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['peixes','Peixes na animação','numo'],...POS],
   caixad:[['D','Diâmetro (cm)','num'],['A','Altura (cm)','num'],...POS],
   tambor:[['func','Função','sel',Object.entries(FUNC).map(([k,v])=>[k,v[0]])],['D','Diâmetro (cm)','num'],['A','Altura (cm)','num'],...POS],
-  bomba:[['em','Fica dentro de','cont'],['vz','Vazão','pump']],
+  bomba:[['em','Fica dentro de','cont'],['vz','Vazão','pump'],['reg','Registro aberto (%)','numo']],
   cano:[['de','Sai de','obj'],['saida','Saída','sel',[['fundo','Pelo fundo'],['topo','Pelo ladrão, perto da borda']]],['para','Chega por cima de','obj'],['dm','Diâmetro','sel',[[20,'20 mm'],[25,'25 mm'],[32,'32 mm'],[40,'40 mm'],[50,'50 mm']]],['ry','Altura da passagem (cm)','numo']],
   luz:[['W','Potência (W, mínimo 20)','num'],['fix','Presa em','sel',[['teto','Teto, com fio extensor'],['parede','Parede'],['andar','Embaixo de um andar do canteiro'],['estaca','Numa estaca do canteiro']]],['sobre','Acima de','sobre'],['nivel','Embaixo do andar','num'],['afast','Afastada do centro (cm)','num'],['estaca','Estaca','sel',[[1,'1 (fundo, esquerda)'],[2,'2 (fundo, direita)'],[3,'3 (frente, esquerda)'],[4,'4 (frente, direita)'],[5,'5 (meio, fundo)'],[6,'6 (meio, frente)']]],['dist','Distância acima da peça (cm)','num'],['parede','Qual parede','sel',WALL3],['pos','Posição na parede (cm)','num'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num']],
   janela:[['tipo','Tipo','sel',[['correr','De correr (2 folhas)'],['basculante','Basculante'],['maximar','Maxim-ar'],['fixa','Fixa']]],['grade','Grade','sel',[['nao','Sem grade'],['sim','Com grade']]],['parede','Qual parede','sel',WALL3],['L','Largura (cm)','num'],['H','Altura (cm)','num'],['pos','Posição na parede (cm)','num'],['y','Altura do peitoril (cm)','num']],
@@ -189,7 +194,7 @@ export const FIELDS: Record<TipoPeca, CampoDef[]> = {
   timer:[['cano','Controla o cano','pipe'],['cada','Liga a cada (minutos)','num'],['dura','Fica ligado (minutos)','num']],
   vaso:[['formato','Formato','sel',[['redondo','Redondo'],['quadrado','Quadrado'],['pet','Garrafa PET cortada']]],['D','Diâmetro ou lado (cm)','num'],['A','Altura (cm)','num'],['mat','Material','sel',Object.entries(VASO_MAT).map(([k,v])=>[k,v[0][0].toUpperCase()+v[0].slice(1)])],...POS],
   tanque:[['L','Comprimento por fora (cm)','num'],['W','Largura por fora (cm)','num'],['H','Altura por fora (cm)','num'],['esp','Espessura das paredes (cm)','num'],['espf','Espessura do fundo (cm)','numo'],['folga','Folga da água até a borda (cm)','num'],['ntq','Tanques no bloco','sel',[[1,'1 tanque'],[2,'2 tanques'],[3,'3 tanques'],[4,'4 tanques']]],['faixa','Faixa para vasos entre os tanques (cm, 0 = só a divisória)','num'],['fborda','Mureta na frente e atrás da faixa (cm)','num'],['massa','Massa','sel',Object.entries(MASSAS).map(([k,v])=>[k,v.rotulo])],['traco','Traço (cimento e areia, em volume)','sel',['2','2.5','3'].map(k=>[k,TRACOS[k].rotulo])],['metodo','Como moldar','sel',[['ferro','Ferrocimento (à mão, sobre tela)'],['contramolde','Contramolde (caixa por dentro)']]],['molde','Molde','molde'],['peixes','Peixes na animação','numo'],...POS],
-  sementeira:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['recheio','Recheio','sel',Object.entries(RECHEIOS).map(([k,v])=>[k,v.rotulo])],['camada','Altura do recheio ou da água (cm)','num'],...POS],
+  sementeira:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['recheio','Recheio','sel',Object.entries(RECHEIOS).map(([k,v])=>[k,v.rotulo])],['camada','Altura do recheio ou da água (cm)','num'],['forma','Formato','sel',[['bandeja','Bandeja, de lados retos'],['jardineira','Jardineira, mais estreita embaixo']]],['ripas','Sobre duas ripas, na borda do tanque','chk'],...POS],
   mesa:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura do tampo (cm)','num'],['pesm','Madeira dos cavaletes','sel',Object.entries(PES_MADEIRA).map(([k,v])=>[k,v.rotulo])],['cav','Cavaletes','sel',[[2,'2'],[3,'3, com um no meio']]],['montantes','Montantes do cavalete','sel',[['juntos','Juntos, no meio'],['separados','Separados, mais firme']]],['maos','Mãos-francesas embaixo do tampo','chk'],['perec','Da ponta até o cavalete (cm)','numo'],...POS],
   palete:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Altura (cm)','num'],['e','Espessura das ripas (cm)','num'],...POS],
   caixote:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura (cm)','num'],['boca','Lado aberto','sel',[['frente','Para a frente, como prateleira'],['tras','Para trás'],['cima','Para cima, como caixa'],['baixo','Para baixo']]],['cor','Cor','sel',Object.entries(CORES_DO_CAIXOTE).map(([k,v])=>[k,v[0]])],['ref','Reforço: tampo e caibros nos cantos','chk'],...POS],
@@ -201,6 +206,7 @@ export const FIELDS: Record<TipoPeca, CampoDef[]> = {
   toca:[NA_AGUA,['tipo','Tipo','sel',Object.entries(TOCAS).map(([k,v])=>[k,v.nome])],['L','Comprimento (cm)','num'],...NO_VAO,GIRO],
   aquecedor:[NA_AGUA,['W','Potência','sel',AQUECEDORES.map(([w])=>[w,w+' W'])],['temp','Liga abaixo de (°C)','num'],...NO_VAO],
   esponja:[NA_AGUA,...NO_VAO],
+  sifao:[NA_AGUA,['lado','Balde','sel',[['','Onde couber'],['frente','Na frente'],['dir','À direita'],['esq','À esquerda'],['fundo','Atrás'],['livre','Onde arrastei']]],...NO_VAO],
   isopor:[['parede','Onde','sel',[...WALL3,['teto','Teto'],['chao','Chão']]],['L','Comprimento (cm)','num'],['H','Altura, ou profundidade no teto e chão (cm)','num'],['e','Espessura','sel',[[1,'1 cm'],[2,'2 cm'],[3,'3 cm'],[5,'5 cm']]],['pos','Posição ao longo (cm)','num'],['pos2','Posição Z no teto e chão (cm)','num'],['y','Altura do chão (cm)','num']],
 };
 // Rodízios acrescentados aos campos das peças que rodam, como no protótipo.

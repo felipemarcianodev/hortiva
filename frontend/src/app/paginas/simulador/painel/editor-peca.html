@@ -86,7 +86,7 @@
     <div class="passo" role="radiogroup" aria-label="Passo dos botões de mover">
       <span>Passo</span>
       @for (p of passos; track p) {
-        <button type="button" role="radio" [attr.aria-checked]="passo() === p" [attr.data-passo]="p" (click)="passo.set(p)">{{ p }} cm</button>
+        <button type="button" role="radio" [attr.aria-checked]="passo() === p" [attr.data-passo]="p" (click)="mudarPasso(p)">{{ p }} cm</button>
       }
     </div>
   }

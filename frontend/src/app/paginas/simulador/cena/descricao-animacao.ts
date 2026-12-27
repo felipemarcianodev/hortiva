@@ -2,7 +2,7 @@
  * Descrição pura da animação (sem three.js): os cardumes, os caminhos das gotas e onde cada um está num instante.
  * É uma representação guiada pelas vazões do circuito, não física de fluidos.
  */
-import { aguaDaPeca, aguasDe, areiaDe, box, medidasDaSementeira, medidasDoTanque, porId, rodH, route, vol } from '../../../../dominio';
+import { BALDE, sifaoDe, aguaDaPeca, aguasDe, areiaDe, box, medidasDaSementeira, medidasDoTanque, porId, rodH, route, vol } from '../../../../dominio';
 import type { Circuito, Contexto, Peca } from '../../../../dominio';
 import type { Vet } from './descricao';
 import { semente } from './descricao-aquario';
@@ -99,6 +99,24 @@ export function pontoNoCaminho(c: Corrente, f: number): Vet {
 export function posicaoDaGota(c: Corrente, i: number, t: number): Vet {
   const f = (i / c.n + t * c.velocidade / c.comprimento) % 1;
   return pontoNoCaminho(c, c.cai ? f * f : f);
+}
+
+/** Água e sujeira que correm no sifão: a água pelo tubo e pela mangueira; a sujeira sai do chão em volta da boca do tubo. */
+export function correntesDoSifao(ctx: Contexto): { agua: Corrente[]; sujeira: Corrente[] } {
+  const agua: Corrente[] = [], sujeira: Corrente[] = [];
+  for (const o of ctx.objs) {
+    const s = o.type === 'sifao' ? sifaoDe(ctx, o) : null, v = s && aguaDaPeca(ctx, o);
+    if (!s || !v) continue;
+    const B = box(ctx, o), boca: Vet = [B.cx, B.y0 + 0.5, B.cz], chao = B.y0 - 1.1, tubo = s.pts as Vet[], balde: Vet = [s.balde.x, BALDE.h * 0.42, s.balde.z];
+    const nova = (pts: Vet[], raio: number, n: number): Corrente => ({ pecaId: o.id, pts, comprimento: medir(pts), n, raio, velocidade: 32, cai: false });
+    agua.push(nova([boca, ...tubo, balde], 0.65, 26));
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3 + 0.4, r = 5 + 3 * semente(i), prende = (c: number, m: number, p: number): number => Math.min(c + m - 0.5, Math.max(c - m + 0.5, p));
+      const de: Vet = [prende(v.cx, v.mx, B.cx + Math.cos(a) * r), chao, prende(v.cz, v.mz, B.cz + Math.sin(a) * r)];
+      sujeira.push(nova([de, [B.cx + Math.cos(a) * 1.6, chao + 0.8, B.cz + Math.sin(a) * 1.6], boca, ...tubo, balde], 0.45 + 0.25 * semente(i + 0.5), 4));
+    }
+  }
+  return { agua, sujeira };
 }
 
 /** Bolhas de um filtro de esponja: sobem da saída do tubo (`base`) até a superfície. */

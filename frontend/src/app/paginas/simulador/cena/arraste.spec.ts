@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcular, route } from '../../../../dominio';
+import { calcular, route, sifaoDe } from '../../../../dominio';
 import { peca, projetoCom } from '../../../../dominio/auxiliar';
 import { iniciarArrasteCano, iniciarArrastePeca, gradeDasTeclas, alternarGiro, iniciarGiro, moverCano, moverGiro, moverPeca, naGrade, patchDoArraste, snap5, type Raio } from './arraste';
 
@@ -234,6 +234,18 @@ describe('arraste', () => {
     expect(moverGiro(proj, ap, st, raioFalso({ x: 150, z: 300 }))).toBe(true);
     expect(patchDoArraste(ap, st)).toEqual({ rot: 90 });
     expect(iniciarGiro(proj, { ...o, rot: 90 } as typeof o, [0, 0, 0]).giro!.rot0).toBe(90);
+  });
+
+  it('o balde do sifão anda sozinho pelo chão; pelo tubo, quem anda é o sifão', () => {
+    const p = calcular(projetoCom(peca('q', 'tanque', { L: 50, W: 50, H: 50, x: 100, z: 50 }), peca('a', 'sifao', { em: 'q' }))).projeto, o = p.objs[1], px = o['px'];
+    const b = sifaoDe(p, o)!.balde, st = iniciarArrastePeca(p, o, [b.x + 5, 20, b.z]);
+    expect(st.balde).toBe(true);
+    expect(moverPeca(p, o, st, raioFalso({ x: 45, z: 60 })).moveu).toBe(true);
+    expect(sifaoDe(p, o)!.balde).toEqual({ x: 40, z: 60 });
+    expect(patchDoArraste(o, st)).toEqual({ lado: 'livre', baldex: -85, baldez: -15 });
+    expect(o['px']).toBe(px);
+    expect(moverPeca(p, o, st, { ...raioFalso({}), plano: () => null }).moveu).toBe(false);
+    expect(iniciarArrastePeca(p, o, [125, 20, 75]).balde).toBeUndefined();
   });
 
   it('bolinha da chegada grava bp com o eixo dominante da normal', () => {

@@ -3,7 +3,8 @@ import { RODS, TANQUE, WOOD } from './constantes';
 import { aguaDaPeca, areiaDe, medidasNaAgua, afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, dentroDeUmVao, height, levels, lvIdx, porId, vaosDoBloco } from './geometria';
 import { cargaDaBase, cargasDosAndares, cargasDosNiveis, infoDosPes, minFlow, pumpOf, rodInfo, sobraNoApoio, vol } from './calculos';
 import { route } from './canos';
-import { medidasDaSementeira, recebeAgua, temAguaLivre, temSaida } from './sementeira';
+import { medidasDaSementeira, peDaSementeira, recebeAgua, temAguaLivre, temSaida } from './sementeira';
+import { QUEDA_DO_SIFAO, sifaoDe } from './sifao';
 import { LAJOTA_SOLTA_ATE, medidasDaLajota } from './tijolos';
 import { canteiroDoMolde, espessuraMinima, medidasDoTanque, moldeDeIsopor, vaoDoCanteiro } from './tanque';
 import type { Aviso, Contexto, Peca, Rota } from './tipos';
@@ -137,7 +138,7 @@ export function avisosDeCargaNoTampo(ctx: Contexto, o: Peca): Aviso[] {
 export function avisosDaSementeira(ctx: Contexto, o: Peca): Aviso[] {
   const w: Aviso[] = [], m = medidasDaSementeira(o);
   if (recebeAgua(ctx, o) && !temSaida(ctx, o)) w.push(aviso(o.id, `${o.name} recebe água e não tem por onde ela sair, então vai transbordar. Ligue um cano nela ou apoie a bandeja em cima de outra ou do tanque.`));
-  if (m.camada > m.H - 3) w.push(aviso(o.id, `${o.name}: deixe pelo menos 3 cm livres até a borda da bandeja, para a água não transbordar.`));
+  if (m.camada > m.H - peDaSementeira(o) - 3) w.push(aviso(o.id, `${o.name}: deixe pelo menos 3 cm livres até a borda da bandeja, para a água não transbordar.`));
   return w;
 }
 
@@ -236,6 +237,11 @@ function avisosNaAgua(ctx: Contexto, o: Peca): Aviso[] {
   }
   if (m.w > 2 * v.mx + 0.1 || m.d > 2 * v.mz + 0.1) diz(`não cabe em ${h.name}: precisa de ${fmt(m.w, 0)} × ${fmt(m.d, 0)} cm e o vão tem ${fmt(2 * v.mx, 0)} × ${fmt(2 * v.mz, 0)} cm.`);
   else if ((o.type === 'tronco' || o.type === 'toca') && m.h > livre) diz(`fica com uns ${fmt(m.h - livre, 0)} cm para fora da água.`);
+  if (o.type === 'sifao') {
+    const s = sifaoDe(ctx, o);
+    if (s && !s.cabe) diz(o.lado === 'livre' ? 'o balde está no mesmo lugar de outra peça. Arraste o balde para um espaço livre no chão.' : 'o balde não tem lugar no chão desse lado. Arraste o balde para outro lugar ou afaste as peças.');
+    if (s && s.queda < QUEDA_DO_SIFAO) diz(`${h.name} está baixo demais: a água precisa ficar bem acima do balde para descer sozinha. Ponha o aquário sobre uma base ou use uma bacia rasa.`);
+  }
   if (o.type === 'aquecedor') {
     const l = vol(h), wt = +o.W || 0;
     if (wt < l * 0.5) diz(`${fmt(wt, 0)} W é pouco para os ${fmt(l, 0)} L de ${h.name}. Conte perto de 1 W por litro.`);

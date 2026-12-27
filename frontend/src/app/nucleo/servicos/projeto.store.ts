@@ -1,9 +1,9 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { switchMap, type Observable, of } from 'rxjs';
 import {
   acaoDoEditor, adicionarPeloBotao, alternarNaCotacao, alterarCampo, alterarConfig, alterarStatus, alterarTamanho, aplicarPatch, calcular, carregarProjeto,
   elegiveisDaEscolha, giravel, movivelPorPasso, escolherPonta, escolherModoDaCotacao, example, executarAcaoDaSuperficie, executarAcaoDoMenuDaPeca, isoporNasTresParedes,
-  itensDeCompra, kitDeAquaponia, kitDeFiltro, kitIlhaDeCaixotes, repetirPeca, type ArranjoDoFiltro, mudaOComodo, precosParaExportar, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
+  itensDeCompra, kitDeAquaponia, kitDeFiltro, kitIlhaDeCaixotes, mudarBruto, type MaterialBruto, repetirPeca, type ArranjoDoFiltro, mudaOComodo, precosParaExportar, placasNasParedes, textoDaEscolha, type Projeto, type ResultadoEdicao, type SuperficieTocada,
 } from '../../../dominio';
 import { ArmazenamentoLocal } from './armazenamento-local.service';
 import { PreferenciasService } from './preferencias.service';
@@ -62,6 +62,7 @@ export const AVISO_COM_DESFAZER_MS = 7000;
  */
 @Injectable({ providedIn: 'root' })
 export class ProjetoStore {
+  private readonly preferencias = inject(PreferenciasService);
   private readonly armazenamento = inject(ArmazenamentoLocal);
   readonly projeto = signal<Projeto>(this.carregarInicial());
   readonly selecionadaId = signal<string | null>(null);
@@ -70,12 +71,11 @@ export class ProjetoStore {
   /** Projeto com as posições resolvidas (o `S` do protótipo depois de cada compute). */
   readonly normalizado = computed(() => this.resultado().projeto);
 
-  readonly opcoes = signal<OpcoesDaCena>({ guias: true, soEmCotacao: false });
-  private readonly preferencias = inject(PreferenciasService);
+  readonly opcoes = signal<OpcoesDaCena>({ ...this.preferencias.tela().opcoes });
   /** Opções que a cena recebe: as do projeto mais a aparência da seleção escolhida pelo usuário. */
   readonly opcoesDaCena = computed<OpcoesDaCena>(() => ({ ...this.opcoes(), selecao: this.preferencias.selecao() }));
   readonly enquadrar = signal(0);
-  readonly aba = signal<AbaDoPainel>('pecas');
+  readonly aba = signal<AbaDoPainel>(this.preferencias.tela().aba);
   /** Peça com o passo a passo da montagem aberto e o passo que a pessoa escolheu ver (null = o próximo a fazer). */
   readonly montagemDe = signal<string | null>(null);
   readonly passoDaMontagem = signal<number | null>(null);
@@ -158,6 +158,20 @@ export class ProjetoStore {
     const p = this.projeto();
     const salvo = (p as { sel?: string }).sel;
     this.selecionadaId.set(salvo && p.objs.some(o => o.id === salvo) ? salvo : p.objs[0]?.id ?? null);
+    // Como a pessoa deixou a tela, para abrir igual da próxima vez.
+    effect(() => this.preferencias.lembrar({ opcoes: this.opcoes(), aba: this.aba() }));
+    effect(() => { const id = this.selecionadaId(); if (id) this.preferencias.lembrarSelecionada(this.chaveDaTela(), id); });
+  }
+
+  /** Chave deste projeto no que o navegador lembra da tela (câmera e peça selecionada). */
+  readonly chaveDaTela = computed(() => this.projetoDoServidorId() ?? 'local');
+
+  readonly vistaGuardada = computed(() => this.preferencias.tela().vistas[this.chaveDaTela()] ?? null);
+
+  /** Mudou o cômodo ou o projeto inteiro: a câmera guardada não serve mais. */
+  private enquadrarDeNovo(): void {
+    this.preferencias.esquecerVista(this.chaveDaTela());
+    this.enquadrar.update(n => n + 1);
   }
 
   /** Projeto sobre o qual as operações trabalham: normalizado e com a seleção atual. */
@@ -288,6 +302,9 @@ export class ProjetoStore {
     this.registrar(alterarCampo(this.base(), pecaId, campo, valor, tipo), `campo:${pecaId}:${campo}`);
   }
 
+  /** Material bruto de "Montar a partir de". */
+  mudarBruto(pecaId: string, lista: MaterialBruto[]): void { this.registrar(mudarBruto(this.base(), pecaId, lista), `bruto:${pecaId}`); }
+
   alterarTamanho(pecaId: string, indice: string): void { this.registrar(alterarTamanho(this.base(), pecaId, indice)); }
 
   alterarStatus(pecaId: string, status: string): void { this.registrar(alterarStatus(this.base(), pecaId, status)); }
@@ -297,7 +314,7 @@ export class ProjetoStore {
 
   alterarConfig(chave: string, texto: string): void {
     this.registrar(alterarConfig(this.base(), chave, texto), `cfg:${chave}`);
-    if (mudaOComodo(chave)) this.enquadrar.update(n => n + 1);
+    if (mudaOComodo(chave)) this.enquadrarDeNovo();
   }
 
   /** Botão do editor (ou atalho). Mover usa o `passo` em cm; Excluir avisa o que saiu e seleciona a vizinha. */
@@ -361,7 +378,7 @@ export class ProjetoStore {
 
   abrirMontagem(pecaId: string | null): void { this.passoDaMontagem.set(null); this.montagemDe.set(pecaId); }
 
-  pedirEnquadrar(): void { this.enquadrar.update(n => n + 1); }
+  pedirEnquadrar(): void { this.enquadrarDeNovo(); }
 
   // ---------------------------------------------------------------- confirmações
 
@@ -433,6 +450,7 @@ export class ProjetoStore {
   // ---------------------------------------------------------------- eventos da cena
 
   aplicarEvento(ev: EventoCena): void {
+    if (ev.tipo === 'vista') { this.preferencias.lembrarVista(this.chaveDaTela(), ev.vista); return; }
     switch (ev.tipo) {
       case 'selecionar': this.selecionar(ev.pecaId); break;
       case 'alterar':
@@ -462,7 +480,7 @@ export class ProjetoStore {
       p.sel = p.objs[0]?.id;
       this.registrar(p);
       this.selecionadaId.set(p.objs[0]?.id ?? null);
-      this.enquadrar.update(n => n + 1);
+      this.enquadrarDeNovo();
       this.mensagemDoProjeto.set('Projeto carregado.');
       if (this.ativo) this.importarNoServidor(d);
       return true;
@@ -476,7 +494,7 @@ export class ProjetoStore {
     const p = carregarProjeto(example());
     this.registrar(p);
     this.selecionadaId.set(p.sel ?? p.objs[0]?.id ?? null);
-    this.enquadrar.update(n => n + 1);
+    this.enquadrarDeNovo();
     this.mensagemDoProjeto.set('Exemplo restaurado.');
   }
 
@@ -690,7 +708,7 @@ export class ProjetoStore {
     this.ultimaChave = null;
     const p = carregarProjeto(r.dados);
     this.projeto.set(p);
-    const sel = (r.dados as { sel?: string }).sel;
+    const lembrada = this.preferencias.tela().selecionadas[r.id], sel = p.objs.some(o => o.id === lembrada) ? lembrada : (r.dados as { sel?: string }).sel;
     this.selecionadaId.set(sel && p.objs.some(o => o.id === sel) ? sel : p.objs[0]?.id ?? null);
     this.atualizarContadores();
     this.enquadrar.update(n => n + 1);
