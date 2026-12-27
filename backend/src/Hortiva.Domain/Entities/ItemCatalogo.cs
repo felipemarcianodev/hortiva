@@ -38,9 +38,23 @@ public class ItemCatalogo
         Unidade = unidadeLimpa;
     }
 
-    public static bool ChaveValida(string? chave) =>
+    /// <summary>Há no máximo um preço por loja: o que já existe é atualizado.</summary>
+    public void DefinirPreco(Guid lojaId, decimal valor, DateTime agoraUtc)
+    {
+        if (lojaId == Guid.Empty) throw new ArgumentException("A loja é obrigatória.", nameof(lojaId));
+        var preco = _precos.Find(p => p.LojaId == lojaId);
+        if (preco is null) _precos.Add(Preco.Criar(Id, lojaId, valor, agoraUtc));
+        else preco.Atualizar(valor, agoraUtc);
+    }
+
+    public void RemoverPreco(Guid lojaId) => _precos.RemoveAll(p => p.LojaId == lojaId);
+
+    /// <summary>Já há preço nesta loja?</summary>
+    public bool VerificarPreco(Guid lojaId) => _precos.Exists(p => p.LojaId == lojaId);
+
+    public static bool VerificarChave(string? chave) =>
         !string.IsNullOrWhiteSpace(chave) && chave.Length <= TamanhoMaximoDaChave;
 
     private static string ValidarChave(string chave) =>
-        ChaveValida(chave) ? chave : throw new ArgumentException($"A chave do item deve ter de 1 a {TamanhoMaximoDaChave} caracteres.", nameof(chave));
+        VerificarChave(chave) ? chave : throw new ArgumentException($"A chave do item deve ter de 1 a {TamanhoMaximoDaChave} caracteres.", nameof(chave));
 }

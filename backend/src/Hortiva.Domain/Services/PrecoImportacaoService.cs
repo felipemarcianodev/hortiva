@@ -4,12 +4,8 @@ using Hortiva.Domain.Entities;
 
 namespace Hortiva.Domain.Services;
 
-/// <summary>Resultado de uma importação de preços: o que mudou e o que o chamador precisa adicionar ao repositório.</summary>
-public sealed record ResultadoImportacaoDePrecos(
-    int PrecosCriados,
-    int LojasRenomeadas,
-    IReadOnlyList<ItemCatalogo> ItensNovos,
-    IReadOnlyList<Preco> PrecosNovos);
+/// <summary>Resultado de uma importação de preços: o que mudou e os itens que o chamador precisa adicionar ao repositório.</summary>
+public sealed record ResultadoImportacaoDePrecos(int PrecosCriados, int LojasRenomeadas, IReadOnlyList<ItemCatalogo> ItensNovos);
 
 /// <summary>
 /// Importa o <c>quotes</c> do protótipo para o catálogo global. Nunca sobrescreve um preço existente
@@ -24,36 +20,50 @@ public class PrecoImportacaoService
         IReadOnlyDictionary<string, IReadOnlyList<JsonElement>> precos,
         DateTime agoraUtc)
     {
-        var renomeadas = RenomearLojasComNomePadrao(lojas, nomesDasLojas);
+        ArgumentNullException.ThrowIfNull(lojas);
+        ArgumentNullException.ThrowIfNull(itensExistentes);
+        ArgumentNullException.ThrowIfNull(nomesDasLojas);
+        ArgumentNullException.ThrowIfNull(precos);
 
-        var itens = itensExistentes.ToDictionary(i => i.Chave);
+        var renomeadas = RenomearLojasPadrao(lojas, nomesDasLojas);
+        var existentes = itensExistentes.ToDictionary(i => i.Chave);
         var itensNovos = new List<ItemCatalogo>();
-        var precosNovos = new List<Preco>();
+        var criados = 0;
 
-        foreach (var (chave, valores) in precos)
+        foreach (var (chave, valores) in precos.Where(p => ItemCatalogo.VerificarChave(p.Key)))
         {
-            if (!ItemCatalogo.ChaveValida(chave)) continue;
-
-            for (var indice = 0; indice < Math.Min(valores.Count, Loja.Quantidade); indice++)
+            var lidos = LerValores(lojas, valores);
+            if (lidos.Count == 0) continue;
+            if (!existentes.TryGetValue(chave, out var item))
             {
-                var valor = InterpretarValor(valores[indice]);
-                var loja = lojas.FirstOrDefault(l => l.Ordem == indice + 1);
-                if (valor is null || loja is null) continue;
-
-                if (!itens.TryGetValue(chave, out var item))
-                {
-                    // Item novo: o nome provisório é a própria chave; o simulador acerta nome e unidade ao digitar o preço.
-                    item = ItemCatalogo.Criar(chave, NomeProvisorio(chave), null);
-                    itens[chave] = item;
-                    itensNovos.Add(item);
-                }
-
-                if (item.Precos.Any(p => p.LojaId == loja.Id)) continue;
-                precosNovos.Add(Preco.Criar(item.Id, loja.Id, valor.Value, agoraUtc));
+                // Item novo: o nome provisório é a própria chave; o simulador acerta nome e unidade ao digitar o preço.
+                item = ItemCatalogo.Criar(chave, MontarNomeProvisorio(chave), null);
+                itensNovos.Add(item);
             }
+            criados += PreencherPrecos(item, lidos, agoraUtc);
         }
 
-        return new ResultadoImportacaoDePrecos(precosNovos.Count, renomeadas, itensNovos, precosNovos);
+        return new ResultadoImportacaoDePrecos(criados, renomeadas, itensNovos);
+    }
+
+    /// <summary>Os valores válidos, cada um com a loja da sua posição.</summary>
+    private static List<(Loja Loja, decimal Valor)> LerValores(IReadOnlyList<Loja> lojas, IReadOnlyList<JsonElement> valores)
+    {
+        var lidos = new List<(Loja, decimal)>();
+        for (var indice = 0; indice < Math.Min(valores.Count, Loja.Quantidade); indice++)
+        {
+            var loja = lojas.FirstOrDefault(l => l.Ordem == indice + 1);
+            if (loja is not null && InterpretarValor(valores[indice]) is { } valor) lidos.Add((loja, valor));
+        }
+        return lidos;
+    }
+
+    /// <summary>Põe só os preços que faltam no item e devolve quantos entraram.</summary>
+    private static int PreencherPrecos(ItemCatalogo item, List<(Loja Loja, decimal Valor)> lidos, DateTime agoraUtc)
+    {
+        var faltam = lidos.Where(l => !item.VerificarPreco(l.Loja.Id)).ToList();
+        foreach (var (loja, valor) in faltam) item.DefinirPreco(loja.Id, valor, agoraUtc);
+        return faltam.Count;
     }
 
     /// <summary>
@@ -79,12 +89,12 @@ public class PrecoImportacaoService
         return arredondado > 0 && arredondado <= Preco.ValorMaximo ? arredondado : null;
     }
 
-    private static int RenomearLojasComNomePadrao(IReadOnlyList<Loja> lojas, IReadOnlyList<string?> nomes)
+    private static int RenomearLojasPadrao(IReadOnlyList<Loja> lojas, IReadOnlyList<string?> nomes)
     {
         var renomeadas = 0;
         for (var indice = 0; indice < Math.Min(nomes.Count, Loja.Quantidade); indice++)
         {
-            var nome = Loja.NomeValido(nomes[indice]);
+            var nome = Loja.NormalizarNome(nomes[indice]);
             var loja = lojas.FirstOrDefault(l => l.Ordem == indice + 1);
             if (nome is null || loja is null || !loja.TemNomePadrao || nome == loja.Nome) continue;
             loja.Renomear(nome);
@@ -93,6 +103,6 @@ public class PrecoImportacaoService
         return renomeadas;
     }
 
-    private static string NomeProvisorio(string chave) =>
+    private static string MontarNomeProvisorio(string chave) =>
         chave.Length <= ItemCatalogo.TamanhoMaximoDoNome ? chave.Trim() : chave[..ItemCatalogo.TamanhoMaximoDoNome];
 }

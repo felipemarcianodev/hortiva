@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Hortiva.Application.Adapters;
 using Hortiva.Application.Common;
 using Hortiva.Application.Dtos;
 using Hortiva.Domain.Entities;
@@ -17,7 +18,7 @@ public class ProjetoAppService(
     IUnidadeDeTrabalho unidadeDeTrabalho,
     ProjetoVersionamentoService versionamento,
     ProjetoImportacaoService importacao,
-    ImportadorDePrecos importadorDePrecos,
+    PrecoService servicoPrecos,
     IUsuarioAtual usuario,
     TimeProvider relogio) : IProjetoAppService
 {
@@ -120,8 +121,8 @@ public class ProjetoAppService(
         if (!dados.TryGetProperty("quotes", out var quotes) || quotes.ValueKind != JsonValueKind.Object) return;
         quotes.TryGetProperty("stores", out var stores);
         quotes.TryGetProperty("prices", out var prices);
-        if (ImportadorDePrecos.Extrair(stores, prices) is not { } entrada) return;
-        await importadorDePrecos.PrepararAsync(entrada.Nomes, entrada.Precos, cancellationToken);
+        if (CotacaoAdapter.ConverterCotacao(stores, prices) is not { } cotacao) return;
+        await servicoPrecos.ImportarCotacaoAsync(cotacao, cancellationToken);
     }
 
     public async Task<Resultado<IReadOnlyList<VersaoResumoDto>>> ListarVersoesAsync(Guid id, CancellationToken cancellationToken = default)

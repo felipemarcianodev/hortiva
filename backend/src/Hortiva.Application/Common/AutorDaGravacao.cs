@@ -4,7 +4,7 @@ using Hortiva.Domain.Enums;
 namespace Hortiva.Application.Common;
 
 /// <summary>Quem grava no caderno: a tela ou um agente pelo MCP. A API usa este tipo para não depender do Domain (ADR-002).</summary>
-public sealed class AutorDaGravacao
+public sealed record AutorDaGravacao
 {
     public static readonly AutorDaGravacao Tela = new(OrigemDoRegistro.Tela);
 

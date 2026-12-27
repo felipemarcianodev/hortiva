@@ -13,7 +13,7 @@ public static class CodigosDeErro
 public sealed record ErroDeAplicacao(string Codigo, string Mensagem, int? VersaoAtual = null);
 
 /// <summary>Sucesso ou erro, sem a Application conhecer HTTP: a API mapeia o código para o status.</summary>
-public sealed class Resultado<T>
+public sealed record Resultado<T>
 {
     public T? Valor { get; }
     public ErroDeAplicacao? Erro { get; }
@@ -29,4 +29,7 @@ public sealed class Resultado<T>
 
     public static Resultado<T> Falha(string codigo, string mensagem, int? versaoAtual = null) =>
         new(default, new ErroDeAplicacao(codigo, mensagem, versaoAtual));
+
+    // O ToString do record mostraria o valor num log, e ele pode ser um token recém-criado.
+    public override string ToString() => Erro?.Codigo ?? "ok";
 }

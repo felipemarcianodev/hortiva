@@ -19,8 +19,8 @@ public class LojaConfiguration : IEntityTypeConfiguration<Loja>
         builder.HasIndex(l => l.Ordem).IsUnique();
 
         builder.HasData(
-            new { Id = IdLoja1, Nome = Loja.NomePadraoDaOrdem(1), Ordem = 1 },
-            new { Id = IdLoja2, Nome = Loja.NomePadraoDaOrdem(2), Ordem = 2 },
-            new { Id = IdLoja3, Nome = Loja.NomePadraoDaOrdem(3), Ordem = 3 });
+            new { Id = IdLoja1, Nome = Loja.MontarNomePadrao(1), Ordem = 1 },
+            new { Id = IdLoja2, Nome = Loja.MontarNomePadrao(2), Ordem = 2 },
+            new { Id = IdLoja3, Nome = Loja.MontarNomePadrao(3), Ordem = 3 });
     }
 }

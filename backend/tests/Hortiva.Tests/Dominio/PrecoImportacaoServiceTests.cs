@@ -26,9 +26,9 @@ public class PrecoImportacaoServiceTests
         Assert.Equal(2, r.PrecosCriados);
         var item = Assert.Single(r.ItensNovos);
         Assert.Equal("cano|25", item.Chave);
-        Assert.Equal(40m, r.PrecosNovos.Single(p => p.LojaId == lojas[0].Id).Valor);
-        Assert.Equal(42.5m, r.PrecosNovos.Single(p => p.LojaId == lojas[1].Id).Valor);
-        Assert.DoesNotContain(r.PrecosNovos, p => p.LojaId == lojas[2].Id);
+        Assert.Equal(40m, item.Precos.Single(p => p.LojaId == lojas[0].Id).Valor);
+        Assert.Equal(42.5m, item.Precos.Single(p => p.LojaId == lojas[1].Id).Valor);
+        Assert.DoesNotContain(item.Precos, p => p.LojaId == lojas[2].Id);
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class PrecoImportacaoServiceTests
         Assert.Equal(1, r.PrecosCriados);
         Assert.Empty(r.ItensNovos);
         Assert.Equal(10m, existente.Valor);
-        Assert.Equal(lojas[1].Id, Assert.Single(r.PrecosNovos).LojaId);
+        Assert.Equal([lojas[0].Id, lojas[1].Id], item.Precos.Select(p => p.LojaId));
     }
 
     [Theory]
@@ -113,6 +113,25 @@ public class PrecoImportacaoServiceTests
         var r = _servico.Importar(TresLojas(), [], [], Precos("x|1", "1", "2", "3", "4"), Agora);
 
         Assert.Equal(3, r.PrecosCriados);
+    }
+
+    [Fact]
+    public void ItemCatalogo_DefinirPreco_MantemUmSoPorLoja()
+    {
+        var item = ItemCatalogo.Criar("a|1", "Item", null);
+        Guid loja = Guid.NewGuid(), outra = Guid.NewGuid();
+
+        item.DefinirPreco(loja, 10m, Agora);
+        item.DefinirPreco(outra, 20m, Agora);
+        item.DefinirPreco(loja, 12m, Agora.AddDays(1));
+
+        Assert.Equal(2, item.Precos.Count);
+        Assert.Equal((12m, Agora.AddDays(1)), item.Precos.Where(p => p.LojaId == loja).Select(p => (p.Valor, p.AtualizadoEm)).Single());
+        Assert.Throws<ArgumentException>(() => item.DefinirPreco(Guid.Empty, 1m, Agora));
+
+        item.RemoverPreco(loja);
+        Assert.False(item.VerificarPreco(loja));
+        Assert.True(item.VerificarPreco(outra));
     }
 
     [Fact]

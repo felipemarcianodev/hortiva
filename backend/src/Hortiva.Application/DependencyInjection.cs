@@ -1,6 +1,8 @@
+using FluentValidation;
 using Hortiva.Application.Common;
 using Hortiva.Application.Mcp;
 using Hortiva.Application.Services;
+using Hortiva.Application.Validators;
 using Hortiva.Domain.Interfaces;
 using Hortiva.Domain.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,7 +21,9 @@ public static class DependencyInjection
         services.AddSingleton<ProjetoVersionamentoService>();
         services.AddSingleton<ProjetoImportacaoService>();
         services.AddSingleton<PrecoImportacaoService>();
-        services.AddScoped<ImportadorDePrecos>();
+        services.AddScoped<LojaService>();
+        services.AddScoped<PrecoService>();
+        services.AddValidatorsFromAssemblyContaining<DefinirPrecoValidator>(ServiceLifetime.Singleton);
         services.AddScoped<IProjetoAppService, ProjetoAppService>();
         services.AddScoped<ICadernoAppService, CadernoAppService>();
         services.AddScoped<IPreferenciasAppService, PreferenciasAppService>();
