@@ -11,8 +11,5 @@ public interface ILembreteAppService
 
     Task<Resultado<LembretesDto>> CancelarAsync(Guid projetoId, Guid id, CancellationToken cancellationToken = default);
 
-    Task<Resultado<LembretesDto>> TentarDeNovoAsync(Guid projetoId, Guid id, CancellationToken cancellationToken = default);
-
-    /// <summary>Um ciclo do envio: manda os vencidos e devolve quantos saíram.</summary>
-    Task<int> EnviarVencidosAsync(CancellationToken cancellationToken = default);
+    Task<Resultado<LembretesDto>> ReagendarAsync(Guid projetoId, Guid id, CancellationToken cancellationToken = default);
 }

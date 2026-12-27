@@ -17,7 +17,7 @@ public class LembretesWorker(IServiceScopeFactory escopos, ILogger<LembretesWork
             {
                 await using var escopo = escopos.CreateAsyncScope();
                 escopo.ServiceProvider.GetRequiredService<UsuarioAtual>().AgirComoSistema();
-                await escopo.ServiceProvider.GetRequiredService<ILembreteAppService>().EnviarVencidosAsync(stoppingToken);
+                await escopo.ServiceProvider.GetRequiredService<IEnvioLembretesAppService>().EnviarVencidosAsync(stoppingToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

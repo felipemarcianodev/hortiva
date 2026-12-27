@@ -40,8 +40,8 @@ public class ConfiguracaoDeEmail
         if (porta is not (>= 1 and <= 65535)) throw new EntradaInvalidaException("A porta deve estar entre 1 e 65535.");
         var login = Limpar(usuario, "Usuário");
         if (login is not null && !conexaoSegura) throw new EntradaInvalidaException("Com usuário e senha, a conexão segura precisa ficar ligada.");
-        var de = Email(remetente, "do remetente");
-        var para = Email(destinatario, "de quem recebe");
+        var de = LimparEmail(remetente, "do remetente");
+        var para = LimparEmail(destinatario, "de quem recebe");
         var nome = Limpar(nomeDoRemetente, "Nome do remetente");
 
         if (login is null) senhaCifrada = null;
@@ -73,7 +73,7 @@ public class ConfiguracaoDeEmail
         return limpo;
     }
 
-    private static string Email(string? valor, string de)
+    private static string LimparEmail(string? valor, string de)
     {
         var limpo = Limpar(valor, $"E-mail {de}");
         if (limpo is null || !MailAddress.TryCreate(limpo, out var lido) || lido.Address != limpo || !lido.Host.Contains('.'))

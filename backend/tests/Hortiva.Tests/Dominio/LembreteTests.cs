@@ -16,10 +16,10 @@ public class LembreteTests
     {
         var local = new DateTime(2027, 1, 10, 8, 0, 0);
 
-        var utc = HoraDeBrasilia.ParaUtc(local);
+        var utc = HoraDeBrasilia.ConverterLocal(local);
 
         Assert.Equal(new DateTime(2027, 1, 10, 11, 0, 0), utc);
-        Assert.Equal(local, HoraDeBrasilia.DeUtc(utc));
+        Assert.Equal(local, HoraDeBrasilia.ConverterUtc(utc));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class LembreteTests
         Assert.Equal(EnumEstadoDoLembrete.Falhou, lembrete.Estado);
         Assert.Equal(Agora.AddHours(1), lembrete.Quando);
 
-        lembrete.TentarDeNovo(Agora);
+        lembrete.Reagendar(Agora);
         Assert.Equal((EnumEstadoDoLembrete.Agendado, 0), (lembrete.Estado, lembrete.Tentativas));
     }
 
@@ -60,7 +60,7 @@ public class LembreteTests
         Assert.Throws<OperacaoRecusadaException>(lembrete.Cancelar);
         lembrete.MarcarEnviado(Agora);
         Assert.Throws<OperacaoRecusadaException>(lembrete.Cancelar);
-        Assert.Throws<OperacaoRecusadaException>(() => lembrete.TentarDeNovo(Agora));
+        Assert.Throws<OperacaoRecusadaException>(() => lembrete.Reagendar(Agora));
     }
 
     private static void Configurar(ConfiguracaoDeEmail c, string? servidor = "smtp.exemplo.com.br", int? porta = 587, bool segura = true,

@@ -16,13 +16,13 @@ public static class AgendaDoBackup
 
     public static DateTime UltimoHorario(DateTime agoraUtc, string horario)
     {
-        var local = HoraDeBrasilia.DeUtc(agoraUtc);
+        var local = HoraDeBrasilia.ConverterUtc(agoraUtc);
         var marcado = local.Date + TimeOnly.ParseExact(horario, "HH:mm", CultureInfo.InvariantCulture).ToTimeSpan();
-        return HoraDeBrasilia.ParaUtc(marcado > local ? marcado.AddDays(-1) : marcado);
+        return HoraDeBrasilia.ConverterLocal(marcado > local ? marcado.AddDays(-1) : marcado);
     }
 
     public static DateTime ProximoHorario(DateTime agoraUtc, string horario) =>
-        HoraDeBrasilia.ParaUtc(HoraDeBrasilia.DeUtc(UltimoHorario(agoraUtc, horario)).AddDays(1));
+        HoraDeBrasilia.ConverterLocal(HoraDeBrasilia.ConverterUtc(UltimoHorario(agoraUtc, horario)).AddDays(1));
 
     public static int FalhasDoHorario(DateTime agoraUtc, string horario, IEnumerable<ExecucaoDeBackup> execucoes) =>
         execucoes.Count(e => e.Origem == EnumOrigemDoBackup.Agendado && e.Estado == EnumEstadoDoBackup.Falha && e.CriadaEm >= UltimoHorario(agoraUtc, horario));

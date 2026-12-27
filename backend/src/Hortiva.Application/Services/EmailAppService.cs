@@ -1,69 +1,46 @@
+using FluentValidation;
+using Hortiva.Application.Adapters;
 using Hortiva.Application.Common;
 using Hortiva.Application.Dtos;
+using Hortiva.Application.Validators;
 using Hortiva.Domain.Entities;
 using Hortiva.Domain.Exceptions;
 using Hortiva.Domain.Interfaces;
+using Hortiva.Domain.Services;
 
 namespace Hortiva.Application.Services;
 
 public class EmailAppService(
-    ILembreteRepositorio repositorio, ICofreDeSegredos cofre, IEnviadorDeEmail enviador, IUnidadeDeTrabalho unidadeDeTrabalho, TimeProvider relogio) : IEmailAppService
+    ILembreteRepositorio repositorio, EmailService servicoEmail, IEnviadorDeEmail enviador, IUnidadeDeTrabalho unidadeDeTrabalho,
+    IValidator<SalvarEmailRequest> validador) : IEmailAppService
 {
-    public async Task<Resultado<ConfiguracaoDeEmailDto>> ObterAsync(CancellationToken cancellationToken = default) =>
-        Resultado<ConfiguracaoDeEmailDto>.Ok(Mapear(await repositorio.ObterEmailAsync(cancellationToken)));
+    public Task<Resultado<ConfiguracaoDeEmailDto>> ObterAsync(CancellationToken cancellationToken = default) =>
+        CasoUso.ExecutarAsync(async () => Converter(await repositorio.ObterEmailAsync(cancellationToken)));
 
-    public async Task<Resultado<ConfiguracaoDeEmailDto>> SalvarAsync(SalvarEmailRequest? requisicao, CancellationToken cancellationToken = default)
-    {
-        try
+    public Task<Resultado<ConfiguracaoDeEmailDto>> SalvarAsync(SalvarEmailRequest? requisicao, CancellationToken cancellationToken = default) =>
+        CasoUso.ExecutarAsync(async () =>
         {
-            if (requisicao is null) throw new EntradaInvalidaException("Informe os dados do e-mail.");
-            if (requisicao.Senha is { Length: > ConfiguracaoDeEmail.TamanhoMaximoDaSenha })
-                throw new EntradaInvalidaException($"Senha: use até {ConfiguracaoDeEmail.TamanhoMaximoDaSenha} caracteres.");
-
-            var salva = await repositorio.ObterEmailAsync(cancellationToken);
-            var configuracao = salva ?? new ConfiguracaoDeEmail();
-            configuracao.Configurar(
-                requisicao.Servidor, requisicao.Porta, requisicao.ConexaoSegura, requisicao.Usuario,
-                string.IsNullOrEmpty(requisicao.Senha) ? null : cofre.Cifrar(requisicao.Senha),
-                requisicao.Remetente, requisicao.NomeDoRemetente, requisicao.Destinatario, relogio.GetUtcNow().UtcDateTime);
-            if (salva is null) repositorio.AdicionarEmail(configuracao);
+            var dados = validador.Exigir(requisicao, "Informe os dados do e-mail.");
+            var configuracao = await servicoEmail.ConfigurarEmailAsync(EmailAdapter.ConverterRequisicao(dados), cancellationToken);
             await unidadeDeTrabalho.SalvarAsync(cancellationToken);
-            return Resultado<ConfiguracaoDeEmailDto>.Ok(Mapear(configuracao));
-        }
-        catch (DominioException ex)
-        {
-            return TradutorDeErros.Traduzir<ConfiguracaoDeEmailDto>(ex);
-        }
-    }
+            return Converter(configuracao);
+        });
 
-    public async Task<Resultado<ConfiguracaoDeEmailDto>> ApagarAsync(CancellationToken cancellationToken = default)
-    {
-        if (await repositorio.ObterEmailAsync(cancellationToken) is { } salva)
+    public Task<Resultado<ConfiguracaoDeEmailDto>> ApagarAsync(CancellationToken cancellationToken = default) =>
+        CasoUso.ExecutarAsync(async () =>
         {
-            repositorio.RemoverEmail(salva);
-            await unidadeDeTrabalho.SalvarAsync(cancellationToken);
-        }
-        return Resultado<ConfiguracaoDeEmailDto>.Ok(Mapear(null));
-    }
+            if (await servicoEmail.RemoverEmailAsync(cancellationToken)) await unidadeDeTrabalho.SalvarAsync(cancellationToken);
+            return Converter(null);
+        });
 
-    public async Task<Resultado<EmailDeTesteDto>> TestarAsync(CancellationToken cancellationToken = default)
-    {
-        if (await repositorio.ObterEmailAsync(cancellationToken) is not { } salva)
-            return Resultado<EmailDeTesteDto>.Falha(CodigosDeErro.OperacaoRecusada, "Salve a configuração antes de enviar o teste.");
-        try
+    public Task<Resultado<EmailDeTesteDto>> TestarAsync(CancellationToken cancellationToken = default) =>
+        CasoUso.ExecutarAsync(async () =>
         {
-            await enviador.EnviarAsync(ContaDoEmail.Abrir(salva, cofre), MensagensDeEmail.Teste(), cancellationToken);
-            return Resultado<EmailDeTesteDto>.Ok(new EmailDeTesteDto(salva.Destinatario));
-        }
-        catch (FalhaNoEnvioException ex)
-        {
-            return Resultado<EmailDeTesteDto>.Falha(CodigosDeErro.OperacaoRecusada, ex.Message);
-        }
-    }
+            var salva = await repositorio.ObterEmailAsync(cancellationToken)
+                ?? throw new OperacaoRecusadaException("Salve a configuração antes de enviar o teste.");
+            await enviador.EnviarAsync(servicoEmail.AbrirConta(salva), MensagensDeEmail.MontarTeste(), cancellationToken);
+            return new EmailDeTesteDto(salva.Destinatario);
+        });
 
-    // A senha nunca volta: a tela só sabe se ela existe e se ainda pode ser lida.
-    private ConfiguracaoDeEmailDto Mapear(ConfiguracaoDeEmail? c) => c is null
-        ? new ConfiguracaoDeEmailDto(false, null, null, true, null, false, null, null, null, null)
-        : new ConfiguracaoDeEmailDto(true, c.Servidor, c.Porta, c.ConexaoSegura, c.Usuario, cofre.Decifrar(c.SenhaCifrada) is not null,
-            c.Remetente, c.NomeDoRemetente, c.Destinatario, c.AtualizadoEm);
+    private ConfiguracaoDeEmailDto Converter(ConfiguracaoDeEmail? c) => EmailAdapter.ConverterConfiguracao(c, servicoEmail.VerificarSenha(c));
 }

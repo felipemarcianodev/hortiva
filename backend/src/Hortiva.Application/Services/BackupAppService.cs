@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace Hortiva.Application.Services;
 
 public class BackupAppService(
-    IBackupRepositorio repositorio, ILembreteRepositorio lembretes, ICofreDeSegredos cofre, IFerramentasDeBackup ferramentas, IEnviadorDeEmail enviador,
+    IBackupRepositorio repositorio, ILembreteRepositorio lembretes, ICofreDeSegredos cofre, IFerramentasDeBackup ferramentas, IEnviadorDeEmail enviador, EmailService servicoEmail,
     IUnidadeDeTrabalho unidadeDeTrabalho, OpcoesDoBackup opcoes, TimeProvider relogio, ILogger<BackupAppService> logger) : IBackupAppService
 {
     private const int NaLista = 20;
@@ -96,7 +96,7 @@ public class BackupAppService(
         if (await lembretes.ObterEmailAsync(cancellationToken) is not { } email) return;
         try
         {
-            await enviador.EnviarAsync(ContaDoEmail.Abrir(email, cofre), MensagensDeEmail.FalhaNoBackup(motivo), cancellationToken);
+            await enviador.EnviarAsync(servicoEmail.AbrirConta(email), MensagensDeEmail.MontarFalhaBackup(motivo), cancellationToken);
         }
         catch (FalhaNoEnvioException ex)
         {

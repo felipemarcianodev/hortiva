@@ -11,24 +11,24 @@ internal static class MensagensDeEmail
 {
     private static readonly TimeSpan Atraso = TimeSpan.FromMinutes(10);
 
-    public static MensagemDeEmail Teste() => Montar(
+    public static MensagemDeEmail MontarTeste() => MontarMensagem(
         "Hortiva: e-mail de teste", "E-mail de teste", ["Se você recebeu esta mensagem, os lembretes do Hortiva vão chegar por aqui."]);
 
-    public static MensagemDeEmail DoLembrete(Lembrete lembrete, string projeto, ProximoPasso? passo, DateTime agoraUtc)
+    public static MensagemDeEmail MontarLembrete(Lembrete lembrete, string projeto, ProximoPasso? passo, DateTime agoraUtc)
     {
-        var linhas = new List<string> { $"Projeto: {projeto}", $"Marcado para {Hora(lembrete.Quando)} (horário de Brasília)." };
+        var linhas = new List<string> { $"Projeto: {projeto}", $"Marcado para {FormatarHora(lembrete.Quando)} (horário de Brasília)." };
         if (lembrete.DoPasso && passo?.Data is { } data) linhas.Add($"Data do próximo passo: {data:dd/MM/yyyy}.");
-        if (agoraUtc - lembrete.Quando > Atraso) linhas.Add($"Este e-mail saiu depois da hora marcada, em {Hora(agoraUtc)}.");
-        return Montar($"Hortiva: {lembrete.Texto}", lembrete.Texto, linhas);
+        if (agoraUtc - lembrete.Quando > Atraso) linhas.Add($"Este e-mail saiu depois da hora marcada, em {FormatarHora(agoraUtc)}.");
+        return MontarMensagem($"Hortiva: {lembrete.Texto}", lembrete.Texto, linhas);
     }
 
-    public static MensagemDeEmail FalhaNoBackup(string motivo) => Montar(
+    public static MensagemDeEmail MontarFalhaBackup(string motivo) => MontarMensagem(
         "Hortiva: o backup não saiu", "O backup de hoje não saiu",
         [$"Motivo: {motivo}", $"Foram {AgendaDoBackup.TentativasPorHorario} tentativas. A próxima é no horário de amanhã, ou agora, em Configurações > Backup."]);
 
-    private static string Hora(DateTime utc) => HoraDeBrasilia.DeUtc(utc).ToString("dd/MM/yyyy 'às' HH:mm", CultureInfo.InvariantCulture);
+    private static string FormatarHora(DateTime utc) => HoraDeBrasilia.ConverterUtc(utc).ToString("dd/MM/yyyy 'às' HH:mm", CultureInfo.InvariantCulture);
 
-    private static MensagemDeEmail Montar(string assunto, string titulo, IReadOnlyList<string> linhas)
+    private static MensagemDeEmail MontarMensagem(string assunto, string titulo, IReadOnlyList<string> linhas)
     {
         // O assunto fica numa linha só.
         var limpo = string.Join(' ', assunto.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));

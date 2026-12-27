@@ -15,5 +15,10 @@ internal static class CasoUso
         {
             return TradutorDeErros.Traduzir<T>(ex);
         }
+        catch (Exception ex) when (ex is FalhaNoEnvioException or FalhaNoBackupException)
+        {
+            // O serviço de fora recusou. A mensagem foi escrita para o dono e não leva segredo.
+            return Resultado<T>.Falha(CodigosDeErro.OperacaoRecusada, ex.Message);
+        }
     }
 }

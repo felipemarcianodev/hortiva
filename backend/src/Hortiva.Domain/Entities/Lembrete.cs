@@ -64,7 +64,7 @@ public class Lembrete
         Estado = EnumEstadoDoLembrete.Cancelado;
     }
 
-    public void TentarDeNovo(DateTime agoraUtc)
+    public void Reagendar(DateTime agoraUtc)
     {
         if (Estado != EnumEstadoDoLembrete.Falhou) throw new OperacaoRecusadaException("Só um lembrete que falhou pode ser enviado de novo.");
         Estado = EnumEstadoDoLembrete.Agendado;

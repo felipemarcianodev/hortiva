@@ -24,5 +24,5 @@ public class LembretesController(ILembreteAppService appService) : ControllerBas
 
     [HttpPost("{id:guid}/tentar-de-novo")]
     public async Task<IActionResult> TentarDeNovo(Guid projetoId, Guid id, CancellationToken cancellationToken) =>
-        this.Responder(await appService.TentarDeNovoAsync(projetoId, id, cancellationToken));
+        this.Responder(await appService.ReagendarAsync(projetoId, id, cancellationToken));
 }

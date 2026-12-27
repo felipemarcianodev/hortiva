@@ -64,7 +64,7 @@ public class LembretesApiTests : IAsyncLifetime
     private async Task<int> CicloAsync()
     {
         using var escopo = _api.Services.CriarEscopoDeSistema();
-        return await escopo.ServiceProvider.GetRequiredService<ILembreteAppService>().EnviarVencidosAsync();
+        return await escopo.ServiceProvider.GetRequiredService<IEnvioLembretesAppService>().EnviarVencidosAsync();
     }
 
     private static object Email(string? senha = Senha, string servidor = "smtp.exemplo.com.br") => new

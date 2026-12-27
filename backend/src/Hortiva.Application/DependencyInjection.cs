@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddSingleton<ICriadorRegistro, CriadorLink>();
         services.AddScoped<CadernoService>();
         services.AddScoped<LembreteService>();
+        services.AddScoped<EmailService>();
         services.AddScoped<LojaService>();
         services.AddScoped<PrecoService>();
         services.AddValidatorsFromAssemblyContaining<DefinirPrecoValidator>(ServiceLifetime.Singleton);
@@ -34,6 +35,7 @@ public static class DependencyInjection
         services.AddScoped<ICadernoAppService, CadernoAppService>();
         services.AddScoped<IPreferenciasAppService, PreferenciasAppService>();
         services.AddScoped<ILembreteAppService, LembreteAppService>();
+        services.AddScoped<IEnvioLembretesAppService, EnvioLembretesAppService>();
         services.AddScoped<IEmailAppService, EmailAppService>();
         services.AddScoped<IBackupAppService, BackupAppService>();
         services.AddScoped<IAgenteAppService, AgenteAppService>();
