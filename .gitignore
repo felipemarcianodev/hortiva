@@ -33,3 +33,6 @@ test-results/
 # Projetos reais do Felipe: só para desenvolver nesta máquina, nunca no repositório público
 docs/referencia/projeto-*.json
 frontend/src/dominio/testes/local/
+
+# Termos pessoais que o hook de commit recusa
+.claude/hooks/*.local.txt

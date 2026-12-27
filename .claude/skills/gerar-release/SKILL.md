@@ -1,6 +1,7 @@
 ---
 name: gerar-release
-description: Gera uma release do Hortiva a partir da main, nesta ordem: gates de segurança (agentes OWASP .NET e Angular), gates de qualidade (builds, testes do backend e do domínio TypeScript; E2E só se o dono pedir) e, só com tudo verde, a release em si — calcula a próxima versão semver (vX.Y.Z) pela última release e pelos commits, grava a versão, cria a tag anotada com as notas e sobe a branch release/release-vX.Y.Z, que dispara o pipeline de publicação quando ele existir (Fase 8 do plano).
+description: >-
+  Gera uma release do Hortiva a partir da main, nesta ordem: gates de segurança (agentes OWASP .NET e Angular), gates de qualidade (builds, testes do backend e do domínio TypeScript; E2E só se o dono pedir) e, só com tudo verde, a release em si — calcula a próxima versão semver (vX.Y.Z) pela última release e pelos commits, grava a versão, cria a tag anotada com as notas e sobe a branch release/release-vX.Y.Z, que dispara o pipeline de publicação quando ele existir (Fase 8 do plano).
 when_to_use: Quando o usuário pedir uma release ("gera um release", "faça uma release", "sobe a versão", "fecha a versão"). Não usar para commit/push comum — esses vão direto na main.
 argument-hint: "[major | minor | patch]"
 ---
@@ -52,6 +53,8 @@ Consolidar os achados por severidade:
 
 1. **Pré-requisitos** — a release congela o que está na `main` do origin:
    - `main` local igual a `origin/main` (o script bloqueia se houver commit não enviado);
+   - **CI verde no commit que vai virar release**: `gh run list --commit "$(git rev-parse origin/main)"`. Vermelha ou em
+     andamento bloqueia (skill `acompanhar-ci`);
    - os arquivos de versão sem mudança pendente (bloqueia);
    - mudanças **não relacionadas** do usuário na árvore são permitidas: o commit da release leva
      **só** os arquivos de versão (nunca `git add -A`).

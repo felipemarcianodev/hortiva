@@ -30,11 +30,12 @@ No Android, use o Chrome. No iPhone e no iPad, use o Safari. O Android passa a a
 
 - O computador precisa estar ligado e com o Docker no ar. Sem ele, o aparelho abre a cópia local e envia as mudanças quando a conexão voltar.
 - Se o mesmo projeto for mudado em dois aparelhos, o Hortiva avisa sobre o conflito e pergunta qual versão fica.
-- Depois de atualizar o código, rode `docker compose up -d --build` de novo.
+- Depois de atualizar o código, rode `docker compose up -d --build` de novo: o celular usa uma cópia do site feita nessa hora (`docs/rodar-e-publicar.md`). Em seguida, feche e abra o app no aparelho.
 
 ## Não abriu
 
 - **O endereço não responde:** confira se o aparelho está no Wi-Fi principal. Rede de convidados costuma isolar os aparelhos.
+- **O celular abre, mas sem os projetos novos:** o Hortiva pode ter subido no outro Docker da máquina. Veja `docs/rodar-e-publicar.md`.
 - **O container `hortiva-wifi` não sobe:** o endereço do computador mudou. Rode `bash docker/wifi.sh ligar` e suba de novo.
 - **Aviso de site não seguro:** falta instalar o certificado. No iPhone e no iPad, falta também ligar a confiança em **Ajustes > Geral > Sobre > Certificados Confiáveis**.
 

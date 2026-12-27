@@ -25,6 +25,7 @@ Simulador 3D de espaço de cultivo: monta um cômodo e coloca nele canteiros, ba
 - **Plano de construção (fases):** `docs/PLANO-HORTIVA.md`.
 - **Especificação viva:** `docs/referencia/simulador.html`, o protótipo em HTML com three.js r128. Quando houver dúvida sobre um comportamento, abra o arquivo, ache a função e reproduza a regra sem inventar outra. **Quando o protótipo e o plano discordarem, o protótipo vale** e a diferença vira nota no plano.
 - **Contrato do projeto:** o JSON do protótipo (`cfg`, `seq`, `objs`, `quotes`). Todo JSON exportado pelo protótipo precisa abrir no Hortiva sem perder nada.
+- **Além do protótipo:** peça e campo novos entram no mesmo JSON, e campo ausente vale o comportamento antigo (ADR-012). Roteiro na skill `nova-peca`.
 - **Repositório público:** `github.com/felipemarcianodev/hortiva`.
 
 ## Stack
@@ -69,7 +70,9 @@ hortiva/
 │           └── tema/                  # parciais SCSS globais
 ├── docker/
 ├── docs/
-│   ├── PLANO-HORTIVA.md
+│   ├── README.md                      # índice da documentação
+│   ├── governanca-ia.md               # hooks, skills e subagentes, e o que motivou cada um
+│   ├── PLANO-*.md
 │   ├── adr/
 │   └── referencia/simulador.html
 ├── docker-compose.yml
@@ -116,6 +119,8 @@ Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bo
 - O backend não recalcula as regras do simulador: valida o contrato do JSON, guarda, versiona e cuida de catálogo, lojas e preços.
 - **Projetos reais do Felipe** (os JSON que ele passa para desenvolver) **nunca vão para o repositório**, que é público: ficam em `frontend/src/dominio/testes/local/` e `docs/referencia/projeto-*.json`, ambos no `.gitignore`. Antes de publicar qualquer arquivo que veio dele, perguntar.
 - **Gabarito:** `frontend/ferramentas/gabarito/` roda o próprio protótipo no jsdom e grava as saídas esperadas em `frontend/src/dominio/testes/gabaritos/`, comparadas pelo `gabarito.spec.ts`. Mudou regra do domínio: o gabarito diz se ainda bate com o protótipo. **Nunca editar um gabarito à mão**; regerar com `node ferramentas/gabarito/gerar.mjs` (as fixtures com `criar-fixtures.mjs`). Divergência intencional do protótipo exige decisão do dono e nota no plano.
+- **Conta que vale para várias peças é testada em cada uma.** Não agrupe nem compare por referência objeto que uma função recria a cada chamada.
+- **Número de obra, aquário ou cultivo** (peso, carga, traço, vazão, produto seguro) passa pelo agente `conferente-pratico`; sem ensaio, a tela diz que é estimativa.
 - Cobertura: `npm run test:cobertura` mede só `src/dominio`, com piso de 90% nas quatro métricas (`angular.json`).
 
 ## Convenções de código
@@ -138,6 +143,7 @@ Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bo
 - Ao concluir cada etapa coerente, commitar logo: uma etapa = uma unidade que builda verde sozinha.
 - Antes de commitar: `dotnet build backend/hortiva.slnx` verde (backend) e `npm run build` verde (frontend), conforme o que mudou.
 - Plano e fases aprovados pelo dono: commit + push direto na `main` depois dos portões, sem pedir aprovação a cada bloco (skill `executar-plano-faseado`). Fora disso, commit e push só quando o dono pedir.
+- **Depois do push, acompanhar a CI até o fim** (skill `acompanhar-ci`) e contar o resultado ao dono, mesmo que seja falha. Não começar trabalho novo em cima de CI vermelha.
 - Nunca `--force`. Se o hook falhar, fazer um commit novo, não `--amend`.
 - Para mensagem com acentuação pelo terminal, usar heredoc (`git commit -F -`).
 
@@ -145,7 +151,9 @@ Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bo
 
 - **Backend:** xUnit e **Testcontainers** com PostgreSQL real. Nomenclatura `Metodo_Cenario_ResultadoEsperado`.
 - **Domínio TypeScript:** Vitest, com cobertura acima de 90% nas regras e nos cálculos. Os casos de teste usam os números que o protótipo produz para o mesmo projeto, inclusive o projeto real do Felipe.
-- **Ponta a ponta:** Playwright. Roda **só quando o dono pedir**, pela skill `rodar-e2e`, local com `--workers=3`.
+- **Ponta a ponta:** Playwright. Roda **só quando o dono pedir**, pela skill `rodar-e2e`, local com `--workers=3`. Na CI, roda em todo push.
+- **Tela:** mudança visível é conferida com foto, no celular (390 × 844) e no computador, pela skill `conferir-na-tela`. O `tsc` dos testes não confere seletor.
+- **Teste instável:** explicar o mecanismo antes de chamar assim. Valor errado é suspeita de bug.
 
 ## Governança de texto em pt-BR (bloqueante)
 
@@ -162,6 +170,8 @@ Todo texto que a IA escreve neste repositório, criado do zero ou revisado, pass
 
 ## Segurança
 
+- **Dados do dono nunca vão para o repositório:** nem em doc, exemplo, teste, seed, mensagem de commit ou nome de arquivo. O hook `guarda-do-repositorio.mjs` recusa o que reconhece no commit; o resto depende de ler o diff. Termo pessoal novo entra em `.claude/hooks/guarda-do-repositorio.local.txt`, fora do Git.
+- **Gravar no projeto do dono** só a pedido e pela skill `gravar-no-projeto`: cópia antes, trava de versão, só acrescentar e registro no caderno.
 - Antes de release, a skill `gerar-release` roda os agentes `seguranca-owasp-dotnet` e `seguranca-angular` (`.claude/agents/`). Achado Crítico ou Alto bloqueia a release até o dono decidir.
 - Fora da release, chamar os agentes ao mexer em importação de JSON, persistência, configuração, Docker, PWA ou dependências.
 - Os agentes só auditam; corrigir é um pedido à parte.
@@ -170,13 +180,19 @@ Todo texto que a IA escreve neste repositório, criado do zero ou revisado, pass
 
 | Skill | Uso |
 |---|---|
+| `nova-peca` | Roteiro para peça, campo, cálculo ou aviso novo no simulador |
+| `conferir-na-tela` | Fotos e estado da cena num navegador sem janela, sem Docker |
+| `modo-frontend` | Valida a interface real no Chrome do dono |
+| `verificar-docker` | Publica no Docker e no Wi-Fi e faz o smoke test |
+| `acompanhar-ci` | CI até o fim depois do push, com diagnóstico da falha |
+| `rodar-e2e` | Suíte Playwright local, só quando o dono pede |
+| `gravar-no-projeto` | Acrescenta peças no projeto do dono, só quando ele pede |
 | `executar-plano-faseado` | Executa `docs/PLANO-HORTIVA.md` (ou outro plano) fase a fase, com os portões |
+| `levantamento-ux` | Levantamento de UX e plano faseado em `docs/ux/` |
 | `revisar-texto-ptbr` | Revisão de pt-BR de todo texto escrito |
 | `gerar-release` | Release semver, só quando o dono pede |
-| `verificar-docker` | Smoke test do Docker local (o script nasce na Fase 2) |
-| `modo-frontend` | Valida a interface real no Chrome |
-| `levantamento-ux` | Levantamento de UX e plano faseado em `docs/ux/` |
-| `rodar-e2e` | Suíte Playwright (nasce na Fase 8) |
+
+Subagentes em `.claude/agents/`, que por padrão só reportam: `revisor-do-simulador` (cálculo e toque, antes do commit), `conferente-pratico` (número e conselho com fonte), `seguranca-owasp-dotnet` e `seguranca-angular`. O mapa completo está em `docs/governanca-ia.md`.
 
 ## Ambiente de desenvolvimento
 
@@ -184,3 +200,6 @@ Todo texto que a IA escreve neste repositório, criado do zero ou revisado, pass
 - Rodar `dotnet build-server shutdown` depois de build e testes do backend, e derrubar o `ng serve` e outros servidores de teste no fim do trabalho.
 - **Docker:** perguntar antes de subir containers se o dono não pediu. Containers de teste (Testcontainers) só são limpos pelo label `org.testcontainers=true`.
 - Nunca mexer em containers de outros projetos: só `hortiva-*`.
+- **Dois Dockers na máquina** (o do sistema e o Docker Desktop), com bancos separados: `docker context show` antes de publicar, gravar ou concluir que um dado sumiu. Cópia nos dois: perguntar qual vale.
+- **O celular usa outra cópia do site:** mudança no front só chega ao Wi-Fi com `docker compose up -d --build wifi` (`docs/rodar-e-publicar.md`).
+- **Mudança local do dono** (hoje, `frontend/angular.json`) não entra em commit; a guarda recusa.

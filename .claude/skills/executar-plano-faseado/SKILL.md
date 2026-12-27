@@ -13,7 +13,7 @@ description: Executa um plano faseado em markdown do Hortiva (docs/PLANO-HORTIVA
   - E2E: `npx tsc -p frontend/e2e/tsconfig.json --noEmit` limpo, quando a pasta `e2e/` existir.
   - Erro → corrigir até verde. Só então commit + push.
 - **Critério de pronto da fase:** cada fase do plano tem um "Pronto quando". Mostrar ao Felipe o critério cumprido antes de seguir.
-- **Commit:** `tipo(escopo): descrição` em pt-BR com acentuação, corpo com o que mudou e a linha `Testes: ...` com números reais; **sem** `Co-Authored-By` nem assinatura de IA. Push direto na `main` (`git push origin main`), nunca `--force`. Nunca incluir arquivos do usuário que não são da fase (conferir `git status` e adicionar só o que a fase tocou).
+- **Commit:** `tipo(escopo): descrição` em pt-BR com acentuação, corpo com o que mudou e a linha `Testes: ...` com números reais; **sem** `Co-Authored-By` nem assinatura de IA. Push direto na `main` (`git push origin main`), nunca `--force`. Nunca incluir arquivos do usuário que não são da fase (conferir `git status` e adicionar só o que a fase tocou; o hook recusa o que está na lista local).
 - **Plano no mesmo commit:** marcar a fase como feita no próprio plano e registrar o que foi descoberto como item pendente `[ ]`.
 - **Protótipo vale:** quando o plano e o `docs/referencia/simulador.html` discordarem, o protótipo vence e a diferença vira nota no plano.
 - **Fases marcadas como "requer aprovação" ou "alto risco":** parar e perguntar ao usuário (AskUserQuestion, item a item) antes de executar. Nunca assumir aprovação.
@@ -38,7 +38,9 @@ description: Executa um plano faseado em markdown do Hortiva (docs/PLANO-HORTIVA
    - Quando o backend e o frontend mudaram juntos, rodar uma **auditoria de conformidade front × back** (agente Sonnet) antes do commit.
    - Alinhar a documentação ao código: o código com teste é a verdade.
 4. **Portões** (ver Regras). Se a máquina estiver lenta, não rodar build pesado em paralelo com outro.
-5. **Commit + push.** Atualizar o plano e avisar o usuário em 2 a 4 linhas: o que entrou, os números dos testes e as pendências. Seguir para a próxima fase.
+   - Mudança em cálculo ou em toque: agente `revisor-do-simulador` no diff. Número de obra, aquário ou cultivo: `conferente-pratico`.
+   - Mudança de tela: skill `conferir-na-tela`, com foto do celular e do computador.
+5. **Commit + push.** Depois do push, acompanhar a CI até o fim (skill `acompanhar-ci`); a próxima fase não começa em cima de CI vermelha. Atualizar o plano e avisar o usuário em 2 a 4 linhas: o que entrou, os números dos testes e as pendências. Seguir para a próxima fase.
 
 ## Se algo travar
 - Agente parado sem progresso (o mesmo número de ações por muito tempo) → `TaskStop` e redistribuir ou retomar.

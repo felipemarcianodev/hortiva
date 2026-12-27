@@ -12,6 +12,12 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/revisao-ptbr.mjs\" commit",
             "timeout": 10,
             "statusMessage": "Conferindo o português da mensagem de commit"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guarda-do-repositorio.mjs\" comando",
+            "timeout": 10,
+            "statusMessage": "Conferindo as regras do Git"
           }
         ]
       }
@@ -25,6 +31,17 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/revisao-ptbr.mjs\" pos-edicao",
             "timeout": 10,
             "statusMessage": "Conferindo a acentuação do texto"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guarda-do-repositorio.mjs\" pos-push",
+            "timeout": 10,
+            "statusMessage": "Conferindo se houve push"
           }
         ]
       }

@@ -9,6 +9,9 @@ Operar o app real pelo navegador do usuário, via plugin **claude-in-chrome**, e
 código. Build e testes verdes não mostram tela quebrada, cena 3D vazia nem interação de arrastar
 quebrada: este modo mostra.
 
+> Para conferir uma mudança sua sem ocupar o navegador do dono, use a skill `conferir-na-tela`, que também testa o toque e o
+> tamanho de celular de verdade. Este modo é para quando ele quer ver ou quando os dados dele importam.
+
 ## Entrada no modo (sempre nesta ordem)
 
 1. Carregar as ferramentas numa **única** chamada de ToolSearch:

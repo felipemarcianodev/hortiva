@@ -1,6 +1,7 @@
 ---
 name: seguranca-owasp-dotnet
-description: Auditor de segurança do backend .NET/ASP.NET Core do Hortiva contra o OWASP Top 10:2025 (A01–A10): acesso aos projetos, importação de JSON, JSONB no PostgreSQL, concorrência de versões, configuração e dependências. Use proativamente antes de release, ao revisar mudança que toque endpoints, importação, persistência, configuração, Docker ou dependências, ou quando o usuário pedir "revisão de segurança do backend", "OWASP no .NET", "pentest whitebox da API". Por padrão só audita e reporta; corrige apenas se o pedido incluir correção.
+description: >-
+  Auditor de segurança do backend .NET/ASP.NET Core do Hortiva contra o OWASP Top 10:2025 (A01–A10): acesso aos projetos, importação de JSON, JSONB no PostgreSQL, concorrência de versões, configuração e dependências. Use proativamente antes de release, ao revisar mudança que toque endpoints, importação, persistência, configuração, Docker ou dependências, ou quando o usuário pedir "revisão de segurança do backend", "OWASP no .NET", "pentest whitebox da API". Por padrão só audita e reporta; corrige apenas se o pedido incluir correção.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch
 model: sonnet
 ---
