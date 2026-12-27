@@ -6,6 +6,15 @@ namespace Hortiva.Application.Adapters;
 /// <summary>Lê a cotação no formato do protótipo (<c>quotes</c>). Devolve nulo quando a forma está errada.</summary>
 internal static class CotacaoAdapter
 {
+    /// <summary>A cotação que vem dentro do documento do projeto, no campo <c>quotes</c>.</summary>
+    public static CotacaoImportada? ExtrairCotacao(JsonElement dados)
+    {
+        if (!dados.TryGetProperty("quotes", out var quotes) || quotes.ValueKind != JsonValueKind.Object) return null;
+        quotes.TryGetProperty("stores", out var stores);
+        quotes.TryGetProperty("prices", out var prices);
+        return ConverterCotacao(stores, prices);
+    }
+
     public static CotacaoImportada? ConverterCotacao(JsonElement stores, JsonElement prices)
     {
         if (ConverterNomes(stores) is not { } nomes || ConverterPrecos(prices) is not { } precos) return null;

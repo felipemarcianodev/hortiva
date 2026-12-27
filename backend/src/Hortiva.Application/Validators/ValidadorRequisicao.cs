@@ -6,7 +6,11 @@ namespace Hortiva.Application.Validators;
 /// <summary>Base dos validadores: para na primeira regra que falha, porque o contrato da API devolve uma mensagem só.</summary>
 public abstract class ValidadorRequisicao<T> : AbstractValidator<T>
 {
-    protected ValidadorRequisicao() => ClassLevelCascadeMode = CascadeMode.Stop;
+    protected ValidadorRequisicao()
+    {
+        ClassLevelCascadeMode = CascadeMode.Stop;
+        RuleLevelCascadeMode = CascadeMode.Stop;
+    }
 }
 
 internal static class ValidadorExtensions

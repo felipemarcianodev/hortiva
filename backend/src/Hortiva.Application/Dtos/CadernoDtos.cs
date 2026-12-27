@@ -1,12 +1,8 @@
-using Hortiva.Domain.Entities;
 using Hortiva.Domain.Enums;
 
 namespace Hortiva.Application.Dtos;
 
-public sealed record ProximoPassoDto(string Texto, DateOnly? Data)
-{
-    public static ProximoPassoDto? De(ProximoPasso? passo) => passo is null ? null : new(passo.Texto, passo.Data);
-}
+public sealed record ProximoPassoDto(string Texto, DateOnly? Data);
 
 public sealed record RegistroDto(
     Guid Id,

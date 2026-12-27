@@ -7,7 +7,7 @@ namespace Hortiva.Infra.Data.Repositories;
 
 public class ProjetoVersaoRepositorio(HortivaDbContext contexto) : IProjetoVersaoRepositorio
 {
-    public async Task<IReadOnlyList<ProjetoVersao>> ListarPorProjetoAsync(Guid projetoId, CancellationToken cancellationToken = default) =>
+    public async Task<IReadOnlyList<ProjetoVersao>> ListarVersoesAsync(Guid projetoId, CancellationToken cancellationToken = default) =>
         await contexto.ProjetoVersoes.AsNoTracking()
             .Where(v => v.ProjetoId == projetoId)
             .OrderByDescending(v => v.Versao)

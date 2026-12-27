@@ -1,3 +1,4 @@
+using Hortiva.Application.Adapters;
 using Hortiva.Application.Common;
 using Hortiva.Application.Dtos;
 using Hortiva.Domain.Entities;
@@ -90,7 +91,7 @@ public class CadernoAppService(
 
         var registros = await cadernos.ListarRegistrosAsync(projetoId, cancellationToken);
         return Resultado<CadernoDto>.Ok(new CadernoDto(
-            projeto.Id, projeto.Nome, caderno.Situacao, ProximoPassoDto.De(caderno.ProximoPasso), registros.Select(Mapear).ToList()));
+            projeto.Id, projeto.Nome, caderno.Situacao, CadernoAdapter.ConverterPasso(caderno.ProximoPasso), registros.Select(Mapear).ToList()));
     }
 
     private static RegistroDto Mapear(RegistroDoCaderno r) => new(

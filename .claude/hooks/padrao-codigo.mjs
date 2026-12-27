@@ -34,7 +34,12 @@ const VERBOS = new Set(`add use map get set configure invoke execute handle disp
   count sum init initialize destroy bind emit dispatch publish subscribe consume enqueue process generate calculate compute import
   export upload download refresh retry cancel confirm submit search query seed migrate notify log track observe intercept authorize
   authenticate login logout connect disconnect encode decode encrypt decrypt hash sign verify normalize sanitize append insert replace
-  increment decrement push pop lock unlock wait throw raise next activate deactivate enable disable write to on ng main`.split(/\s+/));
+  increment decrement push pop lock unlock wait throw raise next activate deactivate enable disable write to on ng main
+  accept analyze approve ask change choose clamp claim classify clean clip commit complete compose cut decide describe detect discard
+  dismiss draft draw edit end enrich escape evaluate exists expand extract fail fill finish fit flush focus go invalidate keep link mark
+  mask matches mock navigate patch pick place plan post prepare preview probe propose protect record reject release reload rename reopen
+  report request require reschedule resend restore review revoke schedule scroll setup skip strip suggest summarize switch sync test
+  translate trim truncate undo unprotect upsert walk wrap zoom`.split(/\s+/));
 const NAO_E_TIPO = /^(return|await|new|throw|else|in|is|as|case|yield|using|namespace|class|record|struct|interface|enum|delegate|operator|goto|not|and|or|when|where|var|out|ref|select|from|public|private|protected|internal|static|async|virtual|override|abstract|sealed|partial|extern|unsafe|readonly)$/;
 const NAO_E_METODO = new Set('if for while switch catch return constructor function super with await typeof new do else throw'.split(' '));
 

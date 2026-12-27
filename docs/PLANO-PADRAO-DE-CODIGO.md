@@ -24,7 +24,7 @@ Traz os serviços de aplicação e de domínio do backend para `docs/padrao-de-c
 
 - [x] **0. Governança.** Norma, hook com testes, agente, skill, pre-commit, CI e ADR-013.
 - [x] **1. Base e catálogo.** FluentValidation, `CasoUso` no lugar do `try/catch` repetido, `Resultado` como `record`. `PrecoService`, preço dentro da entidade `ItemCatalogo` e importação de preços. *Pronto quando* `DefinirPrecoAsync` só orquestra.
-- [ ] **2. Projetos.** `ProjetoService` cria, salva, restaura e importa, sempre com o instantâneo da versão e o caderno na mesma transação. *Pronto quando* o `ProjetoAppService` não cria entidade.
+- [x] **2. Projetos.** `ProjetoService` cria, salva, restaura e importa, sempre com o instantâneo da versão e o caderno na mesma transação. *Pronto quando* o `ProjetoAppService` não cria entidade.
 - [ ] **3. Caderno.** `CadernoService`; o `switch` do tipo de registro vira Strategy. *Pronto quando* tipo novo de registro não mexe no `AppService`.
 - [ ] **4. Lembretes e e-mail.** `LembreteService` e o envio dividido em passos. *Pronto quando* cada passo do envio tem nome e a reserva continua gravada antes do e-mail.
 - [ ] **5. Backup.** `BackupService` decide o que está pendente e quando avisar. *Pronto quando* a execução pendente está dividida e a cópia restaurada continua passando no teste.

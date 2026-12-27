@@ -18,6 +18,7 @@ test('nome: infinitivo, sem preposição, com Async e verbo de plataforma', () =
   assert.deepEqual(nomes('Agora'), ['infinitivo:Agora']);
   assert.deepEqual(nomes('DoLembrete'), ['infinitivo:DoLembrete']);
   assert.deepEqual(nomes('AddInfraData'), []);
+  assert.deepEqual(nomes('RevokeAccessAsync'), []);
 });
 
 test('construtor, override, chamada, exceção e declaração de record ficam de fora', () => {
