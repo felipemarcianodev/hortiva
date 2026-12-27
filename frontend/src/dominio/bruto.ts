@@ -31,9 +31,8 @@ const perto = (a: number, b: number): boolean => Math.abs(a - b) < 0.5;
 const secaoDe = (ctx: Contexto, p: Parte): [number, number] => p.sec ? [p.sec[0], p.sec[1]] : [+ctx.cfg.cs, +ctx.cfg.cs];
 
 /** Material da lista que serve para uma parte de madeira: tábua para tábua, barra da mesma seção para caibro. */
-export function brutoDaParte(ctx: Contexto, o: Peca, p: Parte): MaterialBruto | undefined {
+export function brutoDaParte(ctx: Contexto, o: Peca, p: Parte, lista = brutoDe(o)): MaterialBruto | undefined {
   if (!ehMadeira(p)) return undefined;
-  const lista = brutoDe(o);
   if (p.k === 'tabua') return lista.find(b => classeDe(b) === 'chapa');
   const [a, b] = secaoDe(ctx, p);
   return lista.find(m => classeDe(m) === 'caibro' && (perto(m.W, a) && perto(m.e, b) || perto(m.W, b) && perto(m.e, a)));
@@ -92,7 +91,7 @@ export function planoDoBruto(ctx: Contexto, o: Peca): PlanoDoBruto | null {
     if (!pronto) pedir(fora, { nome: 'Base', len: m.L + 2 * fora.e, alt: m.W + 2 * fora.e });
   } else {
     for (const p of parts(ctx, o).filter(ehMadeira)) {
-      const m = brutoDaParte(ctx, o, p), [a, b] = secaoDe(ctx, p);
+      const m = brutoDaParte(ctx, o, p, lista), [a, b] = secaoDe(ctx, p);
       if (m) pedir(m, { nome: p.name!, len: p.len!, alt: p.k === 'tabua' ? p.wid! : m.W });
       else semMaterial.add(p.k === 'tabua' ? `Tábua de ${fmt(ctx.cfg.tt)} cm` : `Madeira de ${fmt(a)} × ${fmt(b)} cm`);
     }

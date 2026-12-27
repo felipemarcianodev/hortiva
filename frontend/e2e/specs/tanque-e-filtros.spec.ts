@@ -64,11 +64,15 @@ test('montar a partir de: a tábua que a pessoa tem vira plano de corte e lista 
   await expect(guia.getByRole('heading', { name: '1. Prepare o material' })).toBeVisible();
 });
 
-test('animar a água: mostra o estado do circuito e desliga', async ({ page }) => {
-  await abrirComProjeto(page, projeto());
-  await adicionarPeca(page, '#kitFiltroV');
-  await expect(page.locator('#animar')).toBeChecked();
-  await expect(page.getByTestId('estado-da-agua')).toContainText('Água correndo');
-  await page.locator('#animar').uncheck();
-  await expect(page.getByTestId('estado-da-agua')).toHaveCount(0);
+test.describe('animação', () => {
+  test.use({ comAnimacao: true });
+
+  test('animar a água: mostra o estado do circuito e desliga', async ({ page }) => {
+    await abrirComProjeto(page, projeto());
+    await adicionarPeca(page, '#kitFiltroV');
+    await expect(page.locator('#animar')).toBeChecked();
+    await expect(page.getByTestId('estado-da-agua')).toContainText('Água correndo');
+    await page.locator('#animar').uncheck();
+    await expect(page.getByTestId('estado-da-agua')).toHaveCount(0);
+  });
 });

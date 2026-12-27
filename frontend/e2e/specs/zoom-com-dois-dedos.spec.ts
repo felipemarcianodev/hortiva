@@ -11,8 +11,8 @@ test.describe('zoom no celular', () => {
     const cdp = await context.newCDPSession(page);
     const dedos = (type: 'touchStart' | 'touchMove', d: number, n = 2) =>
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: p.x - d, y: p.y, id: 0 }, { x: p.x + d, y: p.y, id: 1 }].slice(0, n) });
-    await dedos('touchStart', 10, 1);
-    await dedos('touchStart', 10);
+    // Juntos: numa máquina lenta, a espera entre os dois dedos virava dedo segurado e abria o menu.
+    await Promise.all([dedos('touchStart', 10, 1), dedos('touchStart', 10)]);
     for (let d = 15; d <= 80; d += 5) await dedos('touchMove', d);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const depois = await pecaDe(page, 'c1');

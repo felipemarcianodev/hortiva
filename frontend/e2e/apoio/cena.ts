@@ -105,6 +105,17 @@ async function pontoOuErro(page: Page, descricao: string, ler: () => Promise<Pon
 export const pontoDaPeca = (page: Page, id: string, onde: 'topo' | 'centro' = 'topo'): Promise<Ponto> =>
   pontoOuErro(page, `a peça ${id}`, () => page.evaluate(([i, o]) => window.__hortivaE2E?.pecaNaTela(i, o as 'topo' | 'centro') ?? null, [id, onde] as const));
 
+/** Ponto da peça depois que a câmera para de se mexer (o voo até a peça tocada dura 300 ms). */
+export async function pontoDaPecaParada(page: Page, id: string): Promise<Ponto> {
+  let antes: Ponto | null = null;
+  await expect.poll(async () => {
+    const p = await pontoDaPeca(page, id), parou = !!antes && Math.hypot(p.x - antes.x, p.y - antes.y) < 0.5;
+    antes = p;
+    return parou;
+  }, { intervals: [150] }).toBe(true);
+  return antes!;
+}
+
 export const pontoDoNivel = (page: Page, id: string, nivel: number): Promise<Ponto> =>
   pontoOuErro(page, `o andar ${nivel} de ${id}`, () => page.evaluate(([i, n]) => window.__hortivaE2E?.nivelNaTela(i as string, n as number) ?? null, [id, nivel] as const));
 
@@ -176,12 +187,19 @@ export async function tocarComToque(page: Page, p: Ponto): Promise<void> {
   }
 }
 
-/** Arraste com o dedo, em passos, de `de` até `para`. Exige `test.use({ hasTouch: true })`. */
+/**
+ * Arraste com o dedo, em passos, de `de` até `para`. Exige `test.use({ hasTouch: true })`. O toque e o primeiro passo vão
+ * juntos, e o passo já passa do limite do app (10 px): numa máquina lenta, a espera entre os dois virava dedo segurado e abria o menu.
+ */
 export async function arrastarComToque(page: Page, de: Ponto, para: Ponto, passos = 8): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
   try {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: de.x, y: de.y }] });
-    for (let i = 1; i <= passos; i++) {
+    const dist = Math.hypot(para.x - de.x, para.y - de.y), k = Math.min(1, 14 / dist);
+    await Promise.all([
+      cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: de.x, y: de.y }] }),
+      cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: de.x + (para.x - de.x) * k, y: de.y + (para.y - de.y) * k }] }),
+    ]);
+    for (let i = Math.floor(k * passos) + 1; i <= passos; i++) {
       const x = de.x + (para.x - de.x) * i / passos, y = de.y + (para.y - de.y) * i / passos;
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
     }

@@ -223,11 +223,18 @@ Campos novos: `horta` e `fruta` no canteiro. O backend não mudou.
 
 Campo novo: `bruto` na peça, uma lista de `{ t, L, W, e, n }`. O backend não mudou.
 
+> **Corrigido em 27/12/2026.** No canteiro, na bancada e na estante, cada pedaço usava uma tábua só dele, e o plano dizia que o material bastava mesmo quando faltava. O tanque não tinha o erro. Agora os pedaços dividem as mesmas tábuas, com teste por tipo de peça.
+
 ### Animação ligada por padrão e tela como a pessoa deixou (EXECUTADO em 26/12/2026)
 
 - [x] A tela abre com "Animar" ligado para quem nunca mexeu; depois vale a última escolha.
 - [x] O aparelho lembra as opções da vista, a aba do painel, os grupos abertos, o passo de mover, os filtros de projetos e do caderno e, por projeto, a câmera e a peça selecionada. Fica no navegador, fora do projeto e do servidor.
 - [x] A faixa do circuito da água só aparece quando o projeto tem cano.
+
+### Toque na peça selecionada (CORRIGIDO em 27/12/2026)
+
+- [x] Tocar no meio da peça já selecionada a girava em 90°: o anel de giro passa por trás dela e recebia o toque. Agora o anel só vale onde está à vista.
+- [x] Com o menu do dedo segurado aberto, mover o dedo não arrasta mais a peça.
 
 ### Guia do molde duplo (EXECUTADO em 26/12/2026)
 

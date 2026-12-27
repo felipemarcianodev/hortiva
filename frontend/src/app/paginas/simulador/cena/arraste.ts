@@ -365,6 +365,14 @@ const CAMPOS_PARA_PECA = (o: Peca): string[] => {
 };
 
 /** Campos que o `drop()` do protótipo deixaria gravados na peça ao soltá-la. */
+/**
+ * Alça ou anel sob o ponteiro, com os acertos em ordem de distância. As alças do cano valem mesmo atrás da peça; o anel de
+ * giro, só onde está à vista: ele passa por trás da peça, e o toque no meio dela a girava.
+ */
+export function alcaTocada<T extends { object: { userData: Record<string, unknown>; visible: boolean } }>(acertos: T[]): T | undefined {
+  return acertos.find((x, i) => !!x.object.userData['h'] && x.object.visible && (x.object.userData['h'] !== 'g' || i === 0));
+}
+
 /** Início do giro pelo anel: guarda o centro da peça e o ângulo do ponto tocado em volta dele. */
 export function iniciarGiro(ctx: Contexto, o: Peca, ponto: Vet): EstadoArraste {
   const B = box(ctx, o);

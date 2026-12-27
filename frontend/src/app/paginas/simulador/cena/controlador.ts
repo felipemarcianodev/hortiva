@@ -8,7 +8,7 @@ import type { Intersection, Material, Mesh } from 'three';
 import { tocouNoBalde, calcular, cobreTudo, COM_PEIXES, CONT, ficaNaAgua, flat, PLACE, porId } from '../../../../dominio';
 import type { Peca, Projeto, Resultado } from '../../../../dominio';
 import {
-  ehMovivel, alternarGiro, gradeDasTeclas, iniciarGiro, moverGiro, iniciarArrasteCano, iniciarArrastePeca, moverCano, moverPeca, patchDoArraste,
+  alcaTocada, ehMovivel, alternarGiro, gradeDasTeclas, iniciarGiro, moverGiro, iniciarArrasteCano, iniciarArrastePeca, moverCano, moverPeca, patchDoArraste,
   type EstadoArraste, type Raio,
 } from './arraste';
 import type { VisualArraste, Vet } from './descricao';
@@ -324,7 +324,7 @@ export class ControladorCena {
     if (!p || this.arraste || !this.entradas) return;
     this.apontar(p.x, p.y);
     const hits = this.acertosDePeca();
-    const hh = hits.find(h => h.object.userData['h'] && h.object.visible);
+    const hh = alcaTocada(hits);
     const hit = hh ?? this.preferir(hits);
     const o = hit ? this.porId(this.idDe(hit)) : undefined;
     const cv = this.palco.tela;
@@ -377,7 +377,11 @@ export class ControladorCena {
           if (this.toqueLongo !== tl) return;
           tl.disparou = true;
           if (this.arraste?.iniciado) return;
-          if (this.abrirMenuEm(tl.x, tl.y)) navigator.vibrate?.(15);
+          if (this.abrirMenuEm(tl.x, tl.y)) {
+            // Com o menu aberto, mover o dedo não arrasta mais a peça.
+            this.terminarArraste(false);
+            navigator.vibrate?.(15);
+          }
           setTimeout(() => { if (this.toqueLongo === tl) this.toqueLongo = null; }, 400);
         }, TOQUE_LONGO_MS),
       };
@@ -396,7 +400,7 @@ export class ControladorCena {
     }
 
     const hits = e.pointerType === 'touch' ? this.acertosPertoDoDedo(e.clientX, e.clientY) : this.acertosDePeca();
-    const hh = hits.find(h => h.object.userData['h'] && h.object.visible);
+    const hh = alcaTocada(hits);
     const hit = hh ?? this.preferir(hits);
     const ho = hit ? this.porId(this.idDe(hit)) : undefined;
     this.toqueNoVazio = !hit || !!(ho && ho.type === 'isopor' && !flat(ho));

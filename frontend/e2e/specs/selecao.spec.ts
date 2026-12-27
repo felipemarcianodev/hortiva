@@ -1,5 +1,5 @@
 import { test, expect } from '../apoio/base';
-import { adicionarPeca, abrirComProjeto, arrastarComToque, clicarNaCena, esperarQuadros, peca, pecaDe, pontoDaPeca, pontoNoComodo, projeto, tocarComToque } from '../apoio/cena';
+import { adicionarPeca, abrirComProjeto, arrastarComToque, clicarNaCena, esperarQuadros, peca, pecaDe, pontoDaPeca, pontoDaPecaParada, pontoNoComodo, projeto, tocarComToque } from '../apoio/cena';
 
 test.describe('aparência da seleção', () => {
   test('a cor e o contorno escolhidos no ⚙ ficam guardados no navegador e não entram no projeto', async ({ page }) => {
@@ -87,6 +87,15 @@ test.describe('só com o teclado', () => {
   });
 });
 
+test('clicar no meio da peça selecionada não gira a peça', async ({ page }) => {
+  await abrirComProjeto(page, projeto(peca('c1', 'caixa', { L: 100, W: 40, H: 35, x: 100, z: 80 })));
+  await page.locator('#objs button[data-id=c1]').click();
+  await clicarNaCena(page, await pontoDaPecaParada(page, 'c1'));
+  await esperarQuadros(page, 6);
+  const c = await pecaDe(page, 'c1');
+  expect([c.x, c.z, +(c['rot'] ?? 0)]).toEqual([100, 80, 0]);
+});
+
 test.describe('toque no celular', () => {
   test.use({ hasTouch: true });
 
@@ -100,12 +109,11 @@ test.describe('toque no celular', () => {
     expect((await pecaDe(page, 'b1')).x).toBe(antes.x);
     await expect(page.locator('#objs button[aria-pressed=true]')).toHaveAttribute('data-id', 't1');
 
-    const p2 = await pontoDaPeca(page, 'b1');
+    const p2 = await pontoDaPecaParada(page, 'b1');
     await tocarComToque(page, p2);
     await expect(page.locator('#objs button[aria-pressed=true]')).toHaveAttribute('data-id', 'b1');
     // Ao tocar, a vista traz a peça para o meio: o ponto dela na tela muda.
-    await esperarQuadros(page, 10);
-    const p3 = await pontoDaPeca(page, 'b1');
+    const p3 = await pontoDaPecaParada(page, 'b1');
     await arrastarComToque(page, p3, { x: p3.x + 60, y: p3.y });
     await expect.poll(async () => (await pecaDe(page, 'b1')).x).not.toBe(antes.x);
   });

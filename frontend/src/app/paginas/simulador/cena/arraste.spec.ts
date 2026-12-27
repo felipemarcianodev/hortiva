@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calcular, route, sifaoDe } from '../../../../dominio';
 import { peca, projetoCom } from '../../../../dominio/auxiliar';
-import { iniciarArrasteCano, iniciarArrastePeca, gradeDasTeclas, alternarGiro, iniciarGiro, moverCano, moverGiro, moverPeca, naGrade, patchDoArraste, snap5, type Raio } from './arraste';
+import { alcaTocada, iniciarArrasteCano, iniciarArrastePeca, gradeDasTeclas, alternarGiro, iniciarGiro, moverCano, moverGiro, moverPeca, naGrade, patchDoArraste, snap5, type Raio } from './arraste';
 
 /** Raio falso: o ponteiro "acerta" um ponto fixo do plano horizontal e uma lista de peças. */
 function raioFalso(opc: { x?: number; y?: number; z?: number; acertos?: Array<{ id: string; ponto: [number, number, number] }>; clienteY?: number }): Raio {
@@ -206,6 +206,13 @@ describe('arraste', () => {
     expect(st2.dy).toBeCloseTo(st2.hy! - 30, 6);
   });
 
+  it('o anel de giro só pega onde está à vista: atrás da peça, o toque é na peça; a alça do cano pega sempre', () => {
+    const o = (h?: string, visible = true) => ({ object: { userData: h ? { h } : {}, visible } }), peca = o(), anel = o('g'), alca = o('w');
+    expect(alcaTocada([peca, anel])).toBeUndefined();
+    expect(alcaTocada([anel, peca])).toBe(anel);
+    expect(alcaTocada([peca, alca])).toBe(alca);
+    expect(alcaTocada([o('w', false), peca])).toBeUndefined();
+  });
   it('anel de giro: um quarto de volta em torno da peça alterna 0° e 90°; meia volta volta a 0°', () => {
     const proj = calcular(projetoCom(peca('b1', 'bancada', { x: 100, z: 100, L: 100, W: 50 }))).projeto;
     const o = proj.objs[0];

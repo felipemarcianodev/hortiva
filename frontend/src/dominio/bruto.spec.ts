@@ -38,6 +38,17 @@ describe('montar a partir do material bruto', () => {
       for (const r of b.pedacos.slice(i + 1)) expect(q.x + q.len <= r.x + 1e-6 || r.x + r.len <= q.x + 1e-6 || q.y + q.wid <= r.y + 1e-6 || r.y + r.wid <= q.y + 1e-6).toBe(true);
     });
   });
+  it('canteiro e bancada: os pedaços dividem as mesmas tábuas, e cada tábua que a pessoa tem conta uma vez só', () => {
+    const area = (t: 'caixa' | 'bancada', bruto: unknown[]) => { const p = plano(peca('t', t, { L: 150, W: 40, H: 35, bruto })); expect(p.grupos).toHaveLength(1); return p.grupos[0]; };
+    for (const t of ['caixa', 'bancada'] as const) {
+      const g = area(t, [tabua(1)]);
+      expect(g.placas.filter(b => !b.comprar)).toHaveLength(1);
+      expect(g.faltam).toBe(g.placas.length - 1);
+      expect(g.placas.flatMap(b => b.pedacos).reduce((s, q) => s + q.len * q.wid, 0)).toBeLessThanOrEqual(g.placas.length * 300 * 30);
+      expect(area(t, [tabua(g.placas.length)]).faltam).toBe(0);
+    }
+    expect(area('caixa', [tabua(1)]).faltam).toBeGreaterThan(0);
+  });
   it('a área cortada é a das faces e o canteiro que já é o molde dispensa a caixa de fora', () => {
     const area = plano(tanque([tabua(1), isopor(0)])).grupos.map(g => g.placas.flatMap(b => b.pedacos).reduce((s, q) => s + q.len * q.wid, 0));
     expect(area[0]).toBeCloseTo(2 * 55 * 50 + 2 * 50 * 50 + 55 * 55, 6);
