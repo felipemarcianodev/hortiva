@@ -23,19 +23,15 @@ python3 .claude/skills/verificar-docker/scripts/smoke.py
 
 ## Um Docker só
 
-No Linux, o Docker do sistema e o Docker Desktop são instalações separadas. Cada um tem os próprios containers, imagens e **bancos de dados**. Abrir o Docker Desktop faz os comandos `docker` passarem a valer para ele, e o Hortiva pode subir ali com um banco antigo ou vazio.
+No Linux, o Docker do sistema e o Docker Desktop são instalações separadas, com containers, imagens e **bancos de dados** próprios. Desde 27/12/2026, o Hortiva fica só no **Docker Desktop**.
 
-Sinais de que você está no outro Docker:
+O Docker Desktop precisa estar aberto para o Hortiva funcionar. Para ele abrir junto com o computador, ligue **Settings > General > Start Docker Desktop when you sign in to your computer**.
 
-- os projetos sumiram ou voltaram a uma versão antiga;
-- o celular não abre, ou o login não aceita a senha que você trocou.
-
-Nada foi apagado: os dados continuam no Docker em que foram gravados. Para ver qual está em uso e trocar:
+Se os projetos sumirem ou voltarem a uma versão antiga, veja qual Docker está em uso:
 
 ```bash
-docker context show
-docker context use default         # Docker do sistema
-docker context use desktop-linux   # Docker Desktop
+docker context show                # o certo é desktop-linux
+docker context use desktop-linux
 ```
 
-Os dois não podem atender ao mesmo tempo, porque usam as mesmas portas: pare o Hortiva em um (`docker compose stop`) antes de subir no outro. Antes de escolher, veja em qual banco estão os projetos mais novos. Se houve mudança nos dois, exporte o JSON do que só existe em um deles antes de trocar.
+Nada foi apagado: os dados continuam no Docker em que foram gravados. Os dois não atendem ao mesmo tempo, porque usam as mesmas portas.

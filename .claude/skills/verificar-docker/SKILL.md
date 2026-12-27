@@ -17,12 +17,10 @@ proxy do front nem pelo compose. Esta skill cobre esse vão.
 - O Docker precisa estar aberto. **Pergunte antes de subir** se o usuário não pediu: os containers
   consomem memória e CPU, e ele pode ter fechado o Docker de propósito.
 - Nunca imprimir nem copiar valores de segredo do `.env`.
-- **Confira em qual Docker você está** (`docker context show`). A máquina do dono tem dois, o do sistema (`default`) e o
-  Docker Desktop (`desktop-linux`), com containers e **bancos separados**. Abrir o Docker Desktop muda o contexto sozinho, e
-  uma cópia antiga do Hortiva pode subir nele e ocupar as portas. Sinais: faltam o `hortiva-keycloak` e o `hortiva-wifi`,
-  os containers têm data de criação antiga ou os projetos somem. Nada foi perdido: os dados estão no outro.
-- Com cópia nos dois, **pergunte antes de parar ou apagar** qualquer uma. Para escolher sem mudar o padrão da máquina:
-  `docker --context default compose up -d`.
+- **Confira em qual Docker você está** (`docker context show`). O certo é o Docker Desktop (`desktop-linux`), para onde tudo
+  foi migrado em 27/12/2026. O Docker do sistema (`default`), se ainda existir, tem **bancos separados** e cópias antigas.
+  Projeto que some ou volta a uma versão antiga é sinal de Docker errado, não de dado perdido.
+- **Pergunte antes de apagar** qualquer cópia que ainda esteja no outro Docker.
 
 ## Mapa do ambiente local
 

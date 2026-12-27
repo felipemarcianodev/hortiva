@@ -24,7 +24,18 @@ O Hortiva não envia e-mail de nova senha. Entre em http://localhost:4210/sso/ad
 
 ## Recriar o Keycloak
 
-Os usuários e as sessões ficam no banco `keycloak`, no mesmo PostgreSQL dos projetos, e o `.env` só vale na criação dele. Se esse banco for apagado, a próxima subida cria o usuário de novo, com a senha do `.env` e o mesmo ID. Os projetos continuam com o dono certo.
+Os usuários e as sessões ficam no banco `keycloak`, no mesmo PostgreSQL dos projetos, e o `.env` só vale na criação dele. O banco nasce com o PostgreSQL, na primeira subida (`docker/postgres/init`). Para criar o usuário de novo, com a senha do `.env` e o mesmo ID, recrie o banco:
+
+```bash
+docker compose stop keycloak
+docker compose exec postgres dropdb -U hortiva keycloak
+docker compose exec postgres createdb -U hortiva keycloak
+docker compose start keycloak
+```
+
+Isso apaga todos os usuários, as sessões e as senhas trocadas: faça um backup antes. Os projetos do usuário do `.env` continuam com o dono certo, porque o ID dele é fixo. Projetos de outros usuários ficam sem dono.
+
+Se o Keycloak não subir e disser que o banco `keycloak` não existe, rode só o `createdb` acima.
 
 ## Detalhes técnicos
 

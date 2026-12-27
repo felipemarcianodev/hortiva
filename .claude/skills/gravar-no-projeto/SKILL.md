@@ -11,8 +11,8 @@ ele. São dados reais: nada daqui vai para o repositório, nem em teste, exemplo
 ## Regras
 
 - **Só acrescentar.** Mudar ou tirar peça existente exige pedido claro para aquela peça.
-- **Docker certo:** rode `docker context show` e confira que o projeto e a versão são os esperados. A máquina tem dois
-  Dockers com bancos diferentes (skill `verificar-docker`).
+- **Docker certo:** rode `docker context show` e confira que o projeto e a versão são os esperados. O Docker
+  que vale é o Docker Desktop, `desktop-linux` (skill `verificar-docker`).
 - **Cópia antes**, fora do repositório e só para o dono.
 - **Trava de versão:** ele pode estar editando agora. Se a versão mudou, nada é gravado: releia, compare e refaça.
 

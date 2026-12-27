@@ -200,6 +200,6 @@ Subagentes em `.claude/agents/`, que por padrão só reportam: `revisor-do-simul
 - Rodar `dotnet build-server shutdown` depois de build e testes do backend, e derrubar o `ng serve` e outros servidores de teste no fim do trabalho.
 - **Docker:** perguntar antes de subir containers se o dono não pediu. Containers de teste (Testcontainers) só são limpos pelo label `org.testcontainers=true`.
 - Nunca mexer em containers de outros projetos: só `hortiva-*`.
-- **Dois Dockers na máquina** (o do sistema e o Docker Desktop), com bancos separados: `docker context show` antes de publicar, gravar ou concluir que um dado sumiu. Cópia nos dois: perguntar qual vale.
+- **Docker Desktop é o que vale** (contexto `desktop-linux`), desde 27/12/2026. O Docker do sistema, se ainda existir, guarda cópias antigas: `docker context show` antes de publicar, gravar ou concluir que um dado sumiu.
 - **O celular usa outra cópia do site:** mudança no front só chega ao Wi-Fi com `docker compose up -d --build wifi` (`docs/rodar-e-publicar.md`).
 - **Mudança local do dono** (hoje, `frontend/angular.json`) não entra em commit; a guarda recusa.

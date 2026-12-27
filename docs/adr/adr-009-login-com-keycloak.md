@@ -12,7 +12,7 @@ O Hortiva não tinha login: quem alcançasse a API lia e apagava tudo. O meu-por
 
 ## Decisão
 
-- **Keycloak próprio** (`hortiva-keycloak`), na mesma versão dos irmãos, com senhas e realm separados. Os dados dele ficam num banco próprio (`keycloak`) no PostgreSQL do Hortiva, e não em H2 como nos irmãos: assim o backup copia os dois sem parar nada. Cadastro fechado, senha de pelo menos 10 caracteres e bloqueio temporário depois de 5 erros.
+- **Keycloak próprio** (`hortiva-keycloak`), na mesma versão dos irmãos, com senhas e realm separados. Os dados dele ficam num banco próprio (`keycloak`) no PostgreSQL do Hortiva, e não em H2 como nos irmãos: assim o backup copia os dois sem parar nada. O banco é criado pelo script de `docker/postgres/init`, na primeira subida do PostgreSQL, como nos irmãos que usam Postgres. Cadastro fechado, senha de pelo menos 10 caracteres e bloqueio temporário depois de 5 erros.
 - **Tudo na mesma origem:** o front leva o `/sso` para o Keycloak, como já fazia com o `/api`. Não há CORS, e a configuração é a mesma no desenvolvimento e nos testes.
 - **Usuário pelas variáveis do `.env`**, preenchidas pelo próprio Keycloak ao importar o realm. O repositório leva só os nomes das variáveis.
 - **ID fixo do usuário**, escrito no realm e na migration. Recriar o Keycloak não deixa projeto sem dono. O ID não é segredo: sozinho, não dá acesso a nada.

@@ -18,24 +18,14 @@ services:
       POSTGRES_PASSWORD: hortiva-e2e
     tmpfs:
       - /var/lib/postgresql/data
+    volumes:
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hortiva -d hortiva"]
+      # Pela rede: durante a criação dos bancos, o servidor só atende pelo socket e ainda não está pronto.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U hortiva -d hortiva"]
       interval: 3s
       timeout: 3s
       retries: 20
-
-  banco-do-login:
-    # Cria o banco do Keycloak no mesmo PostgreSQL, se ainda não existe, e termina.
-    image: postgres:16-alpine
-    container_name: hortiva-e2e-banco-do-login
-    environment:
-      PGHOST: postgres
-      PGUSER: hortiva
-      PGPASSWORD: hortiva-e2e
-    command: sh -c "psql -d hortiva -tAc \"SELECT 1 FROM pg_database WHERE datname = 'keycloak'\" | grep -q 1 || createdb keycloak"
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   keycloak:
     image: hortiva-keycloak:26.8.0
@@ -62,8 +52,8 @@ services:
       KC_HOSTNAME_STRICT: "false"
       KC_PROXY_HEADERS: xforwarded
     depends_on:
-      banco-do-login:
-        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080 && echo OK || exit 1"]
       interval: 5s
