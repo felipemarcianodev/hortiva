@@ -12,5 +12,5 @@ public sealed record AutorDaGravacao
 
     private AutorDaGravacao(OrigemDoRegistro origem) => Origem = origem;
 
-    public static AutorDaGravacao Agente(string nomeDoToken) => new(new OrigemDoRegistro(EnumOrigemRegistro.Mcp, nomeDoToken));
+    public static AutorDaGravacao IdentificarAgente(string nomeDoToken) => new(new OrigemDoRegistro(EnumOrigemRegistro.Mcp, nomeDoToken));
 }

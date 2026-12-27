@@ -13,7 +13,7 @@ public class AgenteRepositorio(HortivaDbContext contexto) : IAgenteRepositorio
     public Task<TokenDeAgente?> ObterTokenAsync(Guid id, CancellationToken cancellationToken = default) =>
         contexto.TokensDeAgente.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 
-    public Task<TokenDeAgente?> ObterTokenPorHashAsync(string hash, CancellationToken cancellationToken = default) =>
+    public Task<TokenDeAgente?> LocalizarTokenAsync(string hash, CancellationToken cancellationToken = default) =>
         contexto.TokensDeAgente.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(t => t.Hash == hash, cancellationToken);
 
     public void AdicionarToken(TokenDeAgente token) => contexto.TokensDeAgente.Add(token);

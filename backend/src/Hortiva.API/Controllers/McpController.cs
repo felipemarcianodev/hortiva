@@ -24,7 +24,7 @@ public class McpController(IAgenteAppService agentes, IServidorMcp servidor, ICo
     [RequestSizeLimit(64 * 1024)]
     public async Task<IActionResult> Receber(CancellationToken cancellationToken)
     {
-        if (!OrigemAceita(Request.Headers.Origin.ToString()))
+        if (!VerificarOrigem(Request.Headers.Origin.ToString()))
             return StatusCode(StatusCodes.Status403Forbidden, new ErroDto("origem-recusada", "Esta origem não pode usar o servidor MCP."));
 
         if (await agentes.AutenticarAsync(Request.Headers.Authorization.ToString(), cancellationToken) is not { } agente)
@@ -40,19 +40,19 @@ public class McpController(IAgenteAppService agentes, IServidorMcp servidor, ICo
         }
         catch (JsonException)
         {
-            return Json(JsonRpc.MontarErro(null, JsonRpc.ErroDeLeitura, "O corpo não é um JSON válido."));
+            return ResponderJson(JsonRpc.MontarErro(null, JsonRpc.ErroDeLeitura, "O corpo não é um JSON válido."));
         }
 
         var resposta = await servidor.ProcessarAsync(mensagem, agente, cancellationToken);
-        return resposta is null ? Accepted() : Json(resposta);
+        return resposta is null ? Accepted() : ResponderJson(resposta);
     }
 
     [HttpGet]
-    public IActionResult SemFluxo() => StatusCode(StatusCodes.Status405MethodNotAllowed);
+    public IActionResult RecusarFluxo() => StatusCode(StatusCodes.Status405MethodNotAllowed);
 
     // Programas como o Claude Code não mandam Origin; navegador manda. Só a origem configurada passa.
-    private bool OrigemAceita(string origem) =>
+    private bool VerificarOrigem(string origem) =>
         origem.Length == 0 || (configuracao.GetSection("Mcp:OrigensPermitidas").Get<string[]>() ?? []).Contains(origem, StringComparer.OrdinalIgnoreCase);
 
-    private ContentResult Json(JsonObject corpo) => Content(corpo.ToJsonString(), "application/json");
+    private ContentResult ResponderJson(JsonObject corpo) => Content(corpo.ToJsonString(), "application/json");
 }

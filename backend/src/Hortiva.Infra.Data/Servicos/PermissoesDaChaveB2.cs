@@ -18,7 +18,7 @@ public static class PermissoesDaChaveB2
     };
 
     /// <summary>Gravar arquivo, listar e ler. Permissão nova do Backblaze fica de fora até ser avaliada.</summary>
-    private static bool Aceita(string? p) => p == "writeFiles" || (p != "listKeys" && p is not null && (p.StartsWith("list") || p.StartsWith("read")));
+    private static bool VerificarPermissao(string? p) => p == "writeFiles" || (p != "listKeys" && p is not null && (p.StartsWith("list") || p.StartsWith("read")));
 
     public static async Task ConferirAsync(string chaveId, string chave, string bucket, CancellationToken cancellationToken)
     {
@@ -37,17 +37,17 @@ public static class PermissoesDaChaveB2
             throw new FalhaNoBackupException("O Backblaze não respondeu. Confira a internet e tente de novo.");
         }
 
-        if (Problema(corpo, bucket) is { } problema) throw new FalhaNoBackupException(problema);
+        if (ApontarProblema(corpo, bucket) is { } problema) throw new FalhaNoBackupException(problema);
     }
 
     /// <summary>Nulo quando a chave serve.</summary>
-    public static string? Problema(string corpo, string bucket)
+    public static string? ApontarProblema(string corpo, string bucket)
     {
         try
         {
             using var documento = JsonDocument.Parse(corpo);
             var permitido = documento.RootElement.GetProperty("apiInfo").GetProperty("storageApi").GetProperty("allowed");
-            if (permitido.GetProperty("capabilities").EnumerateArray().Any(c => !Aceita(c.GetString())))
+            if (permitido.GetProperty("capabilities").EnumerateArray().Any(c => !VerificarPermissao(c.GetString())))
                 return "A chave pode mais do que listar, ler e gravar. Crie uma só com listBuckets, listFiles, readFiles e writeFiles.";
             var buckets = permitido.TryGetProperty("buckets", out var lista) && lista.ValueKind == JsonValueKind.Array
                 ? lista.EnumerateArray().Select(b => b.GetProperty("name").GetString()).ToList()

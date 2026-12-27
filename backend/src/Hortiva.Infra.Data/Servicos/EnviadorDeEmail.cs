@@ -32,7 +32,7 @@ public class EnviadorDeEmail : IEnviadorDeEmail
             if (conta.Usuario is not null) await smtp.AuthenticateAsync(conta.Usuario, conta.Senha ?? string.Empty, prazo.Token);
             await smtp.SendAsync(email, prazo.Token);
         }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && Motivo(ex) is { } motivo)
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && ExplicarFalha(ex) is { } motivo)
         {
             throw new FalhaNoEnvioException(motivo, ex);
         }
@@ -42,7 +42,7 @@ public class EnviadorDeEmail : IEnviadorDeEmail
         catch (Exception) when (!cancellationToken.IsCancellationRequested) { }
     }
 
-    private static string? Motivo(Exception ex) => ex switch
+    private static string? ExplicarFalha(Exception ex) => ex switch
     {
         AuthenticationException => "O servidor de e-mail recusou o usuário ou a senha.",
         SslHandshakeException => "Não foi possível abrir a conexão segura. Confira a porta: 465 ou 587.",

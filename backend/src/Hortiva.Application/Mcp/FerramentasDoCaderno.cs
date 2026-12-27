@@ -104,7 +104,7 @@ public class FerramentasDoCaderno
 
     private async Task<RespostaDaFerramenta> CriarIdeiaAsync(JsonObject args, AgenteAutenticado agente, CancellationToken ct)
     {
-        var resultado = await _projetos.CriarIdeiaAsync(new CriarIdeiaRequest(JsonRpc.LerTexto(args["nome"])), AutorDaGravacao.Agente(agente.Nome), ct);
+        var resultado = await _projetos.CriarIdeiaAsync(new CriarIdeiaRequest(JsonRpc.LerTexto(args["nome"])), AutorDaGravacao.IdentificarAgente(agente.Nome), ct);
         return resultado.Sucesso
             ? new(ConverterResumo(resultado.Valor!.Id, resultado.Valor.Nome, EnumSituacaoProjeto.Ideia, null), null, resultado.Valor.Id)
             : RespostaDaFerramenta.Falha(resultado.Erro!.Mensagem);
@@ -113,12 +113,12 @@ public class FerramentasDoCaderno
     private Task<RespostaDaFerramenta> AcrescentarRegistroAsync(JsonObject args, AgenteAutenticado agente, CancellationToken ct) =>
         GravarAsync(args, id => TentarLer(Tipos, args["tipo"], out var tipo)
             ? _cadernos.AcrescentarAsync(id, new AcrescentarRegistroRequest(tipo, JsonRpc.LerTexto(args["texto"]), JsonRpc.LerTexto(args["motivo"]), JsonRpc.LerTexto(args["url"])),
-                AutorDaGravacao.Agente(agente.Nome), ct)
+                AutorDaGravacao.IdentificarAgente(agente.Nome), ct)
             : RecusarEntrada("O tipo deve ser anotacao, decisao ou link."));
 
     private Task<RespostaDaFerramenta> MudarSituacaoAsync(JsonObject args, AgenteAutenticado agente, CancellationToken ct) =>
         GravarAsync(args, id => TentarLer(Situacoes, args["situacao"], out var situacao)
-            ? _cadernos.MudarSituacaoAsync(id, new MudarSituacaoRequest(situacao), AutorDaGravacao.Agente(agente.Nome), ct)
+            ? _cadernos.MudarSituacaoAsync(id, new MudarSituacaoRequest(situacao), AutorDaGravacao.IdentificarAgente(agente.Nome), ct)
             : RecusarEntrada(RecusarSituacao().Erro!));
 
     private Task<RespostaDaFerramenta> DefinirPassoAsync(JsonObject args, AgenteAutenticado agente, CancellationToken ct) =>
@@ -133,7 +133,7 @@ public class FerramentasDoCaderno
                     return RecusarEntrada("A data deve estar no formato AAAA-MM-DD.");
                 data = lida;
             }
-            return _cadernos.DefinirProximoPassoAsync(id, new DefinirProximoPassoRequest(texto, data), AutorDaGravacao.Agente(agente.Nome), ct);
+            return _cadernos.DefinirProximoPassoAsync(id, new DefinirProximoPassoRequest(texto, data), AutorDaGravacao.IdentificarAgente(agente.Nome), ct);
         });
 
     private static async Task<RespostaDaFerramenta> GravarAsync(JsonObject args, Func<Guid, Task<Resultado<CadernoDto>>> gravar)

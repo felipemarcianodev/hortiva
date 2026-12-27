@@ -8,9 +8,9 @@ namespace Hortiva.API.Controllers;
 public static class RespostaExtensions
 {
     public static IActionResult Responder<T>(this ControllerBase controller, Resultado<T> resultado) =>
-        resultado.Sucesso ? controller.Ok(resultado.Valor) : controller.Erro(resultado.Erro!);
+        resultado.Sucesso ? controller.Ok(resultado.Valor) : controller.ResponderErro(resultado.Erro!);
 
-    public static ObjectResult Erro(this ControllerBase controller, ErroDeAplicacao erro)
+    public static ObjectResult ResponderErro(this ControllerBase controller, ErroDeAplicacao erro)
     {
         var status = erro.Codigo switch
         {

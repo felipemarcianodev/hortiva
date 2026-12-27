@@ -89,7 +89,7 @@ public class BackupTests
     [InlineData("""["writeFiles"]""", """[{"name":"copias"},{"name":"outro"}]""", false)]
     [InlineData("""["writeFiles"]""", "null", false)]
     public void PermissoesDaChave_SoServeAQueNaoApagaENaoSaiDoBucket(string permissoes, string buckets, bool serve) =>
-        Assert.Equal(serve, PermissoesDaChaveB2.Problema(
+        Assert.Equal(serve, PermissoesDaChaveB2.ApontarProblema(
             "{\"apiInfo\":{\"storageApi\":{\"allowed\":{\"capabilities\":" + permissoes + ",\"buckets\":" + buckets + "}}}}", "copias") is null);
 
     [Fact]

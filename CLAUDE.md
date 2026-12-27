@@ -167,6 +167,7 @@ No Hortiva, o pre-commit e a CI repetem a checagem: a dívida registrada em `.cl
 ## Testes
 
 - **Backend:** xUnit e **Testcontainers** com PostgreSQL real. Nomenclatura `Metodo_Cenario_ResultadoEsperado`.
+- **Um Keycloak por vez:** `KeycloakTests` e `BackupRestauradoTests` sobem um Keycloak cada. Na máquina do dono, rodar o resto da suíte, um e depois o outro; juntos, falham por falta de CPU no Docker, não por defeito. Nenhum fica de fora.
 - **Domínio TypeScript:** Vitest, com cobertura acima de 90% nas regras e nos cálculos. Os casos de teste usam os números que o protótipo produz para o mesmo projeto, inclusive o projeto real do Felipe.
 - **Ponta a ponta:** Playwright. Roda **só quando o dono pedir**, pela skill `rodar-e2e`, local com `--workers=3`. Na CI, roda em todo push.
 - **Tela:** mudança visível é conferida com foto, no celular (390 × 844) e no computador, pela skill `conferir-na-tela`. O `tsc` dos testes não confere seletor.

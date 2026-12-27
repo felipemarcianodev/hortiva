@@ -42,12 +42,12 @@ public partial class ConfiguracaoDeBackup
         var destino = (endereco ?? "").Trim().TrimEnd('/');
         // O site do Backblaze mostra o endereço sem o https.
         if (destino.Length > 0 && !destino.Contains("://")) destino = "https://" + destino;
-        if (!EnderecoDoB2().IsMatch(destino) && (string.IsNullOrEmpty(enderecoDeTeste) || destino != enderecoDeTeste))
+        if (!EnderecoDoB2.IsMatch(destino) && (string.IsNullOrEmpty(enderecoDeTeste) || destino != enderecoDeTeste))
             throw new EntradaInvalidaException("O endereço deve ser o S3 do Backblaze, como s3.us-west-004.backblazeb2.com.");
         var balde = (bucket ?? "").Trim();
-        if (!NomeDoBucket().IsMatch(balde)) throw new EntradaInvalidaException("O bucket tem de 6 a 63 letras, números ou hifens.");
+        if (!NomeDoBucket.IsMatch(balde)) throw new EntradaInvalidaException("O bucket tem de 6 a 63 letras, números ou hifens.");
         var chave = (chaveId ?? "").Trim();
-        if (!IdDaChave().IsMatch(chave)) throw new EntradaInvalidaException("Informe o ID da chave, só com letras e números.");
+        if (!IdDaChave.IsMatch(chave)) throw new EntradaInvalidaException("Informe o ID da chave, só com letras e números.");
 
         if (chaveCifrada is null)
         {
@@ -82,11 +82,11 @@ public partial class ConfiguracaoDeBackup
     private static bool VerificarLimpeza(string s) => s.All(c => !char.IsWhiteSpace(c) && !char.IsControl(c));
 
     [GeneratedRegex(@"^https://s3\.[a-z0-9-]{2,32}\.backblazeb2\.com\z")]
-    private static partial Regex EnderecoDoB2();
+    private static partial Regex EnderecoDoB2 { get; }
 
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9-]{4,61}[A-Za-z0-9]\z")]
-    private static partial Regex NomeDoBucket();
+    private static partial Regex NomeDoBucket { get; }
 
     [GeneratedRegex(@"^[A-Za-z0-9]{3,128}\z")]
-    private static partial Regex IdDaChave();
+    private static partial Regex IdDaChave { get; }
 }

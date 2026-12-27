@@ -23,6 +23,6 @@ public class LembretesController(ILembreteAppService appService) : ControllerBas
         this.Responder(await appService.CancelarAsync(projetoId, id, cancellationToken));
 
     [HttpPost("{id:guid}/tentar-de-novo")]
-    public async Task<IActionResult> TentarDeNovo(Guid projetoId, Guid id, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Reagendar(Guid projetoId, Guid id, CancellationToken cancellationToken) =>
         this.Responder(await appService.ReagendarAsync(projetoId, id, cancellationToken));
 }

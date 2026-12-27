@@ -13,7 +13,7 @@ public static class LimiteDoMcp
     public const string Politica = "mcp";
     private const int PadraoPorMinuto = 30;
 
-    public static IServiceCollection AddLimiteDoMcp(this IServiceCollection services) => services.AddRateLimiter(opcoes =>
+    public static IServiceCollection AddLimiteMcp(this IServiceCollection services) => services.AddRateLimiter(opcoes =>
     {
         opcoes.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         opcoes.OnRejected = async (contexto, cancellationToken) =>

@@ -11,7 +11,7 @@ public class AgentesController(IAgenteAppService appService, IConfiguration conf
 {
     /// <summary>Endereço que o agente usa, para a tela montar o comando de instalação.</summary>
     [HttpGet("endereco")]
-    public IActionResult Endereco() => Ok(new { endereco = configuracao["Mcp:Endereco"] });
+    public IActionResult ObterEndereco() => Ok(new { endereco = configuracao["Mcp:Endereco"] });
 
     [HttpGet("tokens")]
     public async Task<IActionResult> Listar(CancellationToken cancellationToken) =>
@@ -30,6 +30,6 @@ public class AgentesController(IAgenteAppService appService, IConfiguration conf
         this.Responder(await appService.RevogarTokenAsync(id, cancellationToken));
 
     [HttpGet("chamadas")]
-    public async Task<IActionResult> Chamadas(CancellationToken cancellationToken) =>
+    public async Task<IActionResult> ListarChamadas(CancellationToken cancellationToken) =>
         this.Responder(await appService.ListarChamadasAsync(cancellationToken));
 }

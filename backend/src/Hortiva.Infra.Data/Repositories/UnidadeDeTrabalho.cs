@@ -23,17 +23,17 @@ public class UnidadeDeTrabalho(HortivaDbContext contexto) : IUnidadeDeTrabalho
         }
         catch (DbUpdateConcurrencyException ex)
         {
-            throw await ConflitoAsync(ex, cancellationToken);
+            throw await MontarConflitoAsync(ex, cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation }
                                        && ex.Entries.Any(e => e.Entity is Projeto or ProjetoVersao))
         {
             // Duas gravações simultâneas geraram o mesmo número de versão: perdeu quem chegou depois.
-            throw await ConflitoAsync(ex, cancellationToken);
+            throw await MontarConflitoAsync(ex, cancellationToken);
         }
     }
 
-    private async Task<ConflitoDeVersaoException> ConflitoAsync(DbUpdateException ex, CancellationToken cancellationToken)
+    private async Task<ConflitoDeVersaoException> MontarConflitoAsync(DbUpdateException ex, CancellationToken cancellationToken)
     {
         var projetoId = ex.Entries.Select(e => e.Entity).OfType<Projeto>().Select(p => (Guid?)p.Id).FirstOrDefault()
             ?? ex.Entries.Select(e => e.Entity).OfType<ProjetoVersao>().Select(v => (Guid?)v.ProjetoId).FirstOrDefault();

@@ -54,12 +54,12 @@ public class FerramentasDeBackup(OpcoesDasFerramentas opcoes, ILogger<Ferramenta
             await PermissoesDaChaveB2.ConferirAsync(destino.ChaveId, destino.Chave, destino.Bucket, cancellationToken);
 
         var prazo = TimeSpan.FromMinutes(3);
-        var (codigo, _) = await RodarAsync("restic", ["cat", "config", "--no-lock", "--quiet"], Ambiente(destino), prazo, cancellationToken);
+        var (codigo, _) = await RodarAsync("restic", ["cat", "config", "--no-lock", "--quiet"], MontarAmbiente(destino), prazo, cancellationToken);
         if (codigo == 0) return;
         if (codigo == SenhaErrada) throw new FalhaNoBackupException("A senha não abre as cópias que já estão neste bucket. Use a senha com que elas foram feitas.");
         if (codigo != RepositorioInexistente) throw new FalhaNoBackupException($"Não foi possível abrir o bucket (restic {codigo}). Confira o endereço, o bucket e a chave.");
 
-        (codigo, _) = await RodarAsync("restic", ["init", "--quiet"], Ambiente(destino), prazo, cancellationToken);
+        (codigo, _) = await RodarAsync("restic", ["init", "--quiet"], MontarAmbiente(destino), prazo, cancellationToken);
         if (codigo != 0) throw new FalhaNoBackupException($"Não foi possível gravar no bucket (restic {codigo}). Confira as permissões da chave.");
         logger.LogInformation("Repositório das cópias criado");
     }
@@ -80,7 +80,7 @@ public class FerramentasDeBackup(OpcoesDasFerramentas opcoes, ILogger<Ferramenta
             }
 
             var (codigo, saida) = await RodarAsync(
-                "restic", ["backup", "--json", "--quiet", "--host", "hortiva", "--", Pasta], Ambiente(destino), TimeSpan.FromHours(1), cancellationToken);
+                "restic", ["backup", "--json", "--quiet", "--host", "hortiva", "--", Pasta], MontarAmbiente(destino), TimeSpan.FromHours(1), cancellationToken);
             if (codigo != 0) throw new FalhaNoBackupException($"O envio da cópia falhou (restic {codigo}). Confira a internet e o bucket.");
             return Resumir(saida) ?? throw new FalhaNoBackupException("O envio terminou sem confirmar a cópia.");
         }
@@ -113,7 +113,7 @@ public class FerramentasDeBackup(OpcoesDasFerramentas opcoes, ILogger<Ferramenta
 
     private async Task DespejarAsync(NpgsqlConnectionStringBuilder c, string banco, string arquivo, CancellationToken cancellationToken)
     {
-        var ambiente = AmbienteBasico();
+        var ambiente = MontarAmbienteBasico();
         ambiente["PGPASSWORD"] = c.Password ?? "";
         var destino = Path.Combine(Pasta, arquivo);
         // Sem compressão no pg_dump: o restic comprime e só envia o que mudou.
@@ -123,9 +123,9 @@ public class FerramentasDeBackup(OpcoesDasFerramentas opcoes, ILogger<Ferramenta
         if (codigo != 0 || !File.Exists(destino)) throw new FalhaNoBackupException($"Não foi possível copiar o banco {banco} (pg_dump {codigo}).");
     }
 
-    private static Dictionary<string, string> Ambiente(DestinoDoBackup d)
+    private static Dictionary<string, string> MontarAmbiente(DestinoDoBackup d)
     {
-        var ambiente = AmbienteBasico();
+        var ambiente = MontarAmbienteBasico();
         var partes = new Uri(d.Endereco).Host.Split('.');
         ambiente["RESTIC_REPOSITORY"] = $"s3:{d.Endereco}/{d.Bucket}/hortiva";
         ambiente["RESTIC_PASSWORD"] = d.Senha;
@@ -135,7 +135,7 @@ public class FerramentasDeBackup(OpcoesDasFerramentas opcoes, ILogger<Ferramenta
         return ambiente;
     }
 
-    private static Dictionary<string, string> AmbienteBasico() => new()
+    private static Dictionary<string, string> MontarAmbienteBasico() => new()
     {
         ["PATH"] = Environment.GetEnvironmentVariable("PATH") ?? "/usr/local/bin:/usr/bin:/bin",
         ["HOME"] = Path.GetTempPath(),

@@ -47,7 +47,7 @@ public class TokenAgenteService(IAgenteRepositorio agentes, IUsuarioAtual usuari
     public async Task<TokenDeAgente?> ObterTokenValidoAsync(string? texto, CancellationToken cancellationToken = default)
     {
         if (texto is null || !texto.StartsWith(TokenDeAgente.PrefixoFixo, StringComparison.Ordinal) || texto.Length > TamanhoMaximoDoTexto) return null;
-        var token = await agentes.ObterTokenPorHashAsync(TokenDeAgente.CalcularHash(texto), cancellationToken);
+        var token = await agentes.LocalizarTokenAsync(TokenDeAgente.CalcularHash(texto), cancellationToken);
         return token is not null && token.VerificarValidade(relogio.ObterAgora()) ? token : null;
     }
 

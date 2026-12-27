@@ -1,5 +1,7 @@
 # Plano: aplicação e domínio no padrão de código
 
+> **EXECUTADO em 27/12/2026.** As sete fases estão na `main`, cada uma com os testes e a CI verdes. A dívida do backend ficou zerada nas quatro regras.
+
 Traz os serviços de aplicação e de domínio do backend para `docs/padrao-de-codigo.md` (ADR-013), **sem mudar o comportamento**: mesmas rotas, mesmo JSON, mesmas mensagens e mesmo banco. Nenhuma fase cria migration.
 
 ## Regras de cada fase
@@ -29,7 +31,15 @@ Traz os serviços de aplicação e de domínio do backend para `docs/padrao-de-c
 - [x] **4. Lembretes e e-mail.** `LembreteService` e o envio dividido em passos. *Pronto quando* cada passo do envio tem nome e a reserva continua gravada antes do e-mail.
 - [x] **5. Backup.** `BackupService` decide o que está pendente e quando avisar. *Pronto quando* a execução pendente está dividida e a cópia restaurada continua passando no teste.
 - [x] **6. Agentes e MCP.** `TokenAgenteService`, preferências e ferramentas do MCP divididas. *Pronto quando* os nomes e os esquemas das ferramentas são os mesmos.
-- [ ] **7. Fechamento.** O que sobrar no backend, teste de arquitetura que cobra validador em toda requisição que grava, e a dívida do backend zerada.
+- [x] **7. Fechamento.** O que sobrar no backend, teste de arquitetura que cobra validador em toda requisição que grava, e a dívida do backend zerada.
+
+## O que mudou de comportamento
+
+Só melhorias pequenas, nenhuma nas rotas nem no JSON:
+
+- Conflito de gravação ao excluir um projeto responde 409 (`conflito-de-versao`), e não mais 500.
+- Os `record` do pedido de backup e do token criado não mostram o segredo se forem escritos num log.
+- O envio de lembretes e a execução do backup viraram rotinas próprias, e o nome delas no log mudou.
 
 ## Fora deste plano
 

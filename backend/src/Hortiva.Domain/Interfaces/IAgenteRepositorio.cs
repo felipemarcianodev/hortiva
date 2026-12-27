@@ -10,7 +10,7 @@ public interface IAgenteRepositorio
     Task<TokenDeAgente?> ObterTokenAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>Procura entre os tokens de todos: é o token que diz quem é o usuário.</summary>
-    Task<TokenDeAgente?> ObterTokenPorHashAsync(string hash, CancellationToken cancellationToken = default);
+    Task<TokenDeAgente?> LocalizarTokenAsync(string hash, CancellationToken cancellationToken = default);
 
     void AdicionarToken(TokenDeAgente token);
 

@@ -22,7 +22,7 @@ public class ProjetosController(IProjetoAppService appService) : ControllerBase
         var resultado = await appService.CriarAsync(requisicao, cancellationToken);
         return resultado.Sucesso
             ? CreatedAtAction(nameof(Abrir), new { id = resultado.Valor!.Id }, resultado.Valor)
-            : this.Erro(resultado.Erro!);
+            : this.ResponderErro(resultado.Erro!);
     }
 
     [HttpPost("ideias")]
@@ -31,7 +31,7 @@ public class ProjetosController(IProjetoAppService appService) : ControllerBase
         var resultado = await appService.CriarIdeiaAsync(requisicao, AutorDaGravacao.Tela, cancellationToken);
         return resultado.Sucesso
             ? CreatedAtAction(nameof(Abrir), new { id = resultado.Valor!.Id }, resultado.Valor)
-            : this.Erro(resultado.Erro!);
+            : this.ResponderErro(resultado.Erro!);
     }
 
     [HttpGet("{id:guid}")]
@@ -42,7 +42,7 @@ public class ProjetosController(IProjetoAppService appService) : ControllerBase
     public async Task<IActionResult> Excluir(Guid id, CancellationToken cancellationToken)
     {
         var resultado = await appService.ExcluirAsync(id, cancellationToken);
-        return resultado.Sucesso ? NoContent() : this.Erro(resultado.Erro!);
+        return resultado.Sucesso ? NoContent() : this.ResponderErro(resultado.Erro!);
     }
 
     [HttpPut("{id:guid}")]
@@ -55,7 +55,7 @@ public class ProjetosController(IProjetoAppService appService) : ControllerBase
         var resultado = await appService.ImportarAsync(requisicao, cancellationToken);
         return resultado.Sucesso
             ? CreatedAtAction(nameof(Abrir), new { id = resultado.Valor!.Id }, resultado.Valor)
-            : this.Erro(resultado.Erro!);
+            : this.ResponderErro(resultado.Erro!);
     }
 
     [HttpGet("{id:guid}/versoes")]
