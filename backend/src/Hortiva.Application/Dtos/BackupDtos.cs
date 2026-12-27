@@ -13,4 +13,8 @@ public sealed record ExecucaoDeBackupDto(
 
 /// <summary>Chave e senha vazias mantêm as salvas. Senha nova exige <paramref name="SenhaGuardada"/>.</summary>
 public sealed record SalvarBackupRequest(
-    bool Ligado, string? Horario, string? Endereco, string? Bucket, string? ChaveId, string? Chave, string? Senha, bool SenhaGuardada);
+    bool Ligado, string? Horario, string? Endereco, string? Bucket, string? ChaveId, string? Chave, string? Senha, bool SenhaGuardada)
+{
+    // O ToString do record mostraria os segredos num log.
+    public override string ToString() => nameof(SalvarBackupRequest);
+}

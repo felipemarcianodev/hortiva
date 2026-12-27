@@ -16,7 +16,7 @@ public class BackupRepositorio(HortivaDbContext contexto) : IBackupRepositorio
     public async Task<IReadOnlyList<ExecucaoDeBackup>> ListarExecucoesAsync(int limite, CancellationToken cancellationToken = default) =>
         await contexto.ExecucoesDeBackup.OrderByDescending(e => e.CriadaEm).Take(limite).ToListAsync(cancellationToken);
 
-    public Task<DateTime?> UltimaCopiaEmAsync(CancellationToken cancellationToken = default) =>
+    public Task<DateTime?> ObterUltimaCopiaAsync(CancellationToken cancellationToken = default) =>
         contexto.ExecucoesDeBackup.Where(e => e.Estado == EnumEstadoDoBackup.Sucesso).MaxAsync(e => e.TerminadaEm, cancellationToken);
 
     public void AdicionarExecucao(ExecucaoDeBackup execucao) => contexto.ExecucoesDeBackup.Add(execucao);

@@ -27,7 +27,7 @@ Traz os serviços de aplicação e de domínio do backend para `docs/padrao-de-c
 - [x] **2. Projetos.** `ProjetoService` cria, salva, restaura e importa, sempre com o instantâneo da versão e o caderno na mesma transação. *Pronto quando* o `ProjetoAppService` não cria entidade.
 - [x] **3. Caderno.** `CadernoService`; o `switch` do tipo de registro vira Strategy. *Pronto quando* tipo novo de registro não mexe no `AppService`.
 - [x] **4. Lembretes e e-mail.** `LembreteService` e o envio dividido em passos. *Pronto quando* cada passo do envio tem nome e a reserva continua gravada antes do e-mail.
-- [ ] **5. Backup.** `BackupService` decide o que está pendente e quando avisar. *Pronto quando* a execução pendente está dividida e a cópia restaurada continua passando no teste.
+- [x] **5. Backup.** `BackupService` decide o que está pendente e quando avisar. *Pronto quando* a execução pendente está dividida e a cópia restaurada continua passando no teste.
 - [ ] **6. Agentes e MCP.** `TokenAgenteService`, preferências e ferramentas do MCP divididas. *Pronto quando* os nomes e os esquemas das ferramentas são os mesmos.
 - [ ] **7. Fechamento.** O que sobrar no backend, teste de arquitetura que cobra validador em toda requisição que grava, e a dívida do backend zerada.
 

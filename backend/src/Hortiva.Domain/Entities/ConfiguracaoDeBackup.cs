@@ -68,18 +68,18 @@ public partial class ConfiguracaoDeBackup
         AtualizadoEm = agoraUtc;
     }
 
-    /// <summary>Confere o segredo antes de cifrar. Ele vai para as ferramentas por variável de ambiente.</summary>
-    public static void ValidarSegredos(string? chave, string? senha, bool senhaGuardada)
+    /// <summary>O motivo de um segredo não servir, conferido antes de cifrar, ou nulo. Ele vai para as ferramentas por variável de ambiente.</summary>
+    public static string? ApontarErroSegredos(string? chave, string? senha, bool senhaGuardada)
     {
-        if (chave is not null && (chave.Length > SegredoMaximo || !Limpo(chave)))
-            throw new EntradaInvalidaException("A chave de aplicação tem espaço ou é longa demais. Copie de novo.");
-        if (senha is null) return;
-        if (senha.Length is < SenhaMinima or > SegredoMaximo || !Limpo(senha))
-            throw new EntradaInvalidaException($"A senha das cópias deve ter de {SenhaMinima} a {SegredoMaximo} caracteres, sem espaço.");
-        if (!senhaGuardada) throw new EntradaInvalidaException("Confirme que guardou a senha das cópias fora deste computador. Sem ela, o backup não abre.");
+        if (chave is not null && (chave.Length > SegredoMaximo || !VerificarLimpeza(chave)))
+            return "A chave de aplicação tem espaço ou é longa demais. Copie de novo.";
+        if (senha is null) return null;
+        if (senha.Length is < SenhaMinima or > SegredoMaximo || !VerificarLimpeza(senha))
+            return $"A senha das cópias deve ter de {SenhaMinima} a {SegredoMaximo} caracteres, sem espaço.";
+        return senhaGuardada ? null : "Confirme que guardou a senha das cópias fora deste computador. Sem ela, o backup não abre.";
     }
 
-    private static bool Limpo(string s) => s.All(c => !char.IsWhiteSpace(c) && !char.IsControl(c));
+    private static bool VerificarLimpeza(string s) => s.All(c => !char.IsWhiteSpace(c) && !char.IsControl(c));
 
     [GeneratedRegex(@"^https://s3\.[a-z0-9-]{2,32}\.backblazeb2\.com\z")]
     private static partial Regex EnderecoDoB2();

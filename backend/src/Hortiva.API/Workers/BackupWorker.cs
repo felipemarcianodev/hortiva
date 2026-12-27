@@ -19,12 +19,12 @@ public class BackupWorker(IServiceScopeFactory escopos, ILogger<BackupWorker> lo
         while (await relogio.WaitForNextTickAsync(stoppingToken));
     }
 
-    private async Task TentarAsync(Func<IBackupAppService, Task> acao)
+    private async Task TentarAsync(Func<IExecucaoBackupAppService, Task> acao)
     {
         try
         {
             await using var escopo = escopos.CreateAsyncScope();
-            await acao(escopo.ServiceProvider.GetRequiredService<IBackupAppService>());
+            await acao(escopo.ServiceProvider.GetRequiredService<IExecucaoBackupAppService>());
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

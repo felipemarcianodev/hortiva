@@ -31,19 +31,19 @@ public class BackupTests
     {
         var volta = Agora.AddHours(10); // 09:30 do dia seguinte
 
-        Assert.True(AgendaDoBackup.Vencido(volta, Horario, [Sucesso(Agora.AddDays(-1))]));
-        Assert.False(AgendaDoBackup.Vencido(volta, Horario, [Sucesso(Agora)]));
-        Assert.Equal(new DateTime(2027, 1, 11, 23, 0, 0), AgendaDoBackup.ProximoHorario(volta, Horario));
+        Assert.True(AgendaDoBackup.VerificarVencimento(volta, Horario, [Sucesso(Agora.AddDays(-1))]));
+        Assert.False(AgendaDoBackup.VerificarVencimento(volta, Horario, [Sucesso(Agora)]));
+        Assert.Equal(new DateTime(2027, 1, 11, 23, 0, 0), AgendaDoBackup.CalcularProximoHorario(volta, Horario));
     }
 
     [Fact]
     public void Vencido_DepoisDeFalha_EsperaUmaHoraEParaNaTerceira()
     {
-        Assert.False(AgendaDoBackup.Vencido(Agora, Horario, [Falha(Agora.AddMinutes(-20))]));
-        Assert.True(AgendaDoBackup.Vencido(Agora.AddHours(1), Horario, [Falha(Agora.AddMinutes(-20))]));
-        Assert.False(AgendaDoBackup.Vencido(Agora.AddHours(5), Horario, [Falha(Agora), Falha(Agora.AddHours(1)), Falha(Agora.AddHours(2))]));
-        Assert.True(AgendaDoBackup.Vencido(Agora.AddDays(1), Horario, [Falha(Agora), Falha(Agora.AddHours(1)), Falha(Agora.AddHours(2))]));
-        Assert.False(AgendaDoBackup.Vencido(Agora, Horario, [ExecucaoDeBackup.Pedir(EnumOrigemDoBackup.Manual, Agora)]));
+        Assert.False(AgendaDoBackup.VerificarVencimento(Agora, Horario, [Falha(Agora.AddMinutes(-20))]));
+        Assert.True(AgendaDoBackup.VerificarVencimento(Agora.AddHours(1), Horario, [Falha(Agora.AddMinutes(-20))]));
+        Assert.False(AgendaDoBackup.VerificarVencimento(Agora.AddHours(5), Horario, [Falha(Agora), Falha(Agora.AddHours(1)), Falha(Agora.AddHours(2))]));
+        Assert.True(AgendaDoBackup.VerificarVencimento(Agora.AddDays(1), Horario, [Falha(Agora), Falha(Agora.AddHours(1)), Falha(Agora.AddHours(2))]));
+        Assert.False(AgendaDoBackup.VerificarVencimento(Agora, Horario, [ExecucaoDeBackup.Pedir(EnumOrigemDoBackup.Manual, Agora)]));
     }
 
     private static ConfiguracaoDeBackup Configurar(ConfiguracaoDeBackup c, string endereco = "s3.us-west-004.backblazeb2.com", string bucket = "hortiva-copias", string? chave = "cifrada")
@@ -72,11 +72,11 @@ public class BackupTests
     }
 
     [Fact]
-    public void ValidarSegredos_SenhaCurtaOuNaoGuardada_Recusa()
+    public void ApontarErroSegredos_SenhaCurtaOuNaoGuardada_DevolveOMotivo()
     {
-        Assert.Throws<EntradaInvalidaException>(() => ConfiguracaoDeBackup.ValidarSegredos(null, new string('a', 31), true));
-        Assert.Throws<EntradaInvalidaException>(() => ConfiguracaoDeBackup.ValidarSegredos(null, new string('a', 32), false));
-        ConfiguracaoDeBackup.ValidarSegredos("chave", new string('a', 32), true);
+        Assert.NotNull(ConfiguracaoDeBackup.ApontarErroSegredos(null, new string('a', 31), true));
+        Assert.NotNull(ConfiguracaoDeBackup.ApontarErroSegredos(null, new string('a', 32), false));
+        Assert.Null(ConfiguracaoDeBackup.ApontarErroSegredos("chave", new string('a', 32), true));
     }
 
     [Theory]

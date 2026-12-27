@@ -11,7 +11,7 @@ public interface IBackupRepositorio
     /// <summary>As últimas execuções, da mais nova para a mais antiga.</summary>
     Task<IReadOnlyList<ExecucaoDeBackup>> ListarExecucoesAsync(int limite, CancellationToken cancellationToken = default);
 
-    Task<DateTime?> UltimaCopiaEmAsync(CancellationToken cancellationToken = default);
+    Task<DateTime?> ObterUltimaCopiaAsync(CancellationToken cancellationToken = default);
 
     void AdicionarExecucao(ExecucaoDeBackup execucao);
 }

@@ -72,7 +72,7 @@ public class BackupApiTests : IAsyncLifetime
     private async Task CicloAsync()
     {
         using var escopo = _api.Services.CreateScope();
-        await escopo.ServiceProvider.GetRequiredService<IBackupAppService>().ExecutarPendenteAsync();
+        await escopo.ServiceProvider.GetRequiredService<IExecucaoBackupAppService>().ExecutarPendenteAsync();
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public class BackupApiTests : IAsyncLifetime
             parada.Comecar();
             contexto.Add(parada);
             await contexto.SaveChangesAsync();
-            await escopo.ServiceProvider.GetRequiredService<IBackupAppService>().MarcarInterrompidasAsync();
+            await escopo.ServiceProvider.GetRequiredService<IExecucaoBackupAppService>().MarcarInterrompidasAsync();
         }
 
         Assert.Equal(4, (int)(await _cliente.GetFromJsonAsync<JsonNode>(Url))!["execucoes"]![0]!["estado"]!);
