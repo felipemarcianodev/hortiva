@@ -58,7 +58,20 @@ export async function carregarTexto(page: Page, p: ProjetoJson): Promise<void> {
 
 export async function mudarVista(page: Page, vista: Vista): Promise<void> {
   await page.locator('.views button', { hasText: new RegExp(`^${vista}$`) }).click();
+  await esperarCamera(page);
+}
+
+/** Espera a câmera parar: trocar de vista ou escolher uma peça faz ela voar por uns 300 ms, e o ponto lido no meio do voo cai fora do lugar. */
+export async function esperarCamera(page: Page): Promise<void> {
   await esperarQuadros(page, 3);
+  let antes = '';
+  await expect.poll(async () => {
+    const agora = JSON.stringify(await page.evaluate(() => [[0, 0, 0], [150, 0, 100]].map(p => window.__hortivaE2E?.pontoNaTela(p as [number, number, number]) ?? null)),
+      (_, v) => typeof v === 'number' ? Math.round(v * 2) / 2 : v);
+    const parou = agora === antes;
+    antes = agora;
+    return parou;
+  }, { intervals: [150] }).toBe(true);
 }
 
 /** Abre os grupos de peças do painel e toca no botão pedido (`[data-t=vaso]`, `#kitFiltroV`). */

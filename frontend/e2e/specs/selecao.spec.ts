@@ -115,7 +115,7 @@ test.describe('toque no celular', () => {
     await abrirComProjeto(page, projeto(peca('b1', 'bancada', { name: 'Bancada', x: 60, z: 40 }), peca('t1', 'tambor', { name: 'Tambor', x: 200, z: 100 })), 'De cima');
     await page.locator('#objs button[data-id=t1]').click();
     const antes = await pecaDe(page, 'b1');
-    const p = await pontoDaPeca(page, 'b1');
+    const p = await pontoDaPecaParada(page, 'b1');
     await arrastarComToque(page, p, { x: p.x + 60, y: p.y + 40 });
     await esperarQuadros(page, 4);
     expect((await pecaDe(page, 'b1')).x).toBe(antes.x);

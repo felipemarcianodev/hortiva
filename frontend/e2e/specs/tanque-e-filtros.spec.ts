@@ -34,15 +34,20 @@ test.describe('sementeiras como filtro', () => {
   }
 });
 
-test('filtro de jardineira em 3 partes: monta em cima do tanque e lista os materiais', async ({ page }) => {
-  await abrirComProjeto(page, projeto());
-  await adicionarPeca(page, '#kitFiltroJ');
-  await expect.poll(async () => (await estado(page))?.objs.find(o => o.type === 'sementeira')?.recheio).toBe('partes');
-  expect(await avisos(page)).toEqual([]);
-  await expect(page.getByTestId('estado-da-agua')).toContainText('Água correndo');
-  await page.locator('[data-st=mat]').click();
-  await expect(page.getByTestId('compras')).toContainText('Silicone para aquário');
-  await expect(page.getByTestId('compras')).toContainText('Mídia biológica');
+test.describe('filtro de jardineira', () => {
+  // O estado da água só aparece com a animação ligada.
+  test.use({ comAnimacao: true });
+
+  test('em 3 partes: monta em cima do tanque e lista os materiais', async ({ page }) => {
+    await abrirComProjeto(page, projeto());
+    await adicionarPeca(page, '#kitFiltroJ');
+    await expect.poll(async () => (await estado(page))?.objs.find(o => o.type === 'sementeira')?.recheio).toBe('partes');
+    expect(await avisos(page)).toEqual([]);
+    await expect(page.getByTestId('estado-da-agua')).toContainText('Água correndo');
+    await page.locator('[data-st=mat]').click();
+    await expect(page.getByTestId('compras')).toContainText('Silicone para aquário');
+    await expect(page.getByTestId('compras')).toContainText('Mídia biológica');
+  });
 });
 
 test('canteiro: escolher as plantas e a frutífera do desenho', async ({ page }) => {

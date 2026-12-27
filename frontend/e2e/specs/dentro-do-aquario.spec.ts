@@ -1,5 +1,5 @@
 import { test, expect } from '../apoio/base';
-import { abrirComProjeto, arrastar, pecaDe, peca, pontoNoComodo, projeto } from '../apoio/cena';
+import { abrirComProjeto, arrastar, mudarVista, pecaDe, peca, pontoNoComodo, projeto } from '../apoio/cena';
 
 test.describe('peças de dentro do aquário', () => {
   test('põe areia, planta e aquecedor no tanque de cimento pelo painel', async ({ page }) => {
@@ -34,7 +34,7 @@ test('arrasta o balde do sifão pelo chão sem tirar o tubo do lugar', async ({ 
   await abrirComProjeto(page, projeto(peca('t1', 'tanque', { name: 'Tanque', x: 100, z: 60, L: 50, W: 50, H: 50 }),
     peca('s1', 'sifao', { name: 'Sifão', em: 't1', lado: 'livre', baldex: 60, baldez: 0 })));
   await page.locator('#objs button[data-id=s1]').click();
-  await page.getByRole('button', { name: 'De cima', exact: true }).click();
+  await mudarVista(page, 'De cima');
   const antes = await pecaDe(page, 's1');
   await arrastar(page, await pontoNoComodo(page, [185, 10, 85]), await pontoNoComodo(page, [185, 10, 125]));
   await expect.poll(async () => (await pecaDe(page, 's1'))['baldez']).toBeGreaterThan(20);
