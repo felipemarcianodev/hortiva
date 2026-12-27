@@ -14,7 +14,7 @@ public interface ICadernoRepositorio
     Task<RegistroDoCaderno?> ObterRegistroAsync(Guid projetoId, Guid registroId, CancellationToken cancellationToken = default);
 
     /// <summary>Existe registro do mesmo tipo, mais novo e ainda valendo?</summary>
-    Task<bool> HaMaisNovoAsync(RegistroDoCaderno registro, CancellationToken cancellationToken = default);
+    Task<bool> VerificarMudancaPosteriorAsync(RegistroDoCaderno registro, CancellationToken cancellationToken = default);
 
     void Adicionar(Caderno caderno);
 

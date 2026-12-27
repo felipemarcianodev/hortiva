@@ -22,6 +22,11 @@ public static class DependencyInjection
         services.AddSingleton<ProjetoImportacaoService>();
         services.AddSingleton<PrecoImportacaoService>();
         services.AddScoped<ProjetoService>();
+        services.AddSingleton<ICriadorRegistro, CriadorAnotacao>();
+        services.AddSingleton<ICriadorRegistro, CriadorDecisao>();
+        services.AddSingleton<ICriadorRegistro, CriadorLink>();
+        services.AddScoped<CadernoService>();
+        services.AddScoped<LembreteService>();
         services.AddScoped<LojaService>();
         services.AddScoped<PrecoService>();
         services.AddValidatorsFromAssemblyContaining<DefinirPrecoValidator>(ServiceLifetime.Singleton);

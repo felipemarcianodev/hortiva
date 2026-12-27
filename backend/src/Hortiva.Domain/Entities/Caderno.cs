@@ -35,7 +35,7 @@ public class Caderno
     {
         Validar(nova);
         if (nova == Situacao) return null;
-        var registro = RegistroDoCaderno.DaSituacao(ProjetoId, Situacao, nova, origem, agoraUtc);
+        var registro = RegistroDoCaderno.CriarMudancaSituacao(ProjetoId, Situacao, nova, origem, agoraUtc);
         Situacao = nova;
         Revisao++;
         return registro;
@@ -44,12 +44,12 @@ public class Caderno
     /// <summary>Texto vazio tira o próximo passo. Nulo quando nada muda.</summary>
     public RegistroDoCaderno? DefinirProximoPasso(string? texto, DateOnly? data, OrigemDoRegistro origem, DateTime agoraUtc)
     {
-        var limpo = TextoDoCaderno.Opcional(texto, TamanhoMaximoDoPasso, "Próximo passo");
+        var limpo = TextoDoCaderno.LimparOpcional(texto, TamanhoMaximoDoPasso, "Próximo passo");
         if (limpo is null && data is not null) throw new EntradaInvalidaException("Próximo passo: a data precisa de um texto.");
         var novo = limpo is null ? null : new ProximoPasso(limpo, data);
         if (novo == ProximoPasso) return null;
 
-        var registro = RegistroDoCaderno.DoProximoPasso(ProjetoId, ProximoPasso, novo, origem, agoraUtc);
+        var registro = RegistroDoCaderno.CriarMudancaPasso(ProjetoId, ProximoPasso, novo, origem, agoraUtc);
         Aplicar(novo);
         return registro;
     }

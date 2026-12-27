@@ -34,7 +34,7 @@ public class ProjetoService(
         var agora = relogio.ObterAgora();
         var projeto = IncluirProjeto(Projeto.Criar(nome, Projeto.DadosSemMontagem, agora, usuario.Exigir()), EnumSituacaoProjeto.Ideia, agora);
         if (origem.Tipo == EnumOrigemRegistro.Mcp)
-            cadernos.AdicionarRegistro(RegistroDoCaderno.Anotacao(projeto.Id, "Ideia criada pelo Claude.", origem, agora));
+            cadernos.AdicionarRegistro(RegistroDoCaderno.CriarAnotacao(projeto.Id, "Ideia criada pelo Claude.", origem, agora));
         return projeto;
     }
 

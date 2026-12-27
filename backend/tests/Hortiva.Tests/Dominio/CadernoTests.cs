@@ -69,16 +69,16 @@ public class CadernoTests
     [InlineData("exemplo.com")]
     [InlineData("")]
     public void Link_EnderecoQueNaoEHttp_Recusa(string url) =>
-        Assert.Throws<EntradaInvalidaException>(() => RegistroDoCaderno.Link(Guid.NewGuid(), url, null, OrigemDoRegistro.Tela, Agora));
+        Assert.Throws<EntradaInvalidaException>(() => RegistroDoCaderno.CriarLink(Guid.NewGuid(), url, null, OrigemDoRegistro.Tela, Agora));
 
     [Fact]
     public void Decisao_SemMotivo_Recusa() =>
-        Assert.Throws<EntradaInvalidaException>(() => RegistroDoCaderno.Decisao(Guid.NewGuid(), "Usar pallet", " ", OrigemDoRegistro.Tela, Agora));
+        Assert.Throws<EntradaInvalidaException>(() => RegistroDoCaderno.CriarDecisao(Guid.NewGuid(), "Usar pallet", " ", OrigemDoRegistro.Tela, Agora));
 
     [Fact]
     public void Anotacao_AcimaDoLimiteOuComCaractereNulo_Recusa()
     {
-        Assert.Throws<EntradaInvalidaException>(() => RegistroDoCaderno.Anotacao(Guid.NewGuid(), new string('a', 4001), OrigemDoRegistro.Tela, Agora));
-        Assert.Throws<EntradaInvalidaException>(() => RegistroDoCaderno.Anotacao(Guid.NewGuid(), "a\0b", OrigemDoRegistro.Tela, Agora));
+        Assert.Throws<EntradaInvalidaException>(() => RegistroDoCaderno.CriarAnotacao(Guid.NewGuid(), new string('a', 4001), OrigemDoRegistro.Tela, Agora));
+        Assert.Throws<EntradaInvalidaException>(() => RegistroDoCaderno.CriarAnotacao(Guid.NewGuid(), "a\0b", OrigemDoRegistro.Tela, Agora));
     }
 }

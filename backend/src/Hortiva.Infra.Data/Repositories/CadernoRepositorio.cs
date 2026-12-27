@@ -22,7 +22,7 @@ public class CadernoRepositorio(HortivaDbContext contexto) : ICadernoRepositorio
     public Task<RegistroDoCaderno?> ObterRegistroAsync(Guid projetoId, Guid registroId, CancellationToken cancellationToken = default) =>
         contexto.RegistrosDoCaderno.FirstOrDefaultAsync(r => r.ProjetoId == projetoId && r.Id == registroId, cancellationToken);
 
-    public Task<bool> HaMaisNovoAsync(RegistroDoCaderno registro, CancellationToken cancellationToken = default) =>
+    public Task<bool> VerificarMudancaPosteriorAsync(RegistroDoCaderno registro, CancellationToken cancellationToken = default) =>
         contexto.RegistrosDoCaderno.AnyAsync(
             r => r.ProjetoId == registro.ProjetoId && r.Tipo == registro.Tipo && r.Ordem > registro.Ordem && r.DesfeitoEm == null, cancellationToken);
 

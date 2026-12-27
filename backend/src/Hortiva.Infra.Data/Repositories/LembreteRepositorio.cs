@@ -14,7 +14,7 @@ public class LembreteRepositorio(HortivaDbContext contexto) : ILembreteRepositor
     public Task<Lembrete?> ObterAsync(Guid projetoId, Guid id, CancellationToken cancellationToken = default) =>
         contexto.Lembretes.FirstOrDefaultAsync(l => l.ProjetoId == projetoId && l.Id == id, cancellationToken);
 
-    public async Task<IReadOnlyList<Lembrete>> ListarAgendadosDoPassoAsync(Guid projetoId, CancellationToken cancellationToken = default) =>
+    public async Task<IReadOnlyList<Lembrete>> ListarAgendadosPassoAsync(Guid projetoId, CancellationToken cancellationToken = default) =>
         await contexto.Lembretes.Where(l => l.ProjetoId == projetoId && l.DoPasso && l.Estado == EnumEstadoDoLembrete.Agendado).ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<Lembrete>> ListarVencidosAsync(DateTime agoraUtc, int limite, CancellationToken cancellationToken = default) =>

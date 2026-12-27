@@ -35,7 +35,7 @@ public class TokenDeAgente
     /// <summary>Devolve o registro e o texto do token, que não pode ser lido de novo.</summary>
     public static (TokenDeAgente Token, string Texto) Criar(string? nome, EnumEscopoDoAgente? escopo, int? validadeEmDias, DateTime agoraUtc, Guid donoId)
     {
-        var limpo = TextoDoCaderno.Obrigatorio(nome, NomeMaximo, "Nome do token");
+        var limpo = TextoDoCaderno.LimparObrigatorio(nome, NomeMaximo, "Nome do token");
         if (limpo.Length < NomeMinimo) throw new EntradaInvalidaException($"Nome do token: use pelo menos {NomeMinimo} caracteres.");
         var escolhido = escopo ?? EnumEscopoDoAgente.Leitura;
         if (!Enum.IsDefined(escolhido)) throw new EntradaInvalidaException("Escopo inválido: use leitura ou caderno.");

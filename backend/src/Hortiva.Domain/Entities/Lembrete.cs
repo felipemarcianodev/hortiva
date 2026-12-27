@@ -40,7 +40,7 @@ public class Lembrete
 
     public static Lembrete Criar(Guid projetoId, string? texto, bool doPasso, DateTime quandoUtc, DateTime agoraUtc)
     {
-        var limpo = TextoDoCaderno.Obrigatorio(texto, TamanhoMaximo, "Lembrete");
+        var limpo = TextoDoCaderno.LimparObrigatorio(texto, TamanhoMaximo, "Lembrete");
         if (quandoUtc <= agoraUtc) throw new EntradaInvalidaException("A data e a hora do lembrete precisam ser no futuro.");
         if (quandoUtc > agoraUtc.AddYears(5)) throw new EntradaInvalidaException("O lembrete pode ser marcado para até 5 anos à frente.");
         return new Lembrete

@@ -10,7 +10,7 @@ public interface ILembreteRepositorio
     Task<Lembrete?> ObterAsync(Guid projetoId, Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>Agendados do próximo passo, para cancelar quando ele muda.</summary>
-    Task<IReadOnlyList<Lembrete>> ListarAgendadosDoPassoAsync(Guid projetoId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Lembrete>> ListarAgendadosPassoAsync(Guid projetoId, CancellationToken cancellationToken = default);
 
     /// <summary>Agendados com a hora vencida, do mais antigo para o mais novo.</summary>
     Task<IReadOnlyList<Lembrete>> ListarVencidosAsync(DateTime agoraUtc, int limite, CancellationToken cancellationToken = default);

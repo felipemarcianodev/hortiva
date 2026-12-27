@@ -36,44 +36,44 @@ public class RegistroDoCaderno
 
     private RegistroDoCaderno() { }
 
-    public static RegistroDoCaderno Anotacao(Guid projetoId, string? texto, OrigemDoRegistro origem, DateTime agoraUtc)
+    public static RegistroDoCaderno CriarAnotacao(Guid projetoId, string? texto, OrigemDoRegistro origem, DateTime agoraUtc)
     {
-        var r = Novo(projetoId, EnumTipoRegistro.Anotacao, origem, agoraUtc);
-        r.Texto = TextoDoCaderno.Obrigatorio(texto, TamanhoMaximoDoTexto, "Anotação");
+        var r = IniciarRegistro(projetoId, EnumTipoRegistro.Anotacao, origem, agoraUtc);
+        r.Texto = TextoDoCaderno.LimparObrigatorio(texto, TamanhoMaximoDoTexto, "Anotação");
         return r;
     }
 
-    public static RegistroDoCaderno Decisao(Guid projetoId, string? texto, string? motivo, OrigemDoRegistro origem, DateTime agoraUtc)
+    public static RegistroDoCaderno CriarDecisao(Guid projetoId, string? texto, string? motivo, OrigemDoRegistro origem, DateTime agoraUtc)
     {
-        var r = Novo(projetoId, EnumTipoRegistro.Decisao, origem, agoraUtc);
-        r.Texto = TextoDoCaderno.Obrigatorio(texto, TamanhoMaximoDoTexto, "Decisão");
-        r.Motivo = TextoDoCaderno.Obrigatorio(motivo, TamanhoMaximoDoMotivo, "Motivo da decisão");
+        var r = IniciarRegistro(projetoId, EnumTipoRegistro.Decisao, origem, agoraUtc);
+        r.Texto = TextoDoCaderno.LimparObrigatorio(texto, TamanhoMaximoDoTexto, "Decisão");
+        r.Motivo = TextoDoCaderno.LimparObrigatorio(motivo, TamanhoMaximoDoMotivo, "Motivo da decisão");
         return r;
     }
 
-    public static RegistroDoCaderno Link(Guid projetoId, string? url, string? texto, OrigemDoRegistro origem, DateTime agoraUtc)
+    public static RegistroDoCaderno CriarLink(Guid projetoId, string? url, string? texto, OrigemDoRegistro origem, DateTime agoraUtc)
     {
-        var limpa = TextoDoCaderno.Obrigatorio(url, TamanhoMaximoDaUrl, "Link");
+        var limpa = TextoDoCaderno.LimparObrigatorio(url, TamanhoMaximoDaUrl, "Link");
         if (!Uri.TryCreate(limpa, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             throw new EntradaInvalidaException("Link: use um endereço completo, que comece com http:// ou https://.");
 
-        var r = Novo(projetoId, EnumTipoRegistro.Link, origem, agoraUtc);
+        var r = IniciarRegistro(projetoId, EnumTipoRegistro.Link, origem, agoraUtc);
         r.Url = limpa;
-        r.Texto = TextoDoCaderno.Opcional(texto, TamanhoMaximoDoTexto, "Descrição do link");
+        r.Texto = TextoDoCaderno.LimparOpcional(texto, TamanhoMaximoDoTexto, "Descrição do link");
         return r;
     }
 
-    internal static RegistroDoCaderno DaSituacao(Guid projetoId, EnumSituacaoProjeto anterior, EnumSituacaoProjeto nova, OrigemDoRegistro origem, DateTime agoraUtc)
+    internal static RegistroDoCaderno CriarMudancaSituacao(Guid projetoId, EnumSituacaoProjeto anterior, EnumSituacaoProjeto nova, OrigemDoRegistro origem, DateTime agoraUtc)
     {
-        var r = Novo(projetoId, EnumTipoRegistro.MudancaDeSituacao, origem, agoraUtc);
+        var r = IniciarRegistro(projetoId, EnumTipoRegistro.MudancaDeSituacao, origem, agoraUtc);
         r.SituacaoAnterior = anterior;
         r.SituacaoNova = nova;
         return r;
     }
 
-    internal static RegistroDoCaderno DoProximoPasso(Guid projetoId, ProximoPasso? anterior, ProximoPasso? novo, OrigemDoRegistro origem, DateTime agoraUtc)
+    internal static RegistroDoCaderno CriarMudancaPasso(Guid projetoId, ProximoPasso? anterior, ProximoPasso? novo, OrigemDoRegistro origem, DateTime agoraUtc)
     {
-        var r = Novo(projetoId, EnumTipoRegistro.MudancaDeProximoPasso, origem, agoraUtc);
+        var r = IniciarRegistro(projetoId, EnumTipoRegistro.MudancaDeProximoPasso, origem, agoraUtc);
         r.PassoAnterior = anterior?.Texto;
         r.DataAnterior = anterior?.Data;
         r.PassoNovo = novo?.Texto;
@@ -87,7 +87,7 @@ public class RegistroDoCaderno
         DesfeitoEm = agoraUtc;
     }
 
-    private static RegistroDoCaderno Novo(Guid projetoId, EnumTipoRegistro tipo, OrigemDoRegistro origem, DateTime agoraUtc) => new()
+    private static RegistroDoCaderno IniciarRegistro(Guid projetoId, EnumTipoRegistro tipo, OrigemDoRegistro origem, DateTime agoraUtc) => new()
     {
         Id = Guid.NewGuid(),
         ProjetoId = projetoId,
