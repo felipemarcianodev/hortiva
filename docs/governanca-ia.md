@@ -9,6 +9,8 @@ Como o Claude Code trabalha neste repositório. A norma é o `CLAUDE.md`. O que 
 | `revisao-ptbr.mjs` | depois de editar texto, no commit e no fim do turno | Aponta palavra sem acento e pede a revisão. É igual ao dos repositórios irmãos: não mudar só aqui |
 | `guarda-do-repositorio.mjs comando` | antes de um comando no terminal | Recusa push forçado, commit que pula os hooks e assinatura de IA na mensagem |
 | `guarda-do-repositorio.mjs pos-push` | depois de um `git push` | Lembra de acompanhar a CI até o fim |
+| `padrao-codigo.mjs pos-edicao` | depois de editar `.cs` ou `.ts` | Aponta método com mais de 50 linhas, nome fora do infinitivo ou com preposição e `class` que deveria ser `record`. Separa o que é novo do que já existia |
+| `padrao-codigo.mjs conferir` | em todo commit e na CI | Recusa se a dívida registrada aumentar |
 | `guarda-do-repositorio.mjs pre-commit` | em todo commit, também no feito à mão | Recusa projeto real, cópia do banco, chave, segredo e dado pessoal |
 
 Os hooks do Git precisam ser ligados uma vez em cada clone: `git config core.hooksPath .githooks`.
@@ -22,7 +24,7 @@ O repositório é público, e a lista do que é pessoal não pode ficar nele. A 
 
 A recusa mostra o arquivo e o motivo, nunca o valor. A guarda reduz o risco, mas não substitui a leitura do diff: medida de cômodo e texto do caderno só são reconhecidos se estiverem na lista.
 
-Testes da guarda, que também rodam na CI: `node --test .claude/hooks/guarda-do-repositorio.teste.mjs`.
+Testes dos dois hooks, que também rodam na CI: `node --test .claude/hooks/*.teste.mjs`.
 
 ## Skills
 
@@ -37,6 +39,7 @@ Testes da guarda, que também rodam na CI: `node --test .claude/hooks/guarda-do-
 | Pôr algo no projeto do dono, só a pedido | `gravar-no-projeto` |
 | Executar um plano por fases | `executar-plano-faseado` |
 | Levantar melhorias de uso | `levantamento-ux` |
+| Trazer código antigo para o padrão | `refatorar-codigo` |
 | Revisar texto | `revisar-texto-ptbr` |
 | Gerar release, só a pedido | `gerar-release` |
 
@@ -46,6 +49,7 @@ Todos só reportam por padrão.
 
 | Agente | Quando chamar |
 |---|---|
+| `revisor-de-codigo` | código de aplicação ou de domínio, antes do commit e ao fim de cada fase de refatoração |
 | `revisor-do-simulador` | mudança em cálculo, lista de compras, plano de corte, avisos ou toque |
 | `conferente-pratico` | número ou conselho de obra, aquário e cultivo, antes de ir para o app ou para o dono |
 | `seguranca-owasp-dotnet` | rotas, persistência, configuração, Docker e dependências do backend |
@@ -60,6 +64,7 @@ Todos só reportam por padrão.
 | O plano de corte dava uma tábua para cada pedaço, e o total só era testado no tanque | Testar a conta em cada tipo de peça e desconfiar de objeto comparado por referência |
 | O Hortiva subiu em outro Docker, com outro banco | Conferir o contexto antes de publicar ou gravar |
 | O dono editava o projeto durante uma gravação | Trava de versão, cópia antes e só acrescentar |
+| Um método de 59 linhas validava, convertia, decidia e gravava | Padrão de código do dono, com checagem a cada arquivo salvo |
 | O silicone foi recomendado para um plástico em que gruda mal | Conselho prático com fonte |
 
 Ao aprender algo novo, a regra entra no lugar mais barato que a faça valer: primeiro teste, depois hook, depois skill e, por último, o `CLAUDE.md`.

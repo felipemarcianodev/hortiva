@@ -1,0 +1,3 @@
+# Nomes que não seguem o padrão por um motivo. Um por linha, com o motivo.
+Ok      # fábrica do Resultado, no vocabulário do ASP.NET
+Falha   # fábrica do Resultado, par do Ok

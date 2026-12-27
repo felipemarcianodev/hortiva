@@ -31,6 +31,12 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/revisao-ptbr.mjs\" pos-edicao",
             "timeout": 10,
             "statusMessage": "Conferindo a acentuação do texto"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/padrao-codigo.mjs\" pos-edicao",
+            "timeout": 10,
+            "statusMessage": "Conferindo o padrão de código"
           }
         ]
       },

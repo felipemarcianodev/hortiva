@@ -1,4 +1,7 @@
 #!/bin/sh
 # Repositório público: recusa projeto real, segredo e dado pessoal no commit, do Claude ou feito à mão.
+# Recusa também código novo fora do padrão (docs/padrao-de-codigo.md).
 # Ligado por: git config core.hooksPath .githooks
-exec node "$(git rev-parse --show-toplevel)/.claude/hooks/guarda-do-repositorio.mjs" pre-commit
+raiz="$(git rev-parse --show-toplevel)"
+node "$raiz/.claude/hooks/guarda-do-repositorio.mjs" pre-commit || exit 1
+exec node "$raiz/.claude/hooks/padrao-codigo.mjs" conferir

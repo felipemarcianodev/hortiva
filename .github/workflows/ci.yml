@@ -82,8 +82,11 @@ jobs:
       - name: Instalar dependências
         run: npm ci --no-audit --no-fund
 
-      - name: Testes da guarda do repositório
-        run: node --test ../.claude/hooks/guarda-do-repositorio.teste.mjs
+      - name: Testes da guarda do repositório e do padrão de código
+        run: node --test ../.claude/hooks/guarda-do-repositorio.teste.mjs ../.claude/hooks/padrao-codigo.teste.mjs
+
+      - name: Conferir o padrão de código
+        run: node ../.claude/hooks/padrao-codigo.mjs conferir
 
       - name: Testes do domínio e da cena (com cobertura)
         run: npm run test:cobertura

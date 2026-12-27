@@ -96,7 +96,7 @@ Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bo
 | Camada | Papel | Pode referenciar |
 |---|---|---|
 | `Hortiva.API` | Apresentação: recebe a requisição, chama a Application e devolve a resposta | `Application`, `Infra.Ioc` |
-| `Hortiva.Application` | Orquestra o caso de uso: valida a entrada, chama o domínio e os repositórios, monta o DTO | `Domain` |
+| `Hortiva.Application` | Orquestra o caso de uso: valida a entrada (`Validators`), chama o serviço de domínio, grava e converte (`Adapters`) | `Domain` |
 | `Hortiva.Domain` | Entidades, enums, serviços de domínio e interfaces de repositório | nada |
 | `Hortiva.Infra.Data` | EF Core, `DbContext`, mapeamentos e repositórios | `Domain` |
 | `Hortiva.Infra.Ioc` | Registra a Application e a Infra.Data no contêiner de DI | `Application`, `Infra.Data` |
@@ -122,6 +122,23 @@ Camadas simples, **sem Clean Architecture, sem CQRS, sem BuildingBlocks e sem bo
 - **Conta que vale para várias peças é testada em cada uma.** Não agrupe nem compare por referência objeto que uma função recria a cada chamada.
 - **Número de obra, aquário ou cultivo** (peso, carga, traço, vazão, produto seguro) passa pelo agente `conferente-pratico`; sem ensaio, a tela diz que é estimativa.
 - Cobertura: `npm run test:cobertura` mede só `src/dominio`, com piso de 90% nas quatro métricas (`angular.json`).
+
+## Padrão de código (bloqueante)
+
+Vale para todo código C# e TypeScript, novo ou refatorado. Norma, exemplos e exceções em `docs/padrao-de-codigo.md`.
+
+- **Nome de método é ação:** verbo no infinitivo e sem preposição (`ObterItem`, não `ItemPorId`). Teste segue `Metodo_Cenario_ResultadoEsperado`.
+- **Método com até 50 linhas.**
+- **`record` no lugar de `class`** para o que é só leitura: DTO, requisição, comando e objeto de valor. Entidade continua `class`.
+- **DDD:** a camada de aplicação só orquestra e chama o serviço de domínio, que tem uma ação bem definida. O domínio é rico: a entidade protege as próprias regras.
+- **Serviço de domínio com programação defensiva:** confere argumentos e estado na entrada.
+- **FluentValidation antes de persistir**, em toda entrada que grava.
+- **Design pattern quando facilita a leitura:** Strategy no lugar de `switch` com vários comportamentos; adapter ou factory para converter entidade em DTO e o contrário.
+- **SOLID, DRY, KISS e YAGNI**, com rigor. Pattern sem necessidade também fere a regra.
+
+**Como é cobrado:** `.claude/hooks/padrao-codigo.mjs` confere nome, tamanho e `record` a cada edição; o agente `revisor-de-codigo` lê o resto antes do commit. **Código que já existia** é refatorado sem mudar o comportamento (skill `refatorar-codigo`), e quem mexe num método antigo o deixa no padrão (regra do escoteiro).
+
+No Hortiva, o pre-commit e a CI repetem a checagem: a dívida registrada em `.claude/hooks/padrao-codigo.limites.json` só pode diminuir. Decisão na ADR-013; fases em `docs/PLANO-PADRAO-DE-CODIGO.md`.
 
 ## Convenções de código
 
@@ -189,10 +206,11 @@ Todo texto que a IA escreve neste repositório, criado do zero ou revisado, pass
 | `gravar-no-projeto` | Acrescenta peças no projeto do dono, só quando ele pede |
 | `executar-plano-faseado` | Executa `docs/PLANO-HORTIVA.md` (ou outro plano) fase a fase, com os portões |
 | `levantamento-ux` | Levantamento de UX e plano faseado em `docs/ux/` |
+| `refatorar-codigo` | Traz código antigo para o padrão sem mudar o comportamento |
 | `revisar-texto-ptbr` | Revisão de pt-BR de todo texto escrito |
 | `gerar-release` | Release semver, só quando o dono pede |
 
-Subagentes em `.claude/agents/`, que por padrão só reportam: `revisor-do-simulador` (cálculo e toque, antes do commit), `conferente-pratico` (número e conselho com fonte), `seguranca-owasp-dotnet` e `seguranca-angular`. O mapa completo está em `docs/governanca-ia.md`.
+Subagentes em `.claude/agents/`, que por padrão só reportam: `revisor-de-codigo` (padrão de código, antes do commit), `revisor-do-simulador` (cálculo e toque, antes do commit), `conferente-pratico` (número e conselho com fonte), `seguranca-owasp-dotnet` e `seguranca-angular`. O mapa completo está em `docs/governanca-ia.md`.
 
 ## Ambiente de desenvolvimento
 
