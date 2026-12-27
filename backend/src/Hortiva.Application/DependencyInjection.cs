@@ -29,6 +29,8 @@ public static class DependencyInjection
         services.AddScoped<LembreteService>();
         services.AddScoped<EmailService>();
         services.AddScoped<BackupService>();
+        services.AddScoped<TokenAgenteService>();
+        services.AddScoped<PreferenciasService>();
         services.AddScoped<LojaService>();
         services.AddScoped<PrecoService>();
         services.AddValidatorsFromAssemblyContaining<DefinirPrecoValidator>(ServiceLifetime.Singleton);

@@ -40,7 +40,7 @@ public class McpController(IAgenteAppService agentes, IServidorMcp servidor, ICo
         }
         catch (JsonException)
         {
-            return Json(ServidorMcp.Erro(null, ServidorMcp.ErroDeLeitura, "O corpo não é um JSON válido."));
+            return Json(JsonRpc.MontarErro(null, JsonRpc.ErroDeLeitura, "O corpo não é um JSON válido."));
         }
 
         var resposta = await servidor.ProcessarAsync(mensagem, agente, cancellationToken);

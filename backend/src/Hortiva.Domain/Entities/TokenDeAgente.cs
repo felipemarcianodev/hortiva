@@ -35,31 +35,36 @@ public class TokenDeAgente
     /// <summary>Devolve o registro e o texto do token, que não pode ser lido de novo.</summary>
     public static (TokenDeAgente Token, string Texto) Criar(string? nome, EnumEscopoDoAgente? escopo, int? validadeEmDias, DateTime agoraUtc, Guid donoId)
     {
-        var limpo = TextoDoCaderno.LimparObrigatorio(nome, NomeMaximo, "Nome do token");
-        if (limpo.Length < NomeMinimo) throw new EntradaInvalidaException($"Nome do token: use pelo menos {NomeMinimo} caracteres.");
-        var escolhido = escopo ?? EnumEscopoDoAgente.Leitura;
-        if (!Enum.IsDefined(escolhido)) throw new EntradaInvalidaException("Escopo inválido: use leitura ou caderno.");
-        var dias = validadeEmDias ?? ValidadePadraoEmDias;
-        if (dias is < 1 or > ValidadeMaximaEmDias) throw new EntradaInvalidaException($"A validade do token vai de 1 a {ValidadeMaximaEmDias} dias.");
+        if (ApontarErro(nome, escopo, validadeEmDias) is { } erro) throw new EntradaInvalidaException(erro);
+        if (donoId == Guid.Empty) throw new ArgumentException("O token precisa de um dono.", nameof(donoId));
 
         var texto = PrefixoFixo + Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
         var token = new TokenDeAgente
         {
             Id = Guid.NewGuid(),
             DonoId = donoId,
-            Nome = limpo,
+            Nome = nome!.Trim(),
             Hash = CalcularHash(texto),
             Prefixo = texto[..(PrefixoFixo.Length + 4)],
-            Escopo = escolhido,
+            Escopo = escopo ?? EnumEscopoDoAgente.Leitura,
             CriadoEm = agoraUtc,
-            ExpiraEm = agoraUtc.AddDays(dias),
+            ExpiraEm = agoraUtc.AddDays(validadeEmDias ?? ValidadePadraoEmDias),
         };
         return (token, texto);
     }
 
+    /// <summary>O motivo de o pedido de token não servir, ou nulo. O validador da entrada e a entidade usam a mesma regra.</summary>
+    public static string? ApontarErro(string? nome, EnumEscopoDoAgente? escopo, int? validadeEmDias)
+    {
+        if (TextoDoCaderno.ApontarErro(nome, NomeMaximo, "Nome do token", obrigatorio: true) is { } erro) return erro;
+        if (nome!.Trim().Length < NomeMinimo) return $"Nome do token: use pelo menos {NomeMinimo} caracteres.";
+        if (escopo is { } escolhido && !Enum.IsDefined(escolhido)) return "Escopo inválido: use leitura ou caderno.";
+        return validadeEmDias is < 1 or > ValidadeMaximaEmDias ? $"A validade do token vai de 1 a {ValidadeMaximaEmDias} dias." : null;
+    }
+
     public static string CalcularHash(string texto) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(texto)));
 
-    public bool Vale(DateTime agoraUtc) => RevogadoEm is null && agoraUtc < ExpiraEm;
+    public bool VerificarValidade(DateTime agoraUtc) => RevogadoEm is null && agoraUtc < ExpiraEm;
 
     public void Revogar(DateTime agoraUtc) => RevogadoEm ??= agoraUtc;
 }
