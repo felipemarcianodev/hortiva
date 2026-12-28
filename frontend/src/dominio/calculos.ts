@@ -5,6 +5,7 @@ import { cargaNosPes, parts } from './partes';
 import { arranjoDosPes, BALANCO, capacidadeDosPes, paresDePes, perfilDosPes, temPes, type ArranjoDosPes, type PerfilDosPes } from './pes';
 import { capacidadeDaBase, capacidadeDaMesa, EMPILHAVEIS } from './bases';
 import { CARGA_DA_LAJOTA, medidasDaLajota, pesoDasLajotas } from './tijolos';
+import { calcularPesoChurrasqueira } from './churrasqueira';
 import { aguaRetida, pesoDaSementeira } from './sementeira';
 import { litrosUteis, pesoDoTanqueVazio } from './tanque';
 import type { Barra, CargaDoAndar, Contexto, Corte, InfoRodizio, Nivel, Peca } from './tipos';
@@ -66,6 +67,7 @@ export function pesoProprio(ctx: Contexto, o: Peca): number {
   const T = ctx.cfg.tt;
   if (o.type === 'caixa') kg += Math.max(0, (o.L - 2 * T) * (o.W - 2 * T) * (o.H - (o.fundo ? T : 0))) / 1000 * 1.3;
   if (o.type === 'lajota') kg += pesoDasLajotas(o);
+  if (o.type === 'churrasqueira') kg += calcularPesoChurrasqueira(o).kg;
   if (o.type === 'vaso') kg += litrosDoVaso(o) * 1.3 + pesoDoVasoVazio(o);
   if (o.type === 'tambor') kg += vol(o) + 10;
   if (o.type === 'caixad') kg += vol(o) + 20;

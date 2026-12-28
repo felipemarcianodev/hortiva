@@ -260,7 +260,26 @@ Diferença para o protótipo: 180° e 270° só existem nas peças redondas, e o
 
 A carga aceita é de 0,5 kg por cm² da base: é uma estimativa conservadora, não ensaio. Campo novo: `tijolo`.
 
-#### Pendências
+### Churrasqueira de tijolos (EXECUTADO em 28/12/2026)
+
+> Pedido do Felipe em 28/12/2026: criar uma churrasqueira com um tipo de material só, o tijolo maciço.
+
+- [x] Peça `churrasqueira`: base cheia, fundo, dois lados e uma fiada na frente, de tijolo maciço de 5 × 9 × 19 cm com juntas de 1 cm, mais a brasa e a grelha.
+- [x] Largura e profundidade de 10 em 10 cm (meio tijolo) e alturas em fiadas de 6 cm. As juntas saem desencontradas e os cantos, amarrados.
+- [x] Tamanho padrão de 100 × 50 × 72 cm, com a grelha a 60 cm do chão (o Felipe pediu 70 cm de altura; com fiadas de 6 cm, a mais próxima é 72).
+- [x] Gira pelos quatro lados, para a boca não ficar contra a parede.
+- [x] Lista de compras com tijolos, cimento, cal, areia, argamassa refratária e grelha; peso total e por m²; passo a passo da obra aos primeiros fogos.
+- [x] Avisos de carvão em lugar fechado e de madeira, plástico ou isopor a menos de 150 cm.
+
+A grelha fica em quatro pilaretes que sobem desde o piso da brasa. Tijolo saindo 10 cm da parede foi descartado: a regra americana de alvenaria limita essa saliência a uns 3 cm numa parede de 9 cm, e sem carga. Um tijolo atravessado amarra cada pilarete na parede a cada quatro fiadas; junto dele, a junta se alinha por até três fiadas.
+
+Campos novos: `fbase`, `fpar` e `fgre` (fiadas da base, das paredes e do piso da brasa até a grelha) e `ceu` (fica ao ar livre). O protótipo não conhece a peça, e um projeto com ela pode não abrir direito lá.
+
+Estimativas: tijolo de 1,6 kg (os anúncios vão de 1,1 a 1,7 kg), perda de 10%, massa seca de 2 kg por litro, traço 1:2:8 com 195 kg de cimento por m³, 1,8 kg de argamassa refratária por litro de junta. A distância de 150 cm vem do manual de uma churrasqueira a carvão portátil (Weber). A preferência por mais de 3 m é prudência, baseada nos 10 pés da NFPA 1, que as fontes citam com escopos diferentes. O tijolo comum gasta na parte da brasa, e as fichas das argamassas refratárias falam só de tijolo refratário.
+
+- [ ] Conferir na obra o peso de um tijolo do lote e se a argamassa comprada aceita tijolo comum e junta de 1 cm.
+
+### Pendências gerais
 
 - [ ] As peças de dentro da água não evitam umas às outras, e o peixe pode atravessar um tronco alto.
 - [ ] Comparar a estimativa de calor com a temperatura medida no tanque.

@@ -3,6 +3,7 @@ import { centrosDoBloco, medidasDoTanque } from './tanque';
 import { alturaDaAreia, cobreTudo, COM_PEIXES, comprimentoDoAquecedor, especieDe, ficaNaAgua, mudasDe, tocaDe } from './aquario';
 import { CAIXOTE, EMPILHAVEIS } from './bases';
 import { medidasDaLajota } from './tijolos';
+import { medirChurrasqueira } from './churrasqueira';
 import { alturaDosPes, temPes } from './pes';
 import type { Caixa3D, Contexto, Nivel, Peca } from './tipos';
 
@@ -67,6 +68,7 @@ export function fp(ctx: Contexto, o: Peca): [number, number] {
   else if (ficaNaAgua(o)) { const m = medidasNaAgua(ctx, o); return [m.w, m.d]; }
   else if (o.type === 'bomba') w = d = 10;
   else if (o.type === 'vaso') w = d = medidasDoVaso(o)[0];
+  else if (o.type === 'churrasqueira') { const m = medirChurrasqueira(o); [w, d] = [m.L, m.W]; }
   else if (o.type === 'suspenso') w = d = +o.D || 25;
   else if (o.type === 'chuveiro') {
     if (o.forma === 'furado') { const f = furInfo(ctx, o), t = f.dm / 10 + 1; [w, d] = f.ax === 'x' ? [f.L, t] : [t, f.L]; }
@@ -90,6 +92,7 @@ export function height0(ctx: Contexto, o: Peca): number {
   if (o.type === 'isopor' && flat(o)) return +o.e || 2;
   if (o.type === 'bomba') return 10;
   if (o.type === 'lajota') return medidasDaLajota(o).H;
+  if (o.type === 'churrasqueira') return medirChurrasqueira(o).H;
   if (ficaNaAgua(o)) return medidasNaAgua(ctx, o).h;
   if (o.type === 'vaso') return medidasDoVaso(o)[1];
   if (o.type === 'luz') return 6;

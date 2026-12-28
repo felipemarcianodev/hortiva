@@ -26,7 +26,7 @@ export const ETAPAS_DE_STATUS: Array<{ titulo: string; indices: number[] }> = [
 
 export const WOOD: TipoPeca[] = ['caixa', 'bancada', 'estante'];
 export const CONT: TipoPeca[] = ['aquario', 'caixad', 'tambor', 'tanque', 'sementeira'];
-export const PLACE: TipoPeca[] = ['caixa','bancada','estante','tambor','aquario','caixad','jardim','vaso','tanque','sementeira','mesa','palete','caixote','tampo','lajota'];
+export const PLACE: TipoPeca[] = ['caixa','bancada','estante','tambor','aquario','caixad','jardim','vaso','tanque','sementeira','mesa','palete','caixote','tampo','lajota','churrasqueira'];
 
 export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> = {
   caixa:{label:'Canteiro',d:{dob:false,name:'Canteiro',L:150,W:40,H:35,fundo:true,cantos:true,tampa:false,pes:3,hq:0,hl:'fora',hb:'tampa'}},
@@ -53,6 +53,7 @@ export const TYPES: Record<TipoPeca, { label: string; d: Record<string, any> }> 
   caixote:{label:'Caixote',d:{name:'Caixote',L:50,W:30,H:30,boca:'frente',cor:'natural',ref:false}},
   tampo:{label:'Tampo envernizado',d:{name:'Tampo',L:150,W:60,H:2.5,cor:'claro'}},
   lajota:{label:'Base de lajotas',d:{name:'Lajotas',L:57,W:57,tijolo:'furado19',andares:2}},
+  churrasqueira:{label:'Churrasqueira de tijolos',d:{name:'Churrasqueira',L:100,W:50,fbase:7,fpar:5,fgre:3,ceu:false}},
   areia:{label:'Areia do fundo',d:{name:'Areia',em:'',alt:2,cor:'clara'}},
   plantagua:{label:'Planta aquática',d:{name:'Planta aquática',em:'',especie:'anubia',n:1,alt:'',cob:40,tq:1,px:50,pz:50}},
   tronco:{label:'Tronco',d:{name:'Tronco',em:'',L:25,tq:1,px:50,pz:50,giro:0}},
@@ -125,6 +126,8 @@ const HINGE: CampoDef[] = [['dob','Tem dobradiças','chk'],['hq','Dobradiças (q
 const POS: CampoDef[] = [['apoio','Apoiado em','apoio'],['x','Posição X (cm)','num'],['z','Posição Z (cm)','num'],['y','Altura do chão (cm)','num'],['rot','Girar','sel',[[0,'0°'],[90,'90°']]]];
 /** Peças redondas: giram pelos quatro lados, levando a etiqueta e a tampa (Hortiva). */
 export const REDONDAS: TipoPeca[] = ['tambor','caixad'];
+/** Peças que giram pelos quatro lados: as redondas e a que tem a boca de um lado só (Hortiva). */
+export const QUATRO_LADOS: TipoPeca[] = [...REDONDAS,'churrasqueira'];
 const POS_REDONDA: CampoDef[] = POS.map(f => f[0] === 'rot' ? ['rot','Girar','sel',[[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']]] : f);
 const WALL3 = [['fundo','Parede do fundo'],['esq','Parede da esquerda'],['dir','Parede da direita']];
 
@@ -164,6 +167,7 @@ export const ALLOW: Record<TipoPeca, { fica: string[]; recebe: string[] }> = {
   caixote:{fica:['piso','sobre'],recebe:['caixote','tampo','palete','caixa','vaso','aquario','tanque','sementeira','luz']},
   tampo:{fica:['sobre','piso'],recebe:['caixa','vaso','aquario','tambor','caixad','tanque','sementeira','caixote','luz']},
   lajota:{fica:['piso'],recebe:['tampo','caixa','vaso','aquario','tambor','caixad','tanque','sementeira','caixote','palete','luz']},
+  churrasqueira:{fica:['piso'],recebe:[]},
   areia:{fica:['dentro'],recebe:[]},
   plantagua:{fica:['dentro'],recebe:[]},
   tronco:{fica:['dentro'],recebe:[]},
@@ -203,6 +207,7 @@ export const FIELDS: Record<TipoPeca, CampoDef[]> = {
   caixote:[['L','Comprimento (cm)','num'],['W','Profundidade (cm)','num'],['H','Altura (cm)','num'],['boca','Lado aberto','sel',[['frente','Para a frente, como prateleira'],['tras','Para trás'],['cima','Para cima, como caixa'],['baixo','Para baixo']]],['cor','Cor','sel',Object.entries(CORES_DO_CAIXOTE).map(([k,v])=>[k,v[0]])],['ref','Reforço: tampo e caibros nos cantos','chk'],...POS],
   tampo:[['L','Comprimento (cm)','num'],['W','Largura (cm)','num'],['H','Espessura (cm)','num'],['cor','Acabamento','sel',Object.entries(CORES_DO_TAMPO).map(([k,v])=>[k,v[0]])],...POS],
   lajota:[['andares','Andares de lajota','num'],['tijolo','Lajota','sel',Object.entries(TIJOLOS).map(([k,v])=>[k,v.nome])],['L','Comprimento da base (cm)','num'],['W','Largura da base (cm)','num'],...POS],
+  churrasqueira:[['L','Largura, de 10 em 10 (cm)','num'],['W','Profundidade, de 10 em 10 (cm)','num'],['fbase','Fiadas da base (6 cm cada)','num'],['fpar','Fiadas das paredes (6 cm cada)','num'],['fgre','Fiadas do piso da brasa até a grelha','num'],['ceu','Fica ao ar livre','chk'],...POS_REDONDA],
   areia:[NA_AGUA,['alt','Altura da camada (cm)','num'],['cor','Cor','sel',Object.entries(AREIAS).map(([k,v])=>[k,v[0]])]],
   plantagua:[NA_AGUA,['especie','Espécie','sel',Object.entries(ESPECIES).map(([k,v])=>[k,v.nome])],['n','Mudas juntas (1 a 9)','num'],['alt','Altura (cm)','numo'],['cob','Superfície coberta (%)','num'],...NO_VAO],
   tronco:[NA_AGUA,['L','Comprimento (cm)','num'],...NO_VAO,GIRO],

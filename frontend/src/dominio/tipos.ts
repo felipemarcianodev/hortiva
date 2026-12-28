@@ -10,7 +10,7 @@
 export type TipoPeca =
   | 'caixa' | 'bancada' | 'estante' | 'arco' | 'jardim' | 'aquario' | 'caixad' | 'tambor'
   | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor' | 'vaso' | 'tanque' | 'sementeira'
-  | 'mesa' | 'palete' | 'caixote' | 'tampo' | 'lajota'
+  | 'mesa' | 'palete' | 'caixote' | 'tampo' | 'lajota' | 'churrasqueira'
   | 'areia' | 'plantagua' | 'tronco' | 'toca' | 'aquecedor' | 'esponja' | 'sifao';
 
 /** Ponto 3D [x, y, z] em centímetros. */
@@ -58,6 +58,8 @@ export interface PecaBase {
   peixes?: any;
   // base de lajotas: a lajota escolhida (os andares usam `andares`)
   tijolo?: any;
+  // churrasqueira: fiadas da base, das paredes e até a grelha, e se fica ao ar livre
+  fbase?: any; fpar?: any; fgre?: any; ceu?: any;
   // sifão: lado do balde (vazio = automático; livre = onde foi arrastado, em cm a partir do centro do recipiente)
   lado?: any; baldex?: any; baldez?: any;
   // peças de dentro da água: tanque do bloco, posição em % do vão, giro em graus, planta, cobertura da lemna e termostato
@@ -119,6 +121,7 @@ export interface PecaPalete extends PecaBase { type: 'palete' }
 export interface PecaCaixote extends PecaBase { type: 'caixote' }
 export interface PecaTampo extends PecaBase { type: 'tampo' }
 export interface PecaLajota extends PecaBase { type: 'lajota' }
+export interface PecaChurrasqueira extends PecaBase { type: 'churrasqueira' }
 export interface PecaDentroDaAgua extends PecaBase { type: 'areia' | 'plantagua' | 'tronco' | 'toca' | 'aquecedor' | 'esponja' | 'sifao' }
 
 /** União discriminada por `type`. */
@@ -126,7 +129,7 @@ export type Peca =
   | PecaCaixa | PecaBancada | PecaEstante | PecaArco | PecaJardim | PecaAquario | PecaCaixaD
   | PecaTambor | PecaBomba | PecaCano | PecaLuz | PecaJanela | PecaSuspenso | PecaChuveiro
   | PecaTimer | PecaIsopor | PecaVaso | PecaTanque | PecaSementeira
-  | PecaMesa | PecaPalete | PecaCaixote | PecaTampo | PecaLajota | PecaDentroDaAgua;
+  | PecaMesa | PecaPalete | PecaCaixote | PecaTampo | PecaLajota | PecaChurrasqueira | PecaDentroDaAgua;
 
 /** Preços por chave: [loja 1, loja 2, loja 3] (texto vazio = sem preço). */
 export type PrecosDaCotacao = Record<string, Array<number | string | null>>;

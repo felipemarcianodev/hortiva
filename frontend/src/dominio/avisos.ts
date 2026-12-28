@@ -6,6 +6,7 @@ import { route } from './canos';
 import { medidasDaSementeira, peDaSementeira, recebeAgua, temAguaLivre, temSaida } from './sementeira';
 import { QUEDA_DO_SIFAO, sifaoDe } from './sifao';
 import { LAJOTA_SOLTA_ATE, medidasDaLajota } from './tijolos';
+import { LONGE_DO_FOGO } from './churrasqueira';
 import { canteiroDoMolde, espessuraMinima, medidasDoTanque, moldeDeIsopor, vaoDoCanteiro } from './tanque';
 import type { Aviso, Contexto, Peca, Rota } from './tipos';
 import { fmt } from './util';
@@ -65,6 +66,7 @@ export function avisosDaPeca(ctx: Contexto, o: Peca): Aviso[] {
   if (o.type === 'luz') w.push(...avisosDaLuzNoAndar(ctx, o));
   if (o.type === 'tanque') w.push(...avisosDoTanque(ctx, o));
   if (o.type === 'sementeira') w.push(...avisosDaSementeira(ctx, o));
+  if (o.type === 'churrasqueira') w.push(...avisarChurrasqueira(ctx, o));
   w.push(...avisosDeCargaNoTampo(ctx, o), ...avisosDosPes(ctx, o), ...avisosDaSobra(ctx, o), ...avisosDaBase(ctx, o));
   const B = box(ctx, o);
   if (B.x0 < 0 || B.z0 < 0 || B.x0 + B.w > c.rw + 0.1 || B.z0 + B.d > c.rd + 0.1 || B.y1 > c.rh + 0.1) w.push(aviso(o.id, `${o.name} passa dos limites do cômodo.`));
@@ -125,6 +127,24 @@ export function avisosDaBase(ctx: Contexto, o: Peca): Aviso[] {
     const kg = cargasDosNiveis(ctx, o)[0].kg;
     if (o.montantes !== 'separados' && kg > 100) w.push(aviso(o.id, `${o.name}: com uns ${fmt(kg, 0)} kg em cima e os montantes juntos no meio, a mesa pode balançar ou tombar de lado. Use os montantes separados.`));
   }
+  return w;
+}
+
+/** Peças de madeira, plástico ou isopor, que pegam fogo ou derretem com o calor. */
+const QUEIMA = ['caixa', 'bancada', 'estante', 'jardim', 'mesa', 'palete', 'caixote', 'tampo', 'isopor', 'tambor', 'caixad', 'sementeira', 'suspenso'];
+const verificarQueima = (o: Peca): boolean => QUEIMA.includes(o.type) || (o.type === 'vaso' && (o.formato === 'pet' || !['ceramica', 'cimento'].includes(o.mat)));
+
+/** Churrasqueira (Hortiva): fumaça em lugar fechado e peça que queima perto do fogo. */
+export function avisarChurrasqueira(ctx: Contexto, o: Peca): Aviso[] {
+  const w: Aviso[] = [], A = box(ctx, o);
+  if (!o.ceu) w.push(aviso(o.id, `${o.name}: carvão em lugar fechado solta monóxido de carbono, um gás sem cheiro que mata. Use só ao ar livre e, se for o caso, marque "Fica ao ar livre".`));
+  const medirVao = (a0: number, a1: number, b0: number, b1: number): number => Math.max(0, b0 - a1, a0 - b1);
+  const perto = ctx.objs.filter(x => {
+    if (!verificarQueima(x)) return false;
+    const B = box(ctx, x);
+    return Math.hypot(medirVao(A.x0, A.x0 + A.w, B.x0, B.x0 + B.w), medirVao(A.y0, A.y1, B.y0, B.y1), medirVao(A.z0, A.z0 + A.d, B.z0, B.z0 + B.d)) < LONGE_DO_FOGO;
+  });
+  if (perto.length) w.push(aviso(o.id, `${o.name}: ${perto.map(x => x.name).join(', ')} a menos de ${LONGE_DO_FOGO} cm do fogo. Madeira, plástico e isopor podem queimar ou derreter: afaste, de preferência para mais de 3 m.`));
   return w;
 }
 

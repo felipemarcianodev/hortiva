@@ -4,7 +4,7 @@
  * descrições em objetos do three.js. Mantê-las separadas permite testar sem WebGL.
  * A fonte da verdade do visual é o bloco de render de `docs/referencia/simulador.html` (função build3d).
  */
-import { andaresDoCanteiro, box, ficaNaAgua, FUNC, levels, porId, REDONDAS, route, vaosDoBloco } from '../../../../dominio';
+import { andaresDoCanteiro, box, ficaNaAgua, FUNC, levels, porId, QUATRO_LADOS, route, vaosDoBloco } from '../../../../dominio';
 import { malhasNaAgua, PARTES_NA_AGUA, type Folha } from './descricao-aquario';
 import { malhasDaHorta, type Bola } from './descricao-horta';
 import { corEmNumero, SELECAO_PADRAO } from './estados';
@@ -127,7 +127,7 @@ export function transformacaoDoGrupo(ctx: Contexto, o: Peca): { pos: Vet; rotY: 
   const B = box(ctx, host);
   const rot = +host.rot;
   if (o.type === 'tronco' || o.type === 'toca') return { pos: [B.cx, o.y, B.cz], rotY: (+o.giro || 0) * Math.PI / 180 };
-  return { pos: [B.cx, host.y, B.cz], rotY: rot === 90 ? Math.PI / 2 : rot === 270 ? -Math.PI / 2 : rot === 180 && REDONDAS.includes(host.type) ? Math.PI : 0 };
+  return { pos: [B.cx, host.y, B.cz], rotY: rot === 90 ? Math.PI / 2 : rot === 270 ? -Math.PI / 2 : rot === 180 && QUATRO_LADOS.includes(host.type) ? Math.PI : 0 };
 }
 
 /** A peça aparece esmaecida (opção "Só em cotação")? Arcos nunca esmaecem, como no protótipo. */
@@ -320,6 +320,9 @@ export function materialDaCaixa(p: Parte, o: Peca): MatDesc {
     case 'tabua': return { cor: TONES[(p.b || 0) % TONES.length] };
     case 'caibro': return { cor: '#c48a4c' };
     case 'tijolo': return { cor: String(p['col']) };
+    case 'argamassa': return { cor: '#a8a59c' };
+    case 'brasa': return { cor: '#3a2620', em: 0xa8320f };
+    case 'grelha': return { cor: '#8d9499' };
     case 'pronta': return { cor: String(p['col'] ?? '#d3ab74') };
     case 'metalon': return { cor: '#4d565c' };
     case 'metal': return { cor: '#9aa3a8' };

@@ -1,7 +1,7 @@
 import { PreferenciasService } from '../../../nucleo/servicos/preferencias.service';
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
-  ALLOW, MAX_ANDARES_DE_LAJOTA, medidasDaLajota, pesoDasLajotas, cobreTudo, COM_PEIXES, especieDe, ficaNaAgua, litrosDeAreia, medidasNaAgua, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, giravel, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, aquecimento, litrosDeCadaTanque, TARDE, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
+  ALLOW, MAX_ANDARES_DE_LAJOTA, medidasDaLajota, pesoDasLajotas, calcularMateriaisChurrasqueira, calcularPesoChurrasqueira, medirChurrasqueira, cobreTudo, COM_PEIXES, especieDe, ficaNaAgua, litrosDeAreia, medidasNaAgua, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, giravel, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, aquecimento, litrosDeCadaTanque, TARDE, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
   route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
@@ -36,6 +36,16 @@ export function separarUnidade(rotulo: string): { rotulo: string; unidade: strin
 
 export interface BotaoDoEditor { m: string; rotulo: string; aria?: string; perigo?: boolean; atalho?: string }
 export interface DicaDoEditor { texto: string; erro?: boolean }
+
+function descreverChurrasqueira(o: Peca): DicaDoEditor[] {
+  const m = medirChurrasqueira(o), q = calcularMateriaisChurrasqueira(o), p = calcularPesoChurrasqueira(o);
+  return [
+    { texto: `Fica com ${fmt(m.L)} × ${fmt(m.W)} cm e ${fmt(m.H)} cm de altura, com a grelha a ${fmt(m.grelha)} cm do chão e ${fmt(m.grelha - m.piso)} cm acima do piso da brasa.` },
+    { texto: `Leva uns ${q.tijolos} tijolos maciços de 5 × 9 × 19 cm, já com a perda. É uma estimativa, com juntas de 1 cm.` },
+    { texto: `Pronta, pesa uns ${fmt(p.kg, 0)} kg, ou ${fmt(p.porM2, 0)} kg por m². Faça sobre contrapiso apoiado no chão; em laje ou varanda, só com um engenheiro.` },
+    { texto: 'O tijolo comum gasta na parte da brasa e pode trincar com o tempo. O refratário dura mais ali. Confira na embalagem se a argamassa refratária aceita tijolo comum.' },
+  ];
+}
 
 /** Texto do timer (timerInfo do protótipo). */
 function infoDoTimer(S: Projeto, o: any): string {
@@ -177,6 +187,7 @@ export class EditorPecaComponent {
       out.push({ texto: `São ${m.total} lajotas: ${m.nx} × ${m.nz} por andar, em ${m.andares} ${m.andares === 1 ? 'andar' : 'andares'}. A base fica com ${fmt(m.H)} cm de altura e pesa uns ${fmt(pesoDasLajotas(o), 0)} kg.` });
       out.push({ texto: 'Ponha isopor ou EVA entre a lajota e o fundo da peça de cima, para apoiar por igual.' });
     }
+    if (o.type === 'churrasqueira') out.push(...descreverChurrasqueira(o));
     if (ficaNaAgua(o)) {
       const D: Record<string, string> = {
         areia: 'De 1 a 3 cm bastam. Camada fina junta menos sujeira e é mais fácil de limpar com o sifão.',

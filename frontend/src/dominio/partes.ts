@@ -2,6 +2,7 @@ import { FURO, FUNC, RODS, WOOD } from './constantes';
 import { aguasDe, box, medidasNaAgua, andaresDoCanteiro, arcoNoCanteiro, flat, furInfo, height, medidasDoVaso, porId, RIPA, rodH, shelvesY, temRipas } from './geometria';
 import { cobreTudo, ficaNaAgua } from './aquario';
 import { partesDaLajota } from './tijolos';
+import { desenharChurrasqueira } from './churrasqueira';
 import { partesDaBase, partesDaMesa } from './bases';
 import { medidasDaSementeira, partesDaJardineira, temAguaLivre } from './sementeira';
 import { centrosDoBloco, litrosUteis, medidasDoTanque, pesoDoTanqueVazio } from './tanque';
@@ -144,6 +145,7 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
   if (o.type === 'mesa') partesDaMesa(ctx, o, p => P.push(p));
   if (o.type === 'palete' || o.type === 'caixote' || o.type === 'tampo') partesDaBase(ctx, o, p => P.push(p));
   if (o.type === 'lajota') partesDaLajota(o, p => P.push(p));
+  if (o.type === 'churrasqueira') desenharChurrasqueira(o, p => P.push(p));
   if (o.type === 'bomba') vis('bomba', [10, 10, 8], [0, 5, 0]);
   if (ficaNaAgua(o)) {
     const m = medidasNaAgua(ctx, o), k = cobreTudo(o) && o.type === 'plantagua' ? 'lemna' : o.type, B = box(ctx, o);

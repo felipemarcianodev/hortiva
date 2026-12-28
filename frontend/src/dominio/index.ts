@@ -9,6 +9,7 @@ export { LIMITE_REPETIR, VAI_SOBRE_BASE } from './montar-base';
 export * from './cores';
 export * from './aquario';
 export * from './tijolos';
+export * from './churrasqueira';
 export * from './sifao';
 export * from './materiais-brutos';
 export * from './bruto';

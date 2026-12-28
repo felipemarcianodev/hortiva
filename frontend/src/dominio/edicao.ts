@@ -11,7 +11,7 @@
 import type { MaterialBruto } from './materiais-brutos';
 import { passosDaMontagem } from './montagem';
 import { adicionarPeca as adicionarPecaNoProjeto, isoCut, isoTile, wallObs } from './isopor';
-import { CONT, ETAPAS_DE_STATUS, FIELDS, MAX_ANDARES, PLACE, PUMPS, REDONDAS, ROT, STATUS, TAMB, TYPES, AQ, CXD } from './constantes';
+import { CONT, ETAPAS_DE_STATUS, FIELDS, MAX_ANDARES, PLACE, PUMPS, QUATRO_LADOS, ROT, STATUS, TAMB, TYPES, AQ, CXD } from './constantes';
 import { pecasDaCotacao } from './cotacao';
 import { montarFiltro, type ArranjoDoFiltro } from './kit-filtro';
 import { temAguaLivre } from './sementeira';
@@ -25,6 +25,7 @@ import { ilhaDeCaixotes, porSobreBase, porSobreLajotas, repetirNoProjeto, VAI_SO
 import { COM_PES, PES, PES_FERRO, PES_MADEIRA, temPes } from './pes';
 import { aguaDaPeca, andaresDoCanteiro, apoiosDe, box, completarAndares, flat, fp, jw, levels, lvIdx, nivelDoChuveiro, oQueRecebe, placeOn, vaosDoBloco } from './geometria';
 import { MAX_ANDARES_DE_LAJOTA } from './tijolos';
+import { medirChurrasqueira } from './churrasqueira';
 import { fmt } from './util';
 import type { Peca, Projeto, TipoPeca } from './tipos';
 
@@ -357,7 +358,7 @@ export const movivelPorPasso = (o: Peca): boolean =>
 export const giravel = (o: Peca): boolean => PLACE.includes(o.type) && !jw(o) && o.type !== 'vaso';
 
 /** Graus que a peça dá antes de repetir: a redonda tem quatro lados (Hortiva); as outras têm 0° e 90°, como no protótipo. */
-export const voltaDoGiro = (o: Peca): number => REDONDAS.includes(o.type) ? 360 : 180;
+export const voltaDoGiro = (o: Peca): number => QUATRO_LADOS.includes(o.type) ? 360 : 180;
 
 /** Rotação guardada, em passos de 90°, dentro da volta da peça. */
 export const giroAtual = (o: Peca, mais = 0): number => {
@@ -578,7 +579,7 @@ export function opcoesDoMenuDaSuperficie(projeto: Projeto, sf: SuperficieTocada,
     return {
       titulo: 'Piso: colocar aqui',
       itens: [
-        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'tanque', 'sementeira', 'caixad', 'tambor', 'jardim', 'mesa', 'palete', 'caixote', 'tampo', 'lajota'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
+        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'tanque', 'sementeira', 'caixad', 'tambor', 'jardim', 'mesa', 'palete', 'caixote', 'tampo', 'lajota', 'churrasqueira'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
         sep(), btn('Placa de isopor aqui', 'new:iso1'), btn('Isopor no piso inteiro', 'new:isofull'),
         sep(), tit('No teto, acima daqui'),
         btn('Luz', 'new:luzteto'), btn('Vaso suspenso', 'new:susteto'), btn('Placa de isopor no teto', 'new:isoteto1'), btn('Isopor no teto inteiro', 'new:isotetofull'),
@@ -645,6 +646,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     case 'mesa': fsel('cav'); fsel('montantes'); chk('maos', 'Mãos-francesas'); break;
     case 'tampo': fsel('cor'); break;
     case 'lajota': nums('andares', 'Andares de lajota', 1, MAX_ANDARES_DE_LAJOTA); fsel('tijolo'); break;
+    case 'churrasqueira': nums('fgre', 'Fiadas até a grelha', 2, medirChurrasqueira(o).fpar); chk('ceu', 'Fica ao ar livre'); break;
     case 'estante': nums('andares', 'Andares', 1, 6); break;
     case 'tambor': fsel('func'); pre(); break;
     case 'aquario': case 'caixad': pre(); break;

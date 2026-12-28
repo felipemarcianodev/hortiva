@@ -1,6 +1,7 @@
 import { sifaoDe } from './sifao';
 import { AREIAS, COMPRESSOR_W, especieDe, mudasDe, tocaDe } from './aquario';
 import { medidasDaLajota, TIJOLOS } from './tijolos';
+import { calcularMateriaisChurrasqueira, medirGrelha } from './churrasqueira';
 import { MOLDE_ISOPOR, RODS, ROT, SEMENTEIRA, VASO_MAT } from './constantes';
 import { litrosDeAreia, pack, pesoNaAgua, pumpOf, vol } from './calculos';
 import { route } from './canos';
@@ -42,6 +43,11 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   {
     const g: Record<string, { q: number; n: string[] }> = {};
     r.objs.filter(o => o.type === 'lajota').forEach(o => { const k = TIJOLOS[o.tijolo] ? String(o.tijolo) : 'furado19', x = (g[k] ??= { q: 0, n: [] }); x.q += medidasDaLajota(o).total; x.n.push(o.name); });
+    const churrasqueiras = r.objs.filter(o => o.type === 'churrasqueira'), qs = churrasqueiras.map(calcularMateriaisChurrasqueira);
+    churrasqueiras.forEach((o, i) => { const x = (g['macico'] ??= { q: 0, n: [] }); x.q += qs[i].tijolos; x.n.push(`${o.name} (já com a perda)`); });
+    const cal = qs.reduce((s, q) => s + q.cal, 0), refrataria = qs.reduce((s, q) => s + q.refrataria, 0);
+    add('cal', 'Cal hidratada CH III para argamassa', Math.ceil(cal / 20), 'saco de 20 kg', `uns ${fmt(cal, 0)} kg, para a base da churrasqueira`);
+    add('refrataria', 'Argamassa refratária para churrasqueira', Math.ceil(refrataria), 'kg', 'para o piso da brasa e as paredes; siga a junta e a cura da embalagem');
     Object.entries(g).forEach(([k, x]) => add('tijolo|' + k, TIJOLOS[k].compra, x.q, 'un.', x.n.join(', ')));
   }
   {
@@ -65,6 +71,7 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   grp('tronco', o => 'tronco|' + Math.round(+o.L || 25), o => `Tronco para aquário de uns ${Math.round(+o.L || 25)} cm`);
   grp('toca', o => `toca|${o.tipo}|${Math.round(+o.L || 15)}`, o => `${tocaDe(o).compra}, uns ${Math.round(+o.L || 15)} cm`);
   grp('aquecedor', o => 'aquecedor|' + (+o.W || 100), o => `Aquecedor com termostato de ${+o.W || 100} W`);
+  grp('churrasqueira', o => { const g = medirGrelha(o); return `grelha|${g.L}x${g.W}`; }, o => { const g = medirGrelha(o); return `Grelha para churrasqueira de até ${fmt(g.L)} × ${fmt(g.W)} cm`; });
   grp('vaso', o => o.formato === 'pet' ? 'vaso|pet' : `vaso|${o.formato === 'quadrado' ? 'quadrado' : 'redondo'}|${Math.round(+o.D || 30)}|${VASO_MAT[o.mat] ? o.mat : 'plastico'}`,
     o => o.formato === 'pet' ? 'Garrafa PET de 2 L para vaso' : `Vaso ${o.formato === 'quadrado' ? 'quadrado' : 'redondo'} de ${(VASO_MAT[o.mat] || VASO_MAT['plastico'])[0]} de ${Math.round(+o.D || 30)} cm`);
   grp('palete', o => `palete|${+o.L}x${+o.W}x${+o.H}`, o => `Palete de madeira de ${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm`);
@@ -158,10 +165,11 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
     add('abracadeira|100', 'Abraçadeira ou suporte para cano de 100 mm', rows * 2, 'un.', 'para prender os canos do jardim');
   }
   {
-    // Tanque de cimento (Hortiva): os materiais de todos os tanques somados, em estimativa.
-    const ts = r.objs.filter(o => o.type === 'tanque'), nomes = ts.map(o => o.name).join(', ');
+    // Tanque de cimento (Hortiva): os materiais de todos os tanques somados, em estimativa. Cimento e areia somam os da churrasqueira.
+    const ts = r.objs.filter(o => o.type === 'tanque'), qs = r.objs.filter(o => o.type === 'churrasqueira').map(o => ({ o, ...calcularMateriaisChurrasqueira(o) })).filter(q => q.cimento > 0);
+    const nomes = [...ts, ...qs.map(q => q.o)].map(o => o.name).join(', ');
     const soma = (k: keyof ReturnType<typeof materiaisDoTanque>): number => ts.reduce((s, o) => s + materiaisDoTanque(o)[k], 0);
-    const cimento = soma('cimento'), areia = soma('areia'), leve = soma('leve');
+    const cimento = qs.reduce((s, q) => s + q.cimento, soma('cimento')), areia = qs.reduce((s, q) => s + q.areia, soma('areia')), leve = soma('leve');
     add('cimento', 'Cimento', Math.ceil(cimento / 50), 'saco de 50 kg', `uns ${fmt(cimento, 0)} kg para ${nomes}`);
     add('areia', 'Areia média lavada', Math.ceil(areia / 20), 'saco de 20 L', `uns ${fmt(areia, 0)} L para a massa`);
     add('leve', 'Vermiculita ou isopor em pérolas', Math.ceil(leve / 100), 'saco de 100 L', `uns ${fmt(leve, 0)} L para a massa leve`);
