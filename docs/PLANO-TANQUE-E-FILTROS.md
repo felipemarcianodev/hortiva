@@ -280,6 +280,24 @@ Estimativas: tijolo de 1,6 kg (os anúncios vão de 1,1 a 1,7 kg), perda de 10%,
 
 - [ ] Conferir na obra o peso de um tijolo do lote e se a argamassa comprada aceita tijolo comum e junta de 1 cm.
 
+### Mesa de quatro pés desmontável (EXECUTADO em 28/12/2026)
+
+> Pedido do Felipe em 28/12/2026: desenhar a mesa que ele vai montar com tábuas e caibros reaproveitados, para bacia, isopor e plantas, com os pés desmontáveis.
+
+- [x] Modelo novo da peça `mesa`, no campo "Modelo". Sem o campo, a mesa continua de cavalete, como antes.
+- [x] Tampo de tábuas com espessura própria, quadro de ripas em pé, travessas a cada 35 cm no máximo, quatro pés de 5 × 5 cm e travessas baixas em H.
+- [x] Pés presos por parafusos passantes M6, com um calço embaixo da ripa comprida que leva o peso.
+- [x] Lista de compras com as ripas e as ferragens. A opção "Já tenho as tábuas e os caibros" tira essa madeira da lista; as ripas continuam nela.
+- [x] Carga própria, aviso de peso, aviso de tombamento e passo a passo com teste de carga de 48 horas.
+
+Campos novos: `modelo` (`pes`; vazio é cavalete), `et` (espessura das tábuas), `ntab` (tábuas no tampo) e `tenho`. O protótipo não conhece a peça `mesa`.
+
+Segunda versão, no mesmo dia, com o que o Felipe já tem: `quadro` (ripa de 2,5 × 10, caibro de 5 × 5 ou perna de 3), `recl` e `recw` (recuo do quadro em cada ponta e em cada lado) e `pisa` (ripa no chão, mais larga que a mesa, contra o tombamento). As sobras do corte dos pés viram os calços.
+
+A carga aceita vem do módulo de resistência (`docs/PLANO-RESISTENCIA.md`), com teto de 120 kg por causa das juntas, que não têm cálculo nem ensaio. O aviso de tombamento, com altura acima de duas vezes a largura da base, é critério de prudência.
+
+- [ ] Medir a flecha da mesa montada no teste de carga e comparar com a estimativa.
+
 ### Pendências gerais
 
 - [ ] As peças de dentro da água não evitam umas às outras, e o peixe pode atravessar um tronco alto.

@@ -2,6 +2,7 @@
 import { MADEIRA_TAMPO } from './constantes';
 import { PES_MADEIRA } from './pes';
 import { CORES_DO_CAIXOTE, CORES_DO_TAMPO } from './cores';
+import { calcularCargaDesmontavel, desenharDesmontavel, verificarDesmontavel } from './mesa-desmontavel';
 import type { Contexto, Parte, Peca, Ponto, TipoPeca } from './tipos';
 
 /** Peças que, encostadas ou lado a lado na mesma altura, seguram juntas o que está em cima. */
@@ -22,6 +23,7 @@ export function medidasDaMesa(ctx: Contexto, o: Peca): MedidasDaMesa {
 
 /** Carga que a mesa aguenta, em kg, espalhada: o menor valor entre o tampo, a travessa de cima dos cavaletes e os montantes. */
 export function capacidadeDaMesa(ctx: Contexto, o: Peca): number {
+  if (verificarDesmontavel(o)) return calcularCargaDesmontavel(o);
   const m = medidasDaMesa(ctx, o), T = ctx.cfg.tt, cs = ctx.cfg.cs, { tensao, modulo, flecha } = MADEIRA_TAMPO, cav = m.xs.length;
   // A mão-francesa apoia o tampo a 25 cm do cavalete e encurta o vão.
   const vao = Math.max(10, m.vao - (o.maos ? 50 : 0)), S = m.W * T ** 2 / 6, I = m.W * T ** 3 / 12, ponta = Math.max(1, m.recuo - (o.maos ? 25 : 0));
@@ -47,6 +49,7 @@ export function capacidadeDaBase(ctx: Contexto, o: Peca): number {
 type Junta = (p: Parte) => void;
 
 export function partesDaMesa(ctx: Contexto, o: Peca, P: Junta): void {
+  if (verificarDesmontavel(o)) { desenharDesmontavel(o, ctx.cfg.cs, P); return; }
   const m = medidasDaMesa(ctx, o), { tt: T, cs, tw } = ctx.cfg, { a, H, W, L } = m, sec = a === cs ? {} : { sec: [a, cs] };
   const grossa = (name: string, len: number, size: number[], pos: Ponto): void => P({ k: 'caibro', name, len, wid: a, ...sec, size, pos });
   const z = m.juntos ? cs / 2 + a / 2 : W / 2 - a;

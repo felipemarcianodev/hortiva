@@ -7,6 +7,7 @@ import { litrosDeAreia, pack, pesoNaAgua, pumpOf, vol } from './calculos';
 import { route } from './canos';
 import { furInfo, porId } from './geometria';
 import { litrosDoRecheio, medidasDaSementeira } from './sementeira';
+import { verificarDesmontavel, listarComprasDesmontavel } from './mesa-desmontavel';
 import { PES, PES_FERRO, temPes } from './pes';
 import { medidasDoBruto, planoDoBruto } from './bruto';
 import { MATERIAIS_BRUTOS } from './materiais-brutos';
@@ -20,7 +21,7 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   const add = (key: string, name: string, qty: number, unit: string, detail: string) => { if (qty > 0) it.push({ key, name, qty, unit, detail }); };
   add(`tabua|${c.th}x${c.tw}x${c.tt}`, 'Tábua', r.tb.length, 'peça', `${fmt(c.th)} × ${fmt(c.tw)} × ${fmt(c.tt)} cm`);
   add(`caibro|${c.ch}x${c.cs}`, 'Caibro', r.cb.length, 'peça', `${fmt(c.ch)} cm, seção ${fmt(c.cs)} × ${fmt(c.cs)} cm`);
-  r.cbs.forEach(s => add(`madeira|${c.ch}|${s.a}x${s.b}`, `Madeira ${fmt(s.a)} × ${fmt(s.b)} cm`, s.bins.length, 'peça', `${fmt(c.ch)} cm, para ${s.partes.every(p => p.name?.startsWith('Pingadeira')) ? 'as pingadeiras' : s.partes.some(p => p.name?.startsWith('Pingadeira')) ? 'as estacas e as pingadeiras' : 'as estacas'} dos andares`));
+  r.cbs.forEach(s => add(`madeira|${c.ch}|${s.a}x${s.b}`, `Madeira ${fmt(s.a)} × ${fmt(s.b)} cm`, s.bins.length, 'peça', s.partes.some(p => verificarDesmontavel(p.o!)) ? `${fmt(c.ch)} cm, para ${[...new Set(s.partes.map(p => p.o!.name))].join(', ')}` : `${fmt(c.ch)} cm, para ${s.partes.every(p => p.name?.startsWith('Pingadeira')) ? 'as pingadeiras' : s.partes.some(p => p.name?.startsWith('Pingadeira')) ? 'as estacas e as pingadeiras' : 'as estacas'} dos andares`));
   {
     // "Montar a partir de" (Hortiva): só o que falta além do que a pessoa já tem.
     const g: Record<string, { nome: string; q: number; m: string; n: string[] }> = {};
@@ -80,9 +81,10 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   {
     const uniao = r.objs.filter(o => o.type === 'caixote' || o.type === 'palete').length;
     add('uniao', 'Parafuso de união com porca (M6 × 40 mm)', uniao > 1 ? (uniao - 1) * 4 : 0, 'un.', 'para prender os caixotes e paletes uns nos outros');
-    const m2 = r.objs.filter(o => o.type === 'tampo' && o.cor !== 'sem').reduce((s, o) => s + 2 * o.L * o.W / 1e4, 0);
+    const m2 = r.objs.filter(o => (o.type === 'tampo' || (verificarDesmontavel(o) && !o.tenho)) && o.cor !== 'sem').reduce((s, o) => s + 2 * o.L * o.W / 1e4, 0);
     add('verniz', 'Verniz marítimo para madeira', Math.ceil(m2 * 3 / 10), 'litro', 'três demãos nos dois lados do tampo, a uns 10 m² por litro');
   }
+  listarComprasDesmontavel(r.objs, fmt).forEach(i => add(i.key, i.name, i.qty, i.unit, i.detail));
   grp('suspenso', o => 'suspenso|' + (+o.D || 25), o => `Vaso suspenso de ${+o.D || 25} cm`);
   {
     const su = r.objs.filter(o => o.type === 'suspenso'), tt = su.filter(o => o.fix !== 'parede').length;

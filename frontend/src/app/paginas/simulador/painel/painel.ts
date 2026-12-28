@@ -52,7 +52,7 @@ export class PainelComponent {
       { t: 'caixa', rotulo: 'Canteiro' }, { t: 'vaso', rotulo: 'Vaso' }, { t: 'bancada', rotulo: 'Bancada' }, { t: 'estante', rotulo: 'Estante de andares' },
       { t: 'arco', rotulo: 'Arco para trepadeira' }, { t: 'jardim', rotulo: 'Jardim vertical' } ] },
     { titulo: 'Mesas e bases', botoes: [
-      { t: 'mesa', rotulo: 'Mesa de cavalete' }, { t: 'caixote', rotulo: 'Caixote' }, { t: 'palete', rotulo: 'Palete' }, { t: 'tampo', rotulo: 'Tampo envernizado' }, { t: 'lajota', rotulo: 'Base de lajotas' }, { t: 'churrasqueira', rotulo: 'Churrasqueira de tijolos' },
+      { t: 'mesa', rotulo: 'Mesa' }, { t: 'caixote', rotulo: 'Caixote' }, { t: 'palete', rotulo: 'Palete' }, { t: 'tampo', rotulo: 'Tampo envernizado' }, { t: 'lajota', rotulo: 'Base de lajotas' }, { t: 'churrasqueira', rotulo: 'Churrasqueira de tijolos' },
       { id: 'kitIlha', rotulo: 'Ilha de caixotes com tampo', faz: () => this.store.kitIlha() } ] },
     { titulo: 'Água', botoes: [
       { t: 'aquario', rotulo: 'Aquário' }, { t: 'tanque', rotulo: 'Tanque de cimento' }, { t: 'sementeira', rotulo: 'Sementeira (filtro)' }, { t: 'caixad', rotulo: 'Caixa d\'água' }, { t: 'tambor', rotulo: 'Tambor' },

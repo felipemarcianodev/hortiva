@@ -23,5 +23,6 @@
 | [Andares e vaso](PLANO-ANDARES-E-VASO.md) | Canteiro com andares de bancada e vasos |
 | [Caderno e MCP](PLANO-CADERNO-E-MCP.md) | Caderno, login, lembretes, backup, Wi-Fi e paletas |
 | [Tanque e filtros](PLANO-TANQUE-E-FILTROS.md) | Tanque de cimento, filtros, água animada, aquário, bases, plantas, passo a passo e plano de corte a partir do material |
+| [Análise de resistência](PLANO-RESISTENCIA.md) | Cálculo de vigas, chance de falha e tombamento das peças de madeira, por fases |
 | [Padrão de código](PLANO-PADRAO-DE-CODIGO.md) | Aplicação e domínio do backend no padrão do dono, em fases |
 | [UX](ux/plano-ux-2026-12-18.md) | Melhorias de uso das telas |

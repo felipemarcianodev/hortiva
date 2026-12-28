@@ -9,6 +9,7 @@ import { andaresDoCanteiro, flat, furInfo, medidasNaAgua, porId, temRipas } from
 import type { PassoDaMontagem } from './montagem';
 import { CAIXOTE, medidasDaMesa } from './bases';
 import { parts } from './partes';
+import { calcularCargaDesmontavel, descreverParafusos, listarCortesDesmontavel, verificarDesmontavel, medirDesmontavel, medirFlechaTeste } from './mesa-desmontavel';
 import { temPes } from './pes';
 import { medidasDaSementeira, peDaSementeira, temAguaLivre } from './sementeira';
 import type { Contexto, Parte, Peca } from './tipos';
@@ -72,6 +73,23 @@ function descreverObraChurrasqueira(o: Peca, R: Receita): void {
   if (m.fpar > m.fgre) R.passo(/:(Parede|Massa) acima da grelha$/, { id: 'alto', titulo: 'Termine as paredes', fazer: [`Suba mais ${m.fpar - m.fgre === 1 ? '1 fiada' : `${m.fpar - m.fgre} fiadas`} em volta da grelha, para cortar o vento.`, 'Limpe a massa que sobrou nos tijolos antes de secar.'], materiais: ['Argamassa refratária'], ferramentas: [...PEDREIRO, 'Esponja'] });
   R.passo(null, { id: 'cura', titulo: 'Espere e faça os primeiros fogos', fazer: ['Proteja da chuva e do sol forte enquanto a massa seca.', 'Depois da espera, faça três fogos pequenos em dias diferentes, cada um um pouco maior.'], espera: 'a cura que a embalagem da argamassa refratária manda; na dúvida, 7 dias', cuidado: 'Fogo forte antes da hora faz a água presa virar vapor e trinca a massa.' });
   R.passo(/^(brasa|grelha):/, { id: 'grelha', titulo: 'Coloque a grelha e use', fazer: [`Apoie a grelha, de até ${fmt(g.L)} × ${fmt(g.W)} cm, nos quatro pilaretes.`, 'Tijolo comum gasta com o fogo: confira o braseiro antes de usar e troque o que trincar ou soltar lasca.'], materiais: ['Grelha: 1', 'Carvão'], cuidado: 'Não apague a brasa com água: o choque de temperatura trinca o tijolo. Deixe apagar sozinha.' });
+}
+
+/** Mesa de quatro pés desmontável: tampo, quadro, pés, travessas baixas e teste de carga (Hortiva). */
+function descreverMontagemDesmontavel(o: Peca, R: Receita): void {
+  const m = medirDesmontavel(o), kg = calcularCargaDesmontavel(o), carga = kg >= 20 ? Math.floor(kg / 10) * 10 : Math.max(1, Math.floor(kg)), envernizar = o.cor !== 'sem', caibro = m.quadro.caibro, FURAR = ['Parafusadeira', 'Broca de 3 mm para madeira', 'Broca de 6 mm para madeira', 'Esquadro', 'Trena'];
+  R.passo(null, { id: 'cortar', titulo: 'Confira e corte a madeira', fazer: ['Aperte as manchas escuras com uma chave de fenda: madeira que afunda está podre e não serve.', 'Não use caibro com furinhos que soltam pó: pode ser broca.', 'Tire pregos e grampos antes de serrar.', `Corte os quatro pés com ${fmt(m.alturaPe)} cm, todos iguais, e depois as ripas.`],
+    materiais: listarCortesDesmontavel(o), ferramentas: ['Serrote ou serra circular', 'Esquadro', 'Trena', 'Lápis'], cuidado: 'Use óculos e máscara PFF2 para serrar e lixar.' });
+  R.passo(/:Tábua do tampo$/, { id: 'tampo', titulo: m.tabuas > 1 ? 'Junte as tábuas do tampo' : 'Prepare o tampo', fazer: [...(m.tabuas > 1 ? ['Lixe até a madeira crua as bordas que vão se encostar: a cola não segura no verniz.', 'Passe cola nas duas bordas, aperte com grampos e limpe o que escorrer.'] : []), envernizar ? 'Envernize também embaixo e nas bordas: só de um lado, a tábua empena.' : 'Lixe os dois lados. Sem verniz, seque logo qualquer respingo.'],
+    materiais: [`Tábua de ${fmt(m.L)} × ${fmt(m.W / m.tabuas)} × ${fmt(m.e)} cm: ${m.tabuas}`, ...(m.tabuas > 1 ? ['Cola para madeira resistente à água'] : []), ...(envernizar ? ['Verniz marítimo'] : [])], ferramentas: ['Lixa grão 120 e 220', 'Sargento (grampo): 3', ...(envernizar ? ['Pincel'] : [])], espera: 'a secagem que as embalagens mandam' });
+  R.passo(/:(Ripa comprida|Ripa curta|Travessa do tampo)$/, { id: 'quadro', titulo: 'Monte o quadro', fazer: [`${caibro ? 'Com os caibros' : 'Com as ripas em pé'}, feche um retângulo de ${fmt(m.qL)} × ${fmt(m.qW)} cm.`, ...(m.travessas.length > 2 ? [`Ponha as travessas do meio a cada ${fmt(m.travessas[1] - m.travessas[0], 0)} cm, rentes em cima.`] : []), 'Meça as duas diagonais: iguais, o quadro está no esquadro.', 'Prenda no tampo por baixo, com cantoneiras de furo comprido e sem cola, para a madeira poder dilatar.'],
+    materiais: [...listarCortesDesmontavel(o, /^(Ripa comprida|Ripa curta|Travessa do tampo)$/), ...descreverParafusos(o, 'quadro'), 'Cantoneira de furo oblongo, com parafuso menor que a espessura do tampo'], ferramentas: FURAR });
+  R.passo(/:(Pé|Calço)$/, { id: 'pes', titulo: 'Prenda os pés', fazer: ['Encaixe cada pé no canto, por dentro do quadro.', 'Cole e parafuse o calço no pé, encostado embaixo da peça comprida do quadro: é ele que segura o peso.', ...(caibro ? ['Fure e passe 3 parafusos por pé, sem um cruzar o outro: um pela peça comprida, a 1,9 cm do topo, um pela curta, a 3,1 cm, e um pelo calço, a 8 cm ou mais do topo dele.', 'Ponha duas cantoneiras de 10 cm no alto de cada pé, uma para cada lado do quadro: um parafuso só funciona como dobradiça e deixa balançar.'] : ['Fure e passe 3 parafusos por pé: dois pela ripa comprida, a 3,5 e 7,5 cm do topo, e um pela curta, a 5,5 cm.']), 'Numere cada pé e o canto dele, para remontar igual.'],
+    materiais: [...descreverParafusos(o, 'pes'), ...descreverParafusos(o, 'calco'), ...(caibro ? ['Cantoneira de aço reforçada de 10 cm: 8'] : []), ...listarCortesDesmontavel(o, /^Calço$/), 'Sapata plástica: 4'], ferramentas: [...FURAR, 'Chave de 10 mm'] });
+  R.passo(/:(Travessa baixa|Ripa do chão)/, { id: 'travas', titulo: 'Trave embaixo', fazer: [m.pisa ? `Prenda uma ripa de ${fmt(m.pisa)} cm em cada par de pés, apoiada no chão e com a mesma sobra dos dois lados: ela evita que a mesa tombe. Use um parafuso M6 e dois chipboard em cada pé.` : `Prenda as duas travessas curtas nos pés, a ${fmt(m.trava)} cm do chão, com 2 parafusos em cada pé.`, 'Una as duas com a travessa comprida, usando cantoneiras.', 'Empurre de lado: não pode balançar.'],
+    materiais: [...listarCortesDesmontavel(o, /^(Travessa baixa|Ripa do chão)/), ...descreverParafusos(o, 'embaixo'), 'Cantoneira de aço zincado de 5 cm: 4'], ferramentas: [...FURAR, 'Chave de 10 mm'] });
+  R.passo(null, { id: 'testar', titulo: 'Teste antes de usar', fazer: ['Ponha calços de segurança embaixo do quadro, 1 a 2 cm abaixo dele.', `Carregue aos poucos até ${fmt(carga * 1.5, 0)} kg, com sacos ou galões, e deixe 48 horas.`, `Se descer mais de ${medirFlechaTeste(o)} mm, continuar descendo, estalar ou afrouxar, não use.`, `No uso, fique em até ${fmt(carga, 0)} kg, contando a água. Ponha o recipiente pesado perto de uma ponta, com o fundo inteiro apoiado.`],
+    materiais: ['Bandeja para a água que escorrer'], ferramentas: ['Barbante', 'Trena'], cuidado: 'A carga é uma estimativa, sem ensaio. Não arraste a mesa cheia nem deixe ninguém se apoiar nela. A água que escorre da madeira não pode cair onde há peixe.' });
 }
 
 export function passosDaPeca(ctx: Contexto, o: Peca): PassoDaMontagem[] {
@@ -151,6 +169,7 @@ export function passosDaPeca(ctx: Contexto, o: Peca): PassoDaMontagem[] {
       break;
     }
     case 'mesa': {
+      if (verificarDesmontavel(o)) { descreverMontagemDesmontavel(o, R); break; }
       const m = medidasDaMesa(ctx, o), cav = m.xs.length;
       preparar(/^(tabua|caibro):/);
       R.passo(/:(Pé do cavalete|Montante|Travessa de cima|Travessa baixa)$/, { id: 'cavaletes', titulo: `Monte os ${cav} cavaletes`, fazer: [

@@ -97,7 +97,7 @@ export class EditorPecaComponent {
     const lst = (filtro: (x: any) => boolean, vazio: string): OpcaoDoCampo[] =>
       [{ v: '', l: vazio }, ...objs.filter(filtro).map(x => ({ v: x.id as string, l: x.name as string }))];
     return (FIELDS[o.type as TipoPeca] || [])
-      .filter(f => !temPes(o) ? !['peh', 'pesm', 'pesf', 'pen', 'perec'].includes(f[0]) : !['rod', 'nrod', o.pe === 'ferro' ? 'pesm' : 'pesf'].includes(f[0]))
+      .filter(f => o.type === 'mesa' && o.modelo !== 'pes' ? true : !temPes(o) ? !['peh', 'pesm', 'pesf', 'pen', 'perec'].includes(f[0]) : !['rod', 'nrod', o.pe === 'ferro' ? 'pesm' : 'pesf'].includes(f[0]))
       .filter(f => f[0] !== 'nrod' || (RODS[o.rod] && !RODS[o.rod].base))
       .filter(f => o.dob || !['hq', 'hl', 'hb'].includes(f[0]))
       .filter(f => o.type !== 'jardim' || ((f[0] !== 'col' || o.tipo === 'ripasc') && (f[0] !== 'n' || o.tipo !== 'ripas')
@@ -106,6 +106,7 @@ export class EditorPecaComponent {
         ? !['cantos', 'tampa'].includes(f[0]) && (o.meio || !['mea', 'meb'].includes(f[0]))
         : !['vao', 'esa', 'esb', 'meio', 'mea', 'meb', 'furo', 'trava'].includes(f[0])))
       .filter(f => o.type !== 'tanque' || (f[0] === 'traco' ? o.massa !== 'leve' : f[0] === 'faixa' ? +o.ntq > 1 : f[0] === 'fborda' ? +o.ntq > 1 && +o.faixa > 0 : true))
+      .filter(f => o.type !== 'mesa' || !(o.modelo === 'pes' ? ['cav', 'montantes', 'maos', 'pesm', 'perec', 'rod', 'nrod'] : ['et', 'ntab', 'tenho', 'cor', 'quadro', 'recl', 'recw', 'pisa']).includes(f[0]))
       .filter(f => !ficaNaAgua(o) || (f[0] === 'tq' ? !cobreTudo(o) && +(objs.find(x => x.id === o.em)?.ntq) > 1
         : o.type !== 'plantagua' || (cobreTudo(o) ? !['n', 'alt', 'px', 'pz'].includes(f[0]) : f[0] !== 'cob')))
       .filter(f => o.type !== 'vaso' || o.formato !== 'pet' || !['D', 'A', 'mat'].includes(f[0]))
@@ -120,9 +121,9 @@ export class EditorPecaComponent {
         if (t === 'numo') {
           const rt = o.type === 'cano' && route(S, o);
           c.t = 'numo';
-          c.placeholder = k === 'reg' ? '100, todo aberto' : k === 'espf' ? 'a da parede' : k === 'alt' && o.type === 'plantagua' ? `da espécie, ${especieDe(o).alt}` : k === 'perec' ? `automático, ${fmt(o.type === 'mesa' ? medidasDaMesa(S, { ...o, perec: '' }).recuo : infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
+          c.placeholder = k === 'reg' ? '100, todo aberto' : k === 'espf' ? 'a da parede' : k === 'pisa' ? 'sem, travessa a 15 cm' : k === 'recl' ? 'automático, 5' : k === 'recw' ? 'automático, 1' : k === 'alt' && o.type === 'plantagua' ? `da espécie, ${especieDe(o).alt}` : k === 'perec' ? `automático, ${fmt(o.type === 'mesa' ? medidasDaMesa(S, { ...o, perec: '' }).recuo : infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
         } else if (t === 'chk') c.t = 'chk';
-        else if (t === 'sel') { c.t = 'sel'; c.opcoes = (opts as any[][]).map(([a, b]) => ({ v: String(a), l: String(b) })); c.valor = String(v); }
+        else if (t === 'sel') { c.t = 'sel'; c.opcoes = (opts as any[][]).map(([a, b]) => ({ v: String(a), l: String(b) })); c.valor = String(v ?? ''); }
         else if (t === 'obj') { c.t = 'lista'; c.opcoes = lst(x => PLACE.includes(x.type), 'Escolha'); }
         else if (t === 'aquario') { c.t = 'lista'; c.opcoes = lst(x => COM_PEIXES.includes(x.type), 'Escolha'); }
         else if (t === 'cont') { c.t = 'lista'; c.opcoes = lst(x => CONT.includes(x.type), 'Escolha'); }

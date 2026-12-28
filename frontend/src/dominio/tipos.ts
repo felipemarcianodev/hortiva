@@ -68,6 +68,10 @@ export interface PecaBase {
   pe?: any; peh?: any; pesm?: any; pesf?: any; pen?: any; perec?: any; mont?: any;
   // mesa de cavalete, caixote e tampo pronto
   cav?: any; montantes?: any; maos?: any; boca?: any; cor?: any; ref?: any;
+  // mesa: modelo ('pes' = quatro pés; vazio = cavalete), espessura e número de tábuas do tampo, e se a pessoa já tem as tábuas e os caibros
+  modelo?: any; et?: any; ntab?: any; tenho?: any;
+  // mesa de quatro pés: madeira do quadro, recuo dele em cada lado do tampo e ripa no chão, na largura
+  quadro?: any; recl?: any; recw?: any; pisa?: any;
   // sementeira usada como filtro
   recheio?: any; camada?: any;
   // jardineira do filtro: ripas que a apoiam na borda do tanque

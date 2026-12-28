@@ -8,6 +8,7 @@
  * As funções assumem um projeto com as posições já resolvidas (o `resultado().projeto` do `calcular`),
  * que é o estado em que o protótipo guarda `S` depois de cada `compute()`.
  */
+import { completarDesmontavel } from './mesa-desmontavel';
 import type { MaterialBruto } from './materiais-brutos';
 import { passosDaMontagem } from './montagem';
 import { adicionarPeca as adicionarPecaNoProjeto, isoCut, isoTile, wallObs } from './isopor';
@@ -406,6 +407,7 @@ export function alterarCampo(projeto: Projeto, pecaId: string, campo: string, va
   if (['vao', 'esa', 'esb', 'mea', 'meb'].includes(k)) o[k] = Math.max(1, o[k]);
   if (PREDEFINIDOS[o.type as TipoPeca] && ['L', 'W', 'H', 'D', 'A'].includes(k)) o.vol = '';
   if (k === 'y') o.apoio = '';
+  if (['modelo', 'L', 'W', 'H', 'et', 'rod'].includes(k)) completarDesmontavel(o);
   if (k === 'pe' && temPes(o)) {
     // Com pés, a peça vai para o piso e perde os rodízios.
     o.apoio = ''; o.y = 0; o.rod = '';
@@ -643,7 +645,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
       break;
     case 'bancada': nums('nprat', 'Prateleiras embaixo', 0, 3); break;
     case 'caixote': fsel('boca'); fsel('cor'); chk('ref', 'Reforço'); break;
-    case 'mesa': fsel('cav'); fsel('montantes'); chk('maos', 'Mãos-francesas'); break;
+    case 'mesa': fsel('modelo'); if (o.modelo === 'pes') { fsel('quadro'); fsel('cor'); chk('tenho', 'Já tenho as tábuas e os caibros'); break; } fsel('cav'); fsel('montantes'); chk('maos', 'Mãos-francesas'); break;
     case 'tampo': fsel('cor'); break;
     case 'lajota': nums('andares', 'Andares de lajota', 1, MAX_ANDARES_DE_LAJOTA); fsel('tijolo'); break;
     case 'churrasqueira': nums('fgre', 'Fiadas até a grelha', 2, medirChurrasqueira(o).fpar); chk('ceu', 'Fica ao ar livre'); break;
@@ -719,7 +721,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     main.unshift(['Colocar aqui', 'sub:put', '']);
   }
   if (COM_PES.includes(o.type)) fsel('pe');
-  if (ROT.includes(o.type) && !temPes(o)) fsel('rod');
+  if (ROT.includes(o.type) && !temPes(o) && o.modelo !== 'pes') fsel('rod');
   if (['caixa', 'bancada', 'estante'].includes(o.type)) chk('dob', 'Dobradiças');
   const sup = o.apoio && achar(S, o.apoio);
   if (sup && levels(S, sup).length > 1) main.push(['Nível acima', 'm:lv+'], ['Nível abaixo', 'm:lv-']);
@@ -801,6 +803,7 @@ export function executarAcaoDoMenuDaPeca(projeto: Projeto, pecaId: string, acao:
     const f = (FIELDS[p.type as TipoPeca] || []).find(x => x[0] === k1);
     const num = (f && (f[2] === 'num' || f[2] === 'pump')) || (/^-?\d+(\.\d+)?$/.test(k2) && typeof p[k1] === 'number');
     p[k1] = num ? +k2 : k2;
+    if (k1 === 'modelo' || k1 === 'rod') completarDesmontavel(p);
     if (k1 === 'nband') { p.nband = +k2; completarAndares(p); }
     if (PREDEFINIDOS[p.type as TipoPeca] && ['L', 'W', 'H', 'D', 'A'].includes(k1)) p.vol = '';
     if (k1 === 'fix' && k2 === 'parede' && !p.parede) p.parede = 'fundo';

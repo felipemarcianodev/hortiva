@@ -1,3 +1,4 @@
+import { limitarDesmontavel, medirBase, medirDesmontavel, verificarDesmontavel } from './mesa-desmontavel';
 import { AREIA_ALTA, cobertura, COM_PEIXES, ficaNaAgua, alturaDaAreia } from './aquario';
 import { RODS, TANQUE, WOOD } from './constantes';
 import { aguaDaPeca, areiaDe, medidasNaAgua, afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, dentroDeUmVao, height, levels, lvIdx, porId, vaosDoBloco } from './geometria';
@@ -115,6 +116,17 @@ export function avisosDaSobra(ctx: Contexto, o: Peca): Aviso[] {
   return [aviso(o.id, `${o.name} passa demais da borda de ${s.nome}. O máximo é ${fmt(Math.floor(s.limiteX))} cm de cada lado no comprimento do cômodo e ${fmt(Math.floor(s.limiteZ))} cm na profundidade: centralize a peça ou use um apoio de pelo menos ${fmt(Math.ceil(s.minimoX))} × ${fmt(Math.ceil(s.minimoZ))} cm.`)];
 }
 
+/** Mesa de quatro pés (Hortiva): alta demais para a largura, ela tomba com um esbarrão; e a ripa do chão precisa caber no cômodo. */
+function avisarDesmontavel(ctx: Contexto, o: Peca): Aviso[] {
+  const m = medirDesmontavel(o), base = medirBase(m), sobra = (m.pisa - m.W) / 2, w: Aviso[] = [];
+  if (m.H > 2 * base) w.push(aviso(o.id, `${o.name} pode tombar: a altura (${fmt(m.H, 0)} cm) passa de 2 vezes a largura da base (${fmt(base, 0)} cm). Baixe a mesa ou ponha uma ripa mais larga no chão.`));
+  if (sobra > 0) {
+    const A = box(ctx, o), deitada = +o.rot === 90 || +o.rot === 270, [ini, fim, max] = deitada ? [A.x0, A.x0 + A.w, ctx.cfg.rw] : [A.z0, A.z0 + A.d, ctx.cfg.rd];
+    if (ini - sobra < -0.05 || fim + sobra > max + 0.05) w.push(aviso(o.id, `${o.name}: a ripa do chão passa ${fmt(sobra)} cm de cada lado do tampo e bate na parede. Afaste a mesa ou use uma ripa menor.`));
+  }
+  return w;
+}
+
 /** Mesa, palete e caixote (Hortiva): carga acima do que aguentam e mesa pouco firme de lado com água em cima. */
 export function avisosDaBase(ctx: Contexto, o: Peca): Aviso[] {
   const c = cargaDaBase(ctx, o), w: Aviso[] = [];
@@ -125,7 +137,8 @@ export function avisosDaBase(ctx: Contexto, o: Peca): Aviso[] {
   }
   if (o.type === 'mesa') {
     const kg = cargasDosNiveis(ctx, o)[0].kg;
-    if (o.montantes !== 'separados' && kg > 100) w.push(aviso(o.id, `${o.name}: com uns ${fmt(kg, 0)} kg em cima e os montantes juntos no meio, a mesa pode balançar ou tombar de lado. Use os montantes separados.`));
+    if (verificarDesmontavel(o)) w.push(...avisarDesmontavel(ctx, o));
+    else if (o.montantes !== 'separados' && kg > 100) w.push(aviso(o.id, `${o.name}: com uns ${fmt(kg, 0)} kg em cima e os montantes juntos no meio, a mesa pode balançar ou tombar de lado. Use os montantes separados.`));
   }
   return w;
 }
@@ -151,7 +164,7 @@ export function avisarChurrasqueira(ctx: Contexto, o: Peca): Aviso[] {
 /** Tampo de bancada ou estante com tanque em cima e carga acima da capacidade estimada (Hortiva). */
 export function avisosDeCargaNoTampo(ctx: Contexto, o: Peca): Aviso[] {
   return cargasDosNiveis(ctx, o).filter(n => !n.ok && (o.type === 'mesa' || n.pecas.some(x => CONFERE_CARGA.includes(x.type)))).map(n => aviso(o.id,
-    `${o.name}: o peso ${n.nivel.em} é de uns ${fmt(n.kg, 0)} kg e a madeira aguenta uns ${fmt(n.capacidade, 0)} kg. Use tábuas e caibros mais grossos, diminua o vão ou tire peso. A conta considera a carga espalhada: confira na montagem.`));
+    `${o.name}: o peso ${n.nivel.em} é de uns ${fmt(n.kg, 0)} kg e ${verificarDesmontavel(o) ? 'a mesa' : 'a madeira'} aguenta uns ${fmt(n.capacidade, 0)} kg. ${verificarDesmontavel(o) ? `${limitarDesmontavel(o).conselho}, ou tire peso.` : 'Use tábuas e caibros mais grossos, diminua o vão ou tire peso.'} A conta considera a carga espalhada: confira na montagem.`));
 }
 
 /** Sementeira usada como filtro (Hortiva): sem saída para a água que chega ou recheio até a borda. */

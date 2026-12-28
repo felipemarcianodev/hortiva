@@ -15,4 +15,13 @@ test.describe('mesas e bases', () => {
     await page.getByRole('button', { name: 'Pôr sobre caixotes' }).click();
     await expect.poll(async () => (await pecaDe(page, 'q1'))['apoio']).not.toBe('');
   });
+
+  test('troca a mesa de cavalete pela de quatro pés e mostra os campos dela', async ({ page }) => {
+    await abrirComProjeto(page, projeto(peca('m1', 'mesa', { name: 'Mesa', x: 60, z: 60, L: 150, W: 55, H: 75 })));
+    await page.locator('#objs button[data-id=m1]').click();
+    await page.locator('#editor [data-k=modelo]').selectOption('pes');
+    await expect.poll(async () => (await pecaDe(page, 'm1'))['modelo']).toBe('pes');
+    await expect(page.locator('#editor [data-k=et]')).toHaveValue('1.5');
+    await expect(page.locator('#editor [data-k=cav]')).toHaveCount(0);
+  });
 });
