@@ -74,10 +74,11 @@ export function calcularCargaMaxima(vao: number, s: Secao, largura: number, prop
 
 export interface Tombamento { /** Empurrão horizontal no tampo, em kgf. */ empurrao: number; /** Inclinação em que cai sozinha, em graus. */ angulo: number }
 
-/** Corpo rígido apoiado numa base: `meiaBase` vai do centro até a ponta do apoio. */
-export function calcularTombamento(meiaBase: number, altura: number, pesos: Array<{ kg: number; altura: number }>): Tombamento {
+/** Corpo rígido apoiado numa base: `meiaBase` vai do centro até a ponta do apoio, e `lado` é quanto o peso está fora do centro. Vale o lado mais fácil de tombar. */
+export function calcularTombamento(meiaBase: number, altura: number, pesos: Array<{ kg: number; altura: number; lado?: number }>): Tombamento {
   const kg = pesos.reduce((t, p) => t + p.kg, 0);
   if (!(kg > 0) || !(altura > 0)) return { empurrao: 0, angulo: 0 };
   const centro = pesos.reduce((t, p) => t + p.kg * p.altura, 0) / kg;
-  return { empurrao: kg * meiaBase / altura, angulo: Math.atan2(meiaBase, centro) * 180 / Math.PI };
+  const braco = Math.max(0, meiaBase - Math.abs(pesos.reduce((t, p) => t + p.kg * (p.lado ?? 0), 0) / kg));
+  return { empurrao: kg * braco / altura, angulo: Math.atan2(braco, centro) * 180 / Math.PI };
 }

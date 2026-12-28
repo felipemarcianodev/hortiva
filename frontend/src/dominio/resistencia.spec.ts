@@ -81,6 +81,10 @@ describe('tombamento', () => {
     const t = calcularTombamento(25, 100, [{ kg: 20, altura: 50 }, { kg: 20, altura: 0 }]);
     expect(t.empurrao).toBeCloseTo(10, 9);
     expect(t.angulo).toBeCloseTo(45, 9);
+    const torto = (lado: number): number => calcularTombamento(25, 100, [{ kg: 20, altura: 50 }, { kg: 20, altura: 0, lado }]).empurrao;
+    expect(torto(10)).toBeCloseTo((20 * 25 + 20 * 15) / 100, 9);
+    expect(torto(-10)).toBeCloseTo(torto(10), 9);
+    expect(torto(80)).toBe(0);
     expect(calcularTombamento(25, 0, [])).toEqual({ empurrao: 0, angulo: 0 });
   });
 });

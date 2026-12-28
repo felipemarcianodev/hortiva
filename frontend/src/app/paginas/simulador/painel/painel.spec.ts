@@ -30,6 +30,21 @@ describe('painel', () => {
   };
 
   describe('editor da peça', () => {
+    it('mesa de quatro pés mostra a resistência, e a sugestão aplicada muda a mesa e pode ser desfeita', async () => {
+      store.importar(JSON.stringify({ cfg: {}, objs: [{ id: 'm1', type: 'mesa', name: 'Mesa', modelo: 'pes', L: 150, W: 55, H: 87, et: 1.5, ntab: 2, quadro: '5', recl: 10, recw: 2.5, pisa: 70, x: 60, y: 0, z: 60 }] }));
+      store.selecionar('m1');
+      const { fx, el } = await montar(EditorPecaComponent), quadro = (): HTMLElement => el.querySelector('[data-testid=resistencia]')!;
+      expect(quadro().textContent).toContain('Aguenta, com ressalva');
+      const carga = quadro().querySelector('select')!;
+      carga.value = 'bacia'; carga.dispatchEvent(new Event('change')); fx.detectChanges();
+      expect(quadro().textContent).toContain('Não aguenta com segurança');
+      quadro().querySelector<HTMLButtonElement>('.mudancas button')!.click(); fx.detectChanges();
+      expect(quadro().textContent).toContain('Aguenta bem');
+      expect(store.projeto().objs[0]['quadro']).not.toBe('5');
+      store.desfazer();
+      expect(store.projeto().objs[0]['quadro']).toBe('5');
+    });
+
     it('sem peça mostra a orientação', async () => {
       store.importar(projetoSemPecas);
       const { el } = await montar(EditorPecaComponent);

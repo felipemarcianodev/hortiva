@@ -23,5 +23,7 @@ test.describe('mesas e bases', () => {
     await expect.poll(async () => (await pecaDe(page, 'm1'))['modelo']).toBe('pes');
     await expect(page.locator('#editor [data-k=et]')).toHaveValue('1.5');
     await expect(page.locator('#editor [data-k=cav]')).toHaveCount(0);
+    await page.getByTestId('carga-teste').selectOption('bacia');
+    await expect(page.locator('[data-testid=resistencia] .veredito')).toBeVisible();
   });
 });

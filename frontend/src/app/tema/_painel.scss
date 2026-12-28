@@ -63,6 +63,24 @@
   textarea { width: 100%; min-height: 120px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--card); color: var(--ink); font-size: 14px; }
   .act button { background: var(--card); padding: 0 14px; } }
 
+.resistencia { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px;
+  h4 { margin: 0 0 8px; font-size: 16px; }
+  h5 { margin: 12px 0 4px; font-size: 14px; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--mut); }
+  select { width: 100%; min-height: 44px; border: 1px solid var(--campo); border-radius: 10px; padding: 0 10px; background: var(--bg); color: var(--ink); }
+  .veredito { margin: 12px 0 4px; font-size: 18px; font-weight: 700; }
+  .veredito[data-nivel=boa] { color: var(--acc); }
+  .veredito[data-nivel=insuficiente] { color: var(--alerta); }
+  ul { margin: 0; padding-left: 18px; }
+  dl { margin: 10px 0 0; }
+  dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--line); }
+  dt { color: var(--mut); }
+  dd { margin: 0; font-weight: 600; white-space: nowrap; }
+  .mudancas { padding: 0; list-style: none; }
+  .mudancas li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; border-top: 1px solid var(--line); }
+  button { flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; min-height: 44px; padding: 0 12px; }
+  .hint { margin: 10px 0 0; font-size: 13px; } }
+
 /* menu de contexto */
 .cmenu { position: absolute; z-index: 5; min-width: 210px; max-width: min(280px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px #0006; padding: 6px;
   h4 { margin: 4px 10px 6px; font-size: 13px; color: var(--mut); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

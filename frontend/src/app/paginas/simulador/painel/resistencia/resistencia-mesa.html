@@ -1,0 +1,29 @@
+@let a = analise();
+<section class="resistencia" data-testid="resistencia" aria-labelledby="titulo-resistencia">
+  <h4 id="titulo-resistencia">Resistência</h4>
+  <label>Testar com
+    <select data-testid="carga-teste" (change)="escolher($event)">
+      @for (op of opcoes(); track op.v) { <option [value]="op.v" [selected]="op.v === escolha()">{{ op.l }}</option> }
+    </select>
+  </label>
+  <p class="veredito" [attr.data-nivel]="a.nivel" aria-live="polite">{{ veredito() }}</p>
+  @if (a.motivos.length) {
+    <ul>@for (m of a.motivos; track m) { <li>{{ m }}</li> }</ul>
+  }
+  <dl>
+    <div><dt>Limite no meio da mesa</dt><dd>{{ fmt(limite().kg, 0) }} kg</dd></div>
+    <div><dt>Cede com os anos</dt><dd>{{ fmt(a.desce, 0) }} mm</dd></div>
+    <div><dt>Empurrão que tomba</dt><dd>{{ fmt(a.tombamento.empurrao, 0) }} kgf</dd></div>
+    <div><dt>Vazia, tomba com</dt><dd>{{ fmt(a.vazia.empurrao, 0) }} kgf</dd></div>
+  </dl>
+  @if (sugestoes().length) {
+    <h5>O que melhora</h5>
+    <ul class="mudancas">
+      @for (s of sugestoes(); track s.titulo) {
+        <li><span>{{ s.titulo }}: {{ dizerNivel(s) }}</span>
+          @if (verificarCampos(s)) { <button type="button" [attr.aria-label]="'Aplicar: ' + s.titulo" (click)="aplicar(s)">Aplicar</button> }</li>
+      }
+    </ul>
+  }
+  <p class="hint">Estimativa para madeira sem podre, broca nem nó grande. Faça o teste de carga antes de usar.</p>
+</section>

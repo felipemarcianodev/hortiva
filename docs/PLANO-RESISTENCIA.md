@@ -15,13 +15,15 @@ Premissas, em estimativa: classe C14 da EN 338 (14 MPa, que 95% das peças super
 
 A chance de falha serve para comparar opções e não deve aparecer na tela como promessa.
 
-## Fase 2: mostrar na tela
+## Fase 2: mostrar na tela (EXECUTADO em 28/12/2026)
 
-- [ ] Quadro "Resistência" no editor da mesa: ponto mais fraco, folga em palavras (boa, justa ou insuficiente), quanto cede e empurrão que tomba.
-- [ ] Usar o que está em cima da mesa no desenho, com o peso e a posição de cada peça.
-- [ ] Limite mais apertado para aquário de vidro: vão/300 e até 2 mm, em estimativa. Não achamos norma para isso.
-- [ ] Aviso quando a mesa tomba com menos de 10 kgf de empurrão.
-- [ ] Lista "O que melhora", com botão que aplica a mudança e pode ser desfeito.
+- [x] Quadro "Resistência" no editor da mesa de quatro pés: veredito em palavras, motivos, limite de peso, quanto cede e empurrão que tomba, com a mesa cheia e vazia.
+- [x] Testa o que está em cima da mesa no desenho, com o peso e a posição de cada peça no comprimento e na largura, ou um exemplo: plantas, aquário de 40 L ou bacia de 80 L.
+- [x] "O que melhora": até três mudanças que elevam o veredito, com o botão "Aplicar", que pode ser desfeito.
+- [x] Limite mais apertado para aquário de vidro: vão/300 e até 2 mm, em estimativa. Não achamos norma para isso.
+- [x] Ressalva quando a mesa tomba com menos de 10 kgf de empurrão.
+
+O veredito é "não aguenta com segurança" quando a folga fica abaixo de 1,4 ou o peso passa de 120 kg, e "com ressalva" quando a folga fica abaixo de 2, a mesa cede demais ou tomba fácil. A chance de falha não aparece na tela.
 
 ## Fase 3: outras peças
 

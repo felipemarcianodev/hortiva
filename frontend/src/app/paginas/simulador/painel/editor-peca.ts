@@ -2,8 +2,9 @@ import { PreferenciasService } from '../../../nucleo/servicos/preferencias.servi
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
   ALLOW, MAX_ANDARES_DE_LAJOTA, medidasDaLajota, pesoDasLajotas, calcularMateriaisChurrasqueira, calcularPesoChurrasqueira, medirChurrasqueira, cobreTudo, COM_PEIXES, especieDe, ficaNaAgua, litrosDeAreia, medidasNaAgua, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, giravel, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, aquecimento, litrosDeCadaTanque, TARDE, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
-  route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
+  verificarDesmontavel, route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
+import { ResistenciaMesaComponent } from './resistencia/resistencia-mesa';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
 
 export interface OpcaoDoCampo { v: string; l: string; desab?: boolean }
@@ -65,6 +66,7 @@ function infoDoTimer(S: Projeto, o: any): string {
 @Component({
   selector: 'app-editor-peca',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ResistenciaMesaComponent],
   templateUrl: './editor-peca.html',
 })
 export class EditorPecaComponent {
@@ -80,6 +82,8 @@ export class EditorPecaComponent {
     const id = this.store.selecionadaId();
     return this.store.normalizado().objs.find(o => o.id === id) ?? null;
   });
+
+  protected readonly desmontavel = computed(() => { const o = this.peca(); return !!o && verificarDesmontavel(o); });
 
   protected readonly titulo = computed(() => { const o = this.peca(); return o ? TYPES[o.type].label : 'Peça'; });
 

@@ -302,6 +302,9 @@ export class ProjetoStore {
     this.registrar(alterarCampo(this.base(), pecaId, campo, valor, tipo), `campo:${pecaId}:${campo}`);
   }
 
+  /** Vários campos da peça num passo só, para desfazer de uma vez. */
+  mudarCampos(pecaId: string, campos: Record<string, unknown>): void { this.registrar(aplicarPatch(this.base(), pecaId, campos)); }
+
   /** Material bruto de "Montar a partir de". */
   mudarBruto(pecaId: string, lista: MaterialBruto[]): void { this.registrar(mudarBruto(this.base(), pecaId, lista), `bruto:${pecaId}`); }
 

@@ -16,7 +16,7 @@ export const QUADROS: Record<string, MadeiraDoQuadro> = {
   '7.5': { rotulo: 'Perna de 3 (7,5 × 7,5 cm)', b: 7.5, alta: 7.5, baixa: 7.5, caibro: true },
 };
 /** Recipiente de referência: trecho que ele apoia no comprimento e na largura, em cm. `teto` é o limite das juntas, sem ensaio, em kg. */
-const CARGA = { apoio: 50, fundo: 45, teto: 120 };
+export const CARGA_DA_MESA = { apoio: 50, fundo: 45, teto: 120 };
 /** Comprimentos de parafuso M6 à venda, em mm. */
 const COMPRIMENTOS = [90, 100, 120, 150];
 const escolherM6 = (madeira: number): string => `M6 × ${COMPRIMENTOS.find(c => c >= madeira * 10 + 12) ?? COMPRIMENTOS[COMPRIMENTOS.length - 1]} mm`;
@@ -99,7 +99,7 @@ export function pesarDesmontavel(o: Peca, nomes = /./): number {
 
 export interface VigaDaMesa { nome: string; vao: number; secao: Secao; largura: number; /** Quanto da carga ela leva. */ parte: number; /** Peso da própria mesa que ela carrega, em kg. */ proprio: number; /** O que fazer quando é ela que limita. */ conselho: string }
 /** Vigas da mesa: as duas peças compridas entre os pés, uma travessa e o tampo entre duas travessas. */
-export function descreverVigas(o: Peca, apoio = CARGA.apoio, fundo = CARGA.fundo): VigaDaMesa[] {
+export function descreverVigas(o: Peca, apoio = CARGA_DA_MESA.apoio, fundo = CARGA_DA_MESA.fundo): VigaDaMesa[] {
   const m = medirDesmontavel(o), q = m.quadro, passo = m.travessas[1] - m.travessas[0], parte = Math.min(1, passo / Math.max(1, apoio)), larg = Math.max(1, Math.min(m.W, fundo));
   return [
     { nome: 'as peças compridas do quadro', vao: 2 * m.px, secao: { b: q.b, h: q.alta, n: 2 }, largura: apoio, parte: 1, proprio: pesarDesmontavel(o, NO_ALTO), conselho: 'Use madeira mais alta no quadro ou encurte a mesa' },
@@ -112,7 +112,7 @@ export interface LimiteDaMesa { kg: number; nome: string; conselho: string }
 /** O que limita a carga em cima, com o recipiente de referência no meio da mesa. */
 export function limitarDesmontavel(o: Peca): LimiteDaMesa {
   const vigas = descreverVigas(o).map(v => ({ kg: calcularCargaMaxima(v.vao, v.secao, v.largura, v.proprio) / v.parte, nome: v.nome, conselho: v.conselho }));
-  return vigas.reduce((a, b) => b.kg < a.kg ? b : a, { kg: CARGA.teto, nome: 'as juntas', conselho: 'Divida o peso em mais de uma mesa' });
+  return vigas.reduce((a, b) => b.kg < a.kg ? b : a, { kg: CARGA_DA_MESA.teto, nome: 'as juntas', conselho: 'Divida o peso em mais de uma mesa' });
 }
 export const calcularCargaDesmontavel = (o: Peca): number => limitarDesmontavel(o).kg;
 
