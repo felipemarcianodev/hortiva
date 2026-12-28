@@ -63,7 +63,7 @@ describe('animação de dentro da água', () => {
       expect(c.pts[0][1]).toBeLessThan(v.fundo + 4);
       expect(c.pts.at(-1)![1]).toBeLessThan(28);
     }
-    const an = new AnimacaoDaAgua(); an.montar(p); an.passo(1);
+    const an = new AnimacaoDaAgua(); an.montar(p); an.avancar(1);
     expect(an.ativa).toBe(true);
     an.destruir();
   });
@@ -90,9 +90,9 @@ describe('animação de dentro da água', () => {
     expect(an.ativa).toBe(true);
     const mov = raiz.children.filter(x => x.userData['mov']) as Mesh[], foto = (): string => mov.map(m => [...m.geometry.getAttribute('position').array].join() + m.scale.x).join('|');
     expect(mov.map(m => m.userData['mov']).sort()).toEqual(['balanca', 'boia', 'pisca']);
-    an.passo(1); const a = foto();
-    an.passo(2); expect(foto()).not.toBe(a);
-    an.passo(1); expect(foto()).toBe(a);
+    an.avancar(1); const a = foto();
+    an.avancar(2); expect(foto()).not.toBe(a);
+    an.avancar(1); expect(foto()).toBe(a);
     an.destruir();
     expect(an.ativa).toBe(false);
   });

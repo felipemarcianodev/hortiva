@@ -190,7 +190,7 @@ export class Palco {
     this.ajustarAlcas();
     this.anotarVista();
     const animando = this.animacao.ativa;
-    if (animando) this.animacao.passo(performance.now() / 1000);
+    if (animando) this.animacao.avancar(performance.now() / 1000);
     this.renderer.render(this.cena, this.camera);
     // Com a aba oculta o navegador não entrega quadros, então a animação pausa sozinha.
     if (mudou || voando || animando || this.tarefas.length) this.pedir();

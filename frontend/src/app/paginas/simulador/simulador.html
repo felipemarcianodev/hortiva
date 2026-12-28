@@ -28,7 +28,7 @@
         <app-ajustes-selecao />
         <button type="button" class="chip" data-testid="abrir-atalhos" title="Atalhos do teclado (?)" aria-keyshortcuts="?" (click)="store.ajudaDeAtalhos.set(!store.ajudaDeAtalhos())"><span aria-hidden="true">⌨</span><span class="lg">Atalhos</span></button>
         <label class="chip"><input id="guides" type="checkbox" [checked]="store.opcoes().guias" (change)="store.alternarOpcao('guias')" style="width:20px;height:20px"> <span>Réguas</span></label>
-        <label class="chip" title="Mostra os peixes e a água em movimento"><input id="animar" type="checkbox" [checked]="!!store.opcoes().animar" (change)="store.alternarOpcao('animar')" style="width:20px;height:20px"> <span>Animar</span></label>
+        <label class="chip" title="Mostra os peixes, a água e o fogo em movimento"><input id="animar" type="checkbox" [checked]="!!store.opcoes().animar" (change)="store.alternarOpcao('animar')" style="width:20px;height:20px"> <span>Animar</span></label>
         <label class="chip"><input id="onlyq" type="checkbox" [checked]="store.opcoes().soEmCotacao" (change)="store.alternarOpcao('soEmCotacao')" style="width:20px;height:20px"> <span>Só<span class="lg"> em</span> cotação</span></label>
       </div>
       <div class="views">

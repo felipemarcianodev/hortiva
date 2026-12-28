@@ -269,6 +269,7 @@ A carga aceita é de 0,5 kg por cm² da base: é uma estimativa conservadora, n�
 - [x] Tamanho padrão de 100 × 50 × 72 cm, com a grelha a 60 cm do chão (o Felipe pediu 70 cm de altura; com fiadas de 6 cm, a mais próxima é 72).
 - [x] Gira pelos quatro lados, para a boca não ficar contra a parede.
 - [x] Lista de compras com tijolos, cimento, cal, areia, argamassa refratária e grelha; peso total e por m²; passo a passo da obra aos primeiros fogos.
+- [x] Com "Animar" ligado, a brasa pulsa, as chamas tremem abaixo da grelha e a fumaça sobe até 70 cm acima dela, ou até o teto. É só visual, não cálculo de calor.
 - [x] Avisos de carvão em lugar fechado e de madeira, plástico ou isopor a menos de 150 cm.
 
 A grelha fica em quatro pilaretes que sobem desde o piso da brasa. Tijolo saindo 10 cm da parede foi descartado: a regra americana de alvenaria limita essa saliência a uns 3 cm numa parede de 9 cm, e sem carga. Um tijolo atravessado amarra cada pilarete na parede a cada quatro fiadas; junto dele, a junta se alinha por até três fiadas.

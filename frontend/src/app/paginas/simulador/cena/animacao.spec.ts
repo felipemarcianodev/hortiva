@@ -84,12 +84,12 @@ describe('malhas da animação', () => {
     const a = new AnimacaoDaAgua();
     expect(a.ativa).toBe(false);
     a.montar(pronto(kitDeFiltro(projetoCom(), 'horizontal')));
-    a.passo(1.5);
+    a.avancar(1.5);
     expect(a.ativa).toBe(true);
     expect(a.grupo.children).toHaveLength(2);
     a.montar(projetoCom(peca('b', 'bancada')));
     expect(a.ativa).toBe(false);
-    a.passo(2);
+    a.avancar(2);
     a.destruir();
     expect(a.grupo.children).toHaveLength(0);
   });

@@ -4,7 +4,7 @@ import type { PreferenciasDeSelecao } from './estados';
 export interface OpcoesDaCena {
   guias: boolean;
   soEmCotacao: boolean;
-  /** Peixes e água em movimento; desligado, a cena só redesenha quando algo muda. */
+  /** Peixes, água e fogo em movimento; desligado, a cena só redesenha quando algo muda. */
   animar?: boolean;
   /** Um dedo gira a câmera; sem isso, um dedo arrasta a tela, como num mapa (o mouse não muda). */
   girarComUmDedo?: boolean;

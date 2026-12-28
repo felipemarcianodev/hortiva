@@ -30,7 +30,7 @@ describe('plantas do canteiro na cena', () => {
     const { p, g } = montar({ horta: 'flores' }), a = new AnimacaoDaAgua(), antes = g.children.map(m => Float32Array.from((m as Mesh).geometry.getAttribute('position').array));
     a.montar(p, g);
     expect(a.ativa).toBe(true);
-    a.passo(3);
+    a.avancar(3);
     let mexeu = 0;
     g.children.forEach((m, k) => { const q = (m as Mesh).geometry.getAttribute('position').array; for (let i = 0; i < q.length; i++) mexeu = Math.max(mexeu, Math.abs(q[i] - antes[k][i])); });
     expect(mexeu).toBeGreaterThan(0.2);
