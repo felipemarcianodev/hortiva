@@ -29,6 +29,9 @@ const falso = (): Keycloak => {
   return kc as unknown as Keycloak;
 };
 
+// Os arquivos de teste dividem o mesmo processo: sem isto, o banco falso continuaria ligado no próximo.
+afterAll(() => { globalThis.indexedDB = undefined as never; });
+
 describe('SessaoService', () => {
   let recargas = 0;
   let agora = 1_000_000;

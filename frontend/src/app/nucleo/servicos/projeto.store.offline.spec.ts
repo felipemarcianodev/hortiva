@@ -11,6 +11,9 @@ const ID = '11111111-1111-1111-1111-111111111111';
 const servidor = (versao: number, seq = 9): any => ({ id: ID, nome: 'Meu projeto', versao, dados: { ...example(), seq }, criadoEm: 'x', atualizadoEm: 'x' });
 const SEM_REDE = { status: 0, statusText: 'Unknown Error' };
 
+// Os arquivos de teste dividem o mesmo processo: sem isto, o banco falso continuaria ligado no próximo.
+afterAll(() => { globalThis.indexedDB = undefined as never; });
+
 describe('ProjetoStore: cópia local no IndexedDB e modo sem rede', () => {
   let http: HttpTestingController;
   let store: ProjetoStore;

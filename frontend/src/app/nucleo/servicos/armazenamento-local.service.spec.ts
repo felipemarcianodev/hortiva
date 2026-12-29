@@ -6,6 +6,9 @@ import { ArmazenamentoLocal, CHAVE_DO_PROJETO, CHAVE_DO_SERVIDOR, type PrecoNaFi
 const ITEM = { chave: 'tabua', nome: 'Tábua', unidade: 'un' };
 const preco = (texto: string, loja = 0): PrecoNaFila => ({ celula: `tabua\u0000${loja}`, item: ITEM, loja, texto });
 
+// Os arquivos de teste dividem o mesmo processo: sem isto, o banco falso continuaria ligado no próximo.
+afterAll(() => { globalThis.indexedDB = undefined as never; });
+
 describe('ArmazenamentoLocal (IndexedDB)', () => {
   const novo = (): ArmazenamentoLocal => { TestBed.resetTestingModule(); return TestBed.inject(ArmazenamentoLocal); };
 

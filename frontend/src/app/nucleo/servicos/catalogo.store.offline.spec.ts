@@ -10,6 +10,9 @@ const LOJAS = [{ id: 'l1', nome: 'Casa', ordem: 1 }, { id: 'l2', nome: 'Obra', o
 const ITEM = { chave: 'tabua', nome: 'Tábua', unidade: 'un' };
 const SEM_REDE = { status: 0, statusText: 'Unknown Error' };
 
+// Os arquivos de teste dividem o mesmo processo: sem isto, o banco falso continuaria ligado no próximo.
+afterAll(() => { globalThis.indexedDB = undefined as never; });
+
 describe('CatalogoStore: cópia local e fila de preços sem rede', () => {
   let http: HttpTestingController;
   let store: CatalogoStore;
