@@ -4,7 +4,7 @@
  * (amortecimento da câmera, animação de soltar a peça).
  */
 import {
-  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, CylinderGeometry, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial, MOUSE, TOUCH,
+  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, CylinderGeometry, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial, TOUCH,
   LineSegments, LinearSRGBColorSpace, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Scene, TorusGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -127,13 +127,11 @@ export class Palco {
     this.pedir();
   }
 
-  /** Um dedo, ou o botão esquerdo do mouse, gira a câmera ou, no padrão, arrasta a tela. O botão direito faz o contrário. */
+  /** Um dedo gira a câmera ou, no padrão, arrasta a tela. O mouse fica no padrão do OrbitControls: gira, e com Ctrl arrasta. */
   umDedoGira(gira: boolean): void {
     this.controles.touches.ONE = gira ? TOUCH.ROTATE : TOUCH.PAN;
     // Dois dedos dão zoom e fazem o que um dedo não faz.
     this.controles.touches.TWO = gira ? TOUCH.DOLLY_PAN : TOUCH.DOLLY_ROTATE;
-    this.controles.mouseButtons.LEFT = gira ? MOUSE.ROTATE : MOUSE.PAN;
-    this.controles.mouseButtons.RIGHT = gira ? MOUSE.PAN : MOUSE.ROTATE;
   }
 
   /** Distância do ponto à câmera, medida para a frente dela (negativa atrás). */

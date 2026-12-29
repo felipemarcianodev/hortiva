@@ -416,6 +416,8 @@ export class ControladorCena {
     const hit = hh ?? this.preferir(hits);
     const ho = hit ? this.porId(this.idDe(hit)) : undefined;
     this.prenderVista(hit?.point);
+    // Ctrl (Command no Mac) com o mouse arrasta a tela, mesmo começando em cima de uma peça.
+    if (e.pointerType === 'mouse' && (e.ctrlKey || e.metaKey)) return;
     this.toqueNoVazio = !hit || !!(ho && ho.type === 'isopor' && !flat(ho));
     if (!hit || !ho) return;
     const o = ho;

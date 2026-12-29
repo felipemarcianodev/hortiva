@@ -47,11 +47,12 @@ export class Simulador {
     { tecla: 'Esc', faz: 'Fecha o menu ou tira a seleção' },
     { tecla: 'Arrastar + Alt / Shift', faz: 'Grade de 1 cm / 10 cm no arraste' },
     { tecla: 'Duplo clique', faz: 'Leva a câmera até a peça' },
-    { tecla: 'Mouse na área vazia', faz: 'Botão esquerdo arrasta a tela; o direito gira a vista' },
+    { tecla: 'Mouse na área vazia', faz: 'Gira a vista' },
+    { tecla: 'Ctrl + arrastar', faz: 'Arrasta a tela com o mouse (ou use o botão direito)' },
     { tecla: 'Clique direito', faz: 'Abre o menu da peça ou da parede' },
     { tecla: 'Um dedo', faz: 'Arrasta a tela' },
     { tecla: 'Dois dedos', faz: 'Deslizar ou torcer gira a vista; abrir ou fechar dá zoom' },
-    { tecla: 'Botão Girar vista', faz: 'Ligado, um dedo ou o botão esquerdo gira a vista' },
+    { tecla: 'Botão Girar vista', faz: 'No celular: ligado, um dedo gira e dois arrastam' },
   ];
 
   protected vista(v: 'iso' | 'top' | 'front' | 'sel'): void { this.cena()?.definirVista(v); }
