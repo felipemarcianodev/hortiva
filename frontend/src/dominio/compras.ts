@@ -1,3 +1,4 @@
+import { calcularLitrosBacia, medirBacia } from './bacia';
 import { sifaoDe } from './sifao';
 import { AREIAS, COMPRESSOR_W, especieDe, mudasDe, tocaDe } from './aquario';
 import { medidasDaLajota, TIJOLOS } from './tijolos';
@@ -38,6 +39,7 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
     Object.entries(g).forEach(([k, v]) => add(k, nf(v.o), v.q, 'un.', v.n.join(', ')));
   };
   grp('aquario', o => 'aquario|' + Math.round(vol(o)), o => `Aquário de ${fmt(vol(o), 0)} L`);
+  grp('bacia', o => `bacia|${o.L}x${o.W}x${o.H}`, o => `Bacia de plástico de ${fmt(calcularLitrosBacia(medirBacia(o), medirBacia(o).H), 0)} L (${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm)`);
   grp('caixad', o => 'caixad|' + Math.round(vol(o)), o => `Caixa d'água de ${fmt(vol(o), 0)} L`);
   grp('tambor', o => 'tambor|' + Math.round(vol(o)), o => `Tambor de ${fmt(vol(o), 0)} L`);
   grp('bomba', o => 'bomba|' + o.vz, o => { const p = pumpOf(o.vz); return `Bomba submersível ${p[0]} L/h (sobe ${fmt(p[1])} m, ${p[2]} W)`; });

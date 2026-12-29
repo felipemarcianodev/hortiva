@@ -2,7 +2,7 @@
  * Descrição pura da animação (sem three.js): os cardumes, os caminhos das gotas e onde cada um está num instante.
  * É uma representação guiada pelas vazões do circuito, não física de fluidos.
  */
-import { BALDE, sifaoDe, aguaDaPeca, aguasDe, areiaDe, box, medidasDaSementeira, medidasDoTanque, porId, rodH, route, vol } from '../../../../dominio';
+import { medirBacia, PLASTICO, verificarAguaVista, BALDE, sifaoDe, aguaDaPeca, aguasDe, areiaDe, box, medidasDaSementeira, medidasDoTanque, porId, rodH, route, vol } from '../../../../dominio';
 import type { Circuito, Contexto, Peca } from '../../../../dominio';
 import type { Vet } from './descricao';
 import { semente } from './descricao-aquario';
@@ -18,7 +18,7 @@ const MAX_GOTAS_POR_TRECHO = 120;
 
 /** Peixes na animação: o campo da peça, ou um a cada 15 L (de 1 a 8) quando ele está vazio. É escolha visual, não cálculo de lotação. */
 export function numeroDePeixes(o: Peca): number {
-  if (o.type !== 'aquario' && o.type !== 'tanque') return 0;
+  if (!verificarAguaVista(o) || o.conteudo === 'plantas') return 0;
   const v = o.peixes;
   if (v !== undefined && v !== null && v !== '' && isFinite(+v)) return Math.min(MAX_PEIXES, Math.max(0, Math.round(+v)));
   return Math.min(8, Math.max(1, Math.round(vol(o) / 15)));
@@ -49,6 +49,7 @@ export function superficieDaPeca(ctx: Contexto, o: Peca): number {
   const B = box(ctx, o), y0 = B.y0 + rodH(o);
   if (o.type === 'tanque') { const m = medidasDoTanque(o); return y0 + m.ef + m.agua; }
   if (o.type === 'aquario') return y0 + o.H * 0.85;
+  if (o.type === 'bacia') return y0 + PLASTICO.e + medirBacia(o).cheio;
   if (o.type === 'sementeira') return y0 + medidasDaSementeira(o).camada;
   return B.y1;
 }

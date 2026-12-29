@@ -51,7 +51,7 @@ export const litrosDaSementeira = (o: Peca): number => { const m = medidasDaSeme
 export const capacidadeDeVazao = (o: Peca): number => { const v = recheioDe(o).vazao; return v ? v * areaM2(o) : Infinity; };
 
 /** Peças que podem receber a água que pinga de uma bandeja. */
-export const RECEBE_PINGO = ['sementeira', 'aquario', 'tanque', 'caixad', 'tambor'];
+export const RECEBE_PINGO = ['sementeira', 'aquario', 'tanque', 'caixad', 'tambor', 'bacia'];
 
 /** Peça embaixo da bandeja que recebe a água pelo fundo furado; só vale quando nenhum cano sai da bandeja. */
 export function pingaEm(ctx: Contexto, o: Peca): Peca | undefined {

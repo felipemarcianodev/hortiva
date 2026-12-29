@@ -13,6 +13,7 @@ O projeto nasce de um protótipo em HTML e three.js, que continua sendo a especi
 - **Peças:** canteiros, vasos (redondo, quadrado ou garrafa PET), bancadas com rodízios, estantes, arcos, aquário, caixa d'água, tambores, bombas, canos com chuveiro e timer, luzes, jardim vertical e isopor na parede. Mesa (de cavalete ou de quatro pés, desmontável), paletes, caixotes e lajotas servem de base, soltos ou embaixo de outra peça. Há também uma churrasqueira de tijolo maciço, com a conta de tijolos, massa e peso.
 - **Canteiro com andares de bancada:** até 4 andares sobre estacas nos cantos, com reforço no meio, carga e capacidade estimada de cada andar, arco por fora, luz embaixo do andar ou presa na estaca, furo de drenagem com pingadeira e travamento em X. Avisa sobre tombamento, rodízios com água em cima e luz perto do furo ou da planta.
 - **Tanque de cimento:** litros, peso, carga na base e lista de materiais, com molde simples, molde duplo ou ferrocimento.
+- **Bacia de plástico:** com peixes, plantas ou terra, no chão ou na mesa, com filtro e sifão.
 - **Aquário por dentro:** areia, plantas, troncos, esconderijos, aquecedor e sifão para limpar o fundo.
 - **Filtros:** sementeiras em pilha ou lado a lado, ou uma jardineira dividida em três partes, montados com um toque e com a vazão conferida.
 - **Água e plantas em movimento:** a água corre onde a bomba alcança, e o app explica o trecho parado. O canteiro mostra as plantas que você escolher.

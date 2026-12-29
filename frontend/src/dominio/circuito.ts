@@ -3,6 +3,7 @@
  * a água corre, em que sentido e com que vazão. É um balanço de vazões, não uma simulação física: a bomba perde vazão com a
  * altura, e o que chega numa peça se divide igualmente entre as saídas que descem.
  */
+import { conterTerra } from './bacia';
 import { CONT } from './constantes';
 import { pumpOf, vazaoDaBomba } from './calculos';
 import { route } from './canos';
@@ -36,7 +37,7 @@ export interface Circuito {
 interface Ligacao { trecho: TrechoDeAgua; bomba?: Peca; altura: number; sobe: boolean }
 
 /** Recipientes: a água que chega e não sai enche a peça até transbordar (canteiro, jardim e vaso consomem a água). */
-const enche = (o: Peca | undefined): boolean => !!o && CONT.includes(o.type);
+const enche = (o: Peca | undefined): boolean => !!o && CONT.includes(o.type) && !conterTerra(o);
 
 export function circuitoDaAgua(ctx: Contexto): Circuito {
   const ligacoes: Ligacao[] = [];
@@ -110,7 +111,7 @@ export function resumoDoCircuito(ctx: Contexto, c: Circuito): string {
 
 /** Avisos do circuito, só nos canos e bandejas ligados às peças novas, para não mudar os avisos dos projetos do protótipo. */
 export function avisosDoCircuito(ctx: Contexto): Aviso[] {
-  const nova = (id: string): boolean => ['tanque', 'sementeira'].includes(porId(ctx, id)?.type ?? '');
+  const nova = (id: string): boolean => ['tanque', 'sementeira', 'bacia'].includes(porId(ctx, id)?.type ?? '');
   if (!ctx.objs.some(o => nova(o.id))) return [];
   const c = circuitoDaAgua(ctx), w: Aviso[] = [];
   // Sem ligação, sem bomba e bomba fraca já têm aviso no próprio cano.

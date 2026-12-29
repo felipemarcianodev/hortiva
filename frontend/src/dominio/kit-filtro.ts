@@ -2,7 +2,7 @@
 import { PLACE, PUMPS } from './constantes';
 import { minFlow, vazaoNaAltura } from './calculos';
 import { route } from './canos';
-import { COM_PEIXES } from './aquario';
+import { verificarAguaVista } from './aquario';
 import { aguasDe, box, placeOn } from './geometria';
 import { adicionarPeca } from './isopor';
 import { capacidadeDeVazao } from './sementeira';
@@ -10,7 +10,7 @@ import type { Peca, Projeto } from './tipos';
 
 export type ArranjoDoFiltro = 'vertical' | 'horizontal' | 'jardineira';
 
-const TANQUES = ['tanque', 'aquario', 'caixad'];
+const verificarTanque = (o: Peca): boolean => verificarAguaVista(o) || o.type === 'caixad';
 type Lado = 'direita' | 'esquerda' | 'frente' | 'fundo';
 
 /** Lugar do filtro ao lado do tanque: o primeiro lado em que cabe no cômodo sem bater em outra peça do piso. */
@@ -38,8 +38,8 @@ function lugar(S: Projeto, tank: Peca, w: number, d: number): { x: number; z: nu
  */
 export function montarFiltro(S: Projeto, arranjo: ArranjoDoFiltro, selecionada?: Peca): Peca {
   if (arranjo === 'jardineira') return montarJardineira(S, selecionada);
-  const tank = selecionada && TANQUES.includes(selecionada.type) ? selecionada
-    : S.objs.find(o => TANQUES.includes(o.type)) ?? adicionarPeca(S, 'tanque', { name: 'Tanque dos peixes', H: 40, x: 10, z: 20 });
+  const tank = selecionada && verificarTanque(selecionada) ? selecionada
+    : S.objs.find(verificarTanque) ?? adicionarPeca(S, 'tanque', { name: 'Tanque dos peixes', H: 40, x: 10, z: 20 });
   const T = box(S, tank), emPilha = arranjo === 'vertical', H = 18, HR = 25, VAO = 14, MARGEM = 4;
   const L = emPilha ? 60 : 45, W = emPilha ? 40 : 35, passo = L + VAO;
   const larguraDaBancada = emPilha ? L + 10 : 2 * L + VAO + MARGEM + VAO / 2, larguraTotal = emPilha ? larguraDaBancada : 2 * larguraDaBancada;
@@ -90,11 +90,12 @@ export const JARDINEIRA = { L: 47.5, W: 17.5, H: 15.5 };
  * pela bomba, entra na ponta da manta, atravessa as três partes e desce por um cano em pé, direto no tanque.
  */
 function montarJardineira(S: Projeto, selecionada?: Peca): Peca {
-  const tank = selecionada && COM_PEIXES.includes(selecionada.type) ? selecionada
-    : S.objs.find(o => COM_PEIXES.includes(o.type)) ?? adicionarPeca(S, 'tanque', { name: 'Tanque dos peixes', L: 50, W: 50, H: 50, x: 10, z: 20 });
-  const T = box(S, tank), v = aguasDe(S, tank)[0] ?? { cx: T.cx, cz: T.cz, mx: T.w / 2, mz: T.d / 2 }, { L, W } = JARDINEIRA, deLado = v.mz > v.mx;
+  const tank = selecionada && verificarAguaVista(selecionada) ? selecionada
+    : S.objs.find(verificarAguaVista) ?? adicionarPeca(S, 'tanque', { name: 'Tanque dos peixes', L: 50, W: 50, H: 50, x: 10, z: 20 });
+  const T = box(S, tank), v = aguasDe(S, tank)[0] ?? { cx: T.cx, cz: T.cz, mx: T.w / 2, mz: T.d / 2 }, { L, W } = JARDINEIRA, deLado = v.mz > v.mx, curva = tank.type === 'bacia' ? 8 : 0;
+  // Na bacia, a borda é curva: a jardineira entra um pouco, para as ripas pegarem dos dois lados.
   const j = adicionarPeca(S, 'sementeira', { name: 'Jardineira do filtro', ...JARDINEIRA, forma: 'jardineira', recheio: 'partes', camada: 9, ripas: true, rot: deLado ? 90 : 0, apoio: tank.id, apoioN: 0,
-    x: deLado ? T.x0 : v.cx - L / 2, z: deLado ? v.cz - L / 2 : T.z0 });
+    x: deLado ? T.x0 + curva : v.cx - L / 2, z: deLado ? v.cz - L / 2 : T.z0 + curva });
   placeOn(S, j);
   const J = box(S, j), ponta = L / 2 - 6;
   // Pontos do cano a partir do centro do tanque: a subida passa na frente da jardineira e a descida fica embaixo da última parte.

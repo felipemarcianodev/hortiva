@@ -1,8 +1,9 @@
+import { medirBacia, conterTerra } from './bacia';
 import { limitarDesmontavel, medirBase, medirDesmontavel, verificarDesmontavel } from './mesa-desmontavel';
-import { AREIA_ALTA, cobertura, COM_PEIXES, ficaNaAgua, alturaDaAreia } from './aquario';
+import { AREIA_ALTA, cobertura, verificarAguaVista, ficaNaAgua, alturaDaAreia } from './aquario';
 import { RODS, TANQUE, WOOD } from './constantes';
 import { aguaDaPeca, areiaDe, medidasNaAgua, afastamentoDaLuz, andaresDoCanteiro, arcoNoCanteiro, box, dentroDeUmVao, height, levels, lvIdx, porId, vaosDoBloco } from './geometria';
-import { cargaDaBase, cargasDosAndares, cargasDosNiveis, infoDosPes, minFlow, pumpOf, rodInfo, sobraNoApoio, vol } from './calculos';
+import { cargaDaBase, cargasDosAndares, cargasDosNiveis, infoDosPes, minFlow, peso, pumpOf, rodInfo, sobraNoApoio, vol } from './calculos';
 import { route } from './canos';
 import { medidasDaSementeira, peDaSementeira, recebeAgua, temAguaLivre, temSaida } from './sementeira';
 import { QUEDA_DO_SIFAO, sifaoDe } from './sifao';
@@ -67,6 +68,7 @@ export function avisosDaPeca(ctx: Contexto, o: Peca): Aviso[] {
   if (o.type === 'luz') w.push(...avisosDaLuzNoAndar(ctx, o));
   if (o.type === 'tanque') w.push(...avisosDoTanque(ctx, o));
   if (o.type === 'sementeira') w.push(...avisosDaSementeira(ctx, o));
+  if (o.type === 'bacia') w.push(...avisarBacia(ctx, o));
   if (o.type === 'churrasqueira') w.push(...avisarChurrasqueira(ctx, o));
   w.push(...avisosDeCargaNoTampo(ctx, o), ...avisosDosPes(ctx, o), ...avisosDaSobra(ctx, o), ...avisosDaBase(ctx, o));
   const B = box(ctx, o);
@@ -91,9 +93,9 @@ export function avisosDosAndares(ctx: Contexto, o: Peca): Aviso[] {
   return w;
 }
 
-const AGUA = ['aquario', 'tambor', 'caixad', 'tanque', 'sementeira'];
+const AGUA = ['aquario', 'tambor', 'caixad', 'tanque', 'sementeira', 'bacia'];
 /** Peças novas do Hortiva cujo peso é conferido no tampo da bancada ou da estante (sem elas, valem os avisos do protótipo). */
-const CONFERE_CARGA = ['tanque', 'sementeira'];
+const CONFERE_CARGA = ['tanque', 'sementeira', 'bacia'];
 const BASES = ['mesa', 'palete', 'caixote', 'tampo', 'lajota'];
 
 /** Base com pés (Hortiva): carga acima do que ela aguenta e peça alta demais para a largura da base. */
@@ -113,6 +115,7 @@ export function avisosDaSobra(ctx: Contexto, o: Peca): Aviso[] {
   if (Math.max(s.esq, s.dir) <= s.limiteX + 0.05 && Math.max(s.tras, s.frente) <= s.limiteZ + 0.05)
     return [aviso(o.id, `${o.name}: há um vão de ${fmt(s.vao)} cm sem apoio embaixo. Encoste as peças da base ou ponha mais uma no meio.`)];
   if (o.type === 'aquario') return [aviso(o.id, `${o.name}: o vidro passa da borda de ${s.nome} e pode trincar. Apoie o fundo inteiro ou ponha um tampo por baixo.`)];
+  if (o.type === 'bacia') return [aviso(o.id, `${o.name}: parte do fundo fica fora de ${s.nome}. Cheia, ela pode deformar ou virar: centralize ou use um apoio de pelo menos ${fmt(Math.ceil(s.minimoX))} × ${fmt(Math.ceil(s.minimoZ))} cm.`)];
   return [aviso(o.id, `${o.name} passa demais da borda de ${s.nome}. O máximo é ${fmt(Math.floor(s.limiteX))} cm de cada lado no comprimento do cômodo e ${fmt(Math.floor(s.limiteZ))} cm na profundidade: centralize a peça ou use um apoio de pelo menos ${fmt(Math.ceil(s.minimoX))} × ${fmt(Math.ceil(s.minimoZ))} cm.`)];
 }
 
@@ -144,7 +147,7 @@ export function avisosDaBase(ctx: Contexto, o: Peca): Aviso[] {
 }
 
 /** Peças de madeira, plástico ou isopor, que pegam fogo ou derretem com o calor. */
-const QUEIMA = ['caixa', 'bancada', 'estante', 'jardim', 'mesa', 'palete', 'caixote', 'tampo', 'isopor', 'tambor', 'caixad', 'sementeira', 'suspenso'];
+const QUEIMA = ['caixa', 'bancada', 'estante', 'jardim', 'mesa', 'palete', 'caixote', 'tampo', 'isopor', 'tambor', 'caixad', 'sementeira', 'bacia', 'suspenso'];
 const verificarQueima = (o: Peca): boolean => QUEIMA.includes(o.type) || (o.type === 'vaso' && (o.formato === 'pet' || !['ceramica', 'cimento'].includes(o.mat)));
 
 /** Churrasqueira (Hortiva): fumaça em lugar fechado e peça que queima perto do fogo. */
@@ -172,6 +175,15 @@ export function avisosDaSementeira(ctx: Contexto, o: Peca): Aviso[] {
   const w: Aviso[] = [], m = medidasDaSementeira(o);
   if (recebeAgua(ctx, o) && !temSaida(ctx, o)) w.push(aviso(o.id, `${o.name} recebe água e não tem por onde ela sair, então vai transbordar. Ligue um cano nela ou apoie a bandeja em cima de outra ou do tanque.`));
   if (m.camada > m.H - peDaSementeira(o) - 3) w.push(aviso(o.id, `${o.name}: deixe pelo menos 3 cm livres até a borda da bandeja, para a água não transbordar.`));
+  return w;
+}
+
+/** Bacia (Hortiva): filtro apoiado na borda de plástico, bomba na terra e pouca altura livre. */
+function avisarBacia(ctx: Contexto, o: Peca): Aviso[] {
+  const w: Aviso[] = [], m = medirBacia(o), filtro = ctx.objs.find(x => x.apoio === o.id && x.type === 'sementeira');
+  if (m.cheio <= 0) w.push(aviso(o.id, `${o.name}: a folga toma a altura toda. Diminua a folga até a borda.`));
+  if (filtro) w.push(aviso(filtro.id, `${filtro.name}: pesa uns ${fmt(peso(ctx, filtro), 0)} kg na borda de plástico de ${o.name}, que pode ceder. Teste só com água por um dia; se a borda dobrar, prenda as ripas num apoio próprio.`));
+  if (conterTerra(o)) ctx.objs.filter(x => x.type === 'bomba' && x.em === o.id).forEach(x => w.push(aviso(x.id, `${x.name}: ${o.name} está com terra, e a bomba precisa ficar coberta de água.`)));
   return w;
 }
 
@@ -256,7 +268,7 @@ export const avisoDeEmenda = (donoNome: string, nomeDaParte: string, len: number
 /** Avisos das peças de dentro do aquário e do tanque de cimento (Hortiva). */
 function avisosNaAgua(ctx: Contexto, o: Peca): Aviso[] {
   const h = porId(ctx, o.em), v = aguaDaPeca(ctx, o), w: Aviso[] = [], diz = (t: string): void => { w.push(aviso(o.id, `${o.name}: ${t}`)); };
-  if (!h || !COM_PEIXES.includes(h.type)) { diz('escolha em qual aquário ou tanque de cimento ela fica.'); return w; }
+  if (!h || !verificarAguaVista(h)) { diz(h && conterTerra(h) ? `${h.name} está com terra. Mude o que vai dentro dela para água ou tire esta peça.` : 'escolha em qual aquário, tanque de cimento ou bacia com água ela fica.'); return w; }
   if (!v) { diz(`${h.name} está sem espaço para água.`); return w; }
   const m = medidasNaAgua(ctx, o), livre = v.agua - areiaDe(ctx, h.id);
   if (o.type === 'areia') {

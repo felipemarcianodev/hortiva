@@ -1,7 +1,7 @@
 import { PreferenciasService } from '../../../nucleo/servicos/preferencias.service';
 import { ChangeDetectionStrategy, Component, signal, computed, inject } from '@angular/core';
 import {
-  ALLOW, MAX_ANDARES_DE_LAJOTA, medidasDaLajota, pesoDasLajotas, calcularMateriaisChurrasqueira, calcularPesoChurrasqueira, medirChurrasqueira, cobreTudo, COM_PEIXES, especieDe, ficaNaAgua, litrosDeAreia, medidasNaAgua, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, giravel, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, aquecimento, litrosDeCadaTanque, TARDE, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
+  ALLOW, MAX_ANDARES_DE_LAJOTA, medidasDaLajota, pesoDasLajotas, calcularMateriaisChurrasqueira, calcularPesoChurrasqueira, medirChurrasqueira, cobreTudo, conterTerra, verificarAguaVista, medirBacia, calcularLitrosBacia, especieDe, ficaNaAgua, litrosDeAreia, medidasNaAgua, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, giravel, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, aquecimento, litrosDeCadaTanque, TARDE, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
   caberPesMeio, verificarDesmontavel, route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
 import { ResistenciaMesaComponent } from './resistencia/resistencia-mesa';
@@ -110,6 +110,7 @@ export class EditorPecaComponent {
         ? !['cantos', 'tampa'].includes(f[0]) && (o.meio || !['mea', 'meb'].includes(f[0]))
         : !['vao', 'esa', 'esb', 'meio', 'mea', 'meb', 'furo', 'trava'].includes(f[0])))
       .filter(f => o.type !== 'tanque' || (f[0] === 'traco' ? o.massa !== 'leve' : f[0] === 'faixa' ? +o.ntq > 1 : f[0] === 'fborda' ? +o.ntq > 1 && +o.faixa > 0 : true))
+      .filter(f => o.type !== 'bacia' || (f[0] === 'peixes' ? verificarAguaVista(o) && o.conteudo !== 'plantas' : !['horta', 'fruta'].includes(f[0]) || conterTerra(o)))
       .filter(f => o.type !== 'mesa' || !(o.modelo === 'pes' ? ['cav', 'montantes', 'maos', 'pesm', 'perec', 'rod', 'nrod'] : ['et', 'ntab', 'tenho', 'cor', 'quadro', 'recl', 'recw', 'pisa', 'pmeio']).includes(f[0]))
       .filter(f => f[0] !== 'pmeio' || caberPesMeio(o))
       .filter(f => !ficaNaAgua(o) || (f[0] === 'tq' ? !cobreTudo(o) && +(objs.find(x => x.id === o.em)?.ntq) > 1
@@ -126,12 +127,12 @@ export class EditorPecaComponent {
         if (t === 'numo') {
           const rt = o.type === 'cano' && route(S, o);
           c.t = 'numo';
-          c.placeholder = k === 'reg' ? '100, todo aberto' : k === 'espf' ? 'a da parede' : k === 'pisa' ? 'sem, travessa a 15 cm' : k === 'recl' ? 'automático, 5' : k === 'recw' ? 'automático, 1' : k === 'alt' && o.type === 'plantagua' ? `da espécie, ${especieDe(o).alt}` : k === 'perec' ? `automático, ${fmt(o.type === 'mesa' ? medidasDaMesa(S, { ...o, perec: '' }).recuo : infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
+          c.placeholder = k === 'reg' ? '100, todo aberto' : k === 'espf' ? 'a da parede' : k === 'fd' ? 'sem medir, uns 75% da boca' : k === 'pisa' ? 'sem, travessa a 15 cm' : k === 'recl' ? 'automático, 5' : k === 'recw' ? 'automático, 1' : k === 'alt' && o.type === 'plantagua' ? `da espécie, ${especieDe(o).alt}` : k === 'perec' ? `automático, ${fmt(o.type === 'mesa' ? medidasDaMesa(S, { ...o, perec: '' }).recuo : infoDosPes(S, o)?.arranjo.recuo ?? 0, 0)}` : rt ? 'automático, ' + fmt(rt.auto, 0) : 'automático';
         } else if (t === 'chk') c.t = 'chk';
         else if (t === 'sel') { c.t = 'sel'; c.opcoes = (opts as any[][]).map(([a, b]) => ({ v: String(a), l: String(b) })); c.valor = String(v ?? ''); }
         else if (t === 'obj') { c.t = 'lista'; c.opcoes = lst(x => PLACE.includes(x.type), 'Escolha'); }
-        else if (t === 'aquario') { c.t = 'lista'; c.opcoes = lst(x => COM_PEIXES.includes(x.type), 'Escolha'); }
-        else if (t === 'cont') { c.t = 'lista'; c.opcoes = lst(x => CONT.includes(x.type), 'Escolha'); }
+        else if (t === 'aquario') { c.t = 'lista'; c.opcoes = lst(verificarAguaVista, 'Escolha'); }
+        else if (t === 'cont') { c.t = 'lista'; c.opcoes = lst(x => CONT.includes(x.type) && !conterTerra(x), 'Escolha'); }
         else if (t === 'molde') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'caixa', 'Tábuas novas'); c.opcoes.splice(1, 0, { v: MOLDE_ISOPOR.valor, l: 'Placas de isopor, retiradas depois' }); }
         else if (t === 'host') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'caixa' || x.type === 'bancada', 'Escolha'); }
         else if (t === 'pipe') { c.t = 'lista'; c.opcoes = lst(x => x.type === 'cano', 'Escolha'); }
@@ -188,6 +189,10 @@ export class EditorPecaComponent {
       // Com tamanho de fábrica vale o volume nominal; com medidas digitadas, a conta cheia até a borda.
       out.push({ texto: `Cabem uns ${fmt(vol(o), 0)} L${o.vol ? ', o volume de fábrica' : o.type === 'aquario' ? ' até a borda, com as medidas por dentro' : ' com as medidas digitadas'}.` });
     }
+    if (o.type === 'bacia') {
+      const m = medirBacia(o), cheia = calcularLitrosBacia(m, m.cheio);
+      out.push({ texto: `Cabem uns ${fmt(calcularLitrosBacia(m, m.H), 0)} L até a borda e ${fmt(cheia, 0)} L${conterTerra(o) ? ' de terra' : ''} com a folga. Assim pesa uns ${fmt(peso(S, o), 0)} kg. É uma estimativa: meça o fundo quando tiver a bacia em mãos.` });
+    }
     if (o.type === 'lajota') {
       const m = medidasDaLajota(o);
       out.push({ texto: `São ${m.total} lajotas: ${m.nx} × ${m.nz} por andar, em ${m.andares} ${m.andares === 1 ? 'andar' : 'andares'}. A base fica com ${fmt(m.H)} cm de altura e pesa uns ${fmt(pesoDasLajotas(o), 0)} kg.` });
@@ -228,13 +233,13 @@ export class EditorPecaComponent {
     }
     const propria = cargaDaBase(S, o) ?? (o.type === 'mesa' ? cargasDosNiveis(S, o)[0] : null);
     if (propria) out.push({ ...(propria.ok ? {} : { erro: true }), texto: `Aguenta uns ${fmt(propria.capacidade, 0)} kg em cima, espalhados, e recebe agora uns ${fmt(propria.kg, 0)} kg. É uma estimativa: confira com quem vende e teste antes.` });
-    const sobra = COM_PES.includes(o.type) || ['sementeira', 'caixa', 'tampo'].includes(o.type) ? sobraNoApoio(S, o) : null;
+    const sobra = COM_PES.includes(o.type) || ['sementeira', 'caixa', 'tampo', 'bacia'].includes(o.type) ? sobraNoApoio(S, o) : null;
     if (sobra) {
       const maior = Math.max(sobra.esq, sobra.dir, sobra.tras, sobra.frente), nome = sobra.nome, carga = cargasDosNiveis(S, sobra.apoios[0]).find(n => n.pecas.some(x => x.id === o.id));
       out.push({
         ...(sobra.ok ? {} : { erro: true }),
         texto: (maior ? `Passa da borda de ${nome}: ${[['esquerda', sobra.esq], ['direita', sobra.dir], ['fundo', sobra.tras], ['frente', sobra.frente]].filter(x => +x[1] > 0).map(x => `${fmt(+x[1])} cm (${x[0]})`).join(', ')}. ` : `Cabe inteiro em cima de ${nome}. `)
-          + (o.type === 'aquario' ? 'O vidro não pode passar da borda.' : `Pode passar até ${fmt(Math.floor(sobra.limiteX))} cm de cada lado e ${fmt(Math.floor(sobra.limiteZ))} cm na frente e no fundo; o apoio mínimo é de ${fmt(Math.ceil(sobra.minimoX))} × ${fmt(Math.ceil(sobra.minimoZ))} cm.`),
+          + (o.type === 'aquario' ? 'O vidro não pode passar da borda.' : o.type === 'bacia' ? `A conta é do fundo da bacia, que precisa ficar todo apoiado: pelo menos ${fmt(Math.ceil(sobra.minimoX))} × ${fmt(Math.ceil(sobra.minimoZ))} cm.` : `Pode passar até ${fmt(Math.floor(sobra.limiteX))} cm de cada lado e ${fmt(Math.floor(sobra.limiteZ))} cm na frente e no fundo; o apoio mínimo é de ${fmt(Math.ceil(sobra.minimoX))} × ${fmt(Math.ceil(sobra.minimoZ))} cm.`),
       });
       if (carga) out.push({ ...(carga.ok ? {} : { erro: true }), texto: `${nome} leva uns ${fmt(carga.kg, 0)} kg nesse nível e aguenta uns ${fmt(carga.capacidade, 0)} kg${carga.ok ? '.' : ': reforce ou tire peso.'}` });
     }

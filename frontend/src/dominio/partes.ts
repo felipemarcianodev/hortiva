@@ -7,6 +7,7 @@ import { partesDaBase, partesDaMesa } from './bases';
 import { medidasDaSementeira, partesDaJardineira, temAguaLivre } from './sementeira';
 import { centrosDoBloco, litrosUteis, medidasDoTanque, pesoDoTanqueVazio } from './tanque';
 import { arranjoDosPes, paresDePes, perfilDosPes, PES, temPes } from './pes';
+import { desenharBacia } from './bacia';
 import type { Contexto, Parte, Peca, Ponto } from './tipos';
 
 /** Duas ripas deitadas na borda do tanque. Até 70 cm, vão ao longo da jardineira, uma de cada lado; em tanque mais comprido, atravessam embaixo dela. */
@@ -146,6 +147,7 @@ export function parts(ctx: Contexto, o: Peca): Parte[] {
   if (o.type === 'palete' || o.type === 'caixote' || o.type === 'tampo') partesDaBase(ctx, o, p => P.push(p));
   if (o.type === 'lajota') partesDaLajota(o, p => P.push(p));
   if (o.type === 'churrasqueira') desenharChurrasqueira(o, p => P.push(p));
+  if (o.type === 'bacia') desenharBacia(o, vis);
   if (o.type === 'bomba') vis('bomba', [10, 10, 8], [0, 5, 0]);
   if (ficaNaAgua(o)) {
     const m = medidasNaAgua(ctx, o), k = cobreTudo(o) && o.type === 'plantagua' ? 'lemna' : o.type, B = box(ctx, o);

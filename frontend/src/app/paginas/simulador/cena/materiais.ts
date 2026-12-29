@@ -1,6 +1,6 @@
 /** Materiais, linhas e texturas de texto do three.js, em cache e liberados juntos (port de mat, dashM, txt e label do protótipo). */
 import {
-  BackSide, CanvasTexture, LineBasicMaterial, LineDashedMaterial, Material, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+  BackSide, CanvasTexture, DoubleSide, FrontSide, LineBasicMaterial, LineDashedMaterial, Material, Mesh, MeshBasicMaterial, MeshLambertMaterial,
   PlaneGeometry, Sprite, SpriteMaterial, Texture,
 } from 'three';
 import type { MatDesc } from './descricao';
@@ -23,12 +23,12 @@ export class Materiais {
 
   mat(d: MatDesc): MeshLambertMaterial {
     const op = d.op ?? 1;
-    const k = `${d.cor}|${op}|${d.em ?? ''}|${d.semEscritaProf ? 1 : 0}|${d.semTesteProf ? 1 : 0}`;
+    const k = `${d.cor}|${op}|${d.em ?? ''}|${d.semEscritaProf ? 1 : 0}|${d.semTesteProf ? 1 : 0}|${d.doisLados ? 1 : 0}`;
     let m = this.materiais.get(k) as MeshLambertMaterial | undefined;
     if (!m) {
       m = new MeshLambertMaterial({
         color: d.cor, transparent: op < 1, opacity: op, emissive: d.em ?? 0x000000,
-        depthWrite: op >= 0.5 && !d.semEscritaProf, depthTest: !d.semTesteProf,
+        depthWrite: op >= 0.5 && !d.semEscritaProf, depthTest: !d.semTesteProf, side: d.doisLados ? DoubleSide : FrontSide,
       });
       this.materiais.set(k, m);
     }

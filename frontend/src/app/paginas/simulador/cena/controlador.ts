@@ -5,7 +5,7 @@
  */
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
 import type { Intersection, Material, Mesh } from 'three';
-import { tocouNoBalde, calcular, cobreTudo, COM_PEIXES, CONT, ficaNaAgua, flat, PLACE, porId } from '../../../../dominio';
+import { tocouNoBalde, calcular, cobreTudo, verificarAguaVista, CONT, ficaNaAgua, flat, PLACE, porId } from '../../../../dominio';
 import type { Peca, Projeto, Resultado } from '../../../../dominio';
 import {
   alcaTocada, ehMovivel, alternarGiro, gradeDasTeclas, iniciarGiro, moverGiro, iniciarArrasteCano, iniciarArrastePeca, moverCano, moverPeca, patchDoArraste,
@@ -220,7 +220,7 @@ export class ControladorCena {
     const fo = this.porId(this.idDe(f));
     // O balde do sifão fica fora da água: na frente do aquário, o toque é nele, e não numa planta atrás.
     if (fo && tocouNoBalde(this.contexto, fo, f.point.toArray())) return f;
-    const agua = fo && ficaNaAgua(fo) ? this.porId(fo.em) : fo && (COM_PEIXES as string[]).includes(fo.type) ? fo : undefined;
+    const agua = fo && ficaNaAgua(fo) ? this.porId(fo.em) : fo && verificarAguaVista(fo) ? fo : undefined;
     if (agua && fo) {
       // Pela água ou pelo vidro, o toque vai para a peça de dentro. A areia e a lemna tomam tudo: só contam com o recipiente (ou algo dele) já selecionado.
       const sel = this.porId(this.entradas?.selId ?? undefined), dentro = sel?.id === agua.id || (!!sel && sel.em === agua.id);

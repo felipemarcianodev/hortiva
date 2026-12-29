@@ -55,7 +55,7 @@ export class PainelComponent {
       { t: 'mesa', rotulo: 'Mesa' }, { t: 'caixote', rotulo: 'Caixote' }, { t: 'palete', rotulo: 'Palete' }, { t: 'tampo', rotulo: 'Tampo envernizado' }, { t: 'lajota', rotulo: 'Base de lajotas' }, { t: 'churrasqueira', rotulo: 'Churrasqueira de tijolos' },
       { id: 'kitIlha', rotulo: 'Ilha de caixotes com tampo', faz: () => this.store.kitIlha() } ] },
     { titulo: 'Água', botoes: [
-      { t: 'aquario', rotulo: 'Aquário' }, { t: 'tanque', rotulo: 'Tanque de cimento' }, { t: 'sementeira', rotulo: 'Sementeira (filtro)' }, { t: 'caixad', rotulo: 'Caixa d\'água' }, { t: 'tambor', rotulo: 'Tambor' },
+      { t: 'aquario', rotulo: 'Aquário' }, { t: 'bacia', rotulo: 'Bacia de plástico' }, { t: 'tanque', rotulo: 'Tanque de cimento' }, { t: 'sementeira', rotulo: 'Sementeira (filtro)' }, { t: 'caixad', rotulo: 'Caixa d\'água' }, { t: 'tambor', rotulo: 'Tambor' },
       { t: 'bomba', rotulo: 'Bomba submersível' }, { t: 'cano', rotulo: 'Cano' }, { t: 'chuveiro', rotulo: 'Chuveiro' },
       { t: 'furado', rotulo: 'Cano com furos' }, { t: 'timer', rotulo: 'Timer' },
       { id: 'kit', rotulo: 'Sistema de recirculação (Embrapa)', faz: () => this.store.kit() },

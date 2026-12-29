@@ -4,7 +4,7 @@
  * que mutam a cópia de trabalho da peça (o rascunho) e dizem o que flutua e onde cai.
  * No fim do arraste, `patchDoArraste`/`patchDoCano` devolvem os campos que o `drop()` gravaria.
  */
-import { aguasDe, areiaDe, AX, box, cobreTudo, COM_PEIXES, ficaNaAgua, conjuntoEncostado, porBalde, sifaoDe, tocouNoBalde, EMPILHAVEIS, fp, furInfo, giroAtual, height, jw, levels, PLACE, placeOn, porId, proximoGiro, route } from '../../../../dominio';
+import { aguasDe, areiaDe, AX, box, cobreTudo, verificarAguaVista, ficaNaAgua, conjuntoEncostado, porBalde, sifaoDe, tocouNoBalde, EMPILHAVEIS, fp, furInfo, giroAtual, height, jw, levels, PLACE, placeOn, porId, proximoGiro, route } from '../../../../dominio';
 import type { Contexto, Peca } from '../../../../dominio';
 import type { VisualArraste, Vet } from './descricao';
 
@@ -244,7 +244,7 @@ export function moverPeca(ctx: Contexto, o: Peca, st: EstadoArraste, raio: Raio,
     for (const h of raio.acertos()) {
       const x = h.id && !h.fantasma && h.id !== o.id ? porId(ctx, h.id) : undefined, r = x && ficaNaAgua(x) ? porId(ctx, x.em) : x;
       if (!r) continue;
-      if (COM_PEIXES.includes(r.type)) o.em = r.id;
+      if (verificarAguaVista(r)) o.em = r.id;
       break;
     }
     const as = aguasDe(ctx, porId(ctx, o.em)), q = as.length ? raio.plano('y', as[0].fundo + areiaDe(ctx, o.em) + st.gy) : null;

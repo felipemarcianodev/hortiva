@@ -1,5 +1,5 @@
 import { test, expect } from '../apoio/base';
-import { abrirComProjeto, arrastar, mudarVista, pecaDe, peca, pontoNoComodo, projeto } from '../apoio/cena';
+import { abrirComProjeto, adicionarPeca, arrastar, mudarVista, pecaDe, peca, pontoNoComodo, projeto } from '../apoio/cena';
 
 test.describe('peças de dentro do aquário', () => {
   test('põe areia, planta e aquecedor no tanque de cimento pelo painel', async ({ page }) => {
@@ -39,4 +39,18 @@ test('arrasta o balde do sifão pelo chão sem tirar o tubo do lugar', async ({ 
   await arrastar(page, await pontoNoComodo(page, [185, 10, 85]), await pontoNoComodo(page, [185, 10, 125]));
   await expect.poll(async () => (await pecaDe(page, 's1'))['baldez']).toBeGreaterThan(20);
   expect((await pecaDe(page, 's1'))['px']).toBe(antes['px']);
+});
+
+test('põe a bacia, troca o que vai dentro e só aceita areia com água', async ({ page }) => {
+  await abrirComProjeto(page, projeto());
+  await adicionarPeca(page, '[data-t="bacia"]');
+  await expect(page.locator('#editor')).toContainText('Cabem uns 80 L até a borda');
+  const conteudo = page.locator('#editor [data-k="conteudo"]'), id = (await page.locator('#objs button[data-id]').getAttribute('data-id'))!;
+  await conteudo.selectOption('terra');
+  await expect.poll(async () => (await pecaDe(page, id))['conteudo']).toBe('terra');
+  await expect(page.locator('#editor [data-k="horta"]')).toBeVisible();
+  await conteudo.selectOption('peixes');
+  await expect(page.locator('#editor [data-k="horta"]')).toHaveCount(0);
+  await adicionarPeca(page, '[data-t="areia"]');
+  await expect(page.locator('#objs button[data-id]')).toHaveCount(2);
 });

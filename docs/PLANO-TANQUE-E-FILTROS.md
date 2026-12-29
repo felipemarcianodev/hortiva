@@ -298,6 +298,22 @@ A carga aceita vem do módulo de resistência (`docs/PLANO-RESISTENCIA.md`), com
 
 - [ ] Medir a flecha da mesa montada no teste de carga e comparar com a estimativa.
 
+### Bacia de plástico (EXECUTADO em 28/12/2026)
+
+> Pedido do Felipe em 28/12/2026: a bacia precisa de animação e de escolher o que vai dentro (peixe, planta ou terra), com o filtro e o sifão com balde, para substituir o tanque de cimento por enquanto.
+
+- [x] Peça nova `bacia`, redonda ou oval e mais estreita embaixo, com a água, a areia e os peixes acompanhando o formato.
+- [x] Campo "O que vai dentro": água com peixes, água com plantas ou terra. As plantas aparecem no desenho e balançam.
+- [x] Com água, recebe bomba, jardineira do filtro, sifão com balde e as peças de dentro do aquário. Com terra, não recebe, e avisa se alguma ficou lá dentro.
+- [x] Na mesa, só o fundo da bacia conta como apoio.
+- [x] Lista de compras, terra adubada, peso, passo a passo e aviso do filtro apoiado na borda de plástico.
+
+Campos novos: `conteudo` (`peixes`, `plantas` ou `terra`) e `fd` (comprimento do fundo; vazio vale 75% da boca). O protótipo não conhece a peça, e um projeto com ela pode não abrir direito lá.
+
+Estimativas: aba de 1,9 cm de cada lado e fundo de 75% da boca, escolhidos para uma bacia de 75 × 71 × 27,6 cm dar os 80 L do anúncio; bacia vazia de 2,5 kg; terra de 1,3 kg por litro, como no canteiro. Não há dado do fabricante sobre a carga que a borda aguenta.
+
+- [ ] Medir o fundo da bacia e testar a borda com a jardineira cheia de água.
+
 ### Pendências gerais
 
 - [ ] As peças de dentro da água não evitam umas às outras, e o peixe pode atravessar um tronco alto.
@@ -306,5 +322,5 @@ A carga aceita vem do módulo de resistência (`docs/PLANO-RESISTENCIA.md`), com
 - [ ] Conferir na prática a carga da mesa, dos paletes e dos caixotes antes de pôr água em cima.
 - [ ] O tampo envernizado não tem cálculo próprio de carga; só a sobra e o vão são conferidos.
 - [ ] Conferir a fluidez num celular de verdade.
-- [ ] Caixa d'água e tambor são opacos, então os peixes só aparecem no aquário e no tanque.
+- [ ] Caixa d'água e tambor são opacos, então os peixes só aparecem no aquário, no tanque e na bacia.
 - [ ] Medir na obra o peso da massa leve e a vazão real dos recheios, que hoje são estimativas.

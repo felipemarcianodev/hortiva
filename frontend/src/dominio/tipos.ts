@@ -10,7 +10,7 @@
 export type TipoPeca =
   | 'caixa' | 'bancada' | 'estante' | 'arco' | 'jardim' | 'aquario' | 'caixad' | 'tambor'
   | 'bomba' | 'cano' | 'luz' | 'janela' | 'suspenso' | 'chuveiro' | 'timer' | 'isopor' | 'vaso' | 'tanque' | 'sementeira'
-  | 'mesa' | 'palete' | 'caixote' | 'tampo' | 'lajota' | 'churrasqueira'
+  | 'mesa' | 'palete' | 'caixote' | 'tampo' | 'lajota' | 'churrasqueira' | 'bacia'
   | 'areia' | 'plantagua' | 'tronco' | 'toca' | 'aquecedor' | 'esponja' | 'sifao';
 
 /** Ponto 3D [x, y, z] em centímetros. */
@@ -50,6 +50,8 @@ export interface PecaBase {
   parede?: any; pos?: any; pos2?: any; grade?: any; e?: any;
   // vaso
   formato?: any;
+  // bacia: o que há dentro e a largura do fundo
+  conteudo?: any; fd?: any;
   // tanque de cimento (a espessura é `esp`)
   folga?: any; massa?: any; metodo?: any; molde?: any; traco?: any; espf?: any;
   // tanque em bloco único: tanques, faixa para vasos entre eles e mureta da faixa
@@ -119,6 +121,7 @@ export interface PecaIsopor extends PecaBase { type: 'isopor' }
 export interface PecaVaso extends PecaBase { type: 'vaso' }
 
 export interface PecaTanque extends PecaBase { type: 'tanque' }
+export interface PecaBacia extends PecaBase { type: 'bacia' }
 export interface PecaSementeira extends PecaBase { type: 'sementeira' }
 export interface PecaMesa extends PecaBase { type: 'mesa' }
 export interface PecaPalete extends PecaBase { type: 'palete' }
@@ -132,7 +135,7 @@ export interface PecaDentroDaAgua extends PecaBase { type: 'areia' | 'plantagua'
 export type Peca =
   | PecaCaixa | PecaBancada | PecaEstante | PecaArco | PecaJardim | PecaAquario | PecaCaixaD
   | PecaTambor | PecaBomba | PecaCano | PecaLuz | PecaJanela | PecaSuspenso | PecaChuveiro
-  | PecaTimer | PecaIsopor | PecaVaso | PecaTanque | PecaSementeira
+  | PecaTimer | PecaIsopor | PecaVaso | PecaTanque | PecaBacia | PecaSementeira
   | PecaMesa | PecaPalete | PecaCaixote | PecaTampo | PecaLajota | PecaChurrasqueira | PecaDentroDaAgua;
 
 /** Preços por chave: [loja 1, loja 2, loja 3] (texto vazio = sem preço). */

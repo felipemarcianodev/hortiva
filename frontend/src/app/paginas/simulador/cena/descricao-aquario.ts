@@ -2,7 +2,8 @@
  * Descrição pura (sem three.js) das peças de dentro da água: areia, plantas, tronco, toca, aquecedor e esponja.
  * As coordenadas são do grupo da peça: origem no centro dela, no ponto mais baixo.
  */
-import { BALDE, box, cobertura, sifaoDe, especieDe, medidasNaAgua, mudasDe, AREIAS } from '../../../../dominio';
+import { descreverAreiaBacia } from './descricao-bacia';
+import { BALDE, box, cobertura, sifaoDe, especieDe, medidasNaAgua, mudasDe, porId, AREIAS } from '../../../../dominio';
 import type { Contexto, Parte, Peca } from '../../../../dominio';
 import type { MalhaDesc, Vet } from './descricao';
 
@@ -60,7 +61,8 @@ export function malhasNaAgua(ctx: Contexto, o: Peca, p: Parte): MalhaDesc[] {
   const cil = (rs: number, ri: number, h: number, em: Vet, cor: string, rot?: Vet, op = 1): void => { m.push({ id, geo: { t: 'cilindro', rs, ri, h, seg: 18 }, mat: { cor, op }, pos: em, rot }); };
   const bola = (r: number, em: Vet, esc: Vet, cor: string, rot?: Vet): void => { m.push({ id, geo: { t: 'esfera', r, ws: 14, hs: 10 }, mat: { cor }, pos: em, esc, rot }); };
   switch (p.k) {
-    case 'areia': m.push({ id, geo: { t: 'caixa', s: [L, H, W] }, mat: { cor: (AREIAS[o.cor] ?? AREIAS['clara'])[1] }, pos }); return m;
+    case 'areia': if (porId(ctx, o.em)?.type === 'bacia') return [descreverAreiaBacia(ctx, o, p)];
+      m.push({ id, geo: { t: 'caixa', s: [L, H, W] }, mat: { cor: (AREIAS[o.cor] ?? AREIAS['clara'])[1] }, pos }); return m;
     case 'lemna': m.push({ id, geo: { t: 'folhas', folhas: folhasDaLemna(L, W, cobertura(o)) }, mat: { cor: especieDe(o).cor }, pos: [pos[0], 0.3, pos[2]], mov: 'boia' }); return m;
     case 'plantagua':
       m.push({ id, geo: { t: 'folhas', folhas: folhasDaPlanta(String(o.especie), L, W, H, mudasDe(o)) }, mat: { cor: especieDe(o).cor }, pos: [0, 0, 0], mov: 'balanca' });

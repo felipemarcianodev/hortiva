@@ -1,6 +1,7 @@
 import { ALLOW, ANDARES_PADRAO, FURO, MAX_ANDARES, RODS, ROT, VASO_PET } from './constantes';
 import { centrosDoBloco, medidasDoTanque } from './tanque';
-import { alturaDaAreia, cobreTudo, COM_PEIXES, comprimentoDoAquecedor, especieDe, ficaNaAgua, mudasDe, tocaDe } from './aquario';
+import { alturaDaAreia, cobreTudo, comprimentoDoAquecedor, especieDe, ficaNaAgua, mudasDe, tocaDe, verificarAguaVista } from './aquario';
+import { medirAbertura, medirBacia, PLASTICO, conterTerra } from './bacia';
 import { CAIXOTE, EMPILHAVEIS } from './bases';
 import { medidasDaLajota } from './tijolos';
 import { medirChurrasqueira } from './churrasqueira';
@@ -204,6 +205,7 @@ export function placeOn(ctx: Contexto, o: Peca): void {
 export function oQueRecebe(ctx: Contexto, o: Peca): string[] {
   const base = ALLOW[o.type]?.recebe ?? [];
   if (o.type === 'tanque' && medidasDoTanque(o).faixa) return ['vaso', ...base];
+  if (conterTerra(o)) return ['luz'];
   if (o.type !== 'caixa' || !andaresDoCanteiro(ctx, o).n) return base;
   return ['vaso', 'aquario', 'tambor', 'caixad', 'sementeira', 'luz', 'arco'];
 }
@@ -235,11 +237,18 @@ export function vaosDoBloco(ctx: Contexto, o: Peca): { tanques: VaoDoBloco[]; fa
 /** Água livre de um recipiente, em cm do cômodo: centro, meia-medida, o fundo e a altura da água. */
 export interface Agua extends VaoDoBloco { fundo: number; agua: number }
 
+/** Água da bacia: o retângulo que cabe na curva, um pouco acima do fundo. */
+function listarAguaBacia(h: Peca, B: Caixa3D, base: number): Agua[] {
+  const m = medirBacia(h), f = medirAbertura(m, m.cheio / 3) * Math.SQRT1_2 / 2, girada = +h.rot === 90 || +h.rot === 270;
+  return m.cheio > 0 ? [{ cx: B.cx, cz: B.cz, mx: (girada ? m.W : m.L) * f, mz: (girada ? m.L : m.W) * f, fundo: base + PLASTICO.e, agua: m.cheio }] : [];
+}
+
 /** A água do aquário, ou de cada tanque do bloco de cimento. Quem não tem água à vista devolve lista vazia. */
 export function aguasDe(ctx: Contexto, h: Peca | undefined): Agua[] {
-  if (!h || !COM_PEIXES.includes(h.type)) return [];
+  if (!h || !verificarAguaVista(h)) return [];
   const B = box(ctx, h), base = B.y0 + rodH(h);
   if (h.type === 'aquario') return [{ cx: B.cx, cz: B.cz, mx: B.w / 2 - 0.5, mz: B.d / 2 - 0.5, fundo: base + 0.5, agua: h.H * 0.85 }];
+  if (h.type === 'bacia') return listarAguaBacia(h, B, base);
   const m = medidasDoTanque(h);
   return m.agua > 0 && m.li > 0 && m.wi > 0 ? vaosDoBloco(ctx, h).tanques.map(v => ({ ...v, fundo: base + m.ef, agua: m.agua })) : [];
 }

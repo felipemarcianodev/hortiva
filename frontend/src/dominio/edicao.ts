@@ -20,7 +20,8 @@ import { canteiroDoMolde, vaoDoCanteiro } from './tanque';
 import { cobrirComIsopor } from './isopor';
 import { route } from './canos';
 import { cargasDosNiveis, minFlow, vol } from './calculos';
-import { AQUECEDORES, cobreTudo, COM_PEIXES, DENTRO_DA_AGUA, ESPECIES, ficaNaAgua, potenciaSugerida, TOCAS } from './aquario';
+import { conterTerra } from './bacia';
+import { AQUECEDORES, cobreTudo, DENTRO_DA_AGUA, ESPECIES, ficaNaAgua, potenciaSugerida, TOCAS, verificarAguaVista } from './aquario';
 import { EMPILHAVEIS } from './bases';
 import { ilhaDeCaixotes, porSobreBase, porSobreLajotas, repetirNoProjeto, VAI_SOBRE_BASE } from './montar-base';
 import { COM_PES, PES, PES_FERRO, PES_MADEIRA, temPes } from './pes';
@@ -123,15 +124,15 @@ export function adicionarPeloBotao(projeto: Projeto, botao: string, selecionadaI
   }
   if (t === 'bomba') {
     // A sementeira só recebe a bomba quando está vazia, com água livre.
-    const cs = S.objs.filter(o => CONT.includes(o.type) && (o.type !== 'sementeira' || temAguaLivre(o)));
+    const cs = S.objs.filter(o => CONT.includes(o.type) && (o.type !== 'sementeira' || temAguaLivre(o)) && !conterTerra(o));
     if (!cs.length) return { projeto, aviso: 'Adicione antes um aquário, um tanque, uma caixa d\'água ou um tambor para colocar a bomba dentro.' };
     const h = sel && cs.includes(sel) ? sel : cs[0], ok = PUMPS.find(p => p[0] >= minFlow(h));
     if (!ok) return { projeto, aviso: `Nenhuma bomba da lista atende ${h.name}.` };
     x['em'] = h.id; x['vz'] = ok[0];
   }
   if (DENTRO_DA_AGUA.includes(t)) {
-    const hs = S.objs.filter(o => COM_PEIXES.includes(o.type)), h = hs.find(o => o === sel) ?? hs.find(o => o.id === sel?.em) ?? hs[0];
-    if (!h) return { projeto, aviso: 'Adicione antes um aquário ou um tanque de cimento para colocar esta peça dentro.' };
+    const hs = S.objs.filter(verificarAguaVista), h = hs.find(o => o === sel) ?? hs.find(o => o.id === sel?.em) ?? hs[0];
+    if (!h) return { projeto, aviso: 'Adicione antes um aquário, um tanque de cimento ou uma bacia com água para colocar esta peça dentro.' };
     if (t === 'areia' && S.objs.some(o => o.type === 'areia' && o.em === h.id)) return { projeto, aviso: `${h.name} já tem areia. Mude a altura dela no editor.` };
     x['em'] = h.id;
     if (t === 'aquecedor') x['W'] = potenciaSugerida(vol(h));
@@ -503,7 +504,7 @@ export function kitDeAquaponia(projeto: Projeto, selecionadaId?: string | null):
   const S = clonar(projeto);
   aplicarSel(S, selecionadaId);
   let tank: any = achar(S, S.sel);
-  if (!tank || !['aquario', 'caixad', 'tanque'].includes(tank.type)) {
+  if (!tank || !(verificarAguaVista(tank) || tank.type === 'caixad')) {
     tank = adicionarPecaNoProjeto(S, 'caixad', { name: 'Tanque dos peixes', vol: 310, D: 103, A: 61, x: 10, z: 20, y: 40 });
   }
   let x = tank.x + box(S, tank).w + 10;
@@ -556,7 +557,7 @@ export function escolherModoDaCotacao(projeto: Projeto, modo: 'all' | 'st1' | 'n
 const PUTL: Record<string, string> = {
   luz: 'Luz em cima', arco: 'Arco para trepadeira', bomba: 'Bomba dentro', chuveiro: 'Chuveiro na chegada',
   furado: 'Cano com furos na chegada', timer: 'Timer', caixa: 'Canteiro em cima', aquario: 'Aquário em cima',
-  tambor: 'Tambor em cima', caixad: 'Caixa d\'água em cima', vaso: 'Vaso em cima', tanque: 'Tanque de cimento em cima', sementeira: 'Sementeira em cima',
+  tambor: 'Tambor em cima', caixad: 'Caixa d\'água em cima', vaso: 'Vaso em cima', tanque: 'Tanque de cimento em cima', sementeira: 'Sementeira em cima', bacia: 'Bacia em cima',
   areia: 'Areia no fundo', plantagua: 'Planta aquática', tronco: 'Tronco', toca: 'Toca (esconderijo)', aquecedor: 'Aquecedor com termostato', esponja: 'Filtro de esponja', sifao: 'Sifão de limpeza',
   caixote: 'Caixote em cima', palete: 'Palete em cima', tampo: 'Tampo em cima', bancada: 'Bancada em cima',
 };
@@ -581,7 +582,7 @@ export function opcoesDoMenuDaSuperficie(projeto: Projeto, sf: SuperficieTocada,
     return {
       titulo: 'Piso: colocar aqui',
       itens: [
-        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'tanque', 'sementeira', 'caixad', 'tambor', 'jardim', 'mesa', 'palete', 'caixote', 'tampo', 'lajota', 'churrasqueira'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
+        ...['caixa', 'vaso', 'bancada', 'estante', 'aquario', 'tanque', 'sementeira', 'caixad', 'tambor', 'jardim', 'mesa', 'palete', 'caixote', 'tampo', 'lajota', 'churrasqueira', 'bacia'].map(t => btn(TYPES[t as TipoPeca].label, 'new:' + t)),
         sep(), btn('Placa de isopor aqui', 'new:iso1'), btn('Isopor no piso inteiro', 'new:isofull'),
         sep(), tit('No teto, acima daqui'),
         btn('Luz', 'new:luzteto'), btn('Vaso suspenso', 'new:susteto'), btn('Placa de isopor no teto', 'new:isoteto1'), btn('Isopor no teto inteiro', 'new:isotetofull'),
@@ -652,6 +653,7 @@ function especDoMenu(S: Projeto, o: any): { main: LinhaDoMenu[]; subs: Record<st
     case 'estante': nums('andares', 'Andares', 1, 6); break;
     case 'tambor': fsel('func'); pre(); break;
     case 'aquario': case 'caixad': pre(); break;
+    case 'bacia': fsel('conteudo'); if (conterTerra(o)) { fsel('horta'); fsel('fruta'); } break;
     case 'sementeira': fsel('recheio'); sel('camada', 'Altura do recheio', [5, 9, 12, 15].map(v => [v, v + ' cm'])); break;
     case 'tanque': fsel('ntq'); fsel('massa'); if (o.massa !== 'leve') fsel('traco'); fsel('metodo'); break;
     case 'jardim': fsel('tipo'); nums('n', 'Níveis', 2, 8); break;

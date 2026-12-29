@@ -4,6 +4,7 @@
  * descrições em objetos do three.js. Mantê-las separadas permite testar sem WebGL.
  * A fonte da verdade do visual é o bloco de render de `docs/referencia/simulador.html` (função build3d).
  */
+import { descreverBacia } from './descricao-bacia';
 import { andaresDoCanteiro, box, ficaNaAgua, FUNC, levels, porId, QUATRO_LADOS, route, vaosDoBloco } from '../../../../dominio';
 import { malhasNaAgua, PARTES_NA_AGUA, type Folha } from './descricao-aquario';
 import { malhasDaHorta, type Bola } from './descricao-horta';
@@ -33,6 +34,8 @@ export interface MatDesc {
   semEscritaProf?: boolean;
   /** Força `depthTest = false` (bolinhas dos canos, sempre visíveis). */
   semTesteProf?: boolean;
+  /** Desenha também o lado de dentro (casca aberta, como a bacia). */
+  doisLados?: boolean;
 }
 
 export interface MalhaDesc {
@@ -154,9 +157,10 @@ export function descreverPeca(ctx: Contexto, o: Peca, partes: Parte[], opc: Opco
   const temEnfeite = ctx.objs.some(x => ficaNaAgua(x) && x.em === o.id), selDentro = !!sel && ficaNaAgua(sel) && sel.em === o.id;
   const temBomba = ctx.objs.some(x => x.type === 'bomba' && x.em === o.id);
 
-  if (o.type === 'caixa') d.malhas.push(...malhasDaHorta(ctx, o));
+  if (o.type === 'caixa' || o.type === 'bacia') d.malhas.push(...malhasDaHorta(ctx, o));
   for (const p of partes) {
     if (PARTES_NA_AGUA.includes(p.k)) { d.malhas.push(...malhasNaAgua(ctx, o, p)); continue; }
+    if (o.type === 'bacia') { d.malhas.push(...descreverBacia(id, p, { ver: !!opc.verAgua || selDentro, enfeite: temEnfeite })); continue; }
     if (p.k === 'ferro') {
       d.malhas.push({ id, geo: { t: 'tubo', pts: p.curve!, raio: 0.7 }, mat: { cor: '#5d6166' }, pos: [0, 0, 0] });
       continue;
@@ -471,7 +475,7 @@ export function descreverRotulo(ctx: Contexto, o: Peca, opc: OpcoesDescricao, li
   const maxW = Math.max(larg * (redondo ? 0.72 : 0.86), Math.min(34, larg * 0.95));
   const maxH = Math.max(5, Math.min(h * (redondo ? 0.42 : 0.34), larg * 0.24 * nl));
   // De lados iguais, só a etiqueta mostra para onde a peça está virada; nas outras, ela fica sempre na frente (protótipo).
-  const rotY = !v && B.w === B.d ? transformacaoDoGrupo(ctx, o)?.rotY ?? 0 : 0, r = B.d / 2 + 0.6;
+  const rotY = !v && B.w === B.d ? transformacaoDoGrupo(ctx, o)?.rotY ?? 0 : 0, r = (o.type === 'bacia' ? B.d / 2 - 2 : B.d / 2) + 0.6;
   return {
     texto: t, dim, maxW, maxH, rotY,
     pos: [(v?.cx ?? B.cx) + Math.sin(rotY) * r, B.y0 + h * (o.type === 'aquario' ? 0.5 : 0.62) + lift, B.cz + Math.cos(rotY) * r],
@@ -498,7 +502,7 @@ export function agruparPartes(r: Resultado): Map<string, Parte[]> {
 }
 
 /** Tipos de peça que ganham etiqueta de nome. */
-export const COM_ROTULO = ['tambor', 'aquario', 'caixad', 'tanque', 'sementeira'];
+export const COM_ROTULO = ['tambor', 'aquario', 'caixad', 'tanque', 'sementeira', 'bacia'];
 
 /**
  * Caixa que a vista "Peça" enquadra: a da peça; para o cano, a das pontas e curvas da rota; para o arco, a da peça

@@ -3,11 +3,14 @@
  * areia, plantas aquáticas, tronco, toca, aquecedor e filtro de esponja. Só tabelas e contas simples;
  * a posição depende do recipiente e fica em `geometria.ts` e `posicionamento.ts`.
  */
+import { conterTerra } from './bacia';
 import type { Peca, TipoPeca } from './tipos';
 
 export const DENTRO_DA_AGUA: TipoPeca[] = ['areia', 'plantagua', 'tronco', 'toca', 'aquecedor', 'esponja', 'sifao'];
 /** Recipientes com água à vista, que recebem essas peças. */
-export const COM_PEIXES: TipoPeca[] = ['aquario', 'tanque'];
+export const COM_PEIXES: TipoPeca[] = ['aquario', 'tanque', 'bacia'];
+/** O recipiente tem água à vista agora? A bacia com terra não tem. */
+export const verificarAguaVista = (o: Peca | undefined): boolean => !!o && COM_PEIXES.includes(o.type) && !conterTerra(o);
 
 export const ficaNaAgua = (o: Peca): boolean => DENTRO_DA_AGUA.includes(o.type);
 /** Areia e lemna tomam o recipiente todo: não têm posição para arrastar. */

@@ -11,6 +11,7 @@ export * from './analise-mesa';
 export { LIMITE_REPETIR, VAI_SOBRE_BASE } from './montar-base';
 export * from './cores';
 export * from './aquario';
+export * from './bacia';
 export * from './tijolos';
 export * from './churrasqueira';
 export * from './sifao';

@@ -1,4 +1,4 @@
-import { AREIA_KG_L, ficaNaAgua, tocaDe } from './aquario';
+import { AREIA_KG_L, ficaNaAgua, tocaDe, verificarAguaVista } from './aquario';
 import { MADEIRA_TAMPO, PUMPS, RODS, VASO_MAT, VASO_PET } from './constantes';
 import { aguasDe, medidasNaAgua, andaresDoCanteiro, apoiosDe, box, levels, lvIdx, medidasDoVaso, porId } from './geometria';
 import { cargaNosPes, parts } from './partes';
@@ -7,8 +7,9 @@ import { capacidadeDaBase, capacidadeDaMesa, EMPILHAVEIS } from './bases';
 import { CARGA_DA_LAJOTA, medidasDaLajota, pesoDasLajotas } from './tijolos';
 import { calcularPesoChurrasqueira } from './churrasqueira';
 import { aguaRetida, pesoDaSementeira } from './sementeira';
+import { calcularLitrosBacia, calcularPesoBacia, medirBacia, medirFundo, conterTerra } from './bacia';
 import { litrosUteis, pesoDoTanqueVazio } from './tanque';
-import type { Barra, CargaDoAndar, Contexto, Corte, InfoRodizio, Nivel, Peca } from './tipos';
+import type { Barra, Caixa3D, CargaDoAndar, Contexto, Corte, InfoRodizio, Nivel, Peca } from './tipos';
 
 export const vol = (o: Peca): number =>
   o.vol ? +o.vol
@@ -17,6 +18,7 @@ export const vol = (o: Peca): number =>
     : o.type === 'tambor' ? Math.PI * (o.D / 2) ** 2 * o.A / 1000
     : o.type === 'tanque' ? litrosUteis(o)
     : o.type === 'sementeira' ? aguaRetida(o)
+    : o.type === 'bacia' && !conterTerra(o) ? calcularLitrosBacia(medirBacia(o), medirBacia(o).cheio)
     : 0;
 
 /** Vazão mínima (L/h) da bomba de um recipiente: o aquário troca a água 4 vezes por hora. */
@@ -50,9 +52,12 @@ export function pesoDoVasoVazio(o: Peca): number {
   return area * A / 1000 * (VASO_MAT[o.mat] || VASO_MAT['plastico'])[1];
 }
 
+/** Litros de uma camada de areia; na bacia, ela acompanha o fundo que se abre. */
+function calcularAreia(ctx: Contexto, h: Peca | undefined, alt: number): number {
+  return h?.type === 'bacia' ? calcularLitrosBacia(medirBacia(h), alt) : aguasDe(ctx, h).reduce((s, a) => s + 4 * a.mx * a.mz, 0) * alt / 1000;
+}
 /** Litros de areia no fundo, somando os tanques do bloco. */
-export const litrosDeAreia = (ctx: Contexto, o: Peca): number =>
-  aguasDe(ctx, porId(ctx, o.em)).reduce((s, a) => s + 4 * a.mx * a.mz, 0) * medidasNaAgua(ctx, o).h / 1000;
+export const litrosDeAreia = (ctx: Contexto, o: Peca): number => calcularAreia(ctx, porId(ctx, o.em), medidasNaAgua(ctx, o).h);
 
 /** Peso, fora da água, de uma peça que fica dentro do aquário ou do tanque. */
 export function pesoNaAgua(ctx: Contexto, o: Peca): number {
@@ -73,9 +78,10 @@ export function pesoProprio(ctx: Contexto, o: Peca): number {
   if (o.type === 'caixad') kg += vol(o) + 20;
   if (o.type === 'aquario') kg += vol(o) * 1.3;
   if (o.type === 'sementeira') kg += pesoDaSementeira(o);
+  if (o.type === 'bacia') kg += calcularPesoBacia(o);
   if (o.type === 'tanque') kg += vol(o) + pesoDoTanqueVazio(o);
   // Areia e pedra tomam o lugar de parte da água: só a diferença, perto de 60% do peso delas, soma no recipiente.
-  if (o.type === 'aquario' || o.type === 'tanque') kg += 0.6 * ctx.objs.filter(x => ficaNaAgua(x) && x.em === o.id).reduce((s, x) => s + pesoNaAgua(ctx, x), 0);
+  if (verificarAguaVista(o)) kg += 0.6 * ctx.objs.filter(x => ficaNaAgua(x) && x.em === o.id).reduce((s, x) => s + pesoNaAgua(ctx, x), 0);
   if (o.type === 'jardim') kg += o.tipo === 'pet' ? Math.max(1, Math.round(o.n)) * 2.5
     : o.tipo === 'pvc' ? Math.max(1, Math.round(o.n)) * o.L / 100 * (3 + 6)
     : o.tipo === 'ripasc' ? Math.max(1, Math.round(o.n)) * Math.max(1, Math.round(o.col)) * 3.5 + o.L * o.H / 1500
@@ -201,11 +207,17 @@ function maiorVao(fs: Array<[number, number]>): number {
   return v;
 }
 
+/** O que encosta no apoio, visto de cima: a peça inteira ou, na bacia, só o fundo. */
+function recortarFundo(ctx: Contexto, o: Peca): Caixa3D {
+  const A = box(ctx, o), [fw, fd] = medirFundo(o), w = A.w * fw, d = A.d * fd;
+  return { ...A, x0: A.cx - w / 2, z0: A.cz - d / 2, w, d };
+}
+
 /** Sobra de uma peça para fora do que está embaixo dela. O aquário de vidro não pode sobrar. */
 export function sobraNoApoio(ctx: Contexto, o: Peca): SobraNoApoio | null {
   const apoios = apoiosDe(ctx, o).map(a => a.peca);
   if (!apoios.length || !APOIOS_COM_SOBRA.includes(apoios[0].type)) return null;
-  const A = box(ctx, o), Bs = apoios.map(s => box(ctx, s)), f = o.type === 'aquario' ? 0 : BALANCO, fora = (v: number): number => Math.max(0, Math.round(v * 10) / 10);
+  const A = recortarFundo(ctx, o), Bs = apoios.map(s => box(ctx, s)), f = o.type === 'aquario' || o.type === 'bacia' ? 0 : BALANCO, fora = (v: number): number => Math.max(0, Math.round(v * 10) / 10);
   const x0 = Math.min(...Bs.map(b => b.x0)), x1 = Math.max(...Bs.map(b => b.x0 + b.w)), z0 = Math.min(...Bs.map(b => b.z0)), z1 = Math.max(...Bs.map(b => b.z0 + b.d));
   const esq = fora(x0 - A.x0), dir = fora(A.x0 + A.w - x1), tras = fora(z0 - A.z0), frente = fora(A.z0 + A.d - z1);
   const limiteX = A.w * f, limiteZ = A.d * f, vao = Math.max(maiorVao(Bs.map(b => [b.x0, b.x0 + b.w])), maiorVao(Bs.map(b => [b.z0, b.z0 + b.d])));

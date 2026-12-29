@@ -1,4 +1,5 @@
 /** Passos de montagem das peças que não são o tanque de cimento, montados a partir das partes que a peça já tem (Hortiva). */
+import { conterTerra } from './bacia';
 import { route } from './canos';
 import { infoDosPes, litrosDeAreia, pesoNaAgua, litrosDoVaso, minFlow, pumpOf, vol } from './calculos';
 import { especieDe, mudasDe, tocaDe } from './aquario';
@@ -240,6 +241,13 @@ export function passosDaPeca(ctx: Contexto, o: Peca): PassoDaMontagem[] {
       rodizios();
       R.passo(/^(vidro):/, { id: 'apoiar', titulo: 'Apoie o aquário vazio', fazer: [`Coloque ${local}, longe do sol direto.`, 'Ponha a manta por baixo do vidro todo. Nenhum pedaço do fundo pode ficar no ar.', 'Confira o nível: desnível força o vidro.'], materiais: ['Manta de EVA ou isopor de 1 cm, do tamanho do fundo'], ferramentas: ['Régua de nível'], cuidado: 'Nunca carregue o aquário com água.' });
       R.passo(/^agua:/, { id: 'encher', titulo: 'Encha e teste', fazer: [`Encha até a metade, espere 1 hora e complete (uns ${fmt(vol(o), 0)} L).`, 'Olhe as colagens de silicone por 24 horas.', `Ligue o filtro ou a bomba, de pelo menos ${fmt(minFlow(o), 0)} L/h.`, 'Só ponha peixes quando amônia e nitrito derem zero.'], materiais: ['Condicionador que tira o cloro', 'Teste de pH, amônia e nitrito'], ferramentas: ['Balde limpo, sem sabão'], espera: 'umas 4 semanas para o filtro maturar' });
+      break;
+    }
+    case 'bacia': {
+      const terra = conterTerra(o);
+      R.passo(/^bacia:/, { id: 'apoiar', titulo: 'Lave e apoie a bacia vazia', fazer: ['Lave a bacia nova só com água e escova, sem sabão.', `Coloque ${local}, com o fundo inteiro apoiado.`, 'Confira o nível nos dois sentidos.'], materiais: ['Bacia de plástico: 1'], ferramentas: ['Escova', 'Régua de nível'], cuidado: 'Não use bacia que já guardou produto químico e nunca carregue a bacia cheia.' });
+      if (terra) R.passo(/^terra:/, { id: 'plantar', titulo: 'Fure e plante', fazer: ['Faça uns 8 furos de 10 mm no fundo, para a água da rega sair.', 'Ponha uma camada de argila expandida e uma tela por cima.', 'Complete com terra adubada e plante as mudas.'], materiais: ['Argila expandida', 'Tela plástica', 'Terra adubada', 'Mudas'], ferramentas: ['Furadeira', 'Broca de 10 mm', 'Pá de jardim'], cuidado: 'Bacia furada não volta a guardar água.' });
+      else R.passo(/^agua:/, { id: 'encher', titulo: 'Encha e teste', fazer: [`Encha aos poucos, até ${fmt(+o.folga || 0)} cm da borda (uns ${fmt(vol(o), 0)} L).`, 'Deixe 24 horas cheia. Veja se a parede não abre e se não há vazamento.', 'Tire o cloro da água e só então coloque as plantas.', ...(o.conteudo === 'plantas' ? [] : ['Ligue o filtro e só ponha peixes quando amônia e nitrito derem zero.'])], materiais: ['Condicionador que tira o cloro', ...(o.conteudo === 'plantas' ? [] : ['Teste de pH, amônia e nitrito'])], ferramentas: ['Balde limpo, sem sabão'], espera: '24 horas' });
       break;
     }
     case 'caixad': case 'tambor': {

@@ -1,4 +1,5 @@
 /** Arranjos de caixotes, paletes e mesa: repetir em fileiras e andares, pôr embaixo de uma peça e a ilha pronta (Hortiva). */
+import { medirFundo } from './bacia';
 import { EMPILHAVEIS } from './bases';
 import { cargaDaBase, cargasDosNiveis, peso } from './calculos';
 import { box, fp, levels, placeOn } from './geometria';
@@ -8,7 +9,7 @@ import type { Peca, Projeto, TipoPeca } from './tipos';
 
 export const LIMITE_REPETIR = { fileira: 8, andares: 5 };
 /** Peças que os botões "Pôr sobre" aceitam. */
-export const VAI_SOBRE_BASE: TipoPeca[] = ['tanque', 'aquario', 'caixa', 'tampo', 'sementeira', 'tambor', 'caixad'];
+export const VAI_SOBRE_BASE: TipoPeca[] = ['tanque', 'aquario', 'caixa', 'tampo', 'sementeira', 'tambor', 'caixad', 'bacia'];
 
 const limitar = (v: number, a: number, b: number): number => Math.min(Math.max(v, a), Math.max(a, b));
 const semApoio = (o: Peca): void => { o.apoio = ''; o.y = 0; };
@@ -40,14 +41,14 @@ const quantos = (dim: number, min: number, u: number): number => Math.max(1, Mat
 /** Põe paletes, caixotes (dois andares, com a boca para fora) ou uma mesa embaixo de `o` (muta `S`). */
 export function porSobreBase(S: Projeto, o: Peca, tipo: 'palete' | 'caixote' | 'mesa'): string | null {
   semApoio(o); o.pe = ''; o.rod = '';
-  const A = box(S, o), f = o.type === 'aquario' ? 1 : 0.586, n0 = S.objs.length;
+  const A = box(S, o), [fw, fd] = o.type === 'aquario' ? [1, 1] : o.type === 'bacia' ? medirFundo(o) : [0.586, 0.586], n0 = S.objs.length;
   if (tipo === 'mesa') {
     const m = adicionarPeca(S, 'mesa', { name: `Mesa de ${o.name}`, L: Math.ceil(A.w), W: Math.ceil(A.d), x: A.x0, z: A.z0, ...(peso(S, o) > 100 ? { montantes: 'separados' } : {}) });
     apoiar(S, o, m);
     for (const extra of [{ maos: true }, { cav: 3 }]) { if (cargasDosNiveis(S, m)[0].ok) break; Object.assign(m, extra); }
     return null;
   }
-  const u = tipo === 'palete' ? { L: 70, W: 70, H: 7 } : { L: 50, W: 30, H: 30 }, nx = quantos(A.w, A.w * f, u.L), nz = quantos(A.d, A.d * f, u.W), andares = tipo === 'palete' ? 1 : 2;
+  const u = tipo === 'palete' ? { L: 70, W: 70, H: 7 } : { L: 50, W: 30, H: 30 }, nx = quantos(A.w, A.w * fw, u.L), nz = quantos(A.d, A.d * fd, u.W), andares = tipo === 'palete' ? 1 : 2;
   if (nx * u.L > S.cfg.rw || nz * u.W > S.cfg.rd) return 'A base não cabe no cômodo.';
   const r1 = (v: number): number => Math.round(v * 10) / 10;
   const x0 = r1(limitar(A.cx - nx * u.L / 2, 0, S.cfg.rw - nx * u.L)), z0 = r1(limitar(A.cz - nz * u.W / 2, 0, S.cfg.rd - nz * u.W));

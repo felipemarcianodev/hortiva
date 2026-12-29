@@ -1,4 +1,5 @@
 /** Análise de resistência da mesa de quatro pés: cada viga, o ponto mais fraco, o tombamento e as mudanças que ajudam (Hortiva). */
+import { medirFundo } from './bacia';
 import { peso } from './calculos';
 import { box } from './geometria';
 import { caberPesMeio, CARGA_DA_MESA, descreverVigas, listarTrechos, medirBase, medirDesmontavel, pesarDesmontavel, type VigaDaMesa } from './mesa-desmontavel';
@@ -30,7 +31,7 @@ const conterVidro = (ctx: Contexto, x: Peca): boolean => x.type === 'aquario' ||
 export function listarCargasMesa(ctx: Contexto, o: Peca): CargaNaMesa[] {
   const M = box(ctx, o), m = medirDesmontavel(o), deitada = +o.rot === 90 || +o.rot === 270;
   return ctx.objs.filter(x => x.apoio === o.id && x !== o).map(x => {
-    const A = box(ctx, x), dx = A.cx - M.cx, dz = A.cz - M.cz, [centro, lado, apoio, fundo] = deitada ? [dz, dx, A.d, A.w] : [dx, dz, A.w, A.d];
+    const A = box(ctx, x), [fw, fd] = medirFundo(x), dx = A.cx - M.cx, dz = A.cz - M.cz, [centro, lado, apoio, fundo] = deitada ? [dz, dx, A.d * fd, A.w * fw] : [dx, dz, A.w * fw, A.d * fd];
     return { nome: x.name, kg: peso(ctx, x), centro, lado, apoio, fundo, altura: (A.y1 - A.y0) / 2, vidro: conterVidro(ctx, x) };
   }).filter(c => c.kg > 0 && Math.abs(c.centro) <= m.L / 2 && Math.abs(c.lado) <= m.W / 2);
 }
