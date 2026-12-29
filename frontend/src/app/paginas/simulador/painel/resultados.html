@@ -1,3 +1,10 @@
+<label class="escopo">Material de
+  <select data-testid="escopo-material" (change)="escolher($event)">
+    <option value="falta" [selected]="escopo() === 'falta'">{{ prontas() ? 'O que falta comprar no projeto' : 'Projeto inteiro' }}</option>
+    @if (selecionada(); as s) { <option value="peca" [selected]="escopo() === 'peca'">Só {{ s.name }}</option> }
+    @if (prontas()) { <option value="tudo" [selected]="escopo() === 'tudo'">Projeto inteiro, com o que já tenho</option> }
+  </select>
+</label>
 <h2 class="res-titulo" data-testid="chamada">{{ chamada() }}</h2>
 <p class="hint">{{ subtitulo() }}</p>
 <div class="kpis" data-testid="kpis">
@@ -7,7 +14,7 @@
 </div>
 
 <h3 class="res-sub">Plano de corte</h3>
-<p class="hint">Cada barra é uma peça do material. As tábuas têm a mesma cor no 3D, e a área listrada é sobra.</p>
+<p class="hint">Cada barra é uma peça do material{{ coresDaCena() ? '. As tábuas têm a mesma cor no 3D, e a área listrada é sobra.' : ', e a área listrada é sobra.' }}</p>
 <div data-testid="planos">
   @for (g of planos(); track g.titulo) {
     <h4 class="res-grupo">{{ g.titulo }}</h4>

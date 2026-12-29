@@ -69,7 +69,7 @@
       <p class="hint full" [class.erro]="d.erro">{{ d.texto }}</p>
     }
   </div>
-  @if (desmontavel()) { <app-resistencia-mesa [mesa]="o" /> }
+  @if (desmontavel()) { <app-material-mesa [mesa]="o" /> <app-resistencia-mesa [mesa]="o" /> }
   @if (repete()) {
     <div class="repetir" data-testid="repetir">
       <label>Lado a lado <input type="number" inputmode="numeric" min="1" [max]="limites.fileira" value="3" #col></label>

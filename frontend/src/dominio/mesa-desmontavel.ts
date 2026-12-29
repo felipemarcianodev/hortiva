@@ -51,13 +51,22 @@ export interface MedidasDesmontavel {
   /** De que lado do par do meio fica a travessa em que ele é preso: 1, -1 ou 0, sem o par. */ ladoMeio: number;
 }
 
+/** Madeira do suporte no chão: a ripa de 3 × 5 ou a mesma dos pés. */
+const escolherChao = (o: Peca): { b: number; h: number } => ler(o.pisa, 0) > 0 && String(o.pisam ?? '') === '5' ? { b: MEDIDAS.pe, h: MEDIDAS.pe } : MEDIDAS.chao;
+
+/** O que a pessoa já tem: quantos pés, quantas tábuas do tampo e, com `tenho`, toda a madeira que sai do caibro. */
+export function contarMadeiraPronta(o: Peca): { pes: number; tabuas: number; caibros: boolean } {
+  const m = medirDesmontavel(o), pes = 2 * m.pares.length, limitar = (v: unknown, max: number): number => Math.min(max, Math.max(0, Math.floor(ler(v, 0))));
+  return o.tenho ? { pes, tabuas: m.tabuas, caibros: true } : { pes: limitar(o.tenpes, pes), tabuas: limitar(o.tentab, m.tabuas), caibros: false };
+}
+
 /** Menor distância entre os pés das pontas para caber um par no meio, em cm. */
 const VAO_COM_MEIO = 70;
 /** O par do meio encosta na travessa mais perto do centro, do lado do centro, para ser preso nela como os outros. */
 const acharMeio = (travessas: number[], b: number): { x: number; lado: number } => { const t = travessas[Math.floor(travessas.length / 2)], lado = t > 0.01 ? 1 : -1; return { x: t - lado * (b + MEDIDAS.pe) / 2, lado }; };
 /** O par do meio precisa de vão entre as pontas e de espaço para a travessa comprida passar entre os dois pés. */
-const verificarVaoMeio = (px: number, pz: number): boolean => 2 * px >= VAO_COM_MEIO && pz - MEDIDAS.pe / 2 >= MEDIDAS.chao.b / 2;
-export const caberPesMeio = (o: Peca): boolean => { if (!verificarDesmontavel(o)) return false; const m = medirDesmontavel(o); return verificarVaoMeio(m.px, m.pz); };
+const verificarVaoMeio = (px: number, pz: number, b: number): boolean => 2 * px >= VAO_COM_MEIO && pz - MEDIDAS.pe / 2 >= b / 2;
+export const caberPesMeio = (o: Peca): boolean => { if (!verificarDesmontavel(o)) return false; const m = medirDesmontavel(o); return verificarVaoMeio(m.px, m.pz, escolherChao(o).b); };
 
 export function medirDesmontavel(o: Peca): MedidasDesmontavel {
   const { pe, sobraL, sobraW } = MEDIDAS, quadro = escolherQuadro(o), menor = 2 * (quadro.b + pe);
@@ -68,7 +77,7 @@ export function medirDesmontavel(o: Peca): MedidasDesmontavel {
   return {
     L, W, H, e, tabuas: Math.min(10, Math.max(1, Math.round(ler(o.ntab, 2)))), quadro, qL, qW, alturaPe: H - e, px, pz,
     trava: pisa ? 0 : Math.min(MEDIDAS.trava, H - e - quadro.alta - quadro.baixa), pisa: pisa && Math.max(pisa, 2 * pz + pe),
-    travessas, ...(o.pmeio && verificarVaoMeio(px, pz) ? { pares: [-px, meio.x, px], ladoMeio: meio.lado } : { pares: [-px, px], ladoMeio: 0 }),
+    travessas, ...(o.pmeio && verificarVaoMeio(px, pz, escolherChao(o).b) ? { pares: [-px, meio.x, px], ladoMeio: meio.lado } : { pares: [-px, px], ladoMeio: 0 }),
   };
 }
 
@@ -81,7 +90,7 @@ export const contarCantoneiras = (m: MedidasDesmontavel): number => 4 * (m.pares
 export interface ParafusoDaMesa { uso: 'quadro' | 'pes' | 'calco' | 'embaixo' | 'cantoneiras'; tipo: 'm6' | 'chip'; medida: string; qtd: number }
 /** Todos os parafusos da mesa, por uso: a lista de compras e o passo a passo saem daqui. */
 export function listarParafusos(o: Peca): ParafusoDaMesa[] {
-  const m = medirDesmontavel(o), { b, caibro } = m.quadro, { pe, chao } = MEDIDAS, calco = caibro ? pe : b, pes = 2 * m.pares.length;
+  const m = medirDesmontavel(o), { b, caibro } = m.quadro, { pe } = MEDIDAS, chao = escolherChao(o), calco = caibro ? pe : b, pes = 2 * m.pares.length;
   const criar = (uso: ParafusoDaMesa['uso'], tipo: ParafusoDaMesa['tipo'], medida: string, qtd: number): ParafusoDaMesa => ({ uso, tipo, medida, qtd });
   return [
     criar('quadro', 'chip', escolherChip(b), m.travessas.length * 4),
@@ -148,7 +157,8 @@ export function desenharDesmontavel(o: Peca, secaoCaibro: number, P: Juntar): vo
   /** Madeira que a pessoa já tem não entra no plano de corte. */
   const criar = (name: string, len: number, sec: number[], size: number[], pos: number[], tem = false): void =>
     P(tem ? { k: 'pronta', name, size, pos, col: CAIBRO } : { k: 'caibro', name, len, wid: sec[1], ...(sec.every(x => x === secaoCaibro) ? {} : { sec }), size, pos });
-  const tem = !!o.tenho && caibro, larg = m.W / m.tabuas;
+  const pronta = contarMadeiraPronta(o), tem = pronta.caibros && caibro, larg = m.W / m.tabuas;
+  let pes = 0;
   for (let i = 0; i < m.tabuas; i++) P({ k: 'pronta', name: 'Tábua do tampo', size: [m.L, m.e, larg], pos: [0, m.H - m.e / 2, -m.W / 2 + (i + 0.5) * larg], col });
   for (const s of [-1, 1]) criar('Ripa comprida', m.qL, [b, alta], [m.qL, alta, b], [0, topo - alta / 2, s * (m.qW - b) / 2], tem);
   m.travessas.forEach((x, i) => {
@@ -156,15 +166,15 @@ export function desenharDesmontavel(o: Peca, secaoCaibro: number, P: Juntar): vo
     criar(ponta ? 'Ripa curta' : 'Travessa do tampo', dentro, [b, alt], [b, alt, dentro], [x, topo - alt / 2, 0], tem);
   });
   for (const x of m.pares) for (const z of [-1, 1]) {
-    criar('Pé', topo, [pe, pe], [pe, topo, pe], [x, topo / 2, z * m.pz], !!o.tenho);
+    criar('Pé', topo, [pe, pe], [pe, topo, pe], [x, topo / 2, z * m.pz], pes++ < pronta.pes);
     criar('Calço', calco, caibro ? [pe, pe] : [b, baixa], [caibro ? pe : baixa, calco, caibro ? pe : b], [x, topo - alta - calco / 2, z * (m.pz + pe / 2 + (caibro ? pe : b) / 2)], tem);
   }
-  desenharTravamento(m, criar);
+  desenharTravamento(m, escolherChao(o), (name, len, sec, size, pos) => criar(name, len, sec, size, pos, pronta.caibros && !!m.pisa && sec[0] === pe));
 }
 
 /** Embaixo: uma peça curta em cada par de pés e, entre elas, a comprida, que com três pares vira dois pedaços. */
-function desenharTravamento(m: MedidasDesmontavel, criar: (name: string, len: number, sec: number[], size: number[], pos: number[]) => void): void {
-  const { b, h } = m.pisa ? MEDIDAS.chao : { b: 2.5, h: 7 }, folga = (MEDIDAS.pe + b) / 2, curta = m.pisa || m.qW - 2 * m.quadro.b, y = m.trava + h / 2;
+function desenharTravamento(m: MedidasDesmontavel, chao: { b: number; h: number }, criar: (name: string, len: number, sec: number[], size: number[], pos: number[]) => void): void {
+  const { b, h } = m.pisa ? chao : { b: 2.5, h: 7 }, folga = (MEDIDAS.pe + b) / 2, curta = m.pisa || m.qW - 2 * m.quadro.b, y = m.trava + h / 2;
   // Nas pontas, a peça curta fica do lado de dentro; no meio, do mesmo lado da travessa de cima.
   const xs = m.pares.map((x, i) => x + folga * (i === 0 ? 1 : i === m.pares.length - 1 ? -1 : m.ladoMeio));
   for (const x of xs) criar(m.pisa ? 'Ripa do chão' : 'Travessa baixa curta', curta, [b, h], [b, h, curta], [x, y, 0]);
@@ -187,9 +197,11 @@ export function listarComprasDesmontavel(objs: Peca[], formatar: (n: number) => 
   const mesas = objs.filter(verificarDesmontavel), n = mesas.length, nomes = mesas.map(o => o.name).join(', ');
   if (!n) return [];
   const tabuas = new Map<string, ItemDeCompra>();
-  for (const o of mesas.filter(x => !x.tenho)) {
-    const m = medirDesmontavel(o), key = `tabuamesa|${m.L}x${m.W / m.tabuas}x${m.e}`, x = tabuas.get(key);
-    if (x) { x.qty += m.tabuas; x.detail += `, ${o.name}`; } else tabuas.set(key, { key, name: `Tábua de ${formatar(m.L)} × ${formatar(m.W / m.tabuas)} × ${formatar(m.e)} cm`, qty: m.tabuas, unit: 'peça', detail: `para o tampo: ${o.name}` });
+  for (const o of mesas) {
+    const m = medirDesmontavel(o), faltam = m.tabuas - contarMadeiraPronta(o).tabuas;
+    if (!faltam) continue;
+    const key = `tabuamesa|${m.L}x${m.W / m.tabuas}x${m.e}`, x = tabuas.get(key);
+    if (x) { x.qty += faltam; x.detail += `, ${o.name}`; } else tabuas.set(key, { key, name: `Tábua de ${formatar(m.L)} × ${formatar(m.W / m.tabuas)} × ${formatar(m.e)} cm`, qty: faltam, unit: 'peça', detail: `para o tampo: ${o.name}` });
   }
   const somar = (contar: (m: MedidasDesmontavel) => number): number => mesas.reduce((s, o) => s + contar(medirDesmontavel(o)), 0), colar = mesas.filter(o => !o.tenho && medirDesmontavel(o).tabuas > 1).length;
   const m6 = new Map<string, number>(), chip = new Map<string, number>();
@@ -205,4 +217,19 @@ export function listarComprasDesmontavel(objs: Peca[], formatar: (n: number) => 
     { key: 'arruelamesa', name: 'Arruela larga para M6', qty: [...m6.values()].reduce((s, q) => s + q, 0) * 2, unit: 'un.', detail: 'uma de cada lado de cada parafuso' },
     { key: 'sapatamesa', name: 'Sapata plástica para pé de 5 × 5 cm', qty: somar(m => 2 * m.pares.length), unit: 'un.', detail: 'para a ponta do pé não puxar água do chão' },
   ];
+}
+
+export interface MaterialDaMesa { nome: string; medida: string; total: number; tem: number; falta: number }
+/** Tudo de madeira que a mesa leva, com o que a pessoa já tem separado do que falta. */
+export function listarMadeira(o: Peca, formatar: (n: number) => string): MaterialDaMesa[] {
+  const g = new Map<string, MaterialDaMesa>(), prontas = contarMadeiraPronta(o).tabuas;
+  let tabuas = 0;
+  desenharDesmontavel(o, 0, p => {
+    const tampo = p.name === 'Tábua do tampo', medida = `${[...p.size!].sort((x, y) => x - y).map(n => formatar(n)).join(' × ')} cm`, k = `${p.name}|${medida}`;
+    const x = g.get(k) ?? { nome: p.name!, medida, total: 0, tem: 0, falta: 0 }, tem = tampo ? tabuas++ < prontas : p.k === 'pronta';
+    x.total++;
+    if (tem) x.tem++; else x.falta++;
+    g.set(k, x);
+  });
+  return [...g.values()];
 }

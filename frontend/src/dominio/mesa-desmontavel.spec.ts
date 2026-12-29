@@ -3,7 +3,7 @@ import { calcular } from './calcular';
 import { cargasDosNiveis } from './calculos';
 import { itensDeCompra } from './compras';
 import { alterarCampo, executarAcaoDoMenuDaPeca } from './edicao';
-import { caberPesMeio, calcularCargaDesmontavel, desenharDesmontavel, listarComprasDesmontavel, limitarDesmontavel, listarCortesDesmontavel, medirDesmontavel } from './mesa-desmontavel';
+import { caberPesMeio, contarMadeiraPronta, listarMadeira, calcularCargaDesmontavel, desenharDesmontavel, listarComprasDesmontavel, limitarDesmontavel, listarCortesDesmontavel, medirDesmontavel } from './mesa-desmontavel';
 import { box } from './geometria';
 import { passosDaMontagem } from './montagem';
 import { parts } from './partes';
@@ -22,7 +22,7 @@ describe('mesa de quatro pés desmontável', () => {
   });
 
   it('desenharDesmontavel_VariasMedidas_FicaDentroDaMesaESemPecasAtravessadas', () => {
-    for (const e of [{}, { L: 100, W: 40, H: 45 }, { L: 220, W: 80, ntab: 3, tenho: false }, { quadro: '5', recl: 10, recw: 2.5, H: 90, pisa: 55 }, { quadro: '7.5', W: 60 }, { pmeio: true }, { pmeio: true, quadro: '7.5', L: 120 }, { pmeio: true, quadro: '5', recl: 10, recw: 2.5, H: 87, pisa: 55 }, { pmeio: true, L: 185 }, { pmeio: true, L: 90 }, { pmeio: true, L: 115, pisa: 55 }, { pmeio: true, quadro: '5', L: 85, W: 30, recw: 99 }, { pmeio: true, quadro: '7.5', L: 150, recw: 99 }, { quadro: '5', recw: 99, recl: 99 }]) {
+    for (const e of [{}, { L: 100, W: 40, H: 45 }, { L: 220, W: 80, ntab: 3, tenho: false }, { quadro: '5', recl: 10, recw: 2.5, H: 90, pisa: 55 }, { quadro: '7.5', W: 60 }, { quadro: '5', recl: 10, recw: 2.5, pisa: 55, pisam: '5', pmeio: true, tenho: false, tenpes: 4 }, { pmeio: true }, { pmeio: true, quadro: '7.5', L: 120 }, { pmeio: true, quadro: '5', recl: 10, recw: 2.5, H: 87, pisa: 55 }, { pmeio: true, L: 185 }, { pmeio: true, L: 90 }, { pmeio: true, L: 115, pisa: 55 }, { pmeio: true, quadro: '5', L: 85, W: 30, recw: 99 }, { pmeio: true, quadro: '7.5', L: 150, recw: 99 }, { quadro: '5', recw: 99, recl: 99 }]) {
       const o = mesa(e), ps: Parte[] = [];
       desenharDesmontavel(o, 5, p => ps.push(p));
       for (const [i, min, max] of [[0, -o.L / 2, o.L / 2], [1, 0, o.H], [2, -o.W / 2, o.W / 2]]) {
@@ -78,6 +78,40 @@ describe('mesa de quatro pés desmontável', () => {
     const ps = passosDaMontagem(r.projeto, r.projeto.objs[0]);
     expect(ps.flatMap(x => x.vista!.novas)).toHaveLength(parts(r.projeto, r.projeto.objs[0]).length);
     expect(itensDeCompra(calcular(projetoCom(mesa({ quadro: '5', tenho: false })))).some(i => i.name === 'Caibro')).toBe(true);
+  });
+
+  it('itensDeCompra_QuatroPesEDuasTabuasProntas_CompraQuatroBarrasESoOQueFalta', () => {
+    const o = mesa({ tenho: false, tenpes: 4, tentab: 2, quadro: '5', recl: 10, recw: 2.5, H: 87, pisa: 70, pisam: '5', pmeio: true }), r = calcular(projetoCom(o));
+    expect(listarMadeira(o, String).map(x => [x.nome, x.medida, x.total, x.falta])).toEqual([
+      ['Tábua do tampo', '1.5 × 27.5 × 150 cm', 2, 0], ['Ripa comprida', '5 × 5 × 130 cm', 2, 2], ['Ripa curta', '5 × 5 × 40 cm', 2, 2], ['Travessa do tampo', '5 × 5 × 40 cm', 3, 3],
+      ['Pé', '5 × 5 × 85.5 cm', 6, 2], ['Calço', '5 × 5 × 12 cm', 6, 6], ['Ripa do chão', '5 × 5 × 70 cm', 3, 3], ['Travessa baixa comprida', '5 × 5 × 47.5 cm', 2, 2],
+    ]);
+    expect(r.cb).toHaveLength(4);
+    expect(r.cbs).toEqual([]);
+    expect(r.cb.flatMap(b => b.cuts).reduce((s, x) => s + x.len, 0)).toBeCloseTo(1008, 6);
+    for (const b of r.cb) expect(b.cuts.reduce((s, x) => s + x.len, 0) + 0.3 * (b.cuts.length - 1)).toBeLessThanOrEqual(300);
+    const nomes = itensDeCompra(r).map(i => i.name);
+    expect(nomes.some(n => /Tábua|Verniz/.test(n))).toBe(false);
+    expect(nomes).not.toContain('Parafuso M6 × 100 mm com porca autotravante');
+  });
+
+  it('contarMadeiraPronta_ValoresForaDoLimite_FicaEntreZeroEOTotal', () => {
+    expect(contarMadeiraPronta(mesa({ tenho: false }))).toEqual({ pes: 0, tabuas: 0, caibros: false });
+    expect(contarMadeiraPronta(mesa({ tenho: false, tenpes: 9, tentab: -3 }))).toEqual({ pes: 4, tabuas: 0, caibros: false });
+    expect(contarMadeiraPronta(mesa({ tenho: true, tenpes: 1 }))).toEqual({ pes: 4, tabuas: 2, caibros: true });
+    expect(listarComprasDesmontavel([mesa({ tenho: false, tentab: 1 })], String)[0].qty).toBe(1);
+    expect(itensDeCompra(calcular(projetoCom(mesa({ quadro: '5', pisa: 70, pisam: '5' })))).some(i => /Caibro|Madeira \d/.test(i.name))).toBe(false);
+  });
+
+  it('medirDesmontavel_SuporteDoChaoDesligado_IgnoraAMadeiraDele', () => {
+    const e = { W: 30, quadro: '7.5', pmeio: true, pisa: '' };
+    expect(medirDesmontavel(mesa({ ...e, pisam: '5' }))).toEqual(medirDesmontavel(mesa(e)));
+  });
+
+  it('itensDeCompra_UmCaixoteJaComprado_ContaAUniaoComEle', () => {
+    const p = projetoCom(...['c1', 'c2', 'c3'].map((id, i) => peca(id, 'caixote', { x: 60 * i, z: 20, L: 50, W: 30, H: 30 })));
+    const unir = (ids?: string[]): number => itensDeCompra(calcular(p, ids)).find(i => i.key === 'uniao')?.qty ?? 0;
+    expect([unir(), unir(['c2', 'c3']), unir(['c3'])]).toEqual([8, 8, 4]);
   });
 
   it('listarParafusos_MesasDiferentes_CadaUmaComASuaMedida', () => {

@@ -318,15 +318,26 @@ Estimativas: aba de 1,9 cm de cada lado e fundo de 75% da boca, escolhidos para 
 
 > Pedido do Felipe em 28/12/2026: clicar numa área sem objeto e puxar a tela para um lado e para o outro, como antes.
 
-- [x] No computador, o botão esquerdo na área vazia arrasta a tela e o direito gira. O arraste com o esquerdo tinha saído no dia 26, junto com o botão "Mover".
+- [x] No computador, a pedido do Felipe em 29/12/2026, o mouse na área vazia gira o 3D e Ctrl + arrastar move a tela, mesmo começando em cima de uma peça. O botão direito também arrasta. No celular, um dedo continua arrastando.
 - [x] O menu do botão direito só abre com o clique parado, sem aparecer quando a vista é puxada.
 - [x] O arraste acompanha o que está debaixo do dedo ou do mouse, também com uma peça ampliada.
-- [x] "Girar vista" aparece também no computador e sempre abre desligado. Antes, ligado sem querer, ficava guardado no aparelho.
+- [x] "Girar vista" aparece só no celular e sempre abre desligado. Antes, ligado sem querer, ficava guardado no aparelho.
 
 No celular, a falha não foi reproduzida no navegador de teste; a causa provável é o "Girar vista" guardado como ligado.
 
 - [x] Testado pelo Felipe em 28/12/2026.
 - [x] O zoom não atravessa mais a parede, o piso nem a peça: para a 25 cm da peça apontada e a 160 cm da parede ou do piso lisos, para a tela não parecer vazia (29/12/2026).
+
+### Material da mesa: o que tenho e o que falta (29/12/2026)
+
+> Pedido do Felipe em 29/12/2026: saber o material que a mesa leva e o que falta comprar. O material tem que ser a composição real do objeto, e o que não conta não deve aparecer.
+
+- [x] Quadro "Material desta mesa" no editor: cada parte de madeira com a medida, quantas a mesa leva e quantas faltam, a lista do que comprar e os cortes de cada barra.
+- [x] Quantidade de pés e de tábuas que a pessoa já tem, no lugar de marcar só "tudo" ou "nada".
+- [x] Suporte no chão com a mesma madeira dos pés, para comprar um tipo só.
+- [x] A aba Material mostra só o que falta comprar. A peça com pedido feito, comprada, montada ou em uso sai da conta e volta em "Projeto inteiro, com o que já tenho". Também dá para ver só a peça selecionada.
+
+Campos novos: `tenpes`, `tentab` e `pisam`. O `tenho` antigo continua valendo para toda a madeira.
 
 ### Pendências gerais
 

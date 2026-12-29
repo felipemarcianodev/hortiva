@@ -4,6 +4,7 @@ import {
   ALLOW, MAX_ANDARES_DE_LAJOTA, medidasDaLajota, pesoDasLajotas, calcularMateriaisChurrasqueira, calcularPesoChurrasqueira, medirChurrasqueira, cobreTudo, conterTerra, verificarAguaVista, medirBacia, calcularLitrosBacia, especieDe, ficaNaAgua, litrosDeAreia, medidasNaAgua, CONT, FIELDS, ONDE, PLACE, andaresDoCanteiro, cargasDosAndares, nivelDoChuveiro, oQueRecebe, PREDEFINIDOS, PUMPS, RODS, ROT, ETAPAS_DE_STATUS, STATUS, TYPES, flat, fmt, furInfo, giravel, jw, levels, lista, aguaRetida, capacidadeDeVazao, cargaDaBase, cargasDosNiveis, COM_PES, EMPILHAVEIS, LIMITE_REPETIR, medidasDaMesa, VAI_SOBRE_BASE, infoDosPes, sobraNoApoio, temPes, litrosAteABorda, aquecimento, litrosDeCadaTanque, TARDE, medidasDoTanque, MOLDE_ISOPOR, minFlow, peso, pesoDaSementeira, pesoDoTanqueVazio, pumpOf, rodInfo,
   caberPesMeio, verificarDesmontavel, route, vol, lvIdx, type Peca, type Predefinido, type Projeto, type TipoPeca,
 } from '../../../../dominio';
+import { MaterialMesaComponent } from './material/material-mesa';
 import { ResistenciaMesaComponent } from './resistencia/resistencia-mesa';
 import { ProjetoStore } from '../../../nucleo/servicos/projeto.store';
 
@@ -66,7 +67,7 @@ function infoDoTimer(S: Projeto, o: any): string {
 @Component({
   selector: 'app-editor-peca',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ResistenciaMesaComponent],
+  imports: [MaterialMesaComponent, ResistenciaMesaComponent],
   templateUrl: './editor-peca.html',
 })
 export class EditorPecaComponent {
@@ -111,7 +112,9 @@ export class EditorPecaComponent {
         : !['vao', 'esa', 'esb', 'meio', 'mea', 'meb', 'furo', 'trava'].includes(f[0])))
       .filter(f => o.type !== 'tanque' || (f[0] === 'traco' ? o.massa !== 'leve' : f[0] === 'faixa' ? +o.ntq > 1 : f[0] === 'fborda' ? +o.ntq > 1 && +o.faixa > 0 : true))
       .filter(f => o.type !== 'bacia' || (f[0] === 'peixes' ? verificarAguaVista(o) && o.conteudo !== 'plantas' : !['horta', 'fruta'].includes(f[0]) || conterTerra(o)))
-      .filter(f => o.type !== 'mesa' || !(o.modelo === 'pes' ? ['cav', 'montantes', 'maos', 'pesm', 'perec', 'rod', 'nrod'] : ['et', 'ntab', 'tenho', 'cor', 'quadro', 'recl', 'recw', 'pisa', 'pmeio']).includes(f[0]))
+      .filter(f => o.type !== 'mesa' || !(o.modelo === 'pes' ? ['cav', 'montantes', 'maos', 'pesm', 'perec', 'rod', 'nrod'] : ['et', 'ntab', 'tenho', 'cor', 'quadro', 'recl', 'recw', 'pisa', 'pisam', 'pmeio']).includes(f[0]))
+      // O que a pessoa já tem fica no quadro Material, ao lado do que falta.
+      .filter(f => o.type !== 'mesa' || (f[0] !== 'tenho' && (f[0] !== 'pisam' || +o.pisa > 0)))
       .filter(f => f[0] !== 'pmeio' || caberPesMeio(o))
       .filter(f => !ficaNaAgua(o) || (f[0] === 'tq' ? !cobreTudo(o) && +(objs.find(x => x.id === o.em)?.ntq) > 1
         : o.type !== 'plantagua' || (cobreTudo(o) ? !['n', 'alt', 'px', 'pz'].includes(f[0]) : f[0] !== 'cob')))

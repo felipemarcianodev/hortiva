@@ -81,6 +81,22 @@
   button { flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; min-height: 44px; padding: 0 12px; }
   .hint { margin: 10px 0 0; font-size: 13px; } }
 
+.material {
+  .ck { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; color: var(--ink); }
+  .ck input { width: 20px; height: 20px; flex: none; accent-color: var(--acc); }
+  .tenho { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+  .tenho input { width: 100%; min-height: 44px; border: 1px solid var(--campo); border-radius: 10px; padding: 0 10px; background: var(--bg); color: var(--ink); font-size: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--mut); font-weight: 400; }
+  th:not(:first-child), td.n { text-align: right; }
+  td { padding: 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .falta { font-weight: 700; color: var(--alerta); }
+  small { display: block; color: var(--mut); font-size: 13px; }
+  .lista { padding: 0; list-style: none; font-size: 14px; }
+  .lista li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .lista b, .sobra { flex: none; white-space: nowrap; }
+  .sobra { color: var(--mut); } }
+
 /* menu de contexto */
 .cmenu { position: absolute; z-index: 5; min-width: 210px; max-width: min(280px, calc(100% - 16px)); max-height: calc(100% - 16px); overflow: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px #0006; padding: 6px;
   h4 { margin: 4px 10px 6px; font-size: 13px; color: var(--mut); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

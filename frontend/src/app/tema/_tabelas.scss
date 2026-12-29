@@ -2,6 +2,8 @@
 /* material: KPIs, planos de corte e tabelas */
 .resultados { margin-top: 18px; }
 .res-titulo { font-size: 22px; margin-bottom: 6px; }
+.escopo { display: grid; gap: 4px; margin: 14px 0; font-size: 13px; color: var(--mut);
+  select { width: 100%; min-height: 44px; border: 1px solid var(--campo); border-radius: 10px; padding: 0 10px; background: var(--bg); color: var(--ink); } }
 .res-sub { font-size: 18px; margin: 18px 0 8px; }
 .res-grupo { font-size: 15px; margin: 12px 0 6px; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 10px; }

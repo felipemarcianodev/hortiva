@@ -232,6 +232,27 @@ describe('painel', () => {
       expect(el.querySelector('[data-testid=chamada]')?.textContent).toMatch(/tábuas? e \d+ caibros? montam o seu espaço/);
     });
 
+    it('aba Material: a peça já comprada sai do que falta e volta no projeto inteiro', async () => {
+      const p = store.projeto(), pronto = p.objs.find(o => o.type === 'caixa')!;
+      for (const o of p.objs) store.alterarStatus(o.id, o.id === pronto.id ? '8' : '1');
+      store.aba.set('mat');
+      const { fx, el } = await montar(PainelComponent), escolher = (v: string): void => {
+        const s = el.querySelector<HTMLSelectElement>('[data-testid=escopo-material]')!;
+        s.value = v; s.dispatchEvent(new Event('change')); fx.detectChanges();
+      };
+      const cortes = (): string => el.querySelector('[data-testid=cortes]')!.textContent!;
+      expect(cortes()).not.toContain(pronto.name);
+      const kpis = (): string => el.querySelector('[data-testid=kpis]')!.textContent!, energia = /\d+ kWh/;
+      expect(kpis()).toContain('de terra');
+      const antes = kpis().match(energia)?.[0];
+      escolher('tudo');
+      expect(kpis().match(energia)?.[0]).toBe(antes);
+      expect(cortes()).toContain(pronto.name);
+      store.selecionar(pronto.id);
+      escolher('peca');
+      expect(el.querySelector('[data-testid=chamada]')!.textContent).toContain(`${pronto.name}: `);
+    });
+
     it('aba Material: canteiro com andares mostra o plano de corte e a linha de compra da madeira das estacas', async () => {
       store.alterarCampo('o1', 'nband', '2', 'number');
       store.aba.set('mat');

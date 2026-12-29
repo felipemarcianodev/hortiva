@@ -1,0 +1,34 @@
+<section class="resistencia material" data-testid="material-mesa" aria-labelledby="titulo-material">
+  <h4 id="titulo-material">Material desta mesa</h4>
+  <label class="ck"><input type="checkbox" data-testid="tenho-tudo" [checked]="pronta().caibros" (change)="marcarTudo($event)"> Já tenho todas as tábuas e os caibros</label>
+  @if (!pronta().caibros) {
+    <div class="tenho">
+      <label>Pés que já tenho <input type="number" inputmode="numeric" min="0" [max]="limites().pes" data-testid="tenho-pes" [value]="pronta().pes" (change)="mudarQuantidade('tenpes', $event)"></label>
+      <label>Tábuas que já tenho <input type="number" inputmode="numeric" min="0" [max]="limites().tabuas" data-testid="tenho-tabuas" [value]="pronta().tabuas" (change)="mudarQuantidade('tentab', $event)"></label>
+    </div>
+  }
+  <h5>Madeira da mesa</h5>
+  <table data-testid="madeira-mesa">
+    <thead><tr><th>Parte</th><th>Leva</th><th>Falta</th></tr></thead>
+    <tbody>
+      @for (m of madeira(); track m.nome + m.medida) {
+        <tr><td>{{ m.nome }}<small>{{ m.medida }}</small></td><td class="n">{{ m.total }}</td><td class="n" [class.falta]="m.falta && !situacao()">{{ (!situacao() && m.falta) || 'nada' }}</td></tr>
+      }
+    </tbody>
+  </table>
+  @if (situacao()) {
+    <p class="hint" data-testid="mesa-resolvida">Nada para comprar: a mesa está marcada como “{{ situacao() }}”.</p>
+  } @else {
+    <h5>O que falta comprar</h5>
+    <ul class="lista" data-testid="falta-mesa">
+      @for (i of compras(); track $index) { <li><span>{{ i.nome }}</span><b>{{ i.qtd }}</b></li> }
+    </ul>
+    @if (barras().length) {
+      <h5>Como cortar cada barra</h5>
+      <ol class="lista" data-testid="barras-mesa">
+        @for (b of barras(); track $index) { <li><span>{{ b.titulo }}<small>{{ b.cortes }}</small></span><span class="sobra">{{ b.sobra }}</span></li> }
+      </ol>
+      <p class="hint">A conta já desconta a serra. Confira a grossura e o comprimento da barra antes de comprar.</p>
+    }
+  }
+</section>

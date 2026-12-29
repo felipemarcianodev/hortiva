@@ -26,4 +26,21 @@ test.describe('mesas e bases', () => {
     await page.getByTestId('carga-teste').selectOption('bacia');
     await expect(page.locator('[data-testid=resistencia] .veredito')).toBeVisible();
   });
+
+  test('o quadro Material da mesa separa o que já tenho do que falta e diz como cortar', async ({ page }) => {
+    await abrirComProjeto(page, projeto(
+      peca('c1', 'caixa', { name: 'Canteiro pronto', st: 8, x: 10, z: 120, L: 100, W: 40, H: 35 }),
+      peca('m1', 'mesa', { name: 'Mesa', modelo: 'pes', x: 60, z: 20, L: 150, W: 55, H: 87, quadro: '5', pisa: 70, pisam: '5', pmeio: true }),
+    ));
+    await page.locator('#objs button[data-id=m1]').click();
+    await page.getByTestId('tenho-pes').fill('4');
+    await page.getByTestId('tenho-pes').blur();
+    await expect.poll(async () => (await pecaDe(page, 'm1'))['tenpes']).toBe(4);
+    await expect(page.getByTestId('madeira-mesa').getByRole('row', { name: /^Pé/ })).toContainText('2');
+    await expect(page.getByTestId('barras-mesa')).toContainText('Barra 4 de 5 × 5 cm');
+    await page.locator('[data-st=mat]').click();
+    await expect(page.getByTestId('cortes')).not.toContainText('Canteiro pronto');
+    await page.getByTestId('escopo-material').selectOption('tudo');
+    await expect(page.getByTestId('cortes')).toContainText('Canteiro pronto');
+  });
 });

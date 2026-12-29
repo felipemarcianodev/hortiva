@@ -8,12 +8,12 @@ import { litrosDeAreia, pack, pesoNaAgua, pumpOf, vol } from './calculos';
 import { route } from './canos';
 import { furInfo, porId } from './geometria';
 import { litrosDoRecheio, medidasDaSementeira } from './sementeira';
-import { verificarDesmontavel, listarComprasDesmontavel } from './mesa-desmontavel';
+import { contarMadeiraPronta, medirDesmontavel, verificarDesmontavel, listarComprasDesmontavel } from './mesa-desmontavel';
 import { PES, PES_FERRO, temPes } from './pes';
 import { medidasDoBruto, planoDoBruto } from './bruto';
 import { MATERIAIS_BRUTOS } from './materiais-brutos';
 import { isoporDoMolde, materiaisDoTanque, tabuasDoMolde } from './tanque';
-import type { ItemDeCompra, Parte, Resultado } from './tipos';
+import type { ItemDeCompra, Parte, Peca, Resultado } from './tipos';
 import { fmt } from './util';
 
 /** Lista de compras a partir do resultado do cálculo (= buyItems do protótipo). */
@@ -81,9 +81,10 @@ export function itensDeCompra(r: Resultado): ItemDeCompra[] {
   grp('caixote', o => `caixote|${+o.L}x${+o.W}x${+o.H}`, o => `Caixote de madeira de ${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm`);
   grp('tampo', o => `tampo|${+o.L}x${+o.W}x${+o.H}`, o => `Painel de madeira para tampo de ${fmt(+o.L)} × ${fmt(+o.W)} × ${fmt(+o.H)} cm`);
   {
-    const uniao = r.objs.filter(o => o.type === 'caixote' || o.type === 'palete').length;
-    add('uniao', 'Parafuso de união com porca (M6 × 40 mm)', uniao > 1 ? (uniao - 1) * 4 : 0, 'un.', 'para prender os caixotes e paletes uns nos outros');
-    const m2 = r.objs.filter(o => (o.type === 'tampo' || (verificarDesmontavel(o) && !o.tenho)) && o.cor !== 'sem').reduce((s, o) => s + 2 * o.L * o.W / 1e4, 0);
+    // Num subconjunto (só o que falta), conta também a união com as peças que já estão prontas.
+    const verificarEmpilhavel = (o: Peca): boolean => o.type === 'caixote' || o.type === 'palete', todas = ctx.objs.filter(verificarEmpilhavel).length, prontas = todas - r.objs.filter(verificarEmpilhavel).length;
+    add('uniao', 'Parafuso de união com porca (M6 × 40 mm)', (Math.max(0, todas - 1) - Math.max(0, prontas - 1)) * 4, 'un.', 'para prender os caixotes e paletes uns nos outros');
+    const m2 = r.objs.filter(o => (o.type === 'tampo' || (verificarDesmontavel(o) && contarMadeiraPronta(o).tabuas < medirDesmontavel(o).tabuas)) && o.cor !== 'sem').reduce((s, o) => s + 2 * o.L * o.W / 1e4, 0);
     add('verniz', 'Verniz marítimo para madeira', Math.ceil(m2 * 3 / 10), 'litro', 'três demãos nos dois lados do tampo, a uns 10 m² por litro');
   }
   listarComprasDesmontavel(r.objs, fmt).forEach(i => add(i.key, i.name, i.qty, i.unit, i.detail));
