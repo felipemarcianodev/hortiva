@@ -53,4 +53,9 @@ describe('PreferenciasService', () => {
     expect(Object.keys(p.tela().selecionadas)).toHaveLength(50);
     expect(p.tela().selecionadas['p59']).toBe('o1');
   });
+
+  it('tela_GirarVistaFicouLigado_AbreDesligado', () => {
+    localStorage.setItem(CHAVE_DAS_PREFERENCIAS, JSON.stringify({ tela: { opcoes: { guias: false, girarComUmDedo: true } } }));
+    expect(TestBed.inject(PreferenciasService).tela().opcoes).toMatchObject({ guias: false, girarComUmDedo: false });
+  });
 });

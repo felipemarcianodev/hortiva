@@ -4,7 +4,7 @@
  * (amortecimento da câmera, animação de soltar a peça).
  */
 import {
-  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, CylinderGeometry, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial, TOUCH,
+  Box3, BoxGeometry, BoxHelper, Color, ColorManagement, CylinderGeometry, DirectionalLight, EdgesGeometry, GridHelper, Group, HemisphereLight, LineBasicMaterial, MOUSE, TOUCH,
   LineSegments, LinearSRGBColorSpace, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Scene, TorusGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -29,7 +29,7 @@ import type { ModoEscolha, OpcoesDaCena, VistaDaCamera } from './eventos';
 import { descreverGuias } from './guias';
 import { AnimacaoDaAgua } from './animacao';
 import { Materiais } from './materiais';
-import { calcularVista, type NomeDaVista } from './superficie';
+import { calcularForcaArraste, calcularVista, type NomeDaVista } from './superficie';
 import { Torcao } from './torcao';
 
 export interface EstadoDeCena {
@@ -125,11 +125,19 @@ export class Palco {
     this.pedir();
   }
 
-  /** Um dedo gira a câmera ou, no padrão, arrasta a tela. */
+  /** Um dedo, ou o botão esquerdo do mouse, gira a câmera ou, no padrão, arrasta a tela. O botão direito faz o contrário. */
   umDedoGira(gira: boolean): void {
     this.controles.touches.ONE = gira ? TOUCH.ROTATE : TOUCH.PAN;
     // Dois dedos dão zoom e fazem o que um dedo não faz.
     this.controles.touches.TWO = gira ? TOUCH.DOLLY_PAN : TOUCH.DOLLY_ROTATE;
+    this.controles.mouseButtons.LEFT = gira ? MOUSE.ROTATE : MOUSE.PAN;
+    this.controles.mouseButtons.RIGHT = gira ? MOUSE.PAN : MOUSE.ROTATE;
+  }
+
+  /** Prende o arraste da vista no ponto tocado, para ele acompanhar o dedo ou o mouse em qualquer zoom. */
+  prenderArraste(p: Vector3): void {
+    const frente = this.camera.getWorldDirection(new Vector3()), medir = (v: Vector3): number => v.clone().sub(this.camera.position).dot(frente);
+    this.controles.panSpeed = calcularForcaArraste(medir(p), medir(this.controles.target));
   }
 
   /** Torcer dois dedos gira a vista em volta do ponto que está no meio da tela. */

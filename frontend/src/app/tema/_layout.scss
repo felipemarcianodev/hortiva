@@ -43,7 +43,6 @@
 .over > * { pointer-events: auto; }
 .views { display: flex; gap: 6px; flex-wrap: wrap; }
 .views button, .chip { background: var(--vidro); color: var(--ink); border: 0; border-radius: 10px; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
-@media (pointer: fine) { .views .so-toque { display: none; } }
 .views button[aria-pressed=true] { background: var(--acc); color: var(--sobre-acc); font-weight: 600; }
 /* Estado da água com a animação ligada: linha própria acima dos botões do 3D. */
 .estado-da-agua { flex: 0 0 auto; margin: 0 100% 0 0; margin-right: max(0px, calc(100% - 560px)); padding: 8px 12px; min-height: 0; max-width: min(100%, 560px); line-height: 1.35; }

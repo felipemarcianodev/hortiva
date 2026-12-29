@@ -40,7 +40,8 @@ const comRecente = <T>(m: Record<string, T>, k: string, v: T): Record<string, T>
 function normalizarTela(v: any): PreferenciasDaTela {
   const t = v && typeof v === 'object' ? v : {}, inteiro = (n: unknown, d: number): number => Number.isInteger(n) && (n as number) >= 0 ? n as number : d;
   const opcoes = { ...PADRAO.opcoes };
-  for (const k of ['guias', 'soEmCotacao', 'animar', 'girarComUmDedo'] as const) if (typeof t.opcoes?.[k] === 'boolean') opcoes[k] = t.opcoes[k];
+  // "Girar vista" não é lembrado: ligado sem querer, a tela deixaria de ser arrastada em toda abertura.
+  for (const k of ['guias', 'soEmCotacao', 'animar'] as const) if (typeof t.opcoes?.[k] === 'boolean') opcoes[k] = t.opcoes[k];
   return {
     opcoes, aba: ABAS.includes(t.aba) ? t.aba : PADRAO.aba,
     grupos: Array.isArray(t.grupos) ? t.grupos.filter((g: unknown) => typeof g === 'string') : PADRAO.grupos,

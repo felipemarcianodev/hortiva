@@ -25,6 +25,13 @@ export function superficieNoRaio(cfg: Pick<Config, 'rw' | 'rd' | 'rh'>, origem: 
   return cand[0]?.s ?? null;
 }
 
+/**
+ * Quanto multiplicar o arraste da vista para o ponto tocado acompanhar o dedo. A câmera mede o arraste pela distância até o
+ * alvo dela; com o alvo perto e o objeto longe, a tela quase não andava. `ponto` e `alvo` são as distâncias à frente da câmera.
+ */
+export const calcularForcaArraste = (ponto: number, alvo: number): number =>
+  ponto > 0 && alvo > 0 ? Math.min(40, Math.max(0.1, ponto / alvo)) : 1;
+
 export type NomeDaVista = 'iso' | 'top' | 'front' | 'sel';
 
 /** Alvo e posição da câmera de cada vista (função `view` do protótipo). */

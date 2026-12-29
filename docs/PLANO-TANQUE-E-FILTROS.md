@@ -314,6 +314,20 @@ Estimativas: aba de 1,9 cm de cada lado e fundo de 75% da boca, escolhidos para 
 
 - [ ] Medir o fundo da bacia e testar a borda com a jardineira cheia de água.
 
+### Arrastar a tela (CORRIGIDO em 28/12/2026)
+
+> Pedido do Felipe em 28/12/2026: clicar numa área sem objeto e puxar a tela para um lado e para o outro, como antes.
+
+- [x] No computador, o botão esquerdo na área vazia arrasta a tela e o direito gira. O arraste com o esquerdo tinha saído no dia 26, junto com o botão "Mover".
+- [x] O menu do botão direito só abre com o clique parado, sem aparecer quando a vista é puxada.
+- [x] O arraste acompanha o que está debaixo do dedo ou do mouse, também com uma peça ampliada.
+- [x] "Girar vista" aparece também no computador e sempre abre desligado. Antes, ligado sem querer, ficava guardado no aparelho.
+
+No celular, a falha não foi reproduzida no navegador de teste; a causa provável é o "Girar vista" guardado como ligado.
+
+- [ ] Confirmar no celular do Felipe.
+- [ ] O zoom consegue atravessar a parede e deixar a tela vazia. O botão "3D" volta à vista do cômodo.
+
 ### Pendências gerais
 
 - [ ] As peças de dentro da água não evitam umas às outras, e o peixe pode atravessar um tronco alto.

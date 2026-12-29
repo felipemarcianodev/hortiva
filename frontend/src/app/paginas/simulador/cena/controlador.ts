@@ -51,6 +51,8 @@ export const NOMES_DAS_ALCAS = {
 /** Alcance do dedo em volta do toque, em px; faixa da borda, que faz a vista andar durante o arraste de uma peça, e quanto ela anda por quadro. */
 const DEDO_PX = 24, BORDA_PX = 44, PASSO_NA_BORDA_PX = 7;
 
+interface BotaoDireito { x: number; y: number; solto: boolean; puxou: boolean; menu: boolean }
+
 export class ControladorCena {
   private readonly palco: Palco;
   private readonly raycaster = new Raycaster();
@@ -62,6 +64,8 @@ export class ControladorCena {
   private elevacao: { id: string; lift: number } | null = null;
   private arraste: Arraste | null = null;
   private abaixo: [number, number] | null = null;
+  /** Botão direito do mouse apertado: puxar mexe na vista e o clique parado abre o menu. */
+  private direito: BotaoDireito | null = null;
   private toqueNoVazio = false;
   /** Distância entre o dedo e o ponto da peça que ele pegou por aproximação, para a peça não pular ao arrastar. */
   private desvio: [number, number] = [0, 0];
@@ -347,6 +351,7 @@ export class ControladorCena {
   };
 
   private readonly aoPressionar = (e: PointerEvent): void => {
+    this.direito = e.button === 2 ? { x: e.clientX, y: e.clientY, solto: false, puxou: false, menu: false } : null;
     if (!this.entradas || e.button === 2) return;
     if (this.troca) { clearTimeout(this.troca); this.troca = null; }
     if (e.pointerType === 'touch' && !e.isPrimary) {
@@ -403,6 +408,7 @@ export class ControladorCena {
     const hh = alcaTocada(hits);
     const hit = hh ?? this.preferir(hits);
     const ho = hit ? this.porId(this.idDe(hit)) : undefined;
+    this.prenderVista(hit?.point);
     this.toqueNoVazio = !hit || !!(ho && ho.type === 'isopor' && !flat(ho));
     if (!hit || !ho) return;
     const o = ho;
@@ -440,6 +446,12 @@ export class ControladorCena {
     cv.style.cursor = 'grabbing';
   };
 
+  /** O arraste da vista segue o que está debaixo do dedo: a peça, a parede, o piso ou, fora do cômodo, o meio dele. */
+  private prenderVista(tocado?: Vector3): void {
+    const c = this.contexto.cfg, p = this.superficie()?.p ?? [c.rw / 2, c.rh / 2, c.rd / 2];
+    this.palco.prenderArraste(tocado ?? new Vector3(p[0], p[1], p[2]));
+  }
+
   private comecarArraste(id: string, st: EstadoArraste, e: PointerEvent): void {
     const res = this.resultadoAtual;
     if (this.recuo) { clearTimeout(this.recuo); this.recuo = null; }
@@ -460,6 +472,8 @@ export class ControladorCena {
   }
 
   private readonly aoMover = (e: PointerEvent): void => {
+    const d = this.direito;
+    if (d && !d.solto && Math.hypot(e.clientX - d.x, e.clientY - d.y) >= LIMITE_TOQUE_PX) d.puxou = true;
     const tl = this.toqueLongo;
     if (tl && Math.hypot(e.clientX - tl.x, e.clientY - tl.y) > Math.max(LIMITE_TOQUE_LONGO_PX, this.limite)) this.pararToqueLongo();
     const a = this.arraste;
@@ -510,6 +524,7 @@ export class ControladorCena {
   }
 
   private readonly aoSoltar = (e: PointerEvent): void => {
+    if (this.direito && e.button === 2) { this.soltarDireito(this.direito); return; }
     const tl = this.toqueLongo;
     const longo = !!tl?.disparou;
     if (tl && !longo) this.pararToqueLongo();
@@ -565,7 +580,7 @@ export class ControladorCena {
     this.terminarArraste(true);
   };
 
-  private readonly aoCancelar = (): void => { this.pararToqueLongo(); this.terminarArraste(false); };
+  private readonly aoCancelar = (): void => { this.direito = null; this.pararToqueLongo(); this.terminarArraste(false); };
 
   /** Próxima peça (por distância) sob o ponto, depois de `atual`; null se só há uma. */
   private pecaSeguinte(x: number, y: number, atual: string): string | null {
@@ -638,8 +653,20 @@ export class ControladorCena {
   private readonly aoMenuDoNavegador = (e: MouseEvent): void => {
     e.preventDefault();
     if (this.entradas?.escolha || this.toqueLongo?.disparou) return;
-    this.abrirMenuEm(e.clientX, e.clientY);
+    const d = this.direito;
+    // No Linux e no Mac o pedido vem ao apertar: espera soltar, para saber se era um clique ou a vista sendo puxada.
+    if (d && !d.solto) { d.menu = true; return; }
+    this.direito = null;
+    if (!d?.puxou) this.abrirMenuEm(e.clientX, e.clientY);
   };
+
+  /** Fim do botão direito: abre o menu que ficou esperando, se a vista não foi puxada. No Windows, o pedido vem depois daqui. */
+  private soltarDireito(d: BotaoDireito): void {
+    d.solto = true;
+    if (!d.menu) return;
+    this.direito = null;
+    if (!d.puxou) this.abrirMenuEm(d.x, d.y);
+  }
 
   /** Botão direito ou dedo segurado: menu da peça tocada ou da superfície (parede e piso). */
   private abrirMenuEm(x: number, y: number): boolean {
