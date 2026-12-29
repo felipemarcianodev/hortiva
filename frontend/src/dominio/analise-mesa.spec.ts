@@ -44,7 +44,8 @@ describe('análise da mesa de quatro pés', () => {
 
   it('compararMudancas_MesaFraca_SugereSoOQueAjudaEmOrdem', () => {
     const c = compararMudancas(mesa({ pisa: 70 }), [bacia]), titulos = c.map(x => x.titulo), ganhos = c.map(x => Math.max(x.ganhoDeFolga, x.ganhoDeFirmeza));
-    expect(titulos[0]).toContain('7,5 × 7,5');
+    expect(titulos[0]).toContain('dois pés no meio');
+    expect(titulos[1]).toContain('7,5 × 7,5');
     expect(titulos).toContain('Pôr o peso perto de uma ponta');
     expect(titulos).not.toContain('Tábua 1 cm mais grossa no tampo');
     expect(titulos).not.toContain('Ripa no chão, 15 cm mais larga que a mesa');
@@ -113,5 +114,27 @@ describe('análise da mesa de quatro pés', () => {
     const titulos = (H: number): string[] => compararMudancas(mesa({ H }), [{ ...bacia, kg: 10 }]).map(x => x.titulo);
     expect(titulos(40)).not.toContain('Baixar a mesa 15 cm');
     expect(titulos(90)).toContain('Baixar a mesa 15 cm');
+  });
+
+  it('analisarMesa_PesNoMeio_CadaTrechoComASuaParteDoPeso', () => {
+    const o = mesa({ pmeio: true }), W = 2 * 50 ** 3 / 6, v = (c: Partial<CargaNaMesa>): number => analisarMesa(o, [{ ...bacia, ...c }]).vigas[0].tensao;
+    // Peso num ponto, no meio do trecho de 62,5 cm: P·L/4, mais o peso da mesa.
+    const soCarga = 82 * 9.81 * 625 / 4 / W;
+    expect(v({ apoio: 0, centro: -26.25 })).toBeGreaterThan(soCarga);
+    expect(v({ apoio: 0, centro: -26.25 })).toBeLessThan(soCarga * 1.05);
+    // Em cima dos pés do meio, a peça comprida quase não trabalha.
+    expect(v({ apoio: 0, centro: 5 })).toBeLessThan(soCarga * 0.05);
+    // Espalhado por cima dos pés, cada lado leva a sua metade.
+    expect(v({ apoio: 50, centro: 5 })).toBeLessThan(v({ apoio: 50, centro: -26.25 }) * 0.7);
+    // O que passa da ponta não some.
+    expect(v({ apoio: 60, centro: -60 })).toBeGreaterThan(v({ kg: 41, apoio: 60, centro: -60 }));
+    expect(analisarMesa(mesa({ pmeio: true, pisa: 70 }), [bacia])).toMatchObject({ nivel: 'boa', motivos: [] });
+  });
+
+  it('sugerirMudancas_BaciaNoQuadroDe5_OferecePesNoMeioSoUmaVez', () => {
+    const s = sugerirMudancas(mesa({ pisa: 70 }), [bacia]).find(x => x.campos['pmeio']);
+    expect(s?.analise.nivel).toBe('boa');
+    expect(compararMudancas(mesa({ pisa: 70, pmeio: true }), [bacia]).some(x => x.campos['pmeio'])).toBe(false);
+    expect(compararMudancas(mesa({ pisa: 70, L: 75, recl: 0 }), [bacia]).some(x => x.campos['pmeio'])).toBe(false);
   });
 });

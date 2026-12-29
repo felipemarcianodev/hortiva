@@ -1,7 +1,7 @@
 /** Análise de resistência da mesa de quatro pés: cada viga, o ponto mais fraco, o tombamento e as mudanças que ajudam (Hortiva). */
 import { peso } from './calculos';
 import { box } from './geometria';
-import { CARGA_DA_MESA, descreverVigas, medirBase, medirDesmontavel, pesarDesmontavel } from './mesa-desmontavel';
+import { caberPesMeio, CARGA_DA_MESA, descreverVigas, listarTrechos, medirBase, medirDesmontavel, pesarDesmontavel, type VigaDaMesa } from './mesa-desmontavel';
 import { calcularTombamento, calcularViga, compararResistencia, MADEIRA_FRACA, type CargaNaViga, type Tombamento } from './resistencia';
 import type { Contexto, Peca } from './tipos';
 
@@ -36,27 +36,41 @@ export function listarCargasMesa(ctx: Contexto, o: Peca): CargaNaMesa[] {
 }
 
 const verificarVizinhas = (a: CargaNaMesa, b: CargaNaMesa): boolean => a === b || Math.abs(a.centro - b.centro) < (a.apoio + b.apoio) / 2;
+/** A parte de cada peso que cai num trecho entre pés, contada a partir do meio dele. O que passa da ponta fica com o trecho da ponta. */
+function recortarCargas(cargas: CargaNaMesa[], ini: number, fim: number, px: number): CargaNaViga[] {
+  const de = ini <= -px ? -Infinity : ini, ate = fim >= px ? Infinity : fim, meio = (ini + fim) / 2;
+  return cargas.flatMap(({ kg, centro, apoio }) => {
+    if (!(apoio > 0)) return centro >= de && centro < ate ? [{ kg, centro: centro - meio, largura: 0 }] : [];
+    const a = Math.max(de, centro - apoio / 2), b = Math.min(ate, centro + apoio / 2);
+    return b > a ? [{ kg: kg * (b - a) / apoio, centro: (a + b) / 2 - meio, largura: b - a }] : [];
+  });
+}
+
+interface Conferencia { vao: number; proprio: number; pesos: CargaNaViga[] }
 /**
- * Pesos sobre cada viga: as peças compridas levam tudo, cada peso no seu lugar; a travessa leva os recipientes lado a lado na
- * largura; e o tampo é conferido embaixo de um recipiente por vez.
+ * O que conferir em cada viga: as peças compridas, em cada trecho entre pés, com cada peso no seu lugar; a travessa, com os
+ * recipientes lado a lado na largura; e o tampo, embaixo de um recipiente por vez.
  */
-const DISTRIBUIR: Array<(o: Peca, c: CargaNaMesa, todas: CargaNaMesa[]) => CargaNaViga[]> = [
-  (_, __, todas) => todas.map(x => ({ kg: x.kg, centro: x.centro, largura: x.apoio })),
-  (o, c, todas) => todas.filter(x => verificarVizinhas(x, c)).map(x => ({ kg: x.kg * descreverVigas(o, x.apoio, x.fundo)[1].parte, centro: x.lado ?? 0, largura: Math.min(x.fundo, medirDesmontavel(o).W) })),
-  (o, c) => { const v = descreverVigas(o, c.apoio, c.fundo)[2]; return [{ kg: c.kg * v.parte, centro: 0, largura: v.largura }]; },
+const DISTRIBUIR: Array<(o: Peca, v: VigaDaMesa, c: CargaNaMesa, todas: CargaNaMesa[]) => Conferencia[]> = [
+  (o, v, _, todas) => { const m = medirDesmontavel(o); return listarTrechos(m).map(({ ini, fim }) => ({ vao: fim - ini, proprio: v.proprio * (fim - ini) / v.vao, pesos: recortarCargas(todas, ini, fim, m.px) })); },
+  (o, v, c, todas) => [{ vao: v.vao, proprio: 0, pesos: todas.filter(x => verificarVizinhas(x, c)).map(x => ({ kg: x.kg * descreverVigas(o, x.apoio, x.fundo)[1].parte, centro: x.lado ?? 0, largura: Math.min(x.fundo, medirDesmontavel(o).W) })) }],
+  (_, v, c) => [{ vao: v.vao, proprio: 0, pesos: [{ kg: c.kg * v.parte, centro: 0, largura: v.largura }] }],
 ];
 
+/** Cada viga na sua pior situação: a maior tensão e a maior descida podem vir de trechos diferentes. */
 function analisarVigas(o: Peca, cargas: CargaNaMesa[]): VigaAnalisada[] {
-  return DISTRIBUIR.map((distribuir, i) => cargas.map((c): VigaAnalisada => {
-    const v = descreverVigas(o, c.apoio, c.fundo)[i], e = calcularViga(v.vao, v.secao, [...distribuir(o, c, cargas), { kg: v.proprio, centro: 0, largura: v.vao }]);
-    const flechaFinal = e.flecha * MADEIRA_FRACA.comTempo;
-    return { nome: v.nome, tensao: e.tensao, ...compararResistencia(e.tensao), flecha: e.flecha, flechaFinal, usoDaFlecha: flechaFinal * MADEIRA_FRACA.flecha / (v.vao * 10) };
-  }).reduce((a, b) => b.tensao > a.tensao ? b : a));
+  return DISTRIBUIR.map((distribuir, i) => cargas.flatMap(c => {
+    const v = descreverVigas(o, c.apoio, c.fundo)[i];
+    return distribuir(o, v, c, cargas).map(({ vao, proprio, pesos }): VigaAnalisada => {
+      const e = calcularViga(vao, v.secao, [...pesos, { kg: proprio, centro: 0, largura: vao }]), flechaFinal = e.flecha * MADEIRA_FRACA.comTempo;
+      return { nome: v.nome, tensao: e.tensao, ...compararResistencia(e.tensao), flecha: e.flecha, flechaFinal, usoDaFlecha: flechaFinal * MADEIRA_FRACA.flecha / (vao * 10) };
+    });
+  }).reduce((a, b) => ({ ...(b.tensao > a.tensao ? b : a), flecha: Math.max(a.flecha, b.flecha), flechaFinal: Math.max(a.flechaFinal, b.flechaFinal), usoDaFlecha: Math.max(a.usoDaFlecha, b.usoDaFlecha) })));
 }
 
 /** Junta os resultados num veredito, com o motivo de cada ressalva. */
 function classificar(o: Peca, cargas: CargaNaMesa[], a: Omit<AnaliseDaMesa, 'nivel' | 'motivos'>): Pick<AnaliseDaMesa, 'nivel' | 'motivos'> {
-  const graves: string[] = [], ressalvas: string[] = [], kg = cargas.reduce((s, c) => s + c.kg, 0), vidro = Math.min(LIMITES.vidro, 2 * medirDesmontavel(o).px * 10 / LIMITES.vidroVao);
+  const graves: string[] = [], ressalvas: string[] = [], kg = cargas.reduce((s, c) => s + c.kg, 0), vidro = Math.min(LIMITES.vidro, descreverVigas(o)[0].vao * 10 / LIMITES.vidroVao);
   if (a.fraca.folga < LIMITES.folga) graves.push(`${a.fraca.nome}: pode quebrar com o tempo`);
   if (kg > CARGA_DA_MESA.teto) graves.push(`peso acima de ${CARGA_DA_MESA.teto} kg, o limite das juntas`);
   if (a.vigas.some(v => v.usoDaFlecha > 1)) ressalvas.push('cede demais com os anos');
@@ -87,6 +101,7 @@ function testarMudancas(o: Peca, cargas: CargaNaMesa[]): MudancaTestada[] {
   const mover = (titulo: string, lugar: Partial<CargaNaMesa>): Caso => [titulo, {}, [{ ...c, ...lugar }]];
   const casos: Caso[] = [
     ...(cargas.length === 1 ? [mover('Pôr o peso perto de uma ponta', { centro: -Math.max(0, m.px - c.apoio / 2) }), mover('Pôr o peso no meio da largura', { lado: 0 })] : []),
+    ...(m.pares.length < 3 && caberPesMeio(o) ? [['Mais dois pés no meio, iguais aos outros', { pmeio: true }, cargas] as Caso] : []),
     ['Quadro de ripa de 2,5 × 10 cm, em pé', { quadro: '' }, cargas],
     ['Quadro de perna de 3, de 7,5 × 7,5 cm', { quadro: '7.5' }, cargas],
     ['Tábua 1 cm mais grossa no tampo', { et: m.e + 1 }, cargas],

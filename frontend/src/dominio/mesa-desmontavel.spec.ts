@@ -3,7 +3,7 @@ import { calcular } from './calcular';
 import { cargasDosNiveis } from './calculos';
 import { itensDeCompra } from './compras';
 import { alterarCampo, executarAcaoDoMenuDaPeca } from './edicao';
-import { calcularCargaDesmontavel, desenharDesmontavel, listarComprasDesmontavel, limitarDesmontavel, listarCortesDesmontavel, medirDesmontavel } from './mesa-desmontavel';
+import { caberPesMeio, calcularCargaDesmontavel, desenharDesmontavel, listarComprasDesmontavel, limitarDesmontavel, listarCortesDesmontavel, medirDesmontavel } from './mesa-desmontavel';
 import { box } from './geometria';
 import { passosDaMontagem } from './montagem';
 import { parts } from './partes';
@@ -22,7 +22,7 @@ describe('mesa de quatro pés desmontável', () => {
   });
 
   it('desenharDesmontavel_VariasMedidas_FicaDentroDaMesaESemPecasAtravessadas', () => {
-    for (const e of [{}, { L: 100, W: 40, H: 45 }, { L: 220, W: 80, ntab: 3, tenho: false }, { quadro: '5', recl: 10, recw: 2.5, H: 90, pisa: 55 }, { quadro: '7.5', W: 60 }, { quadro: '5', recw: 99, recl: 99 }]) {
+    for (const e of [{}, { L: 100, W: 40, H: 45 }, { L: 220, W: 80, ntab: 3, tenho: false }, { quadro: '5', recl: 10, recw: 2.5, H: 90, pisa: 55 }, { quadro: '7.5', W: 60 }, { pmeio: true }, { pmeio: true, quadro: '7.5', L: 120 }, { pmeio: true, quadro: '5', recl: 10, recw: 2.5, H: 87, pisa: 55 }, { pmeio: true, L: 185 }, { pmeio: true, L: 90 }, { pmeio: true, L: 115, pisa: 55 }, { pmeio: true, quadro: '5', L: 85, W: 30, recw: 99 }, { pmeio: true, quadro: '7.5', L: 150, recw: 99 }, { quadro: '5', recw: 99, recl: 99 }]) {
       const o = mesa(e), ps: Parte[] = [];
       desenharDesmontavel(o, 5, p => ps.push(p));
       for (const [i, min, max] of [[0, -o.L / 2, o.L / 2], [1, 0, o.H], [2, -o.W / 2, o.W / 2]]) {
@@ -88,6 +88,37 @@ describe('mesa de quatro pés desmontável', () => {
     expect(q('M6 × 150')).toBe(8);
     expect(q('M6 × 120')).toBe(4);
     expect(q('Arruela')).toBe(2 * (20 + 16));
+  });
+
+  it('desenharDesmontavel_ComPesNoMeio_SeisPesPresosNumaTravessa', () => {
+    const m = medirDesmontavel(mesa({ quadro: '5', recl: 10, recw: 2.5, pmeio: true }));
+    expect(m.pares).toEqual([-57.5, 5, 57.5]);
+    for (const L of [100, 120, 150, 185, 220]) { const x = medirDesmontavel(mesa({ L, pmeio: true })); expect(Math.min(...x.travessas.map(t => Math.abs(t - x.pares[1])))).toBeCloseTo(3.75, 6); }
+    expect(medirDesmontavel(mesa({ L: 70, pmeio: true })).pares).toHaveLength(2);
+    // A travessa que segura os pés do meio tem a altura das ripas da ponta, para o parafuso não ficar na borda.
+    const alturas: number[] = [];
+    desenharDesmontavel(mesa({ pmeio: true }), 0, p => { if (p.name === 'Travessa do tampo') alturas.push(p.size![1]); });
+    expect(alturas).toEqual([7, 10, 7]);
+    // A peça curta de baixo acompanha o lado da travessa, com número par ou ímpar delas.
+    for (const L of [115, 150]) {
+      const x = medirDesmontavel(mesa({ L, pmeio: true })), curtas: number[] = [];
+      desenharDesmontavel(mesa({ L, pmeio: true }), 0, p => { if (p.name === 'Travessa baixa curta') curtas.push(p.pos![0]); });
+      expect(Math.sign(curtas[1] - x.pares[1])).toBe(x.ladoMeio);
+    }
+    expect(caberPesMeio(mesa({ quadro: '5', L: 85, W: 30, recw: 99 }))).toBe(false);
+    expect([caberPesMeio(mesa()), caberPesMeio(mesa({ L: 70 }))]).toEqual([true, false]);
+  });
+
+  it('comprasEMontagem_ComPesNoMeio_ContamSeisPes', () => {
+    const o = mesa({ quadro: '5', recl: 10, recw: 2.5, H: 87, pisa: 70, pmeio: true }), c = listarComprasDesmontavel([o], String), q = (nome: string): number => c.find(i => i.name.includes(nome))?.qty ?? 0;
+    expect(listarCortesDesmontavel(o).slice(-5)).toEqual(['6 × Pé: 5 × 5 × 85,5 cm', '6 × Calço: 5 × 5 × 12 cm', '3 × Ripa do chão: 3 × 5 × 70 cm', '1 × Travessa baixa comprida: 3 × 5 × 51,5 cm', '1 × Travessa baixa comprida: 3 × 5 × 49,5 cm']);
+    expect([q('M6 × 120'), q('M6 × 100'), q('reforçada'), q('zincado'), q('Sapata')]).toEqual([18, 6, 12, 8, 6]);
+    const p = projetoCom(o), ps = passosDaMontagem(p, p.objs[0]), texto = JSON.stringify(ps);
+    expect(ps.flatMap(x => x.vista!.novas)).toHaveLength(parts(p, p.objs[0]).length);
+    expect(texto).toContain('seis pés encostam no chão');
+    expect(texto).toContain('reforçada de 10 cm: 12');
+    expect(texto).toContain('a 70 cm de uma ponta do quadro e a 60 cm da outra');
+    expect(JSON.stringify(passosDaMontagem(p, mesa()))).not.toMatch(/seis|Os outros dois/);
   });
 
   it('medirDesmontavel_RecuoExagerado_FicaPertoDaPonta', () => {

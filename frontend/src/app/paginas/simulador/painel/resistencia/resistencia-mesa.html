@@ -11,7 +11,7 @@
     <ul>@for (m of a.motivos; track m) { <li>{{ m }}</li> }</ul>
   }
   <dl>
-    <div><dt>Limite no meio da mesa</dt><dd>{{ fmt(limite().kg, 0) }} kg</dd></div>
+    <div><dt>Limite de peso</dt><dd>{{ fmt(limite().kg, 0) }} kg</dd></div>
     <div><dt>Cede com os anos</dt><dd>{{ fmt(a.desce, 0) }} mm</dd></div>
     <div><dt>Empurrão que tomba</dt><dd>{{ fmt(a.tombamento.empurrao, 0) }} kgf</dd></div>
     <div><dt>Vazia, tomba com</dt><dd>{{ fmt(a.vazia.empurrao, 0) }} kgf</dd></div>

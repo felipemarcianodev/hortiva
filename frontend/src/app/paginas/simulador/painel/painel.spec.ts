@@ -40,9 +40,9 @@ describe('painel', () => {
       expect(quadro().textContent).toContain('Não aguenta com segurança');
       quadro().querySelector<HTMLButtonElement>('.mudancas button')!.click(); fx.detectChanges();
       expect(quadro().textContent).toContain('Aguenta bem');
-      expect(store.projeto().objs[0]['quadro']).not.toBe('5');
+      expect(store.projeto().objs[0]['pmeio']).toBe(true);
       store.desfazer();
-      expect(store.projeto().objs[0]['quadro']).toBe('5');
+      expect(store.projeto().objs[0]['pmeio']).toBeUndefined();
     });
 
     it('sem peça mostra a orientação', async () => {

@@ -25,6 +25,15 @@ A chance de falha serve para comparar opções e não deve aparecer na tela como
 
 O veredito é "não aguenta com segurança" quando a folga fica abaixo de 1,4 ou o peso passa de 120 kg, e "com ressalva" quando a folga fica abaixo de 2, a mesa cede demais ou tomba fácil. A chance de falha não aparece na tela.
 
+### Pés no meio (28/12/2026)
+
+- [x] Campo "Mais dois pés no meio" na mesa de quatro pés (`pmeio`; ausente, a mesa fica com quatro). O par encosta na travessa do meio e é preso como os outros, com calço e ripa embaixo.
+- [x] Só aparece quando há pelo menos 70 cm entre os pés das pontas e espaço para a travessa comprida passar entre os dois do meio.
+- [x] Compras, cortes, parafusos e passo a passo contam os seis pés. O passo a passo manda conferir se todos encostam no chão.
+- [x] No cálculo, cada trecho entre pés é uma viga solta, com a parte do peso que cai nele. Com peso alto, como a bacia, é a conta mais severa: a peça inteira, apoiada em três pontos, trabalha de 10% a 21% menos. A exceção vista foi com pesos pequenos colados dos dois lados dos pés do meio: a peça inteira trabalha 19% mais, ainda longe do limite.
+
+O limite de 120 kg pelas juntas continua o mesmo, sem ensaio.
+
 ## Fase 3: outras peças
 
 - [ ] Bancada, estante, mesa de cavalete e andares do canteiro no mesmo motor, sem mudar o que bate com o protótipo.
