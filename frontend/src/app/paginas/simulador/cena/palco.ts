@@ -50,6 +50,8 @@ export const MARGEM_DE_TOQUE = 4;
 
 /** Fração da meia tela, a partir do centro, em que a peça ainda conta como visível de frente. */
 const MEIO_DA_TELA = 0.45;
+/** Até onde o zoom chega, em cm: perto de uma peça ou, na parede e no piso lisos, longe o bastante para não parecer tela vazia. */
+const ZOOM_NA_PECA = 25, ZOOM_NO_LISO = 160;
 const EVENTOS_DO_DEDO = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const;
 
 export class Palco {
@@ -97,7 +99,7 @@ export class Palco {
     this.controles.enableDamping = true;
     // Limites: a câmera não passa por baixo do piso nem se afasta até sumir o cômodo; o zoom vai para o cursor.
     this.controles.maxPolarAngle = Math.PI / 2 - 0.03;
-    this.controles.minDistance = 25;
+    this.controles.minDistance = ZOOM_NA_PECA;
     this.controles.maxDistance = 2500;
     this.controles.zoomToCursor = true;
     this.controles.addEventListener('change', () => this.pedir());
@@ -134,10 +136,29 @@ export class Palco {
     this.controles.mouseButtons.RIGHT = gira ? MOUSE.PAN : MOUSE.ROTATE;
   }
 
+  /** Distância do ponto à câmera, medida para a frente dela (negativa atrás). */
+  private medirFrente(p: Vector3): number {
+    return p.clone().sub(this.camera.position).dot(this.camera.getWorldDirection(new Vector3()));
+  }
+
   /** Prende o arraste da vista no ponto tocado, para ele acompanhar o dedo ou o mouse em qualquer zoom. */
   prenderArraste(p: Vector3): void {
-    const frente = this.camera.getWorldDirection(new Vector3()), medir = (v: Vector3): number => v.clone().sub(this.camera.position).dot(frente);
-    this.controles.panSpeed = calcularForcaArraste(medir(p), medir(this.controles.target));
+    this.controles.panSpeed = calcularForcaArraste(this.medirFrente(p), this.medirFrente(this.controles.target));
+  }
+
+  /**
+   * Prende o zoom na distância do ponto apontado: a câmera chega perto dele e para, sem atravessar a parede, o piso ou a peça.
+   * A vista não muda, porque o alvo só anda na linha para onde a câmera já olha. Sem `noCursor`, aproxima do meio da tela.
+   */
+  prenderZoom(p: Vector3, naPeca: boolean, noCursor: boolean): void {
+    this.voo = null;
+    const longe = this.medirFrente(p);
+    this.controles.zoomToCursor = noCursor;
+    if (longe <= 0) return;
+    this.controles.minDistance = naPeca ? ZOOM_NA_PECA : ZOOM_NO_LISO;
+    const frente = this.camera.getWorldDirection(new Vector3());
+    this.controles.target.copy(this.camera.position).addScaledVector(frente, Math.max(longe, this.controles.minDistance));
+    this.controles.panSpeed = 1;
   }
 
   /** Torcer dois dedos gira a vista em volta do ponto que está no meio da tela. */
@@ -221,6 +242,7 @@ export class Palco {
   /** Põe a câmera num lugar guardado. */
   irPara(v: VistaDaCamera): void {
     this.voo = null;
+    this.controles.minDistance = ZOOM_NA_PECA;
     this.controles.target.set(...v.alvo);
     this.camera.position.set(...v.pos);
     this.controles.update();
@@ -235,6 +257,7 @@ export class Palco {
     const o = e.selId ? porId(proj, e.selId) : undefined;
     const caixa = caixaParaVista(proj, o);
     const { alvo, posicao } = calcularVista(v, proj.cfg, this.camera.aspect, caixa);
+    this.controles.minDistance = ZOOM_NA_PECA;
     this.controles.target.set(...alvo);
     this.camera.position.set(...posicao);
     this.controles.update();

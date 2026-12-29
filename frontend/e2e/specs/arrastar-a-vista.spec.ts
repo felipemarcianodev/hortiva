@@ -38,3 +38,15 @@ test('depois de aproximar uma peça, o que está longe ainda acompanha o mouse',
   await page.waitForTimeout(800);
   expect((await puxarVista(page, 'left')).longe).toBeGreaterThan(90);
 });
+
+test('o zoom para antes da parede, e a peça perto dali continua à vista', async ({ page }) => {
+  await abrirComProjeto(page, projeto(peca('v1', 'vaso', { x: 100, z: 10 })));
+  const p = await pontoDaPeca(page, 'v1'), tela = (await page.locator('canvas').first().boundingBox())!;
+  await page.mouse.move(p.x, p.y - 40);
+  for (let i = 0; i < 60; i++) await page.mouse.wheel(0, -120);
+  await page.waitForTimeout(800);
+  const q = await pontoDaPeca(page, 'v1');
+  expect(q.x).toBeGreaterThan(tela.x);
+  expect(q.x).toBeLessThan(tela.x + tela.width);
+  expect(q.y).toBeLessThan(tela.y + tela.height);
+});

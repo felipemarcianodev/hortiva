@@ -103,6 +103,8 @@ export class ControladorCena {
     cv.addEventListener('pointerleave', this.aoSair);
     // Captura: roda antes do OrbitControls, que precisa já estar desligado quando começa um arraste.
     cv.addEventListener('pointerdown', this.aoPressionar, { capture: true });
+    // Captura: o zoom precisa saber até onde pode ir antes de o OrbitControls andar.
+    cv.addEventListener('wheel', this.rolarZoom, { capture: true, passive: true });
     cv.addEventListener('pointermove', this.aoMover);
     cv.addEventListener('pointerup', this.aoSoltar);
     cv.addEventListener('pointercancel', this.aoCancelar);
@@ -137,6 +139,7 @@ export class ControladorCena {
   destruir(): void {
     const cv = this.palco.tela;
     cv.removeEventListener('pointerdown', this.aoPressionar, { capture: true });
+    cv.removeEventListener('wheel', this.rolarZoom, { capture: true });
     cv.removeEventListener('pointermove', this.aoMover);
     cv.removeEventListener('pointerup', this.aoSoltar);
     cv.removeEventListener('pointercancel', this.aoCancelar);
@@ -358,6 +361,10 @@ export class ControladorCena {
       // Segundo dedo: o gesto é da câmera (zoom e mover a vista). A peça que o primeiro dedo pegou fica onde estava.
       this.pararToqueLongo();
       this.terminarArraste(false);
+      const [x, y] = this.abaixo ?? [e.clientX, e.clientY];
+      const mx = (x + e.clientX) / 2, my = (y + e.clientY) / 2;
+      this.apontar(mx, my);
+      this.prenderZoom(this.acertosPertoDoDedo(mx, my));
       this.abaixo = null;
       this.toqueNoVazio = false;
       this.idPressionado = null;
@@ -450,6 +457,24 @@ export class ControladorCena {
   private prenderVista(tocado?: Vector3): void {
     const c = this.contexto.cfg, p = this.superficie()?.p ?? [c.rw / 2, c.rh / 2, c.rd / 2];
     this.palco.prenderArraste(tocado ?? new Vector3(p[0], p[1], p[2]));
+  }
+
+  private readonly rolarZoom = (e: WheelEvent): void => { this.apontar(e.clientX, e.clientY); this.prenderZoom(this.acertosDePeca()); };
+
+  /** O zoom vai até a peça, a parede ou o piso apontado. Fora do cômodo, vai até o que está no meio da tela. */
+  private prenderZoom(pecas: Intersection[]): void {
+    if (!this.entradas) return;
+    const c = this.contexto.cfg, apontado = pecas[0]?.point ?? this.obterPontoLiso();
+    if (apontado) { this.palco.prenderZoom(apontado, !!pecas.length, true); return; }
+    this.raycaster.setFromCamera(new Vector2(0, 0), this.palco.camera);
+    const noMeio = this.acertosDePeca()[0]?.point;
+    this.palco.prenderZoom(noMeio ?? this.obterPontoLiso() ?? new Vector3(c.rw / 2, c.rh / 2, c.rd / 2), !!noMeio, false);
+  }
+
+  /** Parede ou piso no raio atual. */
+  private obterPontoLiso(): Vector3 | null {
+    const p = this.superficie()?.p;
+    return p ? new Vector3(p[0], p[1], p[2]) : null;
   }
 
   private comecarArraste(id: string, st: EstadoArraste, e: PointerEvent): void {

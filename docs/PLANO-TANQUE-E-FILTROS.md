@@ -325,8 +325,8 @@ Estimativas: aba de 1,9 cm de cada lado e fundo de 75% da boca, escolhidos para 
 
 No celular, a falha não foi reproduzida no navegador de teste; a causa provável é o "Girar vista" guardado como ligado.
 
-- [ ] Confirmar no celular do Felipe.
-- [ ] O zoom consegue atravessar a parede e deixar a tela vazia. O botão "3D" volta à vista do cômodo.
+- [x] Testado pelo Felipe em 28/12/2026.
+- [x] O zoom não atravessa mais a parede, o piso nem a peça: para a 25 cm da peça apontada e a 160 cm da parede ou do piso lisos, para a tela não parecer vazia (29/12/2026).
 
 ### Pendências gerais
 
